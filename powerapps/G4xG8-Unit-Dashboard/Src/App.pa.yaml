@@ -1,0 +1,1212 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    Formulas: |
+      =fcrQL = With({fr: varDOALanguage = "FR"}, {SOAHint: If(fr, "Numéro d'offre à commandes (ex. W8486-123456) *", "SOA number (e.g. W8486-123456) *"), Vendor: If(fr, "Fournisseur", "Vendor"), Amt: If(fr, "Total ($)", "Quote total ($)"), Add: If(fr, "Ajouter", "Add quote"), Clear: If(fr, "Effacer", "Clear"), Why: If(fr, "Raison de ne pas retenir la soumission la plus basse *", "Reason for not using the lowest quote *"), UploadErr: If(fr, "Une soumission n'a pas pu être téléversée : ", "A quote could not be uploaded: ")});
+
+      G4xG8Theme = {
+          Nav: ColorValue("#10283F"),
+          Page: ColorValue("#F5F7FA"),
+          Surface: ColorValue("#FFFFFF"),
+          Text: ColorValue("#172B4D"),
+          Muted: ColorValue("#526277"),
+          Border: ColorValue("#CBD5E1"),
+          InputBorder: ColorValue("#718096"),
+          Accent: ColorValue("#B89A5C"),
+          Selection: ColorValue("#EEF4FF"),
+          Link: ColorValue("#185ABD"),
+          Focus: ColorValue("#005FCC"),
+          InfoBg: ColorValue("#EEF4FF"),
+          InfoText: ColorValue("#185ABD"),
+          WarningBg: ColorValue("#FFF3D9"),
+          WarningText: ColorValue("#7A4D00"),
+          SuccessBg: ColorValue("#E6F2EA"),
+          SuccessText: ColorValue("#166534"),
+          ErrorBg: ColorValue("#FDEEEE"),
+          ErrorText: ColorValue("#A4262C"),
+          SpaceXS: 4,
+          SpaceS: 8,
+          SpaceM: 12,
+          SpaceL: 16,
+          SpaceXL: 24,
+          SpaceXXL: 32,
+          ControlRadius: 6,
+          SurfaceRadius: 8,
+          MinTarget: 44,
+          HeaderHeight: 64,
+          RailWidth: 216,
+          WorkspaceMax: 1200,
+          FormMax: 800,
+          ListMin: 320,
+          ListMax: 380,
+          DesktopRailBreakpoint: 900,
+          SinglePaneContentBreakpoint: 800,
+          FontFamily: Font.'Segoe UI',
+          TitleSize: 21,
+          SectionSize: 15,
+          BodySize: 12,
+          MetadataSize: 10.5,
+          ValueSize: 18,
+          DesktopInset: 24,
+          PhoneInset: 16
+      };
+
+
+      budgetIOSampleUnits = Sort(Distinct(ioRows,UnitKey),Value,SortOrder.Ascending);
+
+      AtlasLabels = If(varDOALanguage="FR",{Overview:"Aperçu",Orders:"Ordres internes",FIN:"Demandes FIN",Review:"File de révision",DOA:"Titulaires DdP",Menu:"Menu",Back:"Retour",Unit:"Unité",All:"Toutes les unités",Year:"Exercice non configuré",AsOf:"Source la plus récente",UnknownTZ:"Fuseau non configuré",UnknownCurrency:"Devise non configurée",Budget:"Budget",Actuals:"Réel",Commitments:"Engagements",Available:"Non engagé / Disponible",Search:"Rechercher un OI ou une description",Balance:"État du solde",AllBalances:"Tous les soldes",Negative:"Négatif",Nonnegative:"Nul ou positif",Missing:"Non renseigné",Sort:"Tri",IOAsc:"OI croissant",Low:"Disponible : croissant",High:"Disponible : décroissant",Clear:"Effacer les filtres",Matching:"correspondants",Scope:"dans la portée unité",Open:"Ouvrir",Empty:"Aucun OI ne correspond aux filtres",Description:"Description",IO:"Ordre interne",Status:"Statut",SourceIO:"OI source original",SourceTime:"Horodatage source",SourceRow:"Ligne source",Snapshot:"ID instantané",Allocation:"ID allocation",Provenance:"Source et provenance",Demo:"Démonstration locale · données CAD fictives",NewRequest:"Demander une confirmation FIN",Who:"Qui",What:"Quoi",When:"Quand · AAAA-MM-JJ",Where:"Où",Why:"Pourquoi",Submit:"Soumettre une demande démo",Cancel:"Annuler",Confirm:"Simuler la confirmation FIN",Clarify:"Retourner pour clarification",Note:"Note FMC · requise pour retour",Pending:"En attente",Confirmed:"Confirmée",Clarification:"À clarifier",Receipt:"Demande locale enregistrée",ReviewSaved:"Révision locale enregistrée",NoSelection:"Sélectionnez une fiche",Language:"Langue",Role:"Rôle démo",Requests:"Demandes",Allocations:"Allocations",NoRequests:"Aucune demande dans cette portée",ReviewGuard:"Sélectionnez le rôle démo FMC existant pour réviser",Required:"Requis",DateError:"Saisissez une date réelle au format AAAA-MM-JJ",FINCode:"Code FIN",RequestID:"ID demande",Submitted:"Soumise",Reviewed:"Révisée",Notice:"Notification FMC",NoNote:"Aucune",Notes:"Note de révision",Close:"Fermer le menu",Count:"OI"},{Overview:"Overview",Orders:"Internal orders",FIN:"FIN requests",Review:"Review queue",DOA:"DOA holders",Menu:"Menu",Back:"Back",Unit:"Unit",All:"All units",Year:"Fiscal year unconfigured",AsOf:"Latest source",UnknownTZ:"Timezone unconfigured",UnknownCurrency:"Currency unconfigured",Budget:"Budget",Actuals:"Actuals",Commitments:"Commitments",Available:"Unencumbered / Available",Search:"Search IO or description",Balance:"Balance status",AllBalances:"All balances",Negative:"Negative",Nonnegative:"Zero or positive",Missing:"Not provided",Sort:"Sort",IOAsc:"IO ascending",Low:"Available: low to high",High:"Available: high to low",Clear:"Clear filters",Matching:"matching",Scope:"in unit scope",Open:"Open",Empty:"No IOs match these filters",Description:"Description",IO:"Internal order",Status:"Status",SourceIO:"Original source IO",SourceTime:"Source timestamp",SourceRow:"Source row",Snapshot:"Snapshot ID",Allocation:"Allocation ID",Provenance:"Source and provenance",Demo:"Local demonstration · synthetic CAD data",NewRequest:"Request FIN confirmation",Who:"Who",What:"What",When:"When · YYYY-MM-DD",Where:"Where",Why:"Why",Submit:"Submit demo request",Cancel:"Cancel",Confirm:"Simulate FIN confirmation",Clarify:"Return for clarification",Note:"FMC note · required for return",Pending:"Pending",Confirmed:"Confirmed",Clarification:"Clarification",Receipt:"Local request saved",ReviewSaved:"Local review recorded",NoSelection:"Select a record",Language:"Language",Role:"Demo role",Requests:"Requests",Allocations:"Allocations",NoRequests:"No requests in this scope",ReviewGuard:"Select the existing FMC demo role to review",Required:"Required",DateError:"Enter a real date as YYYY-MM-DD",FINCode:"FIN code",RequestID:"Request ID",Submitted:"Submitted",Reviewed:"Reviewed",Notice:"FMC notification",NoNote:"None",Notes:"Review note",Close:"Close menu",Count:"IOs"});
+      atlasUnitOptions = With({u: ForAll(Filter(accMyUnits, 'Unit Key' in budgetIOSampleUnits.Value), {Key: 'Unit Key', Label: ShortName})}, If(accSeesAll || CountRows(u) > 1, Ungroup(Table({Rows: Table({Key: "ALL", Label: AtlasLabels.All})}, {Rows: u}), Rows), u));
+      atlasUnitKey = If(IsBlank(LookUp(atlasUnitOptions, Key = varAtlasUnit).Key), First(atlasUnitOptions).Key, varAtlasUnit);
+      atlasSortOptions = Table({Key:"IO",Label:AtlasLabels.IOAsc},{Key:"LOW",Label:AtlasLabels.Low},{Key:"HIGH",Label:AtlasLabels.High});
+      atlasScopeRows = With({k: atlasUnitKey}, Filter(ForAll(ioViewRows, If(k = "ALL" || UnitKey = k, ThisRecord)), !IsBlank(AllocationID)));
+      atlasFilteredRows = Filter(ForAll(atlasScopeRows, If((IsBlank(Trim(Coalesce(varAtlasSearch,""))) || Lower(Trim(varAtlasSearch)) in Lower(IONumber) || Lower(Trim(varAtlasSearch)) in Lower(ActivityText)) && (Switch(Coalesce(varAtlasBalance,"ALL"),"NEGATIVE",!IsBlank(Available) && Available<0,"NONNEGATIVE",!IsBlank(Available) && Available>=0,"MISSING",IsBlank(Available),true)), ThisRecord)), !IsBlank(AllocationID));
+      atlasVisibleRows = Switch(Coalesce(varAtlasSort,"IO"),"LOW",SortByColumns(atlasFilteredRows,"Available",SortOrder.Ascending,"IONumber",SortOrder.Ascending,"AllocationID",SortOrder.Ascending),"HIGH",SortByColumns(atlasFilteredRows,"Available",SortOrder.Descending,"IONumber",SortOrder.Ascending,"AllocationID",SortOrder.Ascending),SortByColumns(atlasFilteredRows,"IONumber",SortOrder.Ascending,"AllocationID",SortOrder.Ascending));
+      atlasRegisterRows = AddColumns(atlasVisibleRows,AtlasBalanceStatus,If(IsBlank(Available),AtlasLabels.Missing,Available<0,AtlasLabels.Negative,AtlasLabels.Nonnegative),AtlasAvailableDisplay,If(IsBlank(Available),AtlasLabels.Missing,Text(Available,"#,##0.00","en-US")),AtlasOpenLabel,AtlasLabels.Open,AtlasOpenAccessible,AtlasLabels.Open & " " & IONumber);
+      atlasLatestSource = First(Sort(atlasScopeRows,SourceTimestamp,SortOrder.Descending)).SourceTimestamp;
+
+      // G4xG8 IOList (live DRMIS feed). No sample fallback: an empty list shows as empty.
+
+      ioLiveRows =
+          ForAll(
+              colIOList,
+              {
+                  AllocationID: Text(ThisRecord.'Fiscal Year') & "-" & ThisRecord.'Unit Key' & "-" & ThisRecord.'IO Number',
+                  UnitKey: ThisRecord.'Unit Key',
+                  IONumber: ThisRecord.'IO Number',
+                  ActivityText: ThisRecord.Description,
+                  IOOriginal: ThisRecord.'IO Number' & "  " & ThisRecord.Description,
+                  Allocated: ThisRecord.Budget,
+                  Committed: ThisRecord.Commitment + ThisRecord.'Fund Reservation',
+                  Actual: ThisRecord.Actuals,
+                  Available: ThisRecord.Available,
+                  SourceTimestamp: Text(ThisRecord.Snapshot, "yyyy-mm-dd") & "T" & Text(ThisRecord.Snapshot, "hh:mm:ss"),
+                  SourceRow: 0,
+                  SnapshotID: ThisRecord.'Source File',
+                  // CI 510 (O&M) and CI 512 (Pay). Blank when the unit's report has no split (legacy total report).
+                  HasSplit: !IsBlank(ThisRecord.'O&M Budget'),
+                  OMAllocated: ThisRecord.'O&M Budget', OMActual: ThisRecord.'O&M Actuals', OMCommitted: ThisRecord.'O&M Committed', OMAvailable: ThisRecord.'O&M Available',
+                  PayAllocated: ThisRecord.'Pay Budget', PayActual: ThisRecord.'Pay Actuals', PayCommitted: ThisRecord.'Pay Committed', PayAvailable: ThisRecord.'Pay Available'
+              }
+          );
+
+      ioRows = ioLiveRows;
+      // Funds view on Overview / Internal orders: Total, O&M (510) or Pay (512). Allocated/Committed/Actual/Available follow the view;
+      // Tot* always hold the IO total and OM*/Pay* the split, so the request form and drawers never depend on the view.
+      atlasCI = Coalesce(varAtlasCI, "ALL");
+      atlasCIOptions = Table({Key:"ALL",Label:FcrLabels.CITotal},{Key:"OM",Label:FcrLabels.CIOM},{Key:"PAY",Label:FcrLabels.CIPay});
+      ioViewRows = Filter(ForAll(ioRows, If(accSeesAll || UnitKey in accMyUnitKeys.Value, {AllocationID: ThisRecord.AllocationID, UnitKey: ThisRecord.UnitKey, IONumber: ThisRecord.IONumber, ActivityText: ThisRecord.ActivityText, IOOriginal: ThisRecord.IOOriginal, SourceTimestamp: ThisRecord.SourceTimestamp, SourceRow: ThisRecord.SourceRow, SnapshotID: ThisRecord.SnapshotID, Allocated: Switch(atlasCI, "OM", ThisRecord.OMAllocated, "PAY", ThisRecord.PayAllocated, ThisRecord.Allocated), Committed: Switch(atlasCI, "OM", ThisRecord.OMCommitted, "PAY", ThisRecord.PayCommitted, ThisRecord.Committed), Actual: Switch(atlasCI, "OM", ThisRecord.OMActual, "PAY", ThisRecord.PayActual, ThisRecord.Actual), Available: Switch(atlasCI, "OM", ThisRecord.OMAvailable, "PAY", ThisRecord.PayAvailable, ThisRecord.Available), TotAllocated: ThisRecord.Allocated, TotCommitted: ThisRecord.Committed, TotActual: ThisRecord.Actual, TotAvailable: ThisRecord.Available, HasSplit: ThisRecord.HasSplit, OMAllocated: ThisRecord.OMAllocated, OMActual: ThisRecord.OMActual, OMCommitted: ThisRecord.OMCommitted, OMAvailable: ThisRecord.OMAvailable, PayAllocated: ThisRecord.PayAllocated, PayActual: ThisRecord.PayActual, PayCommitted: ThisRecord.PayCommitted, PayAvailable: ThisRecord.PayAvailable})), !IsBlank(AllocationID));
+
+
+      // ---- Fin code requests (FCR) -------------------------------------------------
+      // Roles come from G4xG8 Role Assignments (accMyRoles etc., at the end of this file). fcrRole / fcrIsAdmin / fcrIsFMC / fcrIsDOA map onto them.
+      fcrMeEmail = Lower(User().Email);
+      fcrMeName = Coalesce(LookUp(colPeople, Lower(Email) = fcrMeEmail).Title, User().FullName);
+      fcrRole = If(accIsG8Admin, "G8 Admin", accIsFMCRole, "FMC", accIsUnitAdmin, "Unit Admin", accIsDOAHolder, "DOA holder", accHasAccess, "Unit personnel", "None");
+      fcrIsAdmin = accIsG8Admin;
+      fcrIsFMC = accIsFMCRole || accIsG8Admin;
+
+      FcrLabels = If(varDOALanguage="FR",{Request:"Demander un code FIN",FormTitle:"Demander un code FIN au FMC",Who:"Qui",WhoHint:"Qui en a besoin : nom, grade, section",What:"Quoi",WhatHint:"Ce qui sera acheté ou fait",When:"Requis le",Where:"Où",WhereHint:"Lieu ou activité",Why:"Pourquoi",WhyHint:"But et justification",Cost:"Coût estimé ($)",Qty:"Quantité",Over:"Le coût estimé dépasse le solde disponible de ce poste d’engagement. Le FMC verra un avertissement.",Send:"Envoyer au FMC",Cancel:"Annuler",GoesTo:"Destinataire",Backup:"suppléant",NoFMC:"Aucun représentant FMC n'est défini pour cette unité. Communiquez avec le G8.",Sent:"envoyée à",SaveError:"La demande n'a pas pu être enregistrée. Réessayez.",Mine:"Mes demandes",Inbox:"Boîte FMC",Open:"Ouvertes",All:"Toutes",Refresh:"Actualiser",Issue:"Émettre le code FIN",Return:"Retourner pour info",Reject:"Rejeter",Withdraw:"Retirer la demande",FinCode:"Code FIN",Note:"Note au demandeur",FMCNote:"Note du FMC",NoteReq:"Une note est requise pour retourner ou rejeter.",CodeReq:"Saisissez d'abord le code FIN.",RequestedBy:"Demandé par",SubmittedAt:"Soumise",DecidedAt:"Décision du FMC",DOADecided:"Décision du DdP",FMC:"FMC",Fund:"Fonds",AvailAt:"Disponible à la demande",OverTag:"dépasse le disponible",History:"Historique",RequestID:"Demande",Empty:"Aucune demande ici",EmptyMine:"Choisissez un OI dans l'aperçu, puis Demander un code FIN.",EmptyInbox:"Les nouvelles demandes de vos unités s'afficheront ici.",Details:"Détails de la demande",Close:"Fermer les détails",SignedIn:"Connecté en tant que",Required:"Requis",StSubmitted:"Soumise",StIssued:"Code émis",StReturned:"Retournée",StRejected:"Rejetée",StCancelled:"Retirée",StWithDOA:"Chez le DdP",StDOAApproved:"Approuvée par le DdP",StDOADeclined:"Refusée par le DdP",StOrdered:"Commandée",StInvoiced:"Facturée",StPaid:"Payée",StClosed:"Fermée",DOAInbox:"Approbations DdP",SendDOA:"Envoyer au titulaire DdP",DOATitle:"Envoyer pour approbation DdP (AIE et article 32)",DOAPick:"Titulaires DdP de cette unité pouvant signer ce montant (AIE et art. 32)",NoDOA:"Aucun titulaire DdP ayant l’AIE et l’art. 32 pour ce montant n'a été trouvé pour cette unité dans la liste DdP du 32 GBC.",DOAAccount:"Compte dans l’annuaire",NoAccount:"Aucun compte Défense 365 correspondant à ce nom.",Send2:"Envoyer",DOAHolder:"Titulaire DdP",DOASent:"Envoyée au DdP",DOANote:"Note du DdP",Approve:"Approuver (AIE et art. 32)",Decline:"Refuser",DOANoteLbl:"Note au demandeur (requise pour refuser)",DOANoteReq:"Une note est requise pour refuser.",Expires:"Expire",NoAuthority:"Aucun montant art. 32 / AIE à ce dossier",EmptyDOA:"Les demandes qui vous sont envoyées pour approbation DdP s’afficheront ici.",Searching:"Recherche dans l’annuaire…",MyInbox:"Ma boîte",EmptyMyInbox:"Les demandes qui vous concernent s’afficheront ici : retournées, code FIN émis, rejetées et décisions du DdP.",MarkRead:"Marquer comme lu",NextStep:"Prochaine étape",NxReturned:"Le FMC a retourné cette demande pour obtenir plus d’information. Lisez la note du FMC, puis utilisez Corriger et renvoyer.",NxIssued:"Le FMC a émis votre code FIN. Il s'affiche ici une fois l'AIE et l'article 32 signés. Envoyez la demande à un titulaire DdP pour approbation AIE et article 32.",NxRejected:"Le FMC a rejeté cette demande. Consultez la note du FMC. Si elle peut être corrigée, utilisez Corriger et renvoyer.",NxDOADeclined:"Le titulaire DdP a refusé. Consultez la note du DdP, puis envoyez la demande à un autre titulaire, ou utilisez Corriger et renvoyer si le montant ou le code FIN doit changer.",CI:"Poste d’engagement",CIPick:"Imputer à",CIOM:"F et E (510)",CIPay:"Solde (512)",CIOMShort:"F et E",CIPayShort:"Solde",CITotal:"Total",CINoSplit:"Cette unité n’a pas encore de ventilation F et E / Solde; le total de l’OI est utilisé.",NxDOAApproved:"Approuvée pour AIE et article 32. Votre code FIN s'affiche ci-dessous. Vous pouvez procéder à l’approvisionnement."},{Request:"Request fin code",FormTitle:"Request a fin code from FMC",Who:"Who",WhoHint:"Who needs it: name, rank, section",What:"What",WhatHint:"What is being bought or done",When:"When needed",Where:"Where",WhereHint:"Location or activity",Why:"Why",WhyHint:"Purpose and justification",Cost:"Estimated cost ($)",Qty:"Quantity",Over:"Estimated cost is more than the available balance for this commitment item. FMC will see a warning.",Send:"Send to FMC",Cancel:"Cancel",GoesTo:"Goes to",Backup:"backup",NoFMC:"No FMC rep is set up for this unit yet. Contact G8.",Sent:"sent to",SaveError:"The request could not be saved. Try again.",Mine:"My requests",Inbox:"FMC inbox",Open:"Open",All:"All",Refresh:"Refresh",Issue:"Issue fin code",Return:"Return for info",Reject:"Reject",Withdraw:"Withdraw request",FinCode:"Fin code",Note:"Note to requester",FMCNote:"FMC note",NoteReq:"A note is required to return or reject.",CodeReq:"Enter the fin code first.",RequestedBy:"Requested by",SubmittedAt:"Submitted",DecidedAt:"FMC decision",DOADecided:"DOA decision",FMC:"FMC",Fund:"Fund",AvailAt:"Available at request",OverTag:"over available",History:"History",RequestID:"Request",Empty:"No requests here",EmptyMine:"Pick an IO on the Overview, then choose Request fin code.",EmptyInbox:"New requests for your units will show up here.",Details:"Request details",Close:"Close details",SignedIn:"Signed in as",Required:"Required",StSubmitted:"Submitted",StIssued:"Code issued",StReturned:"Returned",StRejected:"Rejected",StCancelled:"Withdrawn",StWithDOA:"With DOA",StDOAApproved:"DOA approved",StDOADeclined:"DOA declined",StOrdered:"Ordered",StInvoiced:"Invoiced",StPaid:"Paid",StClosed:"Closed",DOAInbox:"DOA approvals",SendDOA:"Send to DOA holder",DOATitle:"Send for DOA approval (EIA and Section 32)",DOAPick:"DOA holders for this unit who can sign this amount (EIA and Sec 32)",NoDOA:"No DOA holder with EIA and Sec 32 authority for this amount was found for this unit in the 32 CBG DOA List.",DOAAccount:"Directory account",NoAccount:"No matching Defence 365 account was found for this name.",Send2:"Send",DOAHolder:"DOA holder",DOASent:"Sent to DOA",DOANote:"DOA note",Approve:"Approve (EIA and Sec 32)",Decline:"Decline",DOANoteLbl:"Note to requester (required to decline)",DOANoteReq:"A note is required to decline.",Expires:"Expires",NoAuthority:"No Sec 32 / EIA amount on this record",EmptyDOA:"Requests sent to you for DOA approval will show up here.",Searching:"Searching the directory…",MyInbox:"My inbox",EmptyMyInbox:"Requests that need you will show up here: returned, fin code issued, rejected and DOA decisions.",MarkRead:"Mark as read",NextStep:"Next step",NxReturned:"The FMC returned this for more information. Read the FMC note, then use Fix and resubmit.",NxIssued:"The FMC has issued your fin code. It shows here once EIA and Section 32 are signed. Send the request to a DOA holder for EIA and Section 32 approval.",NxRejected:"The FMC rejected this request. See the FMC note. If it can be fixed, use Fix and resubmit.",NxDOADeclined:"The DOA holder declined. See the DOA note, then send it to another holder, or use Fix and resubmit if the amount or fin code has to change.",CI:"Commitment item",CIPick:"Charge to",CIOM:"O&M (510)",CIPay:"Pay (512)",CIOMShort:"O&M",CIPayShort:"Pay",CITotal:"Total",CINoSplit:"This unit has no O&M / Pay split yet, so the IO total is used.",NxDOAApproved:"Approved for EIA and Section 32. Your fin code is shown below. You can go ahead with procurement."});
+
+      fcrStatusInfo = Table(
+          {Key:"Submitted", Label:FcrLabels.StSubmitted, Bg:"#EEF4FF", Fg:"#1F5FBF"},
+          {Key:"Issued",    Label:FcrLabels.StIssued,    Bg:"#E7F5EC", Fg:"#18794E"},
+          {Key:"Returned",  Label:FcrLabels.StReturned,  Bg:"#FFF4E5", Fg:"#8A5300"},
+          {Key:"Rejected",  Label:FcrLabels.StRejected,  Bg:"#FDECEA", Fg:"#B42318"},
+          {Key:"Cancelled", Label:FcrLabels.StCancelled, Bg:"#EEF1F5", Fg:"#55657A"},
+          {Key:"With DOA",     Label:FcrLabels.StWithDOA,     Bg:"#F3EEFF", Fg:"#6B3FA0"},
+          {Key:"DOA approved", Label:FcrLabels.StDOAApproved, Bg:"#DFF3E6", Fg:"#0F5132"},
+          {Key:"DOA declined", Label:FcrLabels.StDOADeclined, Bg:"#FDECEA", Fg:"#B42318"},
+          {Key:"Ordered",      Label:FcrLabels.StOrdered,     Bg:"#E8F1FB", Fg:"#1B5E9E"},
+          {Key:"Invoiced",     Label:FcrLabels.StInvoiced,    Bg:"#FFF8E1", Fg:"#7A5C00"},
+          {Key:"Paid",         Label:FcrLabels.StPaid,        Bg:"#DFF3E6", Fg:"#0F5132"},
+          {Key:"Closed",       Label:FcrLabels.StClosed,      Bg:"#EEF1F5", Fg:"#33465E"}
+      );
+
+      // IO picked in the scrIOWorkspace_B drawer, its live list row and the unit's FMC routing
+      fcrIO = LookUp(atlasRegisterRows, AllocationID = varAtlasSelectedID);
+      fcrIOSource = LookUp(colIOList, 'IO Number' = fcrIO.IONumber && 'Unit Key' = fcrIO.UnitKey && 'In Latest Report' = true);
+      fcrIOFMC = LookUp(colFMC, Title = fcrIO.UnitKey && Active);
+
+      // Request lists: my own requests, and the FMC inbox (requests routed to me as primary or backup; G8 Admin sees all)
+      fcrMyRows = Sort(Filter(colFCR, Lower('Requested By Email') = fcrMeEmail), ID, SortOrder.Descending);
+      // My inbox (requester): my requests that need me. Returned, Issued and DOA declined stay until I act on them;
+      // Rejected and DOA approved stay until I mark them read (RequesterAckStatus records the status I acknowledged).
+      fcrReqInboxRows = Filter(fcrMyRows, Status = "Returned" || Status = "Issued" || Status = "DOA declined" ||
+          ((Status = "Rejected" || Status = "DOA approved") && Coalesce(RequesterAckStatus, "") <> Status));
+      fcrReqInboxCount = CountRows(fcrReqInboxRows);
+      fcrInboxRows = If(fcrIsAdmin,
+          Sort(colFCR, ID, SortOrder.Descending),
+          Sort(Filter(colFCR, Lower('FMC Email') = fcrMeEmail || Lower('Backup FMC Email') = fcrMeEmail), ID, SortOrder.Descending));
+      fcrInboxOpenCount = CountRows(Filter(fcrInboxRows, Status = "Submitted"));
+      // DOA approvals: requests sent to me as DOA holder (G8 Admin sees every request at the DOA stage)
+      fcrDOAAdminFunds = Filter(Split(Concat(accAdminUnits, Funds, " "), " "), !IsBlank(Value)); fcrDOAInboxRows = If(accSeesAll,
+          Sort(Filter(colFCR, Status = "With DOA" || Status in fcrApprovedStatuses.Value || Status = "DOA declined"), ID, SortOrder.Descending),
+          Sort(Filter(colFCR, Lower('DOA Holder Email') = fcrMeEmail || (accIsUnitAdmin && (Status = "With DOA" || Status in fcrApprovedStatuses.Value || Status = "DOA declined") && Fund in fcrDOAAdminFunds.Value)), ID, SortOrder.Descending));
+      fcrDOAOpenCount = CountRows(Filter(fcrDOAInboxRows, Status = "With DOA" && Lower('DOA Holder Email') = fcrMeEmail));
+      fcrIsDOA = accSeesAll || accIsUnitAdmin || accIsDOAHolder || (!tstPersonaOn && !IsEmpty(Filter(colFCR, Lower('DOA Holder Email') = fcrMeEmail)));
+
+      fcrCanRequest = !IsEmpty(Filter(accMyRoles, Role <> "DOA holder")); fcrTabVar = Coalesce(IfError(varFRTab, Blank()), If(fcrCanRequest, "mine", "doa"));
+      fcrTab = If(fcrTabVar = "inbox" && fcrIsFMC, "inbox", fcrTabVar = "doa" && fcrIsDOA, "doa", fcrTabVar = "myinbox" && fcrCanRequest, "myinbox", fcrCanRequest, "mine", "doa");
+      fcrTabRows = Switch(fcrTab, "inbox", fcrInboxRows, "doa", fcrDOAInboxRows, "myinbox", fcrReqInboxRows, fcrMyRows);
+      fcrTabOpenRows = Filter(fcrTabRows,
+          If(fcrTab = "inbox", Status = "Submitted" || Status = "Invoiced" || Status = "Paid",
+             fcrTab = "doa", Status = "With DOA",
+             fcrTab = "myinbox", true,
+             Status = "Submitted" || Status = "Returned" || Status = "Issued" || Status = "With DOA" || Status = "DOA declined" || Status = "Rejected" || Status in ["DOA approved", "Ordered", "Invoiced", "Paid"]));
+      fcrViewRows = If(Coalesce(varFROpenOnly, true), fcrTabOpenRows, fcrTabRows);
+
+      fcrSel = LookUp(colFCR, ID = varFRSelID);
+      fcrSelHistory = Sort(Filter('G4xG8 Request History', RequestItemId = varFRSelID), ActionAt, SortOrder.Ascending);
+      fcrNextStep = If(fcrSel.'Requested By Email' <> fcrMeEmail, "", Switch(fcrSel.Status, "Returned", FcrLabels.NxReturned, "Issued", FcrLabels.NxIssued,
+          "Rejected", FcrLabels.NxRejected, "DOA declined", FcrLabels.NxDOADeclined, "With DOA", If(varDOALanguage = "FR", "En attente de la signature AIE et article 32 du titulaire DdP. Votre code FIN s'affiche ici une fois signé.", "Waiting for the DOA holder to sign EIA and Section 32. Your fin code shows here once they sign."), "DOA approved", FcrLabels.NxDOAApproved,
+          "Ordered", If(varDOALanguage = "FR", "Commandée. Ajoutez la facture dès qu'elle arrive.", "Ordered. Add the invoice as soon as it arrives."),
+          "Invoiced", If(varDOALanguage = "FR", "Facture en traitement : RBS, article 34, puis paiement.", "Invoice in progress: GSR, Section 34, then payment."),
+          "Paid", If(varDOALanguage = "FR", "Toutes les factures sont payées. Le GCF fermera la demande.", "Every invoice is paid. The FMC will close the request."),
+          "Closed", If(varDOALanguage = "FR", "Demande fermée.", "Request closed."), ""));
+
+      // DOA holders for the selected request: 32 CBG DOA List rows at status 20 or 30 whose Cost Centre carries the unit's UIC
+      // (first 4 characters of the fund, e.g. 3171XX -> 3171). Only records with both EIA and Sec 32 covering the estimated cost (0 = up to budget). One row per person, highest Sec 32 first.
+      fcrSelUIC = If(fcrDemoMode && !tstOn, fcrDemoDOAUIC, Left(fcrSel.Fund, 4));
+      fcrDOARows = Filter(
+          colDOAInForce,
+          !IsBlank(fcrSelUIC) && fcrSelUIC in 'Cost Centre' && !IsBlank('Incumbent Name') && With({s32: '1 (Control of Commitments - Sec 32 of FA', eia: '13 (Expenditure Initiation - Goods & Ser', amt: Coalesce(fcrSel.'Estimated Cost', 0)}, !IsBlank(s32) && !IsBlank(eia) && (s32 = 0 || s32 >= amt) && (eia = 0 || eia >= amt)));
+      fcrDOAHolders = Sort(
+          ForAll(Distinct(fcrDOARows, 'SN / PRI') As d,
+              With({r: First(Sort(Filter(fcrDOARows, 'SN / PRI' = d.Value), '1 (Control of Commitments - Sec 32 of FA', SortOrder.Descending))},
+                  {SN: d.Value, Name: r.'Incumbent Name', FirstNames: r.'First Name', Surname: r.Surname, Rank: r.Rank,
+                   Position: r.'Incumbent Position Title', Status: r.'Current Status',
+                   S32: r.'1 (Control of Commitments - Sec 32 of FA', EIA: r.'13 (Expenditure Initiation - Goods & Ser',
+                   Expiry: r.'Expiry Date', RecordId: r.ID})),
+          Coalesce(S32, 0), SortOrder.Descending);
+
+      // #11 (2 Nov 2026): the fin code stays hidden from the requester until EIA and Sec 32 are signed. The FMC, G8 Admin and the DOA holder still see it.
+      fcrSelCodeShown = fcrSel.Status in fcrApprovedStatuses.Value || fcrIsFMC || fcrIsAdmin || (fcrTab = "doa" && (tstOn || Lower(fcrSel.'Requested By Email') <> fcrMeEmail)) || (!tstOn && Lower(fcrSel.'DOA Holder Email') = fcrMeEmail && Lower(fcrSel.'Requested By Email') <> fcrMeEmail);
+      // Self-sign: the requester is linked (Admin, DOA links) to an in-force DOA record whose EIA and Sec 32 cover the amount. In test mode, any role that can sign DOA counts.
+      fcrSelfDOA = If(tstOn, If(fcrIsDOA, {Name: fcrMeName, Position: If(varDOALanguage = "FR", "Mode test", "Test mode"), RecordId: Blank()}), With({r: First(Filter(fcrDOARows, ID in Filter(colRoles, Lower(Trim(PersonEmail)) = fcrMeEmail && Role = "DOA holder" && (IsBlank(EndsOn) || EndsOn >= Now())).DOAListItemId))}, If(!IsBlank(r.ID), {Name: r.'Incumbent Name', Position: r.'Incumbent Position Title', RecordId: r.ID})));
+
+      // Fin code parts (2 Nov 2026): the FMC fills 7 fields; they are saved together in 'Fin Code' as "Label: value | Label: value".
+      fcrFCParts = ForAll(hxFRFCGal.AllItems, {K: K, E: E, V: Upper(Trim(hxFRFCIn.Text))});
+      fcrFCText = Concat(fcrFCParts, E & ": " & V, " | ");
+      fcrFCMissing = CountRows(Filter(fcrFCParts, IsBlank(V)));
+      fcrSelFCHtml = With({c: Coalesce(fcrSel.'Fin Code', ""), fr: varDOALanguage = "FR"}, If(" | " in c, "<table style='border-collapse:collapse;margin-top:6px;font-size:13px'>" & Concat(Split(c, " | "), With({k: Trim(Left(Value, Find(":", Value & ":") - 1)), v: Trim(Mid(Value, Find(":", Value & ":") + 1))}, "<tr><td style='padding:3px 16px 3px 0;color:#55657A;white-space:nowrap'>" & Switch(k, "Cost Center", If(fr, "Centre de coûts", k), "Fund Center", If(fr, "Centre financier", k), "Fund", If(fr, "Fonds", k), "IO", If(fr, "OI", k), "Commitment", If(fr, "Engagement", k), "Line #", If(fr, "N° de ligne", k), k) & "</td><td style='padding:3px 0;font-weight:600;color:#14532D;font-family:Consolas,monospace'>" & Substitute(v, "<", "&lt;") & "</td></tr>")) & "</table>", "<div style='font-size:22px;font-weight:700;color:#14532D;line-height:30px'>" & Substitute(c, "<", "&lt;") & "</div>"));
+
+      // Column widths per person (Columns panel). Defaults are the second number.
+      ioCW = {io: Coalesce(If(varCDLive.K = "io.io", varCDLive.W), LookUp(colColW, K = "io.io").W, 150), unit: Coalesce(If(varCDLive.K = "io.unit", varCDLive.W), LookUp(colColW, K = "io.unit").W, 110), budget: Coalesce(If(varCDLive.K = "io.budget", varCDLive.W), LookUp(colColW, K = "io.budget").W, 130), used: Coalesce(If(varCDLive.K = "io.used", varCDLive.W), LookUp(colColW, K = "io.used").W, 150), avail: Coalesce(If(varCDLive.K = "io.avail", varCDLive.W), LookUp(colColW, K = "io.avail").W, 140), om: Coalesce(If(varCDLive.K = "io.om", varCDLive.W), LookUp(colColW, K = "io.om").W, 110), pay: Coalesce(If(varCDLive.K = "io.pay", varCDLive.W), LookUp(colColW, K = "io.pay").W, 110), status: Coalesce(If(varCDLive.K = "io.status", varCDLive.W), LookUp(colColW, K = "io.status").W, 104)};
+      frCW = {req: Coalesce(If(varCDLive.K = "fr.req", varCDLive.W), LookUp(colColW, K = "fr.req").W, 110), io: Coalesce(If(varCDLive.K = "fr.io", varCDLive.W), LookUp(colColW, K = "fr.io").W, 140), unit: Coalesce(If(varCDLive.K = "fr.unit", varCDLive.W), LookUp(colColW, K = "fr.unit").W, 110), by: Coalesce(If(varCDLive.K = "fr.by", varCDLive.W), LookUp(colColW, K = "fr.by").W, 150), cost: Coalesce(If(varCDLive.K = "fr.cost", varCDLive.W), LookUp(colColW, K = "fr.cost").W, 120), sub: Coalesce(If(varCDLive.K = "fr.sub", varCDLive.W), LookUp(colColW, K = "fr.sub").W, 100), status: Coalesce(If(varCDLive.K = "fr.status", varCDLive.W), LookUp(colColW, K = "fr.status").W, 120)};
+      dhCW = {holder: Coalesce(If(varCDLive.K = "dh.holder", varCDLive.W), LookUp(colColW, K = "dh.holder").W, 210), unit: Coalesce(If(varCDLive.K = "dh.unit", varCDLive.W), LookUp(colColW, K = "dh.unit").W, 130), cc: Coalesce(If(varCDLive.K = "dh.cc", varCDLive.W), LookUp(colColW, K = "dh.cc").W, 100), s32: Coalesce(If(varCDLive.K = "dh.s32", varCDLive.W), LookUp(colColW, K = "dh.s32").W, 110), eia: Coalesce(If(varCDLive.K = "dh.eia", varCDLive.W), LookUp(colColW, K = "dh.eia").W, 110), exp: Coalesce(If(varCDLive.K = "dh.exp", varCDLive.W), LookUp(colColW, K = "dh.exp").W, 130)};
+      dvCW = {holder: Coalesce(If(varCDLive.K = "dv.holder", varCDLive.W), LookUp(colColW, K = "dv.holder").W, 230), rec: Coalesce(If(varCDLive.K = "dv.rec", varCDLive.W), LookUp(colColW, K = "dv.rec").W, 100), status: Coalesce(If(varCDLive.K = "dv.status", varCDLive.W), LookUp(colColW, K = "dv.status").W, 130), s32: Coalesce(If(varCDLive.K = "dv.s32", varCDLive.W), LookUp(colColW, K = "dv.s32").W, 105), eia: Coalesce(If(varCDLive.K = "dv.eia", varCDLive.W), LookUp(colColW, K = "dv.eia").W, 105), exp: Coalesce(If(varCDLive.K = "dv.exp", varCDLive.W), LookUp(colColW, K = "dv.exp").W, 130)};
+      // MVP demo routing: while fcrDemoMode is true, every DOA notice goes to fcrDemoEmail
+      // (the real holder's name and position are still recorded). Set to false before go-live.
+      fcrDemoMode = tstOn || Lower(Trim(Coalesce(LookUp(colSettings, Key = "DemoMode").Value, "true"))) = "true";
+      fcrDemoEmail = If(tstOn, fcrMeEmail, Trim(Coalesce(LookUp(colSettings, Key = "DemoEmail").Value, "albert.kim@ecn.forces.gc.ca")));
+      fcrDemoPill = If(tstOn, TstLabels.Pill, If(varDOALanguage="FR", "Démo · tous les avis à l'adj Kim", "Demo · all notices go to WO Kim"));
+      // Demo: the DOA picker lists 32 CBG HQ holders (cost centre 3658JC) for every unit.
+      fcrDemoDOAUIC = Trim(Coalesce(LookUp(colSettings, Key = "DemoDOAUIC").Value, "3658"));
+      fcrDemoPickLbl = If(varDOALanguage="FR", "Titulaires DdP du QG 32 GBC (démo · statut 20 ou 30)", "32 CBG HQ DOA holders (demo · status 20 or 30)");
+
+      // ---------------------------------------------------------------- DOA holders screen (scrDOAHolders_B)
+      // Live 32 CBG DOA List, status 20 or 30 only. One row per person (SN / PRI) within the chosen unit;
+      // the limits shown are the highest on any of that person's active records.
+      DohLabels = If(varDOALanguage="FR",{Title:"Titulaires DdP",Source:"Liste DdP du 32 GBC",Active:"statut 20 ou 30",Search:"Rechercher nom, poste, NM ou centre de coûts",All:"Tous les titulaires",S32:"Art. 32",EIA:"AIE",S34:"Art. 34",PIA:"Lancement de l’approvisionnement",Soon:"Expire dans 30 jours",Clear:"Effacer",Matching:"correspondants",Holder:"Titulaire",Position:"Poste",Unit:"Unité",CostCentre:"Centre de coûts",Expiry:"Prochaine expiration",ExpiryDate:"Expiration",Created:"Créée",Holders:"Titulaires",Records:"Fiches de délégation",RecordsShort:"Fiches",Record:"Fiche DdP",Status:"Statut",Area:"Domaine de pouvoir",Level:"Niveau de gestion",ReportLevel:"Niveau de rapport",RequestedBy:"Demandée par",Expired:"Expirée",Details:"Détails du titulaire",Close:"Fermer",Highest:"Limite la plus élevée parmi les fiches actives",Empty:"Aucun titulaire correspondant",EmptyBody:"Effacez la recherche ou choisissez une autre unité.",SignedIn:"Connecté en tant que",None:"Aucune",Unlimited:"Illimité", UpToBudget:"Jusqu’au budget"},{Title:"DOA holders",Source:"32 CBG DOA List",Active:"status 20 or 30",Search:"Search name, position, SN or cost centre",All:"All holders",S32:"Sec 32",EIA:"EIA",S34:"Sec 34",PIA:"Procurement initiation",Soon:"Expiring in 30 days",Clear:"Clear",Matching:"matching",Holder:"Holder",Position:"Position",Unit:"Unit",CostCentre:"Cost centre",Expiry:"Next expiry",ExpiryDate:"Expiry",Created:"Created",Holders:"Holders",Records:"Delegation records",RecordsShort:"Records",Record:"DOA record",Status:"Status",Area:"Area of authority",Level:"Management level",ReportLevel:"Report level",RequestedBy:"Requested by",Expired:"Expired",Details:"Holder details",Close:"Close",Highest:"Highest limit on any active record",Empty:"No holders match",EmptyBody:"Clear the search or choose another unit.",SignedIn:"Signed in as",None:"None",Unlimited:"Unlimited", UpToBudget:"Up to budget"});
+      dohRecords = With({r: colDOAInForce}, If(accSeesAll, r, Filter(r As x, !IsEmpty(Filter(accMyFunds, Value in x.'Unit(s)')))));
+      dohUnitOptions = Ungroup(Table({Rows:Table({Key:"ALL",Label:If(accSeesAll,AtlasLabels.All,Concat(accMyUnits,ShortName,", ") & " (" & Lower(DohLabels.All) & ")")})},{Rows:ForAll(Sort(Distinct(Filter(dohRecords, !IsBlank(Unit)), Unit), Value),{Key:Value,Label:Value})}),Rows);
+      dohUnitKey = Coalesce(varDOHUnit, "ALL");
+      dohScope = If(dohUnitKey = "ALL", dohRecords, Filter(dohRecords, Unit = dohUnitKey));
+      dohSoonDate = DateAdd(Today(), 30, TimeUnit.Days);
+      // One fetch, then everything below works on the local copy.
+      dohLocal = ForAll(dohScope, ThisRecord);
+      dohPeople = ForAll(Distinct(dohLocal, 'SN / PRI') As d,
+          With({g: {Recs: Filter(dohLocal, 'SN / PRI' = d.Value)}},
+          With({r: First(Sort(g.Recs, '1 (Control of Commitments - Sec 32 of FA', SortOrder.Descending)),
+                 x: First(Sort(Filter(g.Recs, !IsBlank('Expiry Date')), 'Expiry Date', SortOrder.Ascending))},
+              {SN: d.Value,
+                Name: Coalesce(r.'Incumbent Name', Trim(r.Rank & " " & r.'First Name' & " " & r.Surname)),
+                Rank: r.Rank, Position: r.'Incumbent Position Title',
+                Unit: Concat(Distinct(g.Recs, Unit), Value, ", "),
+                CostCentre: Concat(Distinct(g.Recs, 'Cost Centre'), Value, ", "),
+                S32: If(CountIf(g.Recs, !IsBlank('1 (Control of Commitments - Sec 32 of FA')) = 0, Blank(), Max(g.Recs, '1 (Control of Commitments - Sec 32 of FA')), EIA: If(CountIf(g.Recs, !IsBlank('13 (Expenditure Initiation - Goods & Ser')) = 0, Blank(), Max(g.Recs, '13 (Expenditure Initiation - Goods & Ser')), PIA: Max(g.Recs, '14 (Procurement Initiation - Goods & Ser'), S34: If(CountIf(g.Recs, !IsBlank('25 (Certification Authority - Sec 34 of')) = 0, Blank(), Max(g.Recs, '25 (Certification Authority - Sec 34 of')),
+                RecordCount: CountRows(g.Recs), NextExpiry: x.'Expiry Date',
+                Soon: !IsBlank(x.'Expiry Date') && x.'Expiry Date' <= dohSoonDate,
+                Recs: g.Recs})));
+      dohFilter = Coalesce(varDOHFilter, "ALL");
+      dohSearch = Lower(Trim(Coalesce(varDOHSearch, "")));
+      dohViewRows = Sort(
+          Filter(dohPeople,
+              (IsBlank(dohSearch) || dohSearch in Lower(Name & " " & Position & " " & SN & " " & CostCentre & " " & Unit)) &&
+              Switch(dohFilter, "S32", !IsBlank(S32), "EIA", !IsBlank(EIA), "SOON", Soon, true)),
+          Lower(Unit & " | " & Name), SortOrder.Ascending);
+
+      // ---------------------------------------------------------------- Full record screen (scrIODetail_B)
+      // The IO picked on Internal orders (varAtlasSelectedID) and its document lines from G4xG8 IO Commitments.
+      IdLabels = If(varDOALanguage="FR",{Title:"Dossier complet",Back:"Retour aux ordres internes",NoIO:"Aucun OI sélectionné",NoIOBody:"Ouvrez un OI dans Ordres internes, puis choisissez Ouvrir le dossier complet.",Fund:"Fonds",FY:"Ex.",Docs:"Réservations de fonds et engagements",DocsNote:"Selon le rapport des postes DRMIS. Ouvert = montant initial moins les réductions et les montants consommés par les factures ou les documents subséquents.",FR:"Réservation de fonds",FRs:"Réservations de fonds",FC:"Engagement de fonds",PO:"Bon de commande",PR:"Demande d’achat",PD:"Document en attente",Commits:"Engagements",Parked:"Documents en attente",AllTypes:"Tous les documents",AllCI:"F et E et Solde",OpenOnly:"Solde ouvert seulement",Search:"Rechercher document, texte, G/L ou utilisateur",Clear:"Effacer",Matching:"documents",Line:"Ligne",Desc:"Description",GL:"G/L",CI:"PE",Original:"Initial",Reduced:"Réduit",Consumed:"Consommé",Open:"Ouvert",Posted:"Comptabilisé",By:"par",CC:"Centre de coûts",Due:"Échéance",Closed:"Fermé",Final:"Final",OpenTag:"Ouvert",Via:"OI tiré de",Lines:"lignes",LineOne:"ligne",Total:"Total",Match:"Les lignes ouvertes correspondent au rapport DRMIS",NoMatch:"Les lignes ouvertes ne correspondent pas au rapport DRMIS",NoMatchBody:"Il manque peut-être des écritures pour cet OI dans l’extrait des postes. Utilisez les chiffres DRMIS ci-dessus.",LinesSay:"Lignes ouvertes",ReportSays:"Rapport DRMIS",Diff:"écart",Committed:"Engagé (engagements + réservations de fonds)",CommittedShort:"Engagé, réservations comprises",NoLines:"Aucun document sur cet OI",NoLinesBody:"Rien n’a été réservé ni engagé sur cet OI dans le dernier rapport des postes.",NoMatchFilter:"Aucun document ne correspond à ces filtres",DocCount:"Documents",OpenFR:"Réservations de fonds ouvertes",OpenCommit:"Engagements ouverts",OpenParked:"En attente"},{Title:"Full record",Back:"Back to internal orders",NoIO:"No IO selected",NoIOBody:"Open an IO on Internal orders, then choose Open full record.",Fund:"Fund",FY:"FY",Docs:"Fund reservations and commitments",DocsNote:"From the DRMIS line-item report. Open = original less reductions and amounts consumed by invoices or follow-on documents.",FR:"Fund reservation",FRs:"Fund reservations",FC:"Funds commitment",PO:"Purchase order",PR:"Purchase requisition",PD:"Parked document",Commits:"Commitments",Parked:"Parked documents",AllTypes:"All documents",AllCI:"O&M and Pay",OpenOnly:"Open balance only",Search:"Search document, text, G/L or user",Clear:"Clear",Matching:"documents",Line:"Line",Desc:"Description",GL:"G/L",CI:"CI",Original:"Original",Reduced:"Reduced",Consumed:"Consumed",Open:"Open",Posted:"Posted",By:"by",CC:"Cost centre",Due:"Due",Closed:"Closed",Final:"Final",OpenTag:"Open",Via:"IO taken from",Lines:"lines",LineOne:"line",Total:"Total",Match:"Open lines add up to the DRMIS report",NoMatch:"Open lines do not add up to the DRMIS report",NoMatchBody:"The line-item extract may be missing postings for this IO. DRMIS figures above are the ones to use.",LinesSay:"Open lines",ReportSays:"DRMIS report",Diff:"difference",Committed:"Committed (commitments + fund reservations)",CommittedShort:"Committed incl. fund reservations",NoLines:"No documents on this IO",NoLinesBody:"Nothing has been reserved or committed against this IO in the latest line-item report.",NoMatchFilter:"No documents match these filters",DocCount:"Documents",OpenFR:"Open fund reservations",OpenCommit:"Open commitments",OpenParked:"Parked"});
+      idIO = LookUp(ioViewRows, AllocationID = varAtlasSelectedID);
+      idFY = IfError(Value(Left(idIO.AllocationID, 4)), 0);
+      idLines = ForAll(
+          colIDCommit,
+          {DocNo: ThisRecord.DocNumber, LineNo: ThisRecord.DocItem, DocKind: ThisRecord.DocType, CI: ThisRecord.CommitmentItem,
+           LineDesc: ThisRecord.LineText, GL: ThisRecord.GLAccount, CC: ThisRecord.CostCentre, PostedOn: ThisRecord.PostingDate,
+           DueOn: ThisRecord.DueDate, PostedByUser: ThisRecord.PostedBy, Flag: ThisRecord.CompletionFlag,
+           PredDoc: ThisRecord.PredecessorDoc, PredLine: ThisRecord.PredecessorItem, ViaPred: ThisRecord.IOFromPredecessor,
+           AmtOrig: ThisRecord.OriginalAmount, AmtRed: ThisRecord.ReducedAmount, AmtCons: ThisRecord.ConsumedAmount,
+           AmtOpen: ThisRecord.OpenAmount, Bucket: Switch(ThisRecord.DocType, "FR", "FR", "PD", "PD", "COMMIT"),
+           SourceFile: ThisRecord.SourceFile, SnapshotAt: ThisRecord.SnapshotAt});
+      idTypeKey = Coalesce(varIDType, "ALL");
+      idCIKey = Coalesce(varIDCI, "ALL");
+      idOpenOnly = Coalesce(varIDOpen, false);
+      idSearch = Lower(Trim(Coalesce(varIDSearch, "")));
+      idView = Filter(idLines,
+          (idTypeKey = "ALL" || Bucket = idTypeKey) && (idCIKey = "ALL" || CI = idCIKey) && (!idOpenOnly || AmtOpen <> 0) &&
+          (IsBlank(idSearch) || idSearch in Lower(DocNo & " " & LineDesc & " " & PostedByUser & " " & GL & " " & PredDoc)));
+      idDocs = Sort(
+          ForAll(Distinct(idView, DocNo) As d,
+              With({g: Sort(Filter(idView, DocNo = d.Value), LineNo)},
+              With({f: First(g), o: Sum(g, AmtOpen)},
+                  {DocNo: d.Value, DocKind: f.DocKind, LineDesc: f.LineDesc, PostedOn: f.PostedOn, PostedByUser: f.PostedByUser,
+                   CC: f.CC, CIs: Concat(Distinct(g, CI), Value, " "), AmtOrig: Sum(g, AmtOrig), AmtRed: Sum(g, AmtRed),
+                   AmtCons: Sum(g, AmtCons), AmtOpen: o, Closed: CountIf(g, Flag = "X") = CountRows(g),
+                   Final: CountIf(g, Flag = "F") > 0, LineCount: CountRows(g), Lines: g,
+                   SortKey: If(o <> 0, "0", "1") & Switch(f.DocKind, "FR", "1", "FC", "2", "PO", "3", "PR", "4", "5") & d.Value}))),
+          SortKey);
+      idCommittedLines = Sum(Filter(idLines, Bucket <> "PD"), AmtOpen);
+      idLinesMatch = Abs(Coalesce(idIO.TotCommitted, 0) - idCommittedLines) < 0.05;
+
+
+      // ===== View DOAs (scrViewDOAs_B), added 27 Oct 2026 =====
+      // Data is loaded by hxDVRefresh.OnSelect into colDOVRaw (full rows) and colDOV (flat rows), 4 status-range calls so each stays under the row limit.
+      DovLabels = If(Coalesce(varDOALanguage,"EN")="FR",
+          {Title:"Délégations de pouvoirs", Nav:"Voir les DdP", Source:"Liste DdP du 32 GBC", Loaded:"enregistrements chargés à", Loading:"Chargement de la liste DdP…", SignedIn:"Connecté :", Refresh:"Actualiser",
+           Unit:"Unité", AllUnits:"Toutes les unités", Search:"Nom, NM, poste, n° DdP, CC…", Authority:"Pouvoir", AnyAuth:"Tout pouvoir", SortBy:"Trier",
+           SortStatus:"Statut, puis nom", SortName:"Nom (A–Z)", SortExpiry:"Expiration la plus proche", SortS32:"Art. 32 le plus élevé", SortNewest:"Plus récentes",
+           All:"Toutes", InForce:"En vigueur", Soon:"Expire ≤ 30 j", Pending:"En attente", Expired:"Expirées", Inactive:"Inactives", Deleted:"Supprimées", Other:"Autre",
+           PExp:"Expirée", PInact:"Inactive", PDel:"Supprimée", Clear:"Effacer", Matching:"correspondantes",
+           Holder:"Titulaire", Position:"Poste", Record:"N° DdP", Status:"Statut", S32:"Art. 32", EIA:"EIA", PIA:"PIA", S34:"Art. 34", Expiry:"Expiration",
+           Empty:"Aucune délégation ne correspond", EmptyBody:"Modifiez la recherche ou les filtres.", Details:"Détails de la délégation", Close:"Fermer", Unlimited:"Illimité", UpToBudget:"Jusqu’au budget",
+           ShowAll:"Voir les 44", ShowGranted:"Délégués seulement", SecAuth:"Pouvoirs délégués", SecNotes:"Notes et limites", SecDeleg:"Délégation", SecDates:"Dates", SecAdmin:"Administration",
+           Others:"Autres délégations de ce titulaire", Area:"Domaine de pouvoir", RecType:"Type d’enregistrement", MgmtLevel:"Niveau de gestion", ReportLevel:"Niveau de rapport", CDO:"CDO",
+           CostCentre:"Centre de coûts", MultiCC:"CC multiples", Funds:"Fonds", MultiFC:"CF multiples", Created:"Créée", ExpiryDate:"Date d’expiration", InactiveDate:"Inactive le", DeletionDate:"Supprimée le",
+           Requestor:"Demandée par", Valid:"Valide", Comments:"Commentaires", Yes:"Oui", No:"Non", DaysLeft:"j restants", DaysAgo:"expirée depuis", Days:"j",
+           NoAmounts:"Aucun pouvoir délégué.", NoNote:"Aucune note.", Sn:"NM",
+           PastExpiry:"Date d’expiration dépassée, mais toujours en vigueur dans la liste", NotInForce:"Cette délégation n’est pas en vigueur.", PendingNote:"En attente : pas encore en vigueur.",
+           KTotal:"Délégations", KInForce:"En vigueur", KHolders:"Titulaires en vigueur", KSoon:"Expirent ≤ 30 jours", KPending:"En attente", KHistory:"Historique (exp. / inact. / suppr.)"},
+          {Title:"Delegations of authority", Nav:"View DOAs", Source:"32 CBG DOA List", Loaded:"records loaded at", Loading:"Loading the DOA list…", SignedIn:"Signed in as", Refresh:"Refresh",
+           Unit:"Unit", AllUnits:"All units", Search:"Name, SN, position, DOA #, cost centre…", Authority:"Authority", AnyAuth:"Any authority", SortBy:"Sort",
+           SortStatus:"Status, then name", SortName:"Name (A–Z)", SortExpiry:"Expiry (soonest)", SortS32:"Sec 32 (highest)", SortNewest:"Newest first",
+           All:"All", InForce:"In force", Soon:"Expiring ≤ 30 d", Pending:"Pending", Expired:"Expired", Inactive:"Inactive", Deleted:"Deleted", Other:"Other",
+           PExp:"Expired", PInact:"Inactive", PDel:"Deleted", Clear:"Clear", Matching:"matching",
+           Holder:"Holder", Position:"Position", Record:"DOA #", Status:"Status", S32:"Sec 32", EIA:"EIA", PIA:"PIA", S34:"Sec 34", Expiry:"Expiry",
+           Empty:"No delegations match", EmptyBody:"Change the search or filters.", Details:"Delegation details", Close:"Close", Unlimited:"Unlimited", UpToBudget:"Up to budget",
+           ShowAll:"Show all 44", ShowGranted:"Delegated only", SecAuth:"Delegated authorities", SecNotes:"Notes and limitations", SecDeleg:"Delegation", SecDates:"Dates", SecAdmin:"Administration",
+           Others:"Other delegations for this holder", Area:"Area of authority", RecType:"Record type", MgmtLevel:"Management level", ReportLevel:"Report level", CDO:"CDO",
+           CostCentre:"Cost centre", MultiCC:"Multi CC", Funds:"Fund(s)", MultiFC:"Multi FC", Created:"Created", ExpiryDate:"Expiry date", InactiveDate:"Inactive on", DeletionDate:"Deleted on",
+           Requestor:"Requested by", Valid:"Valid", Comments:"Comments", Yes:"Yes", No:"No", DaysLeft:"days left", DaysAgo:"expired", Days:"d ago",
+           NoAmounts:"No authorities delegated.", NoNote:"No notes.", Sn:"SN",
+           PastExpiry:"Past its expiry date but still in force in the list", NotInForce:"This delegation is not in force.", PendingNote:"Pending: not yet in force.",
+           KTotal:"DOA records", KInForce:"In force", KHolders:"Holders in force", KSoon:"Expiring ≤ 30 days", KPending:"Pending", KHistory:"History (expired / inactive / deleted)"});
+
+      dovAuthNames = Table(
+          {N:1,EN:"Control of commitments (FAA s. 32)",FR:"Contrôle des engagements (art. 32 LGFP)"},
+          {N:2,EN:"Salaries and benefits",FR:"Traitements et avantages sociaux"},
+          {N:3,EN:"Travel",FR:"Voyages"},
+          {N:4,EN:"Relocation / advance",FR:"Réinstallation / avance"},
+          {N:5,EN:"Foreign service benefits",FR:"Avantages du service extérieur"},
+          {N:6,EN:"Hospitality approval",FR:"Approbation de l’accueil"},
+          {N:7,EN:"Conference attendance approval",FR:"Approbation de la participation à des conférences"},
+          {N:8,EN:"Conference hosting approval",FR:"Approbation de l’organisation de conférences"},
+          {N:9,EN:"Event approval",FR:"Approbation d’événements"},
+          {N:10,EN:"Special awards – individual",FR:"Primes spéciales – individuelles"},
+          {N:11,EN:"Special awards – group",FR:"Primes spéciales – de groupe"},
+          {N:12,EN:"Merit awards",FR:"Primes au mérite"},
+          {N:13,EN:"Expenditure initiation – goods and services",FR:"Engagement de dépenses – biens et services"},
+          {N:14,EN:"Procurement initiation – goods and services",FR:"Lancement de l’approvisionnement – biens et services"},
+          {N:15,EN:"Goods – general",FR:"Biens – général"},
+          {N:16,EN:"Specific goods and services",FR:"Biens et services particuliers"},
+          {N:17,EN:"Services, competitive – general",FR:"Services concurrentiels – général"},
+          {N:18,EN:"Services, non-competitive – general",FR:"Services non concurrentiels – général"},
+          {N:19,EN:"Services – former public servants",FR:"Services – anciens fonctionnaires"},
+          {N:20,EN:"Unused (20)",FR:"Inutilisé (20)"},
+          {N:21,EN:"Contractual arrangements",FR:"Arrangements contractuels"},
+          {N:22,EN:"Emergency conditions",FR:"Situations d’urgence"},
+          {N:23,EN:"Call-ups against standing offers",FR:"Commandes subséquentes à des offres à commandes"},
+          {N:24,EN:"Contracts against supply arrangements",FR:"Contrats subséquents à des arrangements en matière d’approvisionnement"},
+          {N:25,EN:"Certification authority (FAA s. 34)",FR:"Pouvoir de certification (art. 34 LGFP)"},
+          {N:26,EN:"Payment authority – salaries and benefits",FR:"Pouvoir de paiement – traitements et avantages"},
+          {N:27,EN:"Payment authority – all other",FR:"Pouvoir de paiement – autres"},
+          {N:28,EN:"DBA cheques",FR:"Chèques DBA"},
+          {N:29,EN:"Ex gratia payments",FR:"Paiements à titre gracieux"},
+          {N:30,EN:"Liability claims",FR:"Réclamations en responsabilité"},
+          {N:31,EN:"Authorization of deduction / set-off",FR:"Autorisation de retenue / compensation"},
+          {N:32,EN:"Consent to deduction / set-off",FR:"Consentement à la retenue / compensation"},
+          {N:33,EN:"Write-off of debts",FR:"Radiation de créances"},
+          {N:34,EN:"Secondments – reduction of salary costs",FR:"Détachements – réduction des coûts salariaux"},
+          {N:35,EN:"Administration and interest charges",FR:"Frais d’administration et intérêts"},
+          {N:36,EN:"Provision of services / reduction of fees",FR:"Prestation de services / réduction de frais"},
+          {N:37,EN:"Write-off of materiel",FR:"Radiation de matériel"},
+          {N:38,EN:"Declare materiel surplus",FR:"Déclaration de matériel excédentaire"},
+          {N:39,EN:"Real property transactions",FR:"Transactions immobilières"},
+          {N:40,EN:"Project expenditure authority",FR:"Pouvoir de dépenser pour les projets"},
+          {N:41,EN:"Unused (41)",FR:"Inutilisé (41)"},
+          {N:42,EN:"Deem low-value amounts nil",FR:"Montants de faible valeur réputés nuls"},
+          {N:43,EN:"Gifts for First Nations, Inuit or Métis",FR:"Cadeaux aux Premières Nations, Inuits ou Métis"},
+          {N:44,EN:"Honorarium payments for First Nations, Inuit or Métis",FR:"Honoraires aux Premières Nations, Inuits ou Métis"});
+
+      dovUnitKey = If(IsBlank(LookUp(dovUnitOptions, Key = varDOVUnit).Key), Coalesce(First(dovUnitOptions).Key, "ALL"), varDOVUnit);
+      dovStat = Coalesce(varDOVStat,"ALL");
+      dovAuth = Coalesce(varDOVAuth,"ANY");
+      dovSortKey = Coalesce(varDOVSort,"STATUS");
+      dovSearch = Trim(Coalesce(varDOVSearch,""));
+
+      dovAuthOptions = Table(
+          {K:"ANY",T:DovLabels.AnyAuth},
+          {K:"S32",T:"1 · " & DovLabels.S32},
+          {K:"EIA",T:"13 · " & DovLabels.EIA},
+          {K:"PIA",T:"14 · " & DovLabels.PIA},
+          {K:"S34",T:"25 · " & DovLabels.S34},
+          {K:"HOSP",T:"6 · " & If(Coalesce(varDOALanguage,"EN")="FR","Accueil","Hospitality")},
+          {K:"GOODS",T:"15 · " & If(Coalesce(varDOALanguage,"EN")="FR","Biens","Goods")},
+          {K:"SVC",T:"17 · Services"});
+      dovSortOptions = Table(
+          {K:"STATUS",T:DovLabels.SortStatus},
+          {K:"NAME",T:DovLabels.SortName},
+          {K:"EXPIRY",T:DovLabels.SortExpiry},
+          {K:"S32",T:DovLabels.SortS32},
+          {K:"NEWEST",T:DovLabels.SortNewest});
+
+      dovScope = Filter(colDOV As x, (accSeesAll || !IsEmpty(Filter(accMyFunds, Value in x.Funds))) && (dovUnitKey = "ALL" || dovUnitKey in x.Funds));
+      dovAuthScope = Filter(dovScope, Switch(dovAuth,"S32",!IsBlank(S32),"EIA",!IsBlank(EIA),"PIA",PIA>0,"S34",!IsBlank(S34),"HOSP",Hosp>0,"GOODS",Goods>0,"SVC",Svc>0,true));
+      dovStatChips = Table(
+          {K:"ALL",T:DovLabels.All,C:CountRows(dovAuthScope)},
+          {K:"INFORCE",T:DovLabels.InForce,C:CountIf(dovAuthScope,Grp="INFORCE")},
+          {K:"SOON",T:DovLabels.Soon,C:CountIf(dovAuthScope,Soon)},
+          {K:"PENDING",T:DovLabels.Pending,C:CountIf(dovAuthScope,Grp="PENDING")},
+          {K:"EXPIRED",T:DovLabels.Expired,C:CountIf(dovAuthScope,Grp="EXPIRED")},
+          {K:"INACTIVE",T:DovLabels.Inactive,C:CountIf(dovAuthScope,Grp="INACTIVE")},
+          {K:"DELETED",T:DovLabels.Deleted,C:CountIf(dovAuthScope,Grp="DELETED")});
+      dovStatScope = Filter(dovAuthScope, dovStat="ALL" || If(dovStat="SOON", Soon, Grp=dovStat));
+      dovFound = If(IsBlank(dovSearch), dovStatScope,
+          Filter(dovStatScope, dovSearch in Name || dovSearch in SN || dovSearch in Position || dovSearch in Record || dovSearch in CostCentre || dovSearch in UnitName || dovSearch in Funds || dovSearch in Area || dovSearch in Rank));
+      dovViewRows = Switch(dovSortKey,
+          "NAME", SortByColumns(dovFound, "SortName", SortOrder.Ascending),
+          "EXPIRY", SortByColumns(dovFound, "ExpKey", SortOrder.Ascending, "SortName", SortOrder.Ascending),
+          "S32", SortByColumns(dovFound, "S32", SortOrder.Descending, "SortName", SortOrder.Ascending),
+          "NEWEST", SortByColumns(dovFound, "CreatedKey", SortOrder.Descending),
+          SortByColumns(dovFound, "GrpOrder", SortOrder.Ascending, "SortName", SortOrder.Ascending));
+
+      dovSel = LookUp(colDOV, ID=varDOVSel);
+      dovSelRaw = LookUp(colDOVRaw, ID=varDOVSel);
+      dovSelAuthRaw = With({r:dovSelRaw}, Table(
+          {N:1,V:Text(r.'1 (Control of Commitments - Sec 32 of FA',"0","en-US")},
+          {N:2,V:Text(r.'2 (Salaries & Benefits)',"0","en-US")},
+          {N:3,V:Text(r.'3 (Travel)',"0","en-US")},
+          {N:4,V:Text(r.'4 (Authority - Relocation / Advance)',"0","en-US")},
+          {N:5,V:r.'5 (Foreign Service Benefits)'},
+          {N:6,V:Text(r.'6 (Hospitality Approval Authority)',"0","en-US")},
+          {N:7,V:r.'7 (Conference Attendance Approval Author'},
+          {N:8,V:r.'8 (Conference Hosting Approval Authority'},
+          {N:9,V:Text(r.'9 (Event Approval Authority)',"0","en-US")},
+          {N:10,V:Text(r.'10 (Special Awards - Individual)',"0","en-US")},
+          {N:11,V:Text(r.'11 (Special Awards - Group)',"0","en-US")},
+          {N:12,V:Text(r.'12 (Merit Awards)',"0","en-US")},
+          {N:13,V:Text(r.'13 (Expenditure Initiation - Goods & Ser',"0","en-US")},
+          {N:14,V:Text(r.'14 (Procurement Initiation - Goods & Ser',"0","en-US")},
+          {N:15,V:Text(r.'15 (Goods -General)',"0","en-US")},
+          {N:16,V:r.'16 (Specific Goods and Services)'},
+          {N:17,V:Text(r.'17 (Services Competitive - General)',"0","en-US")},
+          {N:18,V:Text(r.'18 (Services Non-competitive - General)',"0","en-US")},
+          {N:19,V:r.'19 (Services - Former Public Servants)'},
+          {N:20,V:Text(r.'20 (Unused)',"0","en-US")},
+          {N:21,V:Text(r.'21 (Contractual Arrangements)',"0","en-US")},
+          {N:22,V:Text(r.'22 (Emergency Conditions)',"0","en-US")},
+          {N:23,V:Text(r.'23 (Call-up against Standing Offers)',"0","en-US")},
+          {N:24,V:Text(r.'24 (Contracts against Supply Arrangement',"0","en-US")},
+          {N:25,V:Text(r.'25 (Certification Authority - Sec 34 of',"0","en-US")},
+          {N:26,V:r.'26 (Payment Authority - Salaries and Ben'},
+          {N:27,V:r.'27 (Payment Authority - All other)'},
+          {N:28,V:r.'28 (DBA Cheques)'},
+          {N:29,V:r.'29 (Ex Gratia Payments)'},
+          {N:30,V:r.'30 (Liability Claims)'},
+          {N:31,V:Text(r.'31 (Authorization Deduction / Set-off)',"0","en-US")},
+          {N:32,V:Text(r.'32 (Consent to Deduction / Set-off)',"0","en-US")},
+          {N:33,V:Text(r.'33 (Write-off of Debts)',"0","en-US")},
+          {N:34,V:r.'34 (Secondments - Reduction Salary Costs'},
+          {N:35,V:r.'35 (Administration & Interest Charges)'},
+          {N:36,V:Text(r.'36 (Provision of Services/Reduction of F',"0","en-US")},
+          {N:37,V:Text(r.'37 (Write-off of Materiel)',"0","en-US")},
+          {N:38,V:Text(r.'38 (Authority to Declare Materiel Surplu',"0","en-US")},
+          {N:39,V:r.'39 (Real Property Transactions)'},
+          {N:40,V:Text(r.'40 (Project Expenditure Authority)',"0","en-US")},
+          {N:41,V:r.'41 (Unused)'},
+          {N:42,V:r.'42 (Deem Low-Value Amounts Nil)'},
+          {N:43,V:r.'43 (Gifts for First Nations, Inuit or M�'},
+          {N:44,V:r.'44 (Honorarium Payments for First Nation'}));
+      dovSelAuth = ForAll(dovSelAuthRaw,
+          With({n:ThisRecord.N, v:Trim(Coalesce(ThisRecord.V,""))},
+          With({nm:LookUp(dovAuthNames,N=n)},
+          {N:n, Name:If(Coalesce(varDOALanguage,"EN")="FR",nm.FR,nm.EN), Raw:v, Granted:!(v="" || (v="0" && !(n in [1,13,25]))), UpTo:v="0" && n in [1,13,25], Amt:IfError(Value(v,"en-US"),-1)})));
+
+      dovUnitOptions = With({u: ForAll(Filter(colDOVUnits, Key <> "ALL" && (accSeesAll || Key in accMyFunds.Value)), {Key: ThisRecord.Key, Label: ThisRecord.Label})}, If(accSeesAll || CountRows(u) > 1, Ungroup(Table({Rows: Table({Key: "ALL", Label: DovLabels.AllUnits})}, {Rows: u}), Rows), u));
+
+
+      // ===== Who can sign (scrWhoCanSign_B), added 28 Oct 2026 =====
+      // Simplified DOA view for unit personnel. Shares colDOV / colDOVRaw / colDOVUnits, varDOVUnit and varDOVSel with View DOAs.
+      wcIsFR = Coalesce(varDOALanguage,"EN")="FR";
+      wcLang = If(wcIsFR,"fr-CA","en-US");
+      WcLabels = If(wcIsFR,
+          {Title:"Qui peut signer", Nav:"Qui peut signer", Sub:"Trouvez la bonne personne pour un achat, ou voyez tout le monde dans votre unité.", Loading:"Chargement de la liste DdP…", Refresh:"Actualiser", Unit:"Votre unité",
+           TabFind:"Trouver un signataire", TabAll:"Voir tout le monde",
+           Q1:"1. Quelle signature vous faut-il?", Q1Hint:"Elles se font dans cet ordre.", Q2:"2. Combien cela coûtera-t-il?", Q2Hint:"(facultatif) Nous montrons seulement les personnes dont la limite couvre ce montant.", AmtPh:"p. ex. 1 200", Clear:"Effacer",
+           EIA:"EIA", S32:"Article 32", S34:"Article 34", EIAPlain:"Approuver le besoin", S32Plain:"Fonds disponibles", S34Plain:"Reçu comme commandé",
+           EIAWhen:"Confirme que l’achat est nécessaire. Cette signature vient en premier.", S32When:"Confirme que l’argent est réservé dans le budget de l’unité avant de commander.", S34When:"Confirme que les biens ou services ont été reçus et sont conformes au contrat.",
+           People:"personnes peuvent", Person:"personne peut", CanSign:"signer", For:"pour",
+           NoneTitle:"Personne dans cette unité ne peut signer ceci", NoneBody:"Essayez un montant plus petit ou une autre unité, ou communiquez avec la cellule G8.", NoneAll:"Aucune personne ne correspond",
+           Explain:"<b>Jusqu’au budget</b> : tout montant encore disponible dans le budget de votre unité. <b>Aucune limite</b> : leur pouvoir n’a pas de plafond.",
+           UpToBudget:"Jusqu’au budget", UpToBudgetShort:"tout montant encore disponible", NoLimit:"Aucune limite", NoLimitShort:"pas de plafond", UpTo:"Jusqu’à ", CantSign:"Ne peut pas signer", Yes:"Oui",
+           ActiveUntil:"Actif jusqu’au", ExpiresIn:"Expire dans", Days:"jours", Search:"Trouver une personne ou un poste", ShowPast:"Afficher passées et en attente", HidePast:"Seulement ceux qui peuvent signer", HowRead:"Comment lire :",
+           PersonCol:"Personne", Until:"Peut signer jusqu’au", StPending:"En attente", StExpired:"Expirée", StInactive:"Inactive", StRemoved:"Supprimée", StOther:"Autre", StActive:"Active",
+           Details:"Détails", Close:"Fermer", CanSignThe:"Peut signer :", NoneOfThree:"Ne peut signer ni l’EIA, ni l’article 32, ni l’article 34.",
+           WhatElse:"Ce que cette personne peut aussi signer", OfTypes:"types sur 44", NothingElse:"Rien d’autre.", ShowAll44:"Voir les 44 types", ShowGranted:"Seulement ce qu’elle peut signer",
+           GBuy:"Achats et contrats", GPay:"Paiements et recouvrements", GPeople:"Solde, voyages et réinstallation", GEvents:"Événements et reconnaissance", GOther:"Autres",
+           Conditions:"Conditions et limites", NoConditions:"Aucune condition particulière inscrite.", ReadAll:"Lire toutes les conditions", ReadLess:"Afficher moins", FinStaff:"Détails pour le personnel des finances",
+           NotActive:"Inactive : cette personne ne peut pas signer en ce moment.", PendingNote:"En attente d’approbation : ne peut pas encore signer.", PastExpiry:"Date d’expiration dépassée. Vérifiez auprès de la cellule G8 avant d’utiliser."},
+          {Title:"Who can sign", Nav:"Who can sign", Sub:"Find the right person for a purchase, or see everyone in your unit at a glance.", Loading:"Loading the DOA list…", Refresh:"Refresh", Unit:"Your unit",
+           TabFind:"Find a signer", TabAll:"See everyone",
+           Q1:"1. Which signature do you need?", Q1Hint:"They happen in this order.", Q2:"2. How much will it cost?", Q2Hint:"(optional) We only show people whose limit covers this amount.", AmtPh:"e.g. 1,200", Clear:"Clear",
+           EIA:"EIA", S32:"Section 32", S34:"Section 34", EIAPlain:"Approve the need", S32Plain:"Funds available", S34Plain:"Received as ordered",
+           EIAWhen:"Confirms the purchase is needed. This signature comes first.", S32When:"Confirms the money is set aside in your unit’s budget before you order.", S34When:"Confirms the goods or services arrived and match the contract.",
+           People:"people can", Person:"person can", CanSign:"sign", For:"for",
+           NoneTitle:"Nobody in this unit can sign this", NoneBody:"Try a smaller amount or another unit, or contact the G8 cell.", NoneAll:"Nobody matches",
+           Explain:"<b>Up to budget</b> means any amount your unit still has available. <b>No dollar limit</b> means their authority has no cap.",
+           UpToBudget:"Up to budget", UpToBudgetShort:"any amount your unit still has", NoLimit:"No dollar limit", NoLimitShort:"no cap", UpTo:"Up to ", CantSign:"Can’t sign", Yes:"Yes",
+           ActiveUntil:"Active until", ExpiresIn:"Expires in", Days:"days", Search:"Find a person or job", ShowPast:"Show past and pending", HidePast:"Only who can sign now", HowRead:"How to read this:",
+           PersonCol:"Person", Until:"Can sign until", StPending:"Pending", StExpired:"Expired", StInactive:"Inactive", StRemoved:"Removed", StOther:"Other", StActive:"Active",
+           Details:"Details", Close:"Close", CanSignThe:"Can sign:", NoneOfThree:"Can’t sign the EIA, Section 32 or Section 34.",
+           WhatElse:"What else they can sign", OfTypes:"of 44 types", NothingElse:"Nothing else.", ShowAll44:"Show all 44 types", ShowGranted:"Only what they can sign",
+           GBuy:"Buying and contracting", GPay:"Paying and recovering money", GPeople:"Pay, travel and relocation", GEvents:"Events and recognition", GOther:"Other",
+           Conditions:"Conditions and limits", NoConditions:"No extra conditions recorded.", ReadAll:"Read full conditions", ReadLess:"Show less", FinStaff:"Record details for finance staff",
+           NotActive:"Not active: this person can’t sign right now.", PendingNote:"Waiting for approval: can’t sign yet.", PastExpiry:"Past its expiry date. Check with the G8 cell before using."});
+
+      wcTab = Coalesce(varWCTab,"find");
+      wcSig = Coalesce(varWCSig,"EIA");
+      wcSearch = Trim(Coalesce(varWCSearch,""));
+      wcAmt = With({t:Substitute(Substitute(Substitute(Trim(Coalesce(varWCAmt,"")),"$",""),",","")," ","")}, If(IsBlank(t),Blank(),IfError(Value(t,"en-US"),Blank())));
+      wcSigCards = Table(
+          {K:"EIA",N:1,T:WcLabels.EIA,P:WcLabels.EIAPlain,D:WcLabels.EIAWhen},
+          {K:"S32",N:2,T:WcLabels.S32,P:WcLabels.S32Plain,D:WcLabels.S32When},
+          {K:"S34",N:3,T:WcLabels.S34,P:WcLabels.S34Plain,D:WcLabels.S34When});
+      wcInForceCount = CountIf(dovScope, Grp="INFORCE");
+      wcHiddenCount = CountRows(dovScope) - wcInForceCount;
+      wcFindRows = SortByColumns(
+          Filter(dovScope, Grp="INFORCE" && With({v:Switch(wcSig,"EIA",EIA,"S32",S32,S34)}, !IsBlank(v) && (IsBlank(wcAmt) || v=0 || v>=wcAmt))),
+          "SortName", SortOrder.Ascending);
+      wcAllRows = SortByColumns(
+          Filter(dovScope, (Coalesce(varWCShowAll,false) || Grp="INFORCE") && (IsBlank(wcSearch) || wcSearch in Name || wcSearch in Position || wcSearch in Rank || wcSearch in SN)),
+          "GrpOrder", SortOrder.Ascending, "SortName", SortOrder.Ascending);
+
+      wcGroups = Table({K:"buy",T:WcLabels.GBuy},{K:"pay",T:WcLabels.GPay},{K:"people",T:WcLabels.GPeople},{K:"events",T:WcLabels.GEvents},{K:"other",T:WcLabels.GOther});
+      wcSelAuth = ForAll(dovSelAuth, {N:ThisRecord.N, Name:ThisRecord.Name, Granted:ThisRecord.Granted, UpTo:ThisRecord.UpTo, Amt:ThisRecord.Amt, Raw:ThisRecord.Raw,
+          G:If(ThisRecord.N in [14,15,16,17,18,19,21,22,23,24,40],"buy",ThisRecord.N in [26,27,28,29,30,31,32,33,35],"pay",ThisRecord.N in [2,3,4,5,34],"people",ThisRecord.N in [6,7,8,9,10,11,12],"events","other")});
+
+      wcBodyHtml = With({p:dovSel, a:wcSelAuth,
+          hd:"<div style='margin-top:22px;padding-bottom:6px;border-bottom:1px solid #E2E7EE;font-size:12px;font-weight:600;color:#45556B;text-transform:uppercase;letter-spacing:.04em'>"},
+          With({nm:Substitute(Substitute(p.Name,"&","&amp;"),"<","&lt;"), pos:Substitute(Substitute(p.Position,"&","&amp;"),"<","&lt;"),
+              ini:Upper(Left(First(Split(Trim(p.Name)," ")).Value,1) & Left(Last(Split(Trim(p.Name)," ")).Value,1)),
+              late:p.Grp="INFORCE" && !IsBlank(p.Expiry) && p.Expiry<Today(),
+              three:Table({L:WcLabels.EIA,P:WcLabels.EIAPlain,v:p.EIA},{L:WcLabels.S32,P:WcLabels.S32Plain,v:p.S32},{L:WcLabels.S34,P:WcLabels.S34Plain,v:p.S34})},
+          With({held:Filter(three,!IsBlank(v))},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 10px'>" &
+          "<div style='display:flex;align-items:center'><div style='width:52px;height:52px;line-height:52px;text-align:center;border-radius:50%;background:#1F5FBF;color:#FFFFFF;font-weight:600;font-size:18px;flex:none;margin-right:14px'>" & ini & "</div>" &
+          "<div style='min-width:0'><div style='font-size:21px;font-weight:600;line-height:27px'>" & nm & "</div><div style='font-size:14px;color:#45556B;margin-top:2px'>" & p.Rank & If(IsBlank(p.Rank),""," · ") & pos & "</div>" &
+          "<div style='font-size:13px;color:#45556B;margin-top:2px'>" & p.UnitName & If(IsBlank(p.Funds),""," · " & p.Funds) & "</div></div></div>" &
+          If(p.Grp="INFORCE" && p.Soon,"<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#FFF4E5;color:#8A5100;font-size:14px;font-weight:600'>" & WcLabels.ExpiresIn & " " & Text(DateDiff(Today(),p.Expiry,TimeUnit.Days)) & " " & WcLabels.Days & " · " & Text(p.Expiry,"d mmm yyyy",wcLang) & "</div>",
+             late,"<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#FDECEA;color:#B42318;font-size:14px;font-weight:600'>" & WcLabels.PastExpiry & "</div>",
+             p.Grp="PENDING","<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#FFF4E5;color:#8A5100;font-size:14px;font-weight:600'>" & WcLabels.PendingNote & "</div>",
+             p.Grp<>"INFORCE","<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#EEF1F5;color:#33465E;font-size:14px;font-weight:600'>" & WcLabels.NotActive & "</div>","") &
+          "<div style='margin-top:14px;padding:14px 16px;background:#F3F7FD;border-radius:10px;font-size:15px;line-height:23px'>" &
+          If(IsEmpty(held),WcLabels.NoneOfThree,"<b>" & WcLabels.CanSignThe & "</b> " & Concat(held,L," · ")) &
+          If(IsBlank(p.Expiry) || p.Grp<>"INFORCE","","<br>" & WcLabels.ActiveUntil & " <b>" & Text(p.Expiry,"d mmm yyyy",wcLang) & "</b>") & "</div>" &
+          "<div style='display:flex;flex-wrap:wrap;margin-top:14px'>" &
+          Concat(three,"<div style='flex:1 1 0;min-width:120px;margin:0 8px 8px 0;padding:12px;border-radius:10px;background:" & If(IsBlank(v),"#F3F5F8","#EEF7F1") & "'><div style='font-size:20px;font-weight:700;line-height:24px'>" & L & "</div><div style='font-size:12px;color:#45556B;margin-top:2px'>" & P & "</div><div style='font-size:15px;font-weight:600;margin-top:8px;color:" & If(IsBlank(v),"#5B6B80","#14653F") & "'>" &
+              If(IsBlank(v),WcLabels.CantSign,v=0,WcLabels.UpToBudget,v>=1000000000,WcLabels.NoLimit,WcLabels.UpTo & If(wcIsFR,Text(v,"#,##0","fr-CA") & " $",Text(v,"$#,##0","en-US"))) & "</div></div>") & "</div>" &
+          hd & WcLabels.WhatElse & " · " & Text(CountIf(a,Granted && !(N in [1,13,25]))) & " " & WcLabels.OfTypes & "</div>" &
+          If(CountIf(a,Granted && !(N in [1,13,25]))=0 && !Coalesce(varWCAll44,false),"<div style='font-size:14px;color:#45556B;padding:8px 0'>" & WcLabels.NothingElse & "</div>",
+          Concat(wcGroups, With({g:ThisRecord}, With({it:Filter(a, G=g.K && !(N in [1,13,25]) && (Coalesce(varWCAll44,false) || Granted))},
+              If(IsEmpty(it),"","<div style='font-size:14px;font-weight:600;margin-top:12px'>" & g.T & "</div>" &
+              Concat(it,"<div style='display:flex;padding:7px 0;border-bottom:1px solid #EEF1F5;font-size:14px;line-height:19px'><span style='width:22px;flex:none;font-weight:700;color:" & If(Granted,"#18794E","#8392A6") & "'>" & If(Granted,"✓","–") & "</span><span style='flex:1;min-width:0;padding-right:10px;color:" & If(Granted,"#33465E","#8392A6") & "'>" & Name & "</span><span style='flex:none;font-weight:600;color:" & If(Granted,"#14253B","#8392A6") & "'>" &
+                  If(!Granted,"–",UpTo,WcLabels.UpToBudget,Amt<0,Substitute(Substitute(Raw,"&","&amp;"),"<","&lt;"),Amt>=1000000000,WcLabels.NoLimit,Amt=1,WcLabels.Yes,If(wcIsFR,Text(Amt,"#,##0","fr-CA") & " $",Text(Amt,"$#,##0","en-US"))) & "</span></div>")))))) &
+          "</div>")));
+
+      wcCondHtml = With({nt:Trim(Coalesce(dovSelRaw.Note,""))},
+          With({shown:If(Coalesce(varWCCondAll,false) || Len(nt)<=260, nt, Left(nt,250) & "…")},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 10px'><div style='margin-top:16px;padding-bottom:6px;border-bottom:1px solid #E2E7EE;font-size:12px;font-weight:600;color:#45556B;text-transform:uppercase;letter-spacing:.04em'>" & WcLabels.Conditions & "</div>" &
+          "<div style='font-size:14px;line-height:21px;padding-top:8px;color:" & If(IsBlank(nt),"#8392A6","#33465E") & "'>" & If(IsBlank(nt),WcLabels.NoConditions,Substitute(Substitute(Substitute(shown,"&","&amp;"),"<","&lt;"),Char(10),"<br>")) & "</div></div>"));
+
+      wcFinHtml = With({p:dovSel, r:dovSelRaw,
+          k:"<tr><td style='padding:4px 10px 4px 0;color:#45556B;vertical-align:top;width:42%'>", m:"</td><td style='padding:4px 0;vertical-align:top;word-break:break-word'>", e:"</td></tr>"},
+          With({o:Sort(Filter(colDOV,!IsBlank(p.SN) && SN=p.SN && ID<>p.ID),GrpOrder)},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:4px 10px 0;font-size:13px'><table style='width:100%;border-collapse:collapse'>" &
+          k & DovLabels.Record & m & p.Record & e &
+          k & DovLabels.Status & m & Text(p.Status) & " · " & Switch(p.Grp,"INFORCE",WcLabels.StActive,"PENDING",WcLabels.StPending,"EXPIRED",WcLabels.StExpired,"INACTIVE",WcLabels.StInactive,"DELETED",WcLabels.StRemoved,WcLabels.StOther) & e &
+          k & DovLabels.Area & m & Coalesce(Text(r.'Area of Authority Code'),"") & " " & Substitute(Substitute(Coalesce(r.'Area of Authority Text',""),"&","&amp;"),"<","&lt;") & e &
+          k & DovLabels.RecType & m & Coalesce(Text(r.'DoA Record Type'),"–") & e &
+          k & DovLabels.MgmtLevel & m & Coalesce(r.'Management Level Identifier',"–") & e &
+          k & DovLabels.ReportLevel & m & Substitute(Substitute(Coalesce(r.'Report Level ID Text',"–"),"&","&amp;"),"<","&lt;") & e &
+          k & DovLabels.CDO & m & Coalesce(Text(r.CDO),"–") & e &
+          k & DovLabels.CostCentre & m & Coalesce(r.'Cost Centre',"–") & e &
+          k & DovLabels.MultiCC & m & Coalesce(r.'Multi CC',"–") & e &
+          k & DovLabels.Funds & m & Coalesce(p.Funds,"–") & e &
+          k & DovLabels.MultiFC & m & Coalesce(r.'Multi FC2',"–") & e &
+          k & DovLabels.Created & m & If(IsBlank(p.Created),"–",Text(p.Created,"yyyy-mm-dd")) & e &
+          k & DovLabels.ExpiryDate & m & If(IsBlank(p.Expiry),"–",Text(p.Expiry,"yyyy-mm-dd")) & e &
+          k & DovLabels.InactiveDate & m & If(IsBlank(r.'Inactive Date'),"–",Text(r.'Inactive Date',"yyyy-mm-dd")) & e &
+          k & DovLabels.DeletionDate & m & If(IsBlank(r.'Deletion Date'),"–",Text(r.'Deletion Date',"yyyy-mm-dd")) & e &
+          k & DovLabels.Requestor & m & Substitute(Substitute(Coalesce(r.'Requestor Name',"–"),"&","&amp;"),"<","&lt;") & e &
+          k & DovLabels.Valid & m & Coalesce(p.Valid,"–") & e &
+          k & DovLabels.Comments & m & Substitute(Substitute(Coalesce(r.Comments,"–"),"&","&amp;"),"<","&lt;") & e & "</table>" &
+          If(IsEmpty(o),"","<div style='margin-top:14px;font-size:12px;font-weight:600;color:#45556B;text-transform:uppercase;letter-spacing:.04em'>" & DovLabels.Others & " (" & Text(CountRows(o)) & ")</div>" &
+          Concat(o,"<div style='margin-top:8px;padding:9px 12px;border:1px solid #E2E7EE;border-radius:8px'><div style='display:flex'><div style='flex:1;font-weight:600'>" & Substitute(Substitute(Position,"&","&amp;"),"<","&lt;") & "</div><span style='padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" & PillBg & ";color:" & PillFg & "'>" & Switch(Grp,"INFORCE",WcLabels.StActive,"PENDING",WcLabels.StPending,"EXPIRED",WcLabels.StExpired,"INACTIVE",WcLabels.StInactive,"DELETED",WcLabels.StRemoved,WcLabels.StOther) & "</span></div><div style='color:#45556B;margin-top:3px'>" & DovLabels.Record & " " & Record & If(IsBlank(Expiry),""," · " & Text(Expiry,"yyyy-mm-dd")) & "</div></div>")) &
+          "</div>"));
+
+      // ===== Access and roles (phase 2, 28 Oct 2026) =====
+      // Roles come from G4xG8 Role Assignments (see the Admin and Roles plan). G4xG8 Users is no longer used.
+      // G8 Admin and FMC see all units; everyone else sees only the units they hold a role in.
+      accUnits = Sort(Filter(colUnits, Active), SortOrder, SortOrder.Ascending);
+      accMyRoles = If(tstPersonaOn, tstRoles, accRealRoles);
+      accHasAccess = !IsEmpty(accMyRoles);
+      accIsG8Admin = !IsEmpty(Filter(accMyRoles, Role = "G8 Admin"));
+      accIsFMCRole = !IsEmpty(Filter(accMyRoles, Role = "FMC"));
+      accIsUnitAdmin = !IsEmpty(Filter(accMyRoles, Role = "Unit Admin"));
+      accIsDOAHolder = !IsEmpty(Filter(accMyRoles, Role = "DOA holder"));
+      accSeesAll = accIsG8Admin || accIsFMCRole;
+      accCanAdmin = accIsG8Admin || accIsFMCRole || accIsUnitAdmin;
+      accRoleUnitKeys = Distinct(Filter(accMyRoles, !IsBlank(UnitKey)), UnitKey);
+      accMyUnits = If(accSeesAll, accUnits, Filter(accUnits, 'Unit Key' in accRoleUnitKeys.Value));
+      accMyUnitKeys = ForAll(accMyUnits, {Value: 'Unit Key'});
+      accMyFunds = Filter(Split(Concat(accMyUnits, Funds, " "), " "), !IsBlank(Value));
+      accAdminUnits = If(accSeesAll, accUnits, Filter(accUnits, 'Unit Key' in Filter(accMyRoles, Role = "Unit Admin").UnitKey));
+
+      // ===== Admin screen and Request access (phase 3, 28 Oct 2026) =====
+      // scrAdmin is for G8 Admin, FMC and Unit Admin. scrRequestAccess is where anyone with no active role lands.
+      admIsFR = Coalesce(varDOALanguage, "EN") = "FR";
+      admDot = " " & UniChar(183) & " ";
+      AdmLabels = If(admIsFR,
+          {Nav:"Admin",Title:"Administration",Sub:"Qui peut utiliser G4xG8 et ce qu’ils peuvent faire",SignedIn:"Connecté en tant que",Unit:"Unité",AllUnits:"Toutes les unités",Brigade:"Toute la brigade",Refresh:"Actualiser",TRequests:"Demandes d’accès",TPeople:"Personnes",TDOA:"Liens DdP",TUnits:"Unités et FMC",TLog:"Journal d’activité",TSettings:"Paramètres",Search:"Rechercher un nom ou un courriel",SearchDOA:"Rechercher nom, poste ou fiche DdP",SearchLog:"Rechercher personne, action ou admin",SearchUnits:"Rechercher unité, fonds ou FMC",SOpen:"Ouvertes",SApproved:"Approuvées",SDeclined:"Refusées",SAll:"Toutes",POpen:"Ouverte",PApproved:"Approuvée",PDeclined:"Refusée",AllRoles:"Tous les rôles",DAll:"Toutes les fiches",DUnlinked:"Non liées",DLinked:"Liées",AddPerson:"+ Ajouter une personne",Shown:"affichés",EmptyReq:"Aucune demande d’accès ici",EmptyReqBody:"Les personnes qui ouvrent G4xG8 sans accès peuvent le demander. Leurs demandes s’affichent ici.",EmptyPeople:"Personne ne correspond",EmptyPeopleBody:"Utilisez Ajouter une personne, ou approuvez une demande d’accès.",EmptyDOA:"Aucune fiche DdP en vigueur ne correspond",EmptyDOABody:"Les fiches viennent de la liste DdP du 32 GBC (statut 20 ou 30).",EmptyLog:"Aucune activité pour l’instant",EmptyBody:"Essayez une autre unité ou effacez la recherche.",CPerson:"Personne",CRoles:"Rôles",CUnit:"Unité",CRequested:"Demandée",CStatus:"Statut",CHolder:"Titulaire DdP",CRecord:"Fiche",CLinked:"Compte lié",CExpiry:"Expiration",CFunds:"Fonds",CFMC:"FMC principal",CBackup:"FMC suppléant",CPeopleN:"Pers.",CAdminsN:"Admins",CWhen:"Quand",CAction:"Action",CBy:"Par",CKey:"Paramètre",CValue:"Valeur",CDesc:"Rôle du paramètre",CUpdated:"Mis à jour",CPosition:"Poste",CNextEnd:"Prochaine fin",RPers:"Personnel de l’unité",RDOA:"Titulaire de DdP",RUA:"Admin d’unité",RFMC:"FMC",RG8:"Admin G8",RPersD:"Voit son unité et peut demander des codes FIN",RDOAD:"Signe l’AIE et l’article 32 pour l’unité; lié à une fiche DdP",RUAD:"Ajoute des personnes à l’unité et traite ses demandes d’accès",RFMCD:"Voit toutes les unités, traite la boîte FMC, gère toute unité",RG8D:"Tout, y compris les paramètres et les affectations FMC",Details:"Détails",Close:"Fermer",Requested:"Demandée le",Position:"Poste",Note:"Note",NoNote:"Aucune note",HasRoles:"A déjà",NoRoles:"Aucun rôle pour l’instant. Accordez-en un ci-dessous.",Handled:"Traitée par",GrantedRoles:"Rôles accordés",ApproveTitle:"Approuver ou refuser",ApproveHint:"L’approbation leur donne le rôle Personnel de l’unité pour",AlsoUA:"En faire aussi un admin d’unité",LinkDOA:"Lier une fiche DdP (facultatif)",NoLink:"Aucune fiche DdP",Approve:"Approuver",Decline:"Refuser",ReasonLbl:"Motif (obligatoire, conservé dans le journal)",ReasonPh:"p. ex. Nouveau commis aux demandes de l’unité",ReqNoteLbl:"Note (obligatoire pour refuser; le demandeur la voit)",ReqNotePh:"p. ex. Approuvé par le cmdt",NeedReason:"Ajoutez un motif pour continuer",NeedNote:"Ajoutez une note pour refuser",NotYours:"Cette demande vise une unité que vous ne gérez pas; vous pouvez seulement la consulter.",NotYourself:"Vous ne pouvez pas modifier votre propre accès. Demandez à un autre admin.",ThisIsYou:"C’est vous",RolesHd:"Rôles",RecentHd:"Changements récents",NoChanges:"Aucun changement pour l’instant",GiveRole:"Accorder un rôle",Role:"Rôle",EndDate:"Date de fin (facultatif)",NoEnd:"Aucune date de fin",E30:"Dans 30 jours",E90:"Dans 90 jours",E180:"Dans 6 mois",E365:"Dans 1 an",EFY:"Fin de l’exercice",PickDOA:"Fiche DdP",PickDOAFirst:"Choisissez la fiche DdP",PickUnit:"Choisissez une unité",NoFreeDOA:"Aucune fiche DdP en vigueur non liée dans cette unité",AlreadyHas:"Cette personne a déjà ce rôle",Give:"Accorder",Remove:"Retirer",RemoveTitle:"Retirer",SetEnd:"Date de fin",SetEndTitle:"Modifier la date de fin",SaveEnd:"Enregistrer",Cancel:"Annuler",Ends:"se termine le",Ended:"terminé le",GivenBy:"Accordé par",On:"le",By:"par",AddTitle:"Ajouter une personne",AddHint:"Trouvez leur compte Défense 365, puis accordez-leur un rôle.",DirLbl:"Rechercher dans l’annuaire Défense 365",DirPh:"Tapez au moins 3 lettres d’un nom",DirNone:"Aucune correspondance dans l’annuaire",Linked:"Lié à",NotLinked:"Non lié",LinkTitle:"Lier à une personne",LinkHint:"Trouvez le compte Défense 365 du titulaire. Les approbations iront ensuite à ce courriel exact plutôt qu’à une recherche par nom.",LinkTo:"Sera lié à",Link:"Lier",Unlink:"Délier",UnlinkTitle:"Délier cette fiche",ChangePick:"Changer",StaleHd:"Fiches liées qui ne sont plus en vigueur",StaleBody:"Retirez-les des rôles de la personne.",UnitSaveTitle:"Enregistrer les changements FMC",ChangeP:"Changer le principal",ChangeB:"Changer le suppléant",ClearB:"Retirer le suppléant",SaveFMC:"Enregistrer",NoFMC:"Non défini",FMCNote:"Les nouveaux FMC reçoivent aussi le rôle FMC pour voir la boîte FMC.",NewP:"Nouveau principal",NewB:"Nouveau suppléant",PickingP:"Choisissez le nouveau FMC principal",PickingB:"Choisissez le nouveau FMC suppléant",InFeed:"Dans le flux des OI",NotInFeed:"Hors du flux des OI",SetTitle:"Modifier ce paramètre",NewValue:"Nouvelle valeur",SaveSet:"Enregistrer",SameValue:"Entrez une valeur différente",ApprovedOK:"Accès approuvé",DeclinedOK:"Demande refusée",GrantedOK:"Rôle accordé",RemovedOK:"Rôle retiré",EndSavedOK:"Date de fin enregistrée",LinkedOK:"Fiche DdP liée",UnlinkedOK:"Fiche DdP déliée",FMCSavedOK:"FMC enregistré",SavedOK:"Enregistré",KOpen:"Demandes ouvertes",KPeople:"Personnes",KAdmins:"Admins d’unité",KDOA:"Titulaires DdP liés",KUnlinked:"Fiches en vigueur non liées",KEnding:"Rôles se terminant d’ici 30 jours",DevNote:"Développement : les listes de rôles ne sont pas encore verrouillées. Verrouillez-les avant d’ajouter de vrais admins.",Edit:"Modifier",Open:"Ouvrir",You:"vous",Never:"jamais",NoAccessTitle:"Vous ne gérez aucune unité",NoAccessBody:"Seuls les admins G8, les FMC et les admins d’unité peuvent utiliser cette page."},
+          {Nav:"Admin",Title:"Administration",Sub:"Who can use G4xG8 and what they can do",SignedIn:"Signed in as",Unit:"Unit",AllUnits:"All units",Brigade:"Brigade-wide",Refresh:"Refresh",TRequests:"Access requests",TPeople:"People",TDOA:"DOA links",TUnits:"Units and FMC",TLog:"Activity log",TSettings:"Settings",Search:"Search name or email",SearchDOA:"Search name, position or DOA record",SearchLog:"Search person, action or admin",SearchUnits:"Search unit, fund or FMC",SOpen:"Open",SApproved:"Approved",SDeclined:"Declined",SAll:"All",POpen:"Open",PApproved:"Approved",PDeclined:"Declined",AllRoles:"All roles",DAll:"All records",DUnlinked:"Not linked",DLinked:"Linked",AddPerson:"+ Add person",Shown:"shown",EmptyReq:"No access requests here",EmptyReqBody:"People who open G4xG8 without access can ask for it. Their requests show up here.",EmptyPeople:"No one matches",EmptyPeopleBody:"Use Add person, or approve an access request.",EmptyDOA:"No in-force DOA records match",EmptyDOABody:"Records come from the 32 CBG DOA List (status 20 or 30).",EmptyLog:"No activity yet",EmptyBody:"Try another unit or clear the search.",CPerson:"Person",CRoles:"Roles",CUnit:"Unit",CRequested:"Requested",CStatus:"Status",CHolder:"DOA holder",CRecord:"Record",CLinked:"Linked account",CExpiry:"Expiry",CFunds:"Funds",CFMC:"Primary FMC",CBackup:"Backup FMC",CPeopleN:"People",CAdminsN:"Admins",CWhen:"When",CAction:"Action",CBy:"By",CKey:"Setting",CValue:"Value",CDesc:"What it does",CUpdated:"Updated",CPosition:"Position",CNextEnd:"Next end date",RPers:"Unit personnel",RDOA:"DOA holder",RUA:"Unit admin",RFMC:"FMC",RG8:"G8 admin",RPersD:"Sees their unit and can request fin codes",RDOAD:"Signs EIA and Section 32 for the unit; linked to a DOA record",RUAD:"Adds people to the unit and handles its access requests",RFMCD:"Sees all units, works the FMC inbox, manages any unit",RG8D:"Everything, including settings and FMC assignments",Details:"Details",Close:"Close",Requested:"Requested",Position:"Position",Note:"Note",NoNote:"No note",HasRoles:"Already has",NoRoles:"No roles yet. Give one below.",Handled:"Handled by",GrantedRoles:"Roles given",ApproveTitle:"Approve or decline",ApproveHint:"Approving gives them Unit personnel for",AlsoUA:"Also make them a unit admin",LinkDOA:"Link a DOA record (optional)",NoLink:"No DOA record",Approve:"Approve",Decline:"Decline",ReasonLbl:"Reason (required, kept in the activity log)",ReasonPh:"e.g. New RQ clerk for the unit",ReqNoteLbl:"Note (required to decline; the requester sees it)",ReqNotePh:"e.g. Approved by the OC",NeedReason:"Add a reason to continue",NeedNote:"Add a note to decline",NotYours:"This request is for a unit you don’t manage, so you can only view it.",NotYourself:"You can’t change your own access. Ask another admin.",ThisIsYou:"This is you",RolesHd:"Roles",RecentHd:"Recent changes",NoChanges:"No changes yet",GiveRole:"Give a role",Role:"Role",EndDate:"End date (optional)",NoEnd:"No end date",E30:"In 30 days",E90:"In 90 days",E180:"In 6 months",E365:"In 1 year",EFY:"End of fiscal year",PickDOA:"DOA record",PickDOAFirst:"Pick the DOA record",PickUnit:"Pick a unit",NoFreeDOA:"No unlinked in-force DOA records in this unit",AlreadyHas:"They already have this role",Give:"Give role",Remove:"Remove",RemoveTitle:"Remove",SetEnd:"End date",SetEndTitle:"Change end date",SaveEnd:"Save end date",Cancel:"Cancel",Ends:"ends",Ended:"ended",GivenBy:"Given by",On:"on",By:"by",AddTitle:"Add a person",AddHint:"Find their Defence 365 account, then give them a role.",DirLbl:"Search the Defence 365 directory",DirPh:"Type at least 3 letters of a name",DirNone:"No match in the directory",Linked:"Linked to",NotLinked:"Not linked",LinkTitle:"Link to a person",LinkHint:"Find the holder’s Defence 365 account. Approvals then go to this exact email instead of a name search.",LinkTo:"Will be linked to",Link:"Link",Unlink:"Unlink",UnlinkTitle:"Unlink this record",ChangePick:"Change",StaleHd:"Linked records no longer in force",StaleBody:"Unlink them from the person’s roles.",UnitSaveTitle:"Save FMC changes",ChangeP:"Change primary",ChangeB:"Change backup",ClearB:"Remove backup",SaveFMC:"Save FMC",NoFMC:"Not set",FMCNote:"New FMCs also get the FMC role, so they see the FMC inbox.",NewP:"New primary",NewB:"New backup",PickingP:"Pick the new primary FMC",PickingB:"Pick the new backup FMC",InFeed:"In the IO feed",NotInFeed:"Not in the IO feed",SetTitle:"Change this setting",NewValue:"New value",SaveSet:"Save",SameValue:"Type a different value",ApprovedOK:"Access approved",DeclinedOK:"Request declined",GrantedOK:"Role given",RemovedOK:"Role removed",EndSavedOK:"End date saved",LinkedOK:"DOA record linked",UnlinkedOK:"DOA record unlinked",FMCSavedOK:"FMC saved",SavedOK:"Saved",KOpen:"Open requests",KPeople:"People",KAdmins:"Unit admins",KDOA:"DOA holders linked",KUnlinked:"In-force records not linked",KEnding:"Roles ending in 30 days",DevNote:"Development: the role lists are not locked down yet. Lock them before real admins are added.",Edit:"Edit",Open:"Open",You:"you",Never:"never",NoAccessTitle:"You don’t manage any unit",NoAccessBody:"Only G8 admins, FMCs and unit admins can use this page."});
+      RaLabels = If(admIsFR,
+          {Title:"Demander l’accès à G4xG8",Intro:"G4xG8 présente les ordres internes de votre unité, qui peut signer les achats et les demandes de code FIN. Vous n’avez pas encore accès. Indiquez votre unité et ses admins vous donneront accès.",You:"Vous",Unit:"Votre unité",PickUnit:"Choisissez votre unité",Position:"Votre poste ou fonction",PositionPh:"p. ex. commis aux demandes, capt-adj, cmdt cie B",Note:"Autre chose à signaler aux admins? (facultatif)",NotePh:"p. ex. Je dois demander des codes FIN pour l’unité",Send:"Envoyer la demande",SentOK:"Demande envoyée",Waiting:"En attente d’approbation",WaitingBody:"Votre demande a été envoyée aux admins de",WaitingBody2:"(ou à la cellule G8 si votre unité n’a pas encore d’admin). Vous aurez accès dès qu’elle sera approuvée.",SentOn:"Envoyée le",Check:"Vérifier de nouveau",Go:"Ouvrir G4xG8",ApprovedTitle:"Vous avez accès",ApprovedBody:"Vos rôles sont en place. Ouvrez G4xG8 pour commencer.",DeclinedTitle:"Votre dernière demande a été refusée",DeclinedBy:"Refusée par",TryAgain:"Vous pouvez envoyer une nouvelle demande ci-dessous.",Help:"Des questions? Communiquez avec la cellule G8 du 32 GBC.",NeedUnit:"Choisissez votre unité pour continuer",NeedPos:"Indiquez votre poste pour continuer",StillWaiting:"Toujours en attente d’approbation",On:"le",Note2:"Note"},
+          {Title:"Request access to G4xG8",Intro:"G4xG8 shows your unit’s internal orders, who can sign for purchases, and fin code requests. You don’t have access yet. Tell us your unit and its admins will set you up.",You:"You",Unit:"Your unit",PickUnit:"Pick your unit",Position:"Your position or job",PositionPh:"e.g. RQ clerk, Adjt, OC B Coy",Note:"Anything the admins should know? (optional)",NotePh:"e.g. I need to request fin codes for the unit",Send:"Send request",SentOK:"Request sent",Waiting:"Waiting for approval",WaitingBody:"Your request went to the admins of",WaitingBody2:"(or to the G8 cell if your unit has no admin yet). You’ll have access as soon as someone approves it.",SentOn:"Sent",Check:"Check again",Go:"Open G4xG8",ApprovedTitle:"You have access",ApprovedBody:"Your roles are set up. Open G4xG8 to start.",DeclinedTitle:"Your last request was declined",DeclinedBy:"Declined by",TryAgain:"You can send a new request below.",Help:"Questions? Contact the 32 CBG G8 cell.",NeedUnit:"Pick your unit to continue",NeedPos:"Add your position to continue",StillWaiting:"Still waiting for approval",On:"on",Note2:"Note"});
+      admRoleInfo = Table(
+          {K: "G8 Admin", T: AdmLabels.RG8, D: AdmLabels.RG8D, Ord: 5, Brigade: true, Bg: "#10283F", Fg: "#FFFFFF"},
+          {K: "FMC", T: AdmLabels.RFMC, D: AdmLabels.RFMCD, Ord: 4, Brigade: true, Bg: "#E7F5EC", Fg: "#18794E"},
+          {K: "Unit Admin", T: AdmLabels.RUA, D: AdmLabels.RUAD, Ord: 3, Brigade: false, Bg: "#EEF4FF", Fg: "#1F5FBF"},
+          {K: "DOA holder", T: AdmLabels.RDOA, D: AdmLabels.RDOAD, Ord: 2, Brigade: false, Bg: "#F3EEFF", Fg: "#6B3FA0"},
+          {K: "Unit personnel", T: AdmLabels.RPers, D: AdmLabels.RPersD, Ord: 1, Brigade: false, Bg: "#EEF1F5", Fg: "#33465E"});
+      admGrantRoles = Filter(admRoleInfo, !Brigade || accIsG8Admin);
+      admUnitsLocal = ForAll(Sort(colUnits, SortOrder, SortOrder.Ascending),
+          {Key: 'Unit Key', ID: ID, Code: Coalesce(UnitCode, ""), Short: Coalesce(ShortName, 'Unit Key'), NameEN: Coalesce(NameEN, ""), NameFR: Coalesce(NameFR, ""),
+           Funds: Trim(Coalesce(Funds, "")), Active: Active, InFeed: InIOFeed});
+      admRolesAll = ForAll(colRoles,
+          {ID: ID, Email: Lower(Trim(PersonEmail)), Name: Coalesce(PersonName, PersonEmail), Role: Role, UnitKey: Coalesce(UnitKey, ""),
+           DOARecord: Coalesce(DOARecord, ""), DOAItem: Coalesce(DOAListItemId, 0), By: Coalesce(GrantedByName, GrantedByEmail, ""),
+           At: GrantedAt, EndsOn: EndsOn, Lapsed: !IsBlank(EndsOn) && EndsOn < Now(), Reason: Coalesce(Reason, ""), Summary: Coalesce(Title, "")});
+      admPeopleLocal = ForAll(colPeople, {PID: ID, Email: Lower(Trim(Email)), Name: Coalesce(Title, Email), Rank: Coalesce(Rank, ""), Active: Active});
+      admUnitOptions = With({u: ForAll(accAdminUnits, {Key: 'Unit Key', Label: ShortName})}, If(accSeesAll || CountRows(u) > 1, Ungroup(Table({Rows: Table({Key: "ALL", Label: AdmLabels.AllUnits})}, {Rows: u}), Rows), u));
+      admUnitKey = If(IsBlank(LookUp(admUnitOptions, Key = varAdmUnit).Key), Coalesce(First(admUnitOptions).Key, "NONE"), varAdmUnit);
+      admAllScope = admUnitKey = "ALL" && accSeesAll;
+      admUnitKeys = If(admUnitKey = "ALL", ForAll(accAdminUnits, {Value: 'Unit Key'}), Table({Value: admUnitKey}));
+      admSearch = Lower(Trim(Coalesce(varAdmSearch, "")));
+      admSoon = DateAdd(Today(), 31, TimeUnit.Days);
+      admFYEnd = Date(If(Month(Today()) > 3, Year(Today()) + 1, Year(Today())), 3, 31);
+      admOpenCount = If(!accCanAdmin, 0, CountRows(Filter(colAccReq, Status = "Open" && (accSeesAll || UnitKey in ForAll(accAdminUnits, {Value: 'Unit Key'}).Value))));
+      admTabs = Filter(Table(
+          {K: "requests", T: AdmLabels.TRequests, C: admOpenCount, Show: true},
+          {K: "people", T: AdmLabels.TPeople, C: 0, Show: true},
+          {K: "doa", T: AdmLabels.TDOA, C: 0, Show: true},
+          {K: "units", T: AdmLabels.TUnits, C: 0, Show: accIsG8Admin && accRealG8Admin},
+          {K: "log", T: AdmLabels.TLog, C: 0, Show: true},
+          {K: "settings", T: AdmLabels.TSettings, C: 0, Show: accIsG8Admin && accRealG8Admin}), Show);
+      admTab = With({t: Coalesce(varAdmTab, If(admOpenCount > 0, "requests", "people"))}, If(IsBlank(LookUp(admTabs, K = t).K), "people", t));
+      admReqAll = SortByColumns(Filter(colAccReq, admAllScope || UnitKey in admUnitKeys.Value), "RequestedAt", SortOrder.Descending);
+      admReqStat = Coalesce(varAdmReqStat, "Open");
+      admReqChips = Table(
+          {K: "Open", T: AdmLabels.SOpen, C: CountIf(admReqAll, Status = "Open")},
+          {K: "Approved", T: AdmLabels.SApproved, C: CountIf(admReqAll, Status = "Approved")},
+          {K: "Declined", T: AdmLabels.SDeclined, C: CountIf(admReqAll, Status = "Declined")},
+          {K: "ALL", T: AdmLabels.SAll, C: CountRows(admReqAll)});
+      admReqRows = Filter(admReqAll, (admReqStat = "ALL" || Status = admReqStat) && (IsBlank(admSearch) || admSearch in Lower('Requester Name' & " " & RequesterEmail & " " & Position)));
+      admReqSel = LookUp(colAccReq, ID = varAdmReqID);
+      admReqSelUnit = Coalesce(LookUp(admUnitsLocal, Key = admReqSel.UnitKey).Short, admReqSel.UnitKey);
+      admReqCanAct = !IsBlank(admReqSel.ID) && admReqSel.Status = "Open" && (accSeesAll || admReqSel.UnitKey in accAdminUnits.'Unit Key') && (accIsG8Admin || Lower(admReqSel.RequesterEmail) <> fcrMeEmail);
+      admDOAAll = ForAll(dohRecords As d,
+          With({f: Trim(Coalesce(d.'Unit(s)', "")), lk: LookUp(admRolesAll, Role = "DOA holder" && DOAItem = d.ID)},
+          With({uk: LookUp(admUnitsLocal As u, !IsEmpty(Filter(Split(u.Funds, " ") As s, !IsBlank(s.Value) && s.Value in f))).Key},
+              {ID: d.ID, Record: Coalesce(d.'DoA Record', ""),
+               Name: Coalesce(d.'Incumbent Name', Trim(Coalesce(d.'First Name', "") & " " & Coalesce(d.Surname, ""))),
+               Surname: Coalesce(d.Surname, ""), Rank: Coalesce(d.Rank, ""), Position: Coalesce(d.'Incumbent Position Title', ""),
+               SN: Coalesce(d.'SN / PRI', ""), UnitName: Coalesce(d.Unit, ""), Funds: f, UnitKey: Coalesce(uk, ""),
+               Expiry: d.'Expiry Date', S32: d.'1 (Control of Commitments - Sec 32 of FA', EIA: d.'13 (Expenditure Initiation - Goods & Ser', S34: d.'25 (Certification Authority - Sec 34 of',
+               LinkEmail: Coalesce(lk.Email, ""), LinkName: Coalesce(lk.Name, ""), LinkID: Coalesce(lk.ID, 0),
+               SortName: Lower(Coalesce(d.Surname, d.'Incumbent Name', "") & " " & Coalesce(d.'First Name', ""))})));
+      admReqDOAOptions = Ungroup(Table({Rows: Table({ID: 0, T: AdmLabels.NoLink})},
+          {Rows: ForAll(SortByColumns(AddColumns(Filter(admDOAAll, UnitKey = admReqSel.UnitKey && IsBlank(LinkEmail)), Match, If(!IsBlank(Surname) && Lower(Surname) in Lower(admReqSel.'Requester Name'), 0, 1)), "Match", SortOrder.Ascending, "SortName", SortOrder.Ascending),
+              {ID: ID, T: Name & admDot & Record & If(IsBlank(Position), "", admDot & Position)})}), Rows);
+      admScopeRoles = Filter(admRolesAll, admAllScope || UnitKey in admUnitKeys.Value);
+      admPeopleBase = ForAll(Distinct(admScopeRoles, Email) As e,
+          With({mine: Filter(admScopeRoles, Email = e.Value), p: LookUp(admPeopleLocal, Email = e.Value)},
+              {Email: e.Value, Name: Coalesce(p.Name, First(mine).Name, e.Value), Rank: Coalesce(p.Rank, ""),
+               RoleKeys: Concat(mine, Role, "|"), N: CountRows(mine), Soon: CountIf(mine, !IsBlank(EndsOn) && EndsOn <= admSoon),
+               SortName: Lower(Coalesce(p.Name, First(mine).Name, e.Value))}));
+      admPeopleRoleF = Coalesce(varAdmRoleF, "ALL");
+      admPeopleRoleOptions = Ungroup(Table({Rows: Table({K: "ALL", T: AdmLabels.AllRoles})}, {Rows: ForAll(admRoleInfo, {K: K, T: T})}), Rows);
+      admPeopleRows = SortByColumns(Filter(admPeopleBase, (admPeopleRoleF = "ALL" || admPeopleRoleF in RoleKeys) && (IsBlank(admSearch) || admSearch in Lower(Name & " " & Email))), "SortName", SortOrder.Ascending);
+      admPersonEmail = Lower(Trim(Coalesce(varAdmPerson, "")));
+      admPersonName = Coalesce(LookUp(admPeopleLocal, Email = admPersonEmail).Name, LookUp(admRolesAll, Email = admPersonEmail).Name, varAdmNewName, admPersonEmail);
+      admPersonRank = Coalesce(LookUp(admPeopleLocal, Email = admPersonEmail).Rank, "");
+      admPersonJob = Coalesce(varAdmNewJob, "");
+      admIsMe = !IsBlank(admPersonEmail) && admPersonEmail = fcrMeEmail;
+      admPersonRoles = SortByColumns(AddColumns(Filter(admRolesAll, Email = admPersonEmail),
+              Ord, Coalesce(LookUp(admRoleInfo, K = Role).Ord, 0),
+              RoleT, Coalesce(LookUp(admRoleInfo, K = Role).T, Role),
+              Bg, Coalesce(LookUp(admRoleInfo, K = Role).Bg, "#EEF1F5"),
+              Fg, Coalesce(LookUp(admRoleInfo, K = Role).Fg, "#33465E"),
+              UnitName, If(IsBlank(UnitKey), AdmLabels.Brigade, Coalesce(LookUp(admUnitsLocal, Key = UnitKey).Short, UnitKey)),
+              CanEdit, If(Email = fcrMeEmail, accIsG8Admin && Role <> "G8 Admin", accIsG8Admin || (Role in ["Unit personnel", "DOA holder", "Unit Admin"] && (accSeesAll || UnitKey in accAdminUnits.'Unit Key')))),
+          "Ord", SortOrder.Descending, "UnitName", SortOrder.Ascending);
+      admPersonLog = FirstN(Sort(Filter(colAdminLog, Lower(TargetEmail) = Lower(admPersonEmail)), ActionAt, SortOrder.Descending), 8);
+      admAct = If(IsBlank(LookUp(admPersonRoles, ID = varAdmActRole).ID), "grant", Coalesce(varAdmAct, "grant"));
+      admActRole = LookUp(admPersonRoles, ID = varAdmActRole);
+      admGRole = If(IsBlank(LookUp(admGrantRoles, K = varAdmGRole).K), "Unit personnel", varAdmGRole);
+      admGBrigade = LookUp(admRoleInfo, K = admGRole).Brigade;
+      admGUnitOptions = ForAll(accAdminUnits, {Key: 'Unit Key', Label: ShortName});
+      admGUnit = If(!IsBlank(LookUp(admGUnitOptions, Key = varAdmGUnit).Key), varAdmGUnit, !IsBlank(LookUp(admGUnitOptions, Key = admUnitKey).Key), admUnitKey, First(admGUnitOptions).Key);
+      admGDOAOptions = ForAll(SortByColumns(AddColumns(Filter(admDOAAll, UnitKey = admGUnit && IsBlank(LinkEmail)), Match, If(!IsBlank(Surname) && Lower(Surname) in Lower(admPersonName), 0, 1)), "Match", SortOrder.Ascending, "SortName", SortOrder.Ascending),
+          {ID: ID, T: Name & admDot & Record & If(IsBlank(Position), "", admDot & Position)});
+      admEndOptions = Table(
+          {K: "NONE", T: AdmLabels.NoEnd, D: Date(1900, 1, 1)},
+          {K: "30", T: AdmLabels.E30, D: DateAdd(Today(), 30, TimeUnit.Days)},
+          {K: "90", T: AdmLabels.E90, D: DateAdd(Today(), 90, TimeUnit.Days)},
+          {K: "180", T: AdmLabels.E180, D: DateAdd(Today(), 6, TimeUnit.Months)},
+          {K: "365", T: AdmLabels.E365, D: DateAdd(Today(), 1, TimeUnit.Years)},
+          {K: "FY", T: AdmLabels.EFY & " (" & Text(admFYEnd, "yyyy-mm-dd") & ")", D: admFYEnd});
+      admGEnd = Coalesce(LookUp(admEndOptions, K = varAdmGEnd).K, "NONE");
+      admGEndValue = If(admGEnd = "NONE", Blank(), DateAdd(LookUp(admEndOptions, K = admGEnd).D, 1439, TimeUnit.Minutes));
+      admGDup = !IsBlank(LookUp(admRolesAll, Email = admPersonEmail && Role = admGRole && (admGBrigade || UnitKey = admGUnit) && (admGRole <> "DOA holder" || DOAItem = Coalesce(varAdmGDOA, -1))).ID);
+      admGIssue = If(IsBlank(admPersonEmail), "", admIsMe && !accIsG8Admin, AdmLabels.NotYourself, !admGBrigade && IsBlank(admGUnit), AdmLabels.PickUnit,
+          admGRole = "DOA holder" && IsEmpty(admGDOAOptions), AdmLabels.NoFreeDOA, admGRole = "DOA holder" && Coalesce(varAdmGDOA, 0) = 0, AdmLabels.PickDOAFirst, admGDup, AdmLabels.AlreadyHas, "");
+      admGCan = !IsBlank(admPersonEmail) && IsBlank(admGIssue);
+      admDOAF = Coalesce(varAdmDOAF, "ALL");
+      admDOAScope = Filter(admDOAAll, admAllScope || UnitKey in admUnitKeys.Value);
+      admDOAChips = Table(
+          {K: "ALL", T: AdmLabels.DAll, C: CountRows(admDOAScope)},
+          {K: "UNLINKED", T: AdmLabels.DUnlinked, C: CountIf(admDOAScope, IsBlank(LinkEmail))},
+          {K: "LINKED", T: AdmLabels.DLinked, C: CountIf(admDOAScope, !IsBlank(LinkEmail))});
+      admDOARows = SortByColumns(Filter(admDOAScope, (admDOAF = "ALL" || (admDOAF = "LINKED") = !IsBlank(LinkEmail)) && (IsBlank(admSearch) || admSearch in Lower(Name & " " & Record & " " & Position & " " & LinkName))), "SortName", SortOrder.Ascending);
+      admDOAStale = Filter(admScopeRoles As r, r.Role = "DOA holder" && IsBlank(LookUp(admDOAAll As d, d.ID = r.DOAItem).ID));
+      admDOASel = LookUp(admDOAAll, ID = varAdmDOAID);
+      admFMCAll = ForAll(colFMC, {FID: ID, Key: 'Unit Key', P: Coalesce('Primary FMC Name', ""), PE: Lower(Trim(Coalesce('Primary FMC Email', ""))), B: Coalesce('Backup FMC Name', ""), BE: Lower(Trim(Coalesce('Backup FMC Email', "")))});
+      admUnitRows = ForAll(admUnitsLocal As u,
+          With({f: LookUp(admFMCAll, Key = u.Key), rs: Filter(admRolesAll, UnitKey = u.Key)},
+              {Key: u.Key, ID: u.ID, Code: u.Code, Short: u.Short, NameEN: u.NameEN, NameFR: u.NameFR, Funds: u.Funds, Active: u.Active, InFeed: u.InFeed,
+               FID: Coalesce(f.FID, 0), P: Coalesce(f.P, ""), PE: Coalesce(f.PE, ""), B: Coalesce(f.B, ""), BE: Coalesce(f.BE, ""),
+               People: CountRows(Distinct(rs, Email)), Admins: CountIf(rs, Role = "Unit Admin"), DOAs: CountIf(rs, Role = "DOA holder"),
+               Open: CountIf(admReqAll, UnitKey = u.Key && Status = "Open")}));
+      admUnitRowsView = Filter(admUnitRows, IsBlank(admSearch) || admSearch in Lower(Short & " " & Key & " " & Funds & " " & P & " " & B & " " & PE & " " & BE));
+      admUnitSel = LookUp(admUnitRows, Key = varAdmUnitSel);
+      admLogRows = Filter(
+          If(admAllScope, FirstN(Sort(colAdminLog, ActionAt, SortOrder.Descending), 300),
+             admUnitKey <> "ALL", FirstN(Sort(Filter(colAdminLog, UnitKey = admUnitKey), ActionAt, SortOrder.Descending), 300),
+             FirstN(Sort(Filter(colAdminLog, UnitKey in admUnitKeys.Value), ActionAt, SortOrder.Descending), 300)),
+          IsBlank(admSearch) || admSearch in Lower(Title & " " & TargetName & " " & TargetEmail & " " & ActorName & " " & Role));
+      admSettings = SortByColumns(ForAll(colSettings, {ID: ID, K: Title, V: Coalesce(SettingValue, ""), D: Coalesce(Description, ""), By: Coalesce(UpdatedByEmail, ""), At: UpdatedAt}), "K", SortOrder.Ascending);
+      admSetSel = LookUp(admSettings, ID = varAdmSetID);
+      admPanel = With({p: Coalesce(varAdmPanel, "")}, If(Switch(p, "req", !IsBlank(admReqSel.ID), "person", !IsBlank(admPersonEmail), "add", true, "doa", !IsBlank(admDOASel.ID), "unit", accIsG8Admin && !IsBlank(admUnitSel.Key), "setting", accIsG8Admin && !IsBlank(admSetSel.ID), false), p, ""));
+      admDirQ = Trim(Coalesce(varAdmDirQ, ""));
+      admDirShow = admPanel = "add" || (admPanel = "doa" && IsBlank(admDOASel.LinkEmail) && IsBlank(varAdmPick.Email)) || (admPanel = "unit" && !IsBlank(varAdmFMCSlot));
+      admFormShow = Switch(admPanel,
+          "req", admReqCanAct,
+          "person", accIsG8Admin || !admIsMe,
+          "doa", !IsBlank(admDOASel.LinkEmail) || !IsBlank(varAdmPick.Email),
+          "unit", !IsBlank(varAdmFMCP.Email) || !IsBlank(varAdmFMCB.Email) || Coalesce(varAdmFMCBClear, false),
+          "setting", true,
+          false);
+      admFormTitle = Switch(admPanel,
+          "req", AdmLabels.ApproveTitle,
+          "person", Switch(admAct, "remove", AdmLabels.RemoveTitle & ": " & admActRole.RoleT & admDot & admActRole.UnitName, "end", AdmLabels.SetEndTitle & ": " & admActRole.RoleT & admDot & admActRole.UnitName, AdmLabels.GiveRole),
+          "doa", If(IsBlank(admDOASel.LinkEmail), AdmLabels.LinkTitle, AdmLabels.UnlinkTitle),
+          "unit", AdmLabels.UnitSaveTitle,
+          "setting", AdmLabels.SetTitle, "");
+      admGoText = Switch(admPanel, "req", AdmLabels.Approve, "person", Switch(admAct, "remove", AdmLabels.Remove, "end", AdmLabels.SaveEnd, AdmLabels.Give), "doa", If(IsBlank(admDOASel.LinkEmail), AdmLabels.Link, AdmLabels.Unlink), "unit", AdmLabels.SaveFMC, "setting", AdmLabels.SaveSet, "");
+      admGoDanger = (admPanel = "person" && admAct = "remove") || (admPanel = "doa" && !IsBlank(admDOASel.LinkEmail));
+      admKpiInner = With({a: "<div style='flex:1 1 0;min-width:120px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>",
+          b: "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:",
+          o: CountIf(admReqAll, Status = "Open"), x: CountIf(admDOAScope, IsBlank(LinkEmail)), s: CountIf(admScopeRoles, !IsBlank(EndsOn) && EndsOn <= admSoon)},
+          "<div style='display:flex;flex-wrap:wrap;align-items:flex-end'>" &
+          a & AdmLabels.KOpen & b & If(o > 0, "#9A5B00", "#14253B") & "'>" & Text(o, "#,##0") & "</div></div>" &
+          a & AdmLabels.KPeople & b & "#14253B'>" & Text(CountRows(Distinct(admScopeRoles, Email)), "#,##0") & "</div></div>" &
+          a & AdmLabels.KAdmins & b & "#14253B'>" & Text(CountRows(Distinct(Filter(admScopeRoles, Role = "Unit Admin"), Email)), "#,##0") & "</div></div>" &
+          a & AdmLabels.KDOA & b & "#14253B'>" & Text(CountIf(admScopeRoles, Role = "DOA holder"), "#,##0") & "</div></div>" &
+          a & AdmLabels.KUnlinked & b & If(x > 0, "#9A5B00", "#14253B") & "'>" & Text(x, "#,##0") & "</div></div>" &
+          a & AdmLabels.KEnding & b & If(s > 0, "#B42318", "#14253B") & "'>" & Text(s, "#,##0") & "</div></div>" &
+          "</div>");
+      admReqHtml = With({r: admReqSel, k: "<tr><td style='padding:5px 10px 5px 0;color:#55657A;vertical-align:top;width:38%'>", m: "</td><td style='padding:5px 0;vertical-align:top;word-break:break-word'>", e: "</td></tr>",
+          has: Filter(admRolesAll, Email = Lower(admReqSel.RequesterEmail)),
+          st: Switch(admReqSel.Status, "Open", {T: AdmLabels.POpen, Bg: "#FFF4E5", Fg: "#9A5B00"}, "Approved", {T: AdmLabels.PApproved, Bg: "#E7F5EC", Fg: "#18794E"}, "Declined", {T: AdmLabels.PDeclined, Bg: "#FDECEA", Fg: "#B42318"}, {T: admReqSel.Status, Bg: "#EEF1F5", Fg: "#55657A"})},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 8px'>" &
+          "<div style='font-size:12px;color:#55657A'>" & AdmLabels.TRequests & "</div>" &
+          "<div style='font-size:22px;font-weight:600;line-height:28px'>" & Substitute(Substitute(r.'Requester Name',"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:13px;color:#33465E;margin-top:2px'>" & Substitute(Substitute(Lower(r.RequesterEmail),"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='margin-top:10px'><span style='display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;margin:0 6px 6px 0;background:" & st.Bg & ";color:" & st.Fg & "'>" & st.T & "</span>" & "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 6px 0'>" & Substitute(Substitute(admReqSelUnit,"&","&amp;"),"<","&lt;") & "</span></div>" &
+          "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:13px'>" &
+          k & AdmLabels.Position & m & If(IsBlank(r.Position), "&ndash;", Substitute(Substitute(r.Position,"&","&amp;"),"<","&lt;")) & e &
+          k & AdmLabels.Note & m & If(IsBlank(r.Note), "<span style='color:#8392A6'>" & AdmLabels.NoNote & "</span>", Substitute(Substitute(Substitute(r.Note,"&","&amp;"),"<","&lt;"),Char(10),"<br>")) & e &
+          k & AdmLabels.Requested & m & Text(r.RequestedAt, "yyyy-mm-dd hh:mm") & e &
+          If(r.Status = "Open", "",
+              k & AdmLabels.Handled & m & Substitute(Substitute(Coalesce(r.HandledByName, r.HandledByEmail, ""),"&","&amp;"),"<","&lt;") & " " & AdmLabels.On & " " & Text(r.HandledAt, "yyyy-mm-dd") & e &
+              If(IsBlank(r.GrantedRoles), "", k & AdmLabels.GrantedRoles & m & Substitute(Substitute(r.GrantedRoles,"&","&amp;"),"<","&lt;") & e) &
+              If(IsBlank(r.HandledNote), "", k & AdmLabels.Note & m & Substitute(Substitute(Substitute(r.HandledNote,"&","&amp;"),"<","&lt;"),Char(10),"<br>") & e)) &
+          "</table>" &
+          If(IsEmpty(has), "", "<div style='margin-top:12px;padding:10px 14px;border-radius:8px;background:#EEF4FF;border-left:3px solid #1F5FBF;font-size:13px;line-height:19px'><b>" & AdmLabels.HasRoles & ":</b> " &
+              Concat(has, Coalesce(LookUp(admRoleInfo, K = Role).T, Role) & If(IsBlank(UnitKey), "", " (" & Coalesce(LookUp(admUnitsLocal, Key = UnitKey).Short, UnitKey) & ")"), ", ") & "</div>") &
+          If(r.Status = "Open" && !admReqCanAct, "<div style='margin-top:12px;padding:10px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px;color:#9A5B00'>" & If(Lower(r.RequesterEmail) = fcrMeEmail, AdmLabels.NotYourself, AdmLabels.NotYours) & "</div>", "") &
+          If(admReqCanAct, "<div style='margin-top:12px;font-size:13px;color:#33465E'>" & AdmLabels.ApproveHint & " <b>" & Substitute(Substitute(admReqSelUnit,"&","&amp;"),"<","&lt;") & "</b>.</div>", "") &
+          "</div>");
+      admPersonHtml = With({p: {Email: admPersonEmail, Name: admPersonName, Rank: admPersonRank, Job: admPersonJob}},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 4px'>" &
+          If(IsBlank(p.Rank), "", "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(p.Rank,"&","&amp;"),"<","&lt;") & "</div>") &
+          "<div style='font-size:22px;font-weight:600;line-height:28px'>" & Substitute(Substitute(p.Name,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:13px;color:#33465E;margin-top:2px'>" & Substitute(Substitute(p.Email,"&","&amp;"),"<","&lt;") & "</div>" &
+          If(IsBlank(p.Job), "", "<div style='font-size:12px;color:#55657A;margin-top:2px'>" & Substitute(Substitute(p.Job,"&","&amp;"),"<","&lt;") & "</div>") &
+          If(admIsMe, "<div style='margin-top:8px'><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF4FF;color:#1F5FBF;font-size:12px;font-weight:600'>" & AdmLabels.ThisIsYou & "</span></div>", "") &
+          "<div style='margin-top:20px;padding-bottom:6px;border-bottom:1px solid #E2E7EE;font-size:11.5px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:.04em'>" & AdmLabels.RolesHd & " (" & Text(CountRows(admPersonRoles)) & ")</div>" &
+          If(IsEmpty(admPersonRoles), "<div style='font-size:13px;color:#55657A;padding:10px 0 2px'>" & AdmLabels.NoRoles & "</div>", "") &
+          If(admIsMe && !accIsG8Admin, "<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px;color:#9A5B00'>" & AdmLabels.NotYourself & "</div>", "") &
+          "</div>");
+      admPersonLogHtml = "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 28px'>" & "<div style='margin-top:20px;padding-bottom:6px;border-bottom:1px solid #E2E7EE;font-size:11.5px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:.04em'>" & AdmLabels.RecentHd & "</div>" &
+          If(IsEmpty(admPersonLog), "<div style='font-size:13px;color:#55657A;padding:8px 0'>" & AdmLabels.NoChanges & "</div>",
+              Concat(admPersonLog, "<div style='padding:8px 0;border-bottom:1px solid #EEF1F5;font-size:12.5px;line-height:17px'><div style='display:flex'><div style='flex:1;font-weight:600'>" & Substitute(Substitute(Title,"&","&amp;"),"<","&lt;") & If(IsBlank(Role), "", admDot & Substitute(Substitute(Role,"&","&amp;"),"<","&lt;")) & "</div><div style='color:#8392A6;font-variant-numeric:tabular-nums'>" & Text(ActionAt, "yyyy-mm-dd") & "</div></div>" &
+                  "<div style='color:#55657A;margin-top:2px'>" & Substitute(Substitute(Coalesce(AfterValue, BeforeValue, ""),"&","&amp;"),"<","&lt;") & "</div>" &
+                  "<div style='color:#8392A6;margin-top:2px'>" & AdmLabels.By & " " & Substitute(Substitute(Coalesce(ActorName, ActorEmail, ""),"&","&amp;"),"<","&lt;") & If(IsBlank(Reason), "", admDot & Substitute(Substitute(Reason,"&","&amp;"),"<","&lt;")) & "</div></div>")) & "</div>";
+      admDOAHtml = With({d: admDOASel, pl: "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 6px 0'>", tl: "<div style='flex:1 1 0;min-width:110px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>", tv: "</div><div style='font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>"},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 8px'>" &
+          "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(d.Rank,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:22px;font-weight:600;line-height:28px'>" & Substitute(Substitute(d.Name,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:14px;color:#33465E;margin-top:4px'>" & Substitute(Substitute(d.Position,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='margin-top:10px'>" & pl & AdmLabels.CRecord & " " & Substitute(Substitute(d.Record,"&","&amp;"),"<","&lt;") & "</span>" & If(IsBlank(d.Funds), "", pl & Substitute(Substitute(d.Funds,"&","&amp;"),"<","&lt;") & "</span>") & If(IsBlank(d.Expiry), "", pl & AdmLabels.CExpiry & " " & Text(d.Expiry, "yyyy-mm-dd") & "</span>") & "</div>" &
+          "<div style='display:flex;flex-wrap:wrap;margin-top:8px'>" & tl & DovLabels.EIA & tv & If(IsBlank(d.EIA),"&ndash;",d.EIA=0,DovLabels.UpToBudget,d.EIA>=1000000000,DovLabels.Unlimited,Text(d.EIA,"$#,##0","en-US")) & "</div></div>" & tl & DovLabels.S32 & tv & If(IsBlank(d.S32),"&ndash;",d.S32=0,DovLabels.UpToBudget,d.S32>=1000000000,DovLabels.Unlimited,Text(d.S32,"$#,##0","en-US")) & "</div></div>" & tl & DovLabels.S34 & tv & If(IsBlank(d.S34),"&ndash;",d.S34=0,DovLabels.UpToBudget,d.S34>=1000000000,DovLabels.Unlimited,Text(d.S34,"$#,##0","en-US")) & "</div></div></div>" &
+          If(IsBlank(d.LinkEmail),
+              "<div style='margin-top:10px;padding:12px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px'><b style='color:#9A5B00'>" & AdmLabels.NotLinked & "</b><div style='color:#55657A;margin-top:4px;line-height:18px'>" & AdmLabels.LinkHint & "</div></div>",
+              "<div style='margin-top:10px;padding:12px 14px;border-radius:8px;background:#E7F5EC;border-left:3px solid #18794E;font-size:13px'><b style='color:#18794E'>" & AdmLabels.Linked & "</b> " & Substitute(Substitute(d.LinkName,"&","&amp;"),"<","&lt;") & "<div style='color:#33465E;margin-top:2px'>" & Substitute(Substitute(d.LinkEmail,"&","&amp;"),"<","&lt;") & "</div></div>") &
+          If(IsBlank(varAdmPick.Email), "",
+              "<div style='margin-top:10px;padding:12px 14px;border-radius:8px;background:#EEF4FF;border-left:3px solid #1F5FBF;font-size:13px'><b style='color:#1F5FBF'>" & AdmLabels.LinkTo & "</b> " & Substitute(Substitute(varAdmPick.Name,"&","&amp;"),"<","&lt;") & "<div style='color:#33465E;margin-top:2px'>" & Substitute(Substitute(varAdmPick.Email,"&","&amp;"),"<","&lt;") & "</div><div style='color:#55657A;margin-top:2px'>" & Substitute(Substitute(varAdmPick.Disp,"&","&amp;"),"<","&lt;") & "</div></div>") &
+          "</div>");
+      admUnitHtml = With({u: admUnitSel, k: "<tr><td style='padding:5px 10px 5px 0;color:#55657A;vertical-align:top;width:38%'>", m: "</td><td style='padding:5px 0;vertical-align:top;word-break:break-word'>", e: "</td></tr>", pl: "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 6px 0'>",
+          nw: "<span style='display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#EEF4FF;color:#1F5FBF;font-size:11px;font-weight:600'>"},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 8px'>" &
+          "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(u.Key,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:22px;font-weight:600;line-height:28px'>" & Substitute(Substitute(u.Short,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:13px;color:#33465E;margin-top:2px'>" & Substitute(Substitute(If(admIsFR, Coalesce(u.NameFR, u.NameEN), u.NameEN),"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='margin-top:10px'>" & pl & AdmLabels.CFunds & " " & Substitute(Substitute(u.Funds,"&","&amp;"),"<","&lt;") & "</span>" & pl & If(u.InFeed, AdmLabels.InFeed, AdmLabels.NotInFeed) & "</span></div>" &
+          "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:13px'>" &
+          k & AdmLabels.CFMC & m & If(IsBlank(u.PE), "<span style='color:#B42318'>" & AdmLabels.NoFMC & "</span>", Substitute(Substitute(u.P,"&","&amp;"),"<","&lt;") & "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(u.PE,"&","&amp;"),"<","&lt;") & "</div>") &
+              If(IsBlank(varAdmFMCP.Email), "", "<div style='margin-top:6px'>" & nw & AdmLabels.NewP & "</span> " & Substitute(Substitute(varAdmFMCP.Name,"&","&amp;"),"<","&lt;") & "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(varAdmFMCP.Email,"&","&amp;"),"<","&lt;") & "</div></div>") & e &
+          k & AdmLabels.CBackup & m & If(IsBlank(u.BE), "<span style='color:#8392A6'>" & AdmLabels.NoFMC & "</span>", Substitute(Substitute(u.B,"&","&amp;"),"<","&lt;") & "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(u.BE,"&","&amp;"),"<","&lt;") & "</div>") &
+              If(Coalesce(varAdmFMCBClear, false), "<div style='margin-top:6px'>" & nw & AdmLabels.NewB & "</span> " & AdmLabels.NoFMC & "</div>", IsBlank(varAdmFMCB.Email), "", "<div style='margin-top:6px'>" & nw & AdmLabels.NewB & "</span> " & Substitute(Substitute(varAdmFMCB.Name,"&","&amp;"),"<","&lt;") & "<div style='font-size:12px;color:#55657A'>" & Substitute(Substitute(varAdmFMCB.Email,"&","&amp;"),"<","&lt;") & "</div></div>") & e &
+          k & AdmLabels.KPeople & m & Text(u.People) & e &
+          k & AdmLabels.KAdmins & m & Text(u.Admins) & e &
+          k & AdmLabels.KDOA & m & Text(u.DOAs) & e &
+          k & AdmLabels.KOpen & m & Text(u.Open) & e & "</table>" &
+          "<div style='margin-top:10px;font-size:12px;color:#55657A'>" & AdmLabels.FMCNote & "</div>" &
+          If(varAdmFMCSlot = "P", "<div style='margin-top:12px;font-size:13px;font-weight:600'>" & AdmLabels.PickingP & "</div>", varAdmFMCSlot = "B", "<div style='margin-top:12px;font-size:13px;font-weight:600'>" & AdmLabels.PickingB & "</div>", "") &
+          "</div>");
+      admSetHtml = With({s: admSetSel, k: "<tr><td style='padding:5px 10px 5px 0;color:#55657A;vertical-align:top;width:38%'>", m: "</td><td style='padding:5px 0;vertical-align:top;word-break:break-word'>", e: "</td></tr>"},
+          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 8px'>" &
+          "<div style='font-size:12px;color:#55657A'>" & AdmLabels.TSettings & "</div>" &
+          "<div style='font-size:22px;font-weight:600;line-height:28px'>" & Substitute(Substitute(s.K,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<div style='font-size:13px;color:#33465E;margin-top:6px;line-height:19px'>" & Substitute(Substitute(s.D,"&","&amp;"),"<","&lt;") & "</div>" &
+          "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:13px'>" &
+          k & AdmLabels.CValue & m & "<b>" & Substitute(Substitute(s.V,"&","&amp;"),"<","&lt;") & "</b>" & e &
+          k & AdmLabels.CUpdated & m & If(IsBlank(s.At), "&ndash;", Text(s.At, "yyyy-mm-dd hh:mm") & If(IsBlank(s.By), "", " " & AdmLabels.By & " " & Substitute(Substitute(s.By,"&","&amp;"),"<","&lt;"))) & e & "</table></div>");
+      admAddHtml = "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 0 8px'><div style='font-size:22px;font-weight:600;line-height:28px'>" & AdmLabels.AddTitle & "</div><div style='font-size:13px;color:#33465E;margin-top:6px;line-height:19px'>" & AdmLabels.AddHint & "</div></div>";
+      // ----- Request access page (scrRequestAccess)
+      raProfile = IfError(Office365Users.MyProfileV2(), Blank());
+      raMyName = Coalesce(If(!IsBlank(raProfile.surname) && !IsBlank(raProfile.givenName), If(Upper(raProfile.surname) = raProfile.surname, Proper(raProfile.surname), raProfile.surname) & ", " & If(Upper(raProfile.givenName) = raProfile.givenName, Proper(raProfile.givenName), raProfile.givenName)), User().FullName);
+      raMyReqs = SortByColumns(Filter(colAccReq, Lower(RequesterEmail) = fcrMeEmail), "RequestedAt", SortOrder.Descending);
+      raLast = First(raMyReqs);
+      raShowForm = !accHasAccess && raLast.Status <> "Open";
+      raUnitOptions = ForAll(Filter(admUnitsLocal, Active), {Key: Key, Label: Short & If(IsBlank(If(admIsFR, NameFR, NameEN)), "", admDot & If(admIsFR, Coalesce(NameFR, NameEN), NameEN))});
+      raStatusHtml = With({r: raLast, un: Coalesce(LookUp(admUnitsLocal, Key = raLast.UnitKey).Short, raLast.UnitKey),
+          box: "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:14px 16px;border-radius:8px;"},
+          If(accHasAccess,
+              box & "background:#E7F5EC;border-left:3px solid #18794E'><div style='font-size:15px;font-weight:600;color:#18794E'>" & RaLabels.ApprovedTitle & "</div><div style='font-size:13px;line-height:19px;margin-top:6px;color:#33465E'>" & RaLabels.ApprovedBody & "</div></div>",
+          r.Status = "Open",
+              box & "background:#FFF4E5;border-left:3px solid #9A5B00'><div style='font-size:15px;font-weight:600;color:#9A5B00'>" & RaLabels.Waiting & "</div><div style='font-size:13px;line-height:19px;margin-top:6px;color:#33465E'>" & RaLabels.WaitingBody & " <b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b> " & RaLabels.WaitingBody2 & "</div><div style='font-size:12px;color:#55657A;margin-top:8px'>" & RaLabels.SentOn & " " & Text(r.RequestedAt, "yyyy-mm-dd hh:mm") & "</div></div>",
+          r.Status = "Declined",
+              box & "background:#FDECEA;border-left:3px solid #B42318'><div style='font-size:15px;font-weight:600;color:#B42318'>" & RaLabels.DeclinedTitle & "</div><div style='font-size:13px;line-height:19px;margin-top:6px;color:#33465E'>" & RaLabels.DeclinedBy & " " & Substitute(Substitute(Coalesce(r.HandledByName, r.HandledByEmail, ""),"&","&amp;"),"<","&lt;") & " " & RaLabels.On & " " & Text(r.HandledAt, "yyyy-mm-dd") & If(IsBlank(r.HandledNote), "", ": <i>" & Substitute(Substitute(r.HandledNote,"&","&amp;"),"<","&lt;") & "</i>") & "</div><div style='font-size:13px;margin-top:6px;color:#33465E'>" & RaLabels.TryAgain & "</div></div>",
+          ""));
+      raCanSend = !IsBlank(LookUp(raUnitOptions, Key = varRAUnit).Key);
+      // ----- Access request emails: sent from the app as the signed-in user. In demo mode every email goes to DemoEmail.
+      appLink = "https://apps.powerapps.com/play/e/Default-325b4494-1587-40d5-bb31-8b660b7f1038/a/4039deec-1d77-4932-af5b-6d54a33ce7a4?tenantId=325b4494-1587-40d5-bb31-8b660b7f1038";
+      MailLabels = If(admIsFR, {RaFail: "Demande enregistrée, mais le courriel aux admins n’a pas été envoyé.", AdmFail: "Enregistré, mais le courriel au demandeur n’a pas été envoyé."}, {RaFail: "Request saved, but the email to the admins didn’t send.", AdmFail: "Saved, but the email to the requester didn’t send."});
+      raNotifyTo = If(fcrDemoMode, fcrDemoEmail, With({ua: Filter(admRolesAll, Role = "Unit Admin" && UnitKey = varRAUnit)}, Concat(Distinct(If(IsEmpty(ua), Filter(admRolesAll, Role = "G8 Admin" || Role = "FMC"), ua), Email), Value, ";")));
+      mailWrap = "<div style='font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:20px;color:#14253B'>";
+      mailRule = "<hr style='border:0;border-top:1px solid #E2E7EE;margin:16px 0'>";
+
+      // ── Test mode for the G8 trial (see G4xG8 Test Mode Plan) ─────────────────────────────────────────
+      // Settings › TestMode = "true": everyone starts on scrTestIntro and picks a role (varTstPreset, varTstUnit).
+      // accMyRoles then returns that role instead of the person's real roles, so every screen follows it.
+      // While TestMode is on, new rows in Fin Code Requests, Access Requests, Role Assignments, People and Admin Log
+      // carry IsTest = true, and every notice goes to the signed-in person (fcrDemoMode / fcrDemoEmail).
+      // Real access (accRealRoles) never counts IsTest rows.
+      tstOn = Lower(Trim(Coalesce(LookUp(colSettings, Key = "TestMode").Value, "false"))) = "true";
+      tstTrialEnds = Trim(Coalesce(LookUp(colSettings, Key = "TrialEndsOn").Value, ""));
+      tstIsFR = varDOALanguage = "FR";
+      tstPreset = If(tstOn, Coalesce(varTstPreset, ""), "");
+      tstPersonaOn = tstOn && !IsBlank(tstPreset) && tstPreset <> "real";
+      tstUnitKey = Coalesce(varTstUnit, First(accUnits).'Unit Key');
+      tstUnitName = Coalesce(LookUp(colUnits, 'Unit Key' = tstUnitKey).ShortName, tstUnitKey);
+      tstRoles = Switch(tstPreset,
+          "unit", Table({Role: "Unit personnel", UnitKey: tstUnitKey}),
+          "doa", Table({Role: "DOA holder", UnitKey: tstUnitKey}),
+          "uadmin", Table({Role: "Unit personnel", UnitKey: tstUnitKey}, {Role: "Unit Admin", UnitKey: tstUnitKey}),
+          "fmc", Table({Role: "FMC", UnitKey: ""}),
+          "g8", Table({Role: "G8 Admin", UnitKey: ""}),
+          FirstN(Table({Role: "", UnitKey: ""}), 0));
+      accRealRoles = ForAll(Filter(colRoles, Lower(PersonEmail) = fcrMeEmail, IsBlank(EndsOn) || EndsOn >= Now(), IsTest <> true), {Role: Role, UnitKey: UnitKey});
+      accRealG8Admin = !IsEmpty(Filter(accRealRoles, Role = "G8 Admin"));
+      tstHasReal = !IsEmpty(accRealRoles);
+      tstPresetRows = Filter(Table(
+          {K: "unit", T: TstLabels.PUnit, D: TstLabels.DUnit, NeedsUnit: true, Show: true},
+          {K: "doa", T: TstLabels.PDOA, D: TstLabels.DDOA, NeedsUnit: true, Show: true},
+          {K: "uadmin", T: TstLabels.PUAdmin, D: TstLabels.DUAdmin, NeedsUnit: true, Show: true},
+          {K: "fmc", T: TstLabels.PFMC, D: TstLabels.DFMC, NeedsUnit: false, Show: true},
+          {K: "g8", T: TstLabels.PG8, D: TstLabels.DG8, NeedsUnit: false, Show: true},
+          {K: "none", T: TstLabels.PNone, D: TstLabels.DNone, NeedsUnit: false, Show: true},
+          {K: "real", T: TstLabels.PReal, D: TstLabels.DReal, NeedsUnit: false, Show: tstHasReal}), Show);
+      tstPick = Coalesce(varTstPick, If(IsBlank(tstPreset), "unit", tstPreset));
+      tstPickNeedsUnit = tstPick in ["unit", "doa", "uadmin"];
+      tstPickUnit = Coalesce(varTstPickUnit, varTstUnit, First(accUnits).'Unit Key');
+      tstUnitOptions = ForAll(accUnits, {Key: 'Unit Key', Label: ShortName & If(IsBlank(If(tstIsFR, NameFR, NameEN)), "", " · " & If(tstIsFR, Coalesce(NameFR, NameEN), NameEN))});
+      tstPersonaLabel = If(!tstOn, "", Switch(tstPreset,
+          "unit", TstLabels.PUnit & " · " & tstUnitName,
+          "doa", TstLabels.PDOA & " · " & tstUnitName,
+          "uadmin", TstLabels.PUAdmin & " · " & tstUnitName,
+          "fmc", TstLabels.PFMC & " · " & TstLabels.Brigade,
+          "g8", TstLabels.PG8 & " · " & TstLabels.Brigade,
+          "none", TstLabels.PNone,
+          "real", TstLabels.PReal,
+          TstLabels.NoRole));
+      tstPickLabel = With({u: Coalesce(LookUp(colUnits, 'Unit Key' = tstPickUnit).ShortName, tstPickUnit)}, Switch(tstPick,
+          "unit", TstLabels.PUnit & " · " & u,
+          "doa", TstLabels.PDOA & " · " & u,
+          "uadmin", TstLabels.PUAdmin & " · " & u,
+          "fmc", TstLabels.PFMC & " · " & TstLabels.Brigade,
+          "g8", TstLabels.PG8 & " · " & TstLabels.Brigade,
+          "none", TstLabels.PNone,
+          TstLabels.PReal));
+      tstTryHtml = "<div style='font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:4px'>" & TstLabels.TryTitle & "</div><ul style='margin:0;padding-left:18px'>" &
+          Concat(Switch(tstPick, "unit", TstLabels.TryUnit, "doa", TstLabels.TryDOA, "uadmin", TstLabels.TryUAdmin, "fmc", TstLabels.TryFMC, "g8", TstLabels.TryG8, "none", TstLabels.TryNone, TstLabels.TryReal), "<li style='margin:2px 0'>" & Value & "</li>") & "</ul></div>";
+      tstIntroHtml = "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:24px;font-weight:600;line-height:30px'>" & TstLabels.Title & "</div>" &
+          "<div style='font-size:14px;line-height:21px;color:#33465E;margin-top:8px'>" & TstLabels.Intro & "</div>" &
+          If(IsBlank(tstTrialEnds), "", "<div style='font-size:12.5px;color:#55657A;margin-top:6px'>" & TstLabels.TrialEnds & " " & tstTrialEnds & "</div>") &
+          If(tstOn, "<div style='margin-top:10px;padding:8px 12px;border-radius:8px;background:#FFF4DB;border:1px solid #F1D7A0;color:#7A4B00;font-size:12.5px;line-height:18px'><b>" & TstLabels.Bar & "</b> · " & TstLabels.Pill & "</div>",
+              "<div style='margin-top:10px;padding:8px 12px;border-radius:8px;background:#F3F5F8;border:1px solid #E2E7EE;color:#33465E;font-size:12.5px;line-height:18px'>" & TstLabels.ModeOff & "</div>") &
+          If(tstOn && !IsBlank(tstPreset), "<div style='font-size:12.5px;color:#55657A;margin-top:8px'>" & TstLabels.Current & ": <b style='color:#14253B'>" & tstPersonaLabel & "</b></div>", "") & "</div>";
+      tstBarHtml = "<div style='font-family:Segoe UI,sans-serif;color:#7A4B00;line-height:15px'><div style='font-size:10.5px;font-weight:700;letter-spacing:0.6px'>" & TstLabels.Bar & "</div><div style='font-size:12px;color:#4A3300;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" & tstPersonaLabel & "</div></div>";
+      TstLabels = If(tstIsFR,
+          {Title: "Essayer G4xG8", Intro: "Ceci est un essai de G4xG8. Choisissez un rôle pour voir l’application comme cette personne la verrait. Vous jouez tous les rôles : chaque demande, approbation et courriel vous revient, et tout ce que vous créez est marqué comme donnée d’essai et supprimé avant le lancement.",
+           TrialEnds: "Fin de l’essai :", Step1: "1. Choisissez un rôle", Step2: "2. Choisissez une unité", Start: "Commencer l’essai", Continue: "Continuer vers G4xG8", Current: "Essai en cours en tant que",
+           TryTitle: "À essayer", FbTitle: "Envoyer un commentaire", FbHint: "Ce qui a fonctionné, ce qui n’a pas fonctionné, ce qui manque. Votre rôle et l’écran sont ajoutés automatiquement.", FbPh: "Tapez votre commentaire", FbSend: "Envoyer le commentaire",
+           FbThanks: "Merci, votre commentaire est enregistré.", FbFail: "Le commentaire n’a pas été enregistré. Réessayez.", FbFrom: "Depuis l’écran", Back: "Retour", Bar: "MODE ESSAI", Change: "Changer de rôle", Feedback: "Commentaire",
+           Pill: "Données d’essai · tous les avis vous sont envoyés", Brigade: "brigade", NoRole: "aucun rôle choisi",
+           AdminTitle: "Contrôles de l’essai (admin G8)", ModeOn: "Le mode essai est activé : tout le monde commence sur cette page.", ModeOff: "Le mode essai est désactivé : l’application fonctionne normalement pour tout le monde.",
+           TurnOff: "Désactiver le mode essai", TurnOn: "Activer le mode essai", Clear: "Effacer les données d’essai", ClearAsk: "Supprimer toutes les lignes marquées comme données d’essai (demandes et leur historique, demandes d’accès, rôles, personnes, journal)? C’est irréversible.",
+           ClearYes: "Oui, supprimer", Cancel: "Annuler", Cleared: "Données d’essai effacées.", ModeSaved: "Mode essai mis à jour.",
+           PUnit: "Personnel d’unité", DUnit: "Consulter le financement et les détenteurs de DdP de l’unité, et demander des codes financiers.",
+           PDOA: "Détenteur de DdP", DDOA: "Signe l’EIA et l’article 32 pour les demandes de l’unité, dans Approbations DdP. Ne fait pas de demandes.",
+           PUAdmin: "Admin d’unité", DUAdmin: "Personnel d’unité qui ajoute aussi des personnes, traite les demandes d’accès et suit les approbations DdP de l’unité.",
+           PFMC: "FMC", DFMC: "Toute la brigade : traite la boîte FMC et émet les codes FIN; suit toutes les approbations DdP; gère les personnes de toutes les unités.",
+           PG8: "Admin G8", DG8: "Toute la brigade : tout voir et tout gérer, y compris les rôles et le journal.",
+           PNone: "Pas encore ajouté", DNone: "Une personne sans rôle : arrive sur la liste des OI, avec un bouton Demander l’accès.",
+           PReal: "Mes vrais rôles", DReal: "Utiliser les rôles que vous détenez réellement. Ce que vous créez reste une donnée d’essai.",
+           TryUnit: ["Sur Aperçu, filtrez les soldes négatifs.", "Ouvrez la fiche complète d’un OI.", "Demandez un code financier sur un OI, puis suivez-le dans Ma boîte."],
+           TryDOA: ["Pour avoir quelque chose à signer : en Personnel d’unité, demandez un code FIN; en FMC, émettez-le; puis, de nouveau en Personnel d’unité, appuyez sur Envoyer au titulaire DdP dans Demandes FIN.", "Passez à Détenteur de DdP pour la même unité et approuvez ou refusez la demande dans Approbations DdP.", "Appuyez sur Toutes dans Approbations DdP pour voir ce que vous avez déjà signé."],
+           TryUAdmin: ["Dans Admin › Personnes, ajoutez un collègue à l’unité.", "Approuvez une demande d’accès (faites-en une d’abord en tant que Pas encore ajouté).", "Liez un dossier DdP à une personne dans Liens DdP.", "Suivez les demandes de votre unité dans Approbations DdP (lecture seule)."],
+           TryFMC: ["Dans la boîte FMC, émettez, retournez ou refusez une demande.", "Consultez Qui peut signer et Voir les DdP pour toutes les unités.", "Dans Admin, nommez un admin d’unité.", "Dans Approbations DdP, voyez ce qui est en attente et signé pour toutes les unités (lecture seule)."],
+           TryG8: ["Consultez chaque unité sur Aperçu.", "Parcourez le journal d’activité.", "Accordez puis retirez un rôle dans Admin › Personnes."],
+           TryNone: ["Sur la liste des OI, cliquez sur Demander l’accès pour une unité.", "Passez à Admin d’unité pour cette unité et approuvez la demande."],
+           TryReal: ["Utilisez l’application comme d’habitude. Ce que vous créez est une donnée d’essai."]},
+          {Title: "Try G4xG8", Intro: "This is a trial of G4xG8. Pick a role to see the app as that person would. You play every part: every request, approval and email comes back to you, and everything you create is marked as test data and removed before launch.",
+           TrialEnds: "Trial ends:", Step1: "1. Pick a role", Step2: "2. Pick a unit", Start: "Start testing", Continue: "Continue to G4xG8", Current: "Currently testing as",
+           TryTitle: "What to try", FbTitle: "Send feedback", FbHint: "What worked, what didn’t, what’s missing? Your role and the screen are added automatically.", FbPh: "Type your feedback", FbSend: "Send feedback",
+           FbThanks: "Thanks, your feedback was saved.", FbFail: "Your feedback wasn’t saved. Please try again.", FbFrom: "From screen", Back: "Back", Bar: "TEST MODE", Change: "Change role", Feedback: "Feedback",
+           Pill: "Test data · all notices go to you", Brigade: "brigade-wide", NoRole: "no role picked",
+           AdminTitle: "Trial controls (G8 Admin)", ModeOn: "Test mode is on: everyone who opens the app starts on this page.", ModeOff: "Test mode is off: the app works normally for everyone.",
+           TurnOff: "Turn test mode off", TurnOn: "Turn test mode on", Clear: "Clear test data", ClearAsk: "Delete every row marked as test data (requests and their history, access requests, roles, people, log entries)? This can’t be undone.",
+           ClearYes: "Yes, delete", Cancel: "Cancel", Cleared: "Test data cleared.", ModeSaved: "Test mode updated.",
+           PUnit: "Unit personnel", DUnit: "Browse your unit’s funding and DOA holders, and request fin codes.",
+           PDOA: "DOA holder", DDOA: "Signs EIA and Section 32 for the unit’s requests in DOA approvals. Doesn’t raise requests.",
+           PUAdmin: "Unit Admin", DUAdmin: "Unit personnel who also adds people, handles access requests and follows DOA approvals for the unit.",
+           PFMC: "FMC", DFMC: "Brigade-wide: works the FMC inbox and issues fin codes; follows all DOA approvals; manages people in any unit.",
+           PG8: "G8 Admin", DG8: "Brigade-wide: sees and manages everything, including roles and the activity log.",
+           PNone: "Not yet added", DNone: "Someone with no role: lands on the IO list, with a Request access button.",
+           PReal: "My real roles", DReal: "Use the roles you actually hold. Anything you create is still test data.",
+           TryUnit: ["On Overview, filter to negative balances.", "Open an IO’s full record.", "Request a fin code on an IO, then follow it in My inbox."],
+           TryDOA: ["To have something to sign: as Unit personnel, request a fin code; as FMC, issue it; then as Unit personnel again, press Send to DOA holder in FIN requests.", "Switch to DOA holder for the same unit and approve or decline it in DOA approvals.", "Press All in DOA approvals to see what you’ve already signed."],
+           TryUAdmin: ["In Admin › People, add a colleague to the unit.", "Approve an access request (raise one first as Not yet added).", "Link a DOA record to a person in DOA links.", "Follow your unit’s requests in DOA approvals (view only)."],
+           TryFMC: ["In the FMC inbox, issue, return or reject a request.", "Check Who can sign and View DOAs across all units.", "In Admin, appoint a Unit Admin.", "In DOA approvals, see what’s pending and signed across all units (view only)."],
+           TryG8: ["Look at every unit on Overview.", "Go through the Activity log.", "Grant and then remove a role in Admin › People."],
+           TryNone: ["On the IO list, click Request access and ask for a unit.", "Switch to Unit Admin for that unit and approve it."],
+           TryReal: ["Use the app as you normally would. Anything you create is test data."]});
+      // ---- Quote reader (PDF Text Lab intake, flow G4xG8 Read Quote, script G4xG8DocFields). ----
+      // Setting QuoteReader: off | admin (G8 Admins only) | on. The requester always checks and can change what was read.
+      fcrQRMode = Lower(Trim(Coalesce(LookUp(colSettings, Key = "QuoteReader").Value, "off")));
+      fcrQROn = fcrQRMode = "on" || (fcrQRMode = "admin" && accRealG8Admin);
+
+
+      // ---- My unit's money (scrMyMoney, 6 Nov 2026) ----
+      mmFR = Coalesce(varDOALanguage, "EN") = "FR";
+      mmUnitOptions = Filter(atlasUnitOptions, Key <> "ALL");
+
+      // ---- Shared menu (16 Nov 2026) ----
+      // Every screen's menu is the same gallery: Items = navItems, button OnSelect = NavGo(ThisItem.K),
+      // highlighted when ThisItem.K = navCur. Add a menu item here once, not on each screen.
+      navAriOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Ari").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
+      navRepoOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Repository").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
+      navItems = Filter(
+          Table(
+              {K: "overview", T: AtlasLabels.Overview, Show: true},
+              {K: "money", T: If(mmFR, "L'argent de mon unité", "My unit's money"), Show: true},
+              {K: "register", T: AtlasLabels.Orders, Show: true},
+              {K: "myinbox", T: FcrLabels.MyInbox & If(fcrReqInboxCount > 0, "  (" & Text(fcrReqInboxCount) & ")", ""), Show: fcrCanRequest},
+              {K: "mine", T: AtlasLabels.FIN, Show: fcrCanRequest},
+              {K: "inbox", T: FcrLabels.Inbox & If(fcrInboxOpenCount > 0, "  (" & Text(fcrInboxOpenCount) & ")", ""), Show: fcrIsFMC},
+              {K: "doa", T: FcrLabels.DOAInbox & If(fcrDOAOpenCount > 0, "  (" & Text(fcrDOAOpenCount) & ")", ""), Show: fcrIsDOA},
+              {K: "holders", T: AtlasLabels.DOA, Show: accSeesAll},
+              {K: "viewdoa", T: DovLabels.Nav, Show: accSeesAll},
+              {K: "whocan", T: WcLabels.Nav, Show: true},
+              {K: "admin", T: AdmLabels.Nav & If(admOpenCount > 0, "  (" & Text(admOpenCount) & ")", ""), Show: accCanAdmin},
+              {K: "repo", T: If(varDOALanguage = "FR", "Dépôt de documents", "Repository"), Show: navRepoOn},
+              {K: "ari", T: If(varDOALanguage = "FR", "Reçus ARI", "ARI receipts"), Show: navAriOn}
+          ),
+          Show
+      );
+      navCur = Switch(App.ActiveScreen.Name,
+          "scrOverview", Coalesce(varAtlasPanel, "overview"),
+          "scrIODetail", If(varAtlasPanel = "money", "money", "register"),
+          "scrFinRequests", If(Coalesce(varRPOpen, false), "repo", fcrTab),
+          "scrDOAHolders", "holders",
+          "scrViewDOAs", "viewdoa",
+          "scrWhoCanSign", "whocan",
+          "scrAdmin", "admin",
+          "scrAri", "ari",
+                "scrAriB", "ari",
+          ""
+      );
+      // Loads the document repository (colRPDocs, colRPNodes). Used by the menu and by the repository's Refresh button.
+      RepoLoad(): Void = {
+      Set(varRPBusy, true);
+      ClearCollect(colRPRaw, 'G4xG8 Request Documents');
+      ClearCollect(colRPDocs, ForAll(Filter(colRPRaw, "." in 'File name with extension') As d, With({r: LookUp(colFCR, ID = d.RequestItemId)}, With({dt: Coalesce(r.Created, d.Modified)}, With({y: If(Month(dt) >= 4, Year(dt), Year(dt) - 1)}, {ID: d.ID, Rid: d.RequestItemId, Name: d.'File name with extension', DocType: Coalesce(d.DocType, "Document"), Vendor: Coalesce(d.Vendor, "(no vendor)"), Amount: d.Amount, St: Coalesce(d.InvoiceStatus, ""), Modified: d.Modified, Link: d.'Link to item', Req: Coalesce(r.'Request ID', ""), U: Coalesce(r.'Unit Key', "(no unit)"), F: "FY " & y & "-" & Right(Text(y + 1), 2)})))));
+      If(!accSeesAll, With({paid: Distinct(Filter(colRPDocs, St = "Paid"), Rid)}, RemoveIf(colRPDocs, !(U in accMyUnits.'Unit Key') && !(Rid in paid.Value))));
+      ClearCollect(colRPNodes,
+          ForAll(Distinct(colRPDocs, U) As a, {U: a.Value, F: "", V: "", Level: 0, Label: a.Value, N: CountRows(Filter(colRPDocs, U = a.Value))}),
+          ForAll(Distinct(colRPDocs, U & "¦" & F) As a, With({p: Split(a.Value, "¦")}, {U: First(p).Value, F: Last(p).Value, V: "", Level: 1, Label: Last(p).Value, N: CountRows(Filter(colRPDocs, U & "¦" & F = a.Value))})),
+          ForAll(Distinct(colRPDocs, U & "¦" & F & "¦" & Vendor) As a, With({p: Split(a.Value, "¦")}, {U: First(p).Value, F: Index(p, 2).Value, V: Last(p).Value, Level: 2, Label: Last(p).Value, N: CountRows(Filter(colRPDocs, U & "¦" & F & "¦" & Vendor = a.Value))}))
+      );
+      Clear(colRPOpen); Set(varRPSel, Blank()); Set(varRPFile, Blank()); Set(varRPB64, Blank()); Set(varRPBusy, false)
+      };
+      NavGo(k: Text): Void = {
+          If(k <> "repo", Set(varRPOpen, false));
+          Switch(k,
+              "overview", Set(varAtlasPanel, "overview"); Navigate(scrOverview, ScreenTransition.None),
+              "money", Set(varMMAcct, Blank()); Set(varAtlasPanel, "money"); If(IsBlank(LookUp(mmUnitOptions, Key = varAtlasUnit).Key), Set(varAtlasUnit, First(mmUnitOptions).Key)); Navigate(scrOverview, ScreenTransition.None),
+              "register", Set(varAtlasPanel, "register"); Navigate(scrOverview, ScreenTransition.None),
+              "holders", Set(varDOHSel, Blank()); Navigate(scrDOAHolders, ScreenTransition.None),
+              "viewdoa", Set(varDOVSel, Blank()); Navigate(scrViewDOAs, ScreenTransition.None),
+              "whocan", Set(varDOVSel, Blank()); Navigate(scrWhoCanSign, ScreenTransition.None),
+              "admin", Set(varAdmPanel, Blank()); Navigate(scrAdmin, ScreenTransition.None),
+              "repo", Set(varRPOpen, true); RepoLoad(); Navigate(scrFinRequests, ScreenTransition.None),
+              "ari", Navigate(If(Coalesce(varAriB, false), scrAriB, scrAri), ScreenTransition.None),
+              Set(varFRTab, k); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
+          )
+      };
+
+      // ---- Testing bar (16 Nov 2026) ----
+      // Every screen's testing bar calls these, so the bars are the same on every screen.
+      tstScreenName = Switch(App.ActiveScreen.Name,
+          "scrOverview", "Overview", "scrIODetail", "IO detail", "scrFinRequests", "FIN requests",
+          "scrDOAHolders", "DOA holders", "scrViewDOAs", "View DOAs", "scrWhoCanSign", "Who can sign",
+          "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code",
+          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)",
+          App.ActiveScreen.Name
+      );
+      TstChangeRole(): Void = { Set(varTstFb, false); Navigate(scrTestIntro, ScreenTransition.None) };
+      TstFeedback(): Void = { Set(varTstFb, true); Set(varTstFrom, tstScreenName); Navigate(scrTestIntro, ScreenTransition.None) };
+
+      // ---- Ask for a fin code (16 Nov 2026) ----
+      // Every "Ask for a fin code" button opens the request screen on that IO. The old pop-up form is gone.
+      AskFinCode(id: Text): Void = { Set(varAtlasSelectedID, id); Set(varNRMode, Blank()); Set(varNRFresh, true); Navigate(scrFCRNew, ScreenTransition.None) };
+
+      // Statuses at or after DOA approval (fin code shown, DOA approvals tab).
+      fcrApprovedStatuses = ["DOA approved", "Ordered", "Invoiced", "Paid", "Closed"];
+
+
+      // ---- Request moves (16 Nov 2026) ----
+      // Every status change on a fin code request goes through MoveRequest, and every invoice step through MoveInvoice.
+      // fcrMoves / fcrInvMoves list the allowed moves: A = action, From = current status, To = new status ("" = unchanged), Who = rule in CanMove.
+      // To change the workflow (e.g. add a G4 step), add rows here and a case in MoveRequest. Buttons only call MoveRequest(id, action, note, value).
+      fcrMoves = Table(
+          {A: "Issue", From: "Submitted", To: "Issued", Who: "fmc"},
+          {A: "Return", From: "Submitted", To: "Returned", Who: "fmc"},
+          {A: "Reject", From: "Submitted", To: "Rejected", Who: "fmc"},
+          {A: "SendDOA", From: "Issued", To: "With DOA", Who: "requesterOrAdmin"},
+          {A: "SendDOA", From: "DOA declined", To: "With DOA", Who: "requesterOrAdmin"},
+          {A: "SelfSign", From: "Issued", To: "DOA approved", Who: "selfDOA"},
+          {A: "SelfSign", From: "DOA declined", To: "DOA approved", Who: "selfDOA"},
+          {A: "DOAApprove", From: "With DOA", To: "DOA approved", Who: "doa"},
+          {A: "DOADecline", From: "With DOA", To: "DOA declined", Who: "doa"},
+          {A: "Withdraw", From: "Submitted", To: "Cancelled", Who: "requester"},
+          {A: "Withdraw", From: "Returned", To: "Cancelled", Who: "requester"},
+          {A: "Withdraw", From: "Rejected", To: "Cancelled", Who: "requester"},
+          {A: "Withdraw", From: "Issued", To: "Cancelled", Who: "requester"},
+          {A: "Withdraw", From: "With DOA", To: "Cancelled", Who: "requester"},
+          {A: "Withdraw", From: "DOA declined", To: "Cancelled", Who: "requester"},
+          {A: "Resubmit", From: "Returned", To: "Submitted", Who: "requester"},
+          {A: "Resubmit", From: "Rejected", To: "Submitted", Who: "requester"},
+          {A: "Resubmit", From: "DOA declined", To: "Submitted", Who: "requester"},
+          {A: "Order", From: "DOA approved", To: "Ordered", Who: "requesterOrAdmin"},
+          {A: "AddInvoice", From: "Ordered", To: "Invoiced", Who: "requesterOrAdmin"},
+          {A: "AddInvoice", From: "Invoiced", To: "Invoiced", Who: "requesterOrAdmin"},
+          {A: "AddInvoice", From: "Paid", To: "Invoiced", Who: "requesterOrAdmin"},
+          {A: "Close", From: "Paid", To: "Closed", Who: "fmc"},
+          {A: "Ack", From: "Rejected", To: "", Who: "ack"},
+          {A: "Ack", From: "DOA approved", To: "", Who: "ack"}
+      );
+      fcrInvMoves = Table(
+          {A: "GSR", From: "Invoice in", To: "GSR done", Who: "requesterOrAdmin"},
+          {A: "Stamp", From: "GSR done", To: "Stamped", Who: "fmc"},
+          {A: "S34InApp", From: "GSR done", To: "S34 signed", Who: "fmc"},
+          {A: "S34Upload", From: "Stamped", To: "S34 signed", Who: "fmc"},
+          {A: "Paid", From: "S34 signed", To: "Paid", Who: "fmc"}
+      );
+      CanMove(id: Number, action: Text): Boolean = With({r: LookUp(colFCR, ID = id)},
+          !IsBlank(r.ID) && With({m: LookUp(fcrMoves, A = action && From = r.Status)},
+              !IsBlank(m.A) && Switch(m.Who,
+                  "fmc", fcrIsFMC && (fcrIsAdmin || r.'FMC Email' = fcrMeEmail || r.'Backup FMC Email' = fcrMeEmail),
+                  "requester", r.'Requested By Email' = fcrMeEmail,
+                  "requesterOrAdmin", r.'Requested By Email' = fcrMeEmail || fcrIsAdmin,
+                  "selfDOA", (r.'Requested By Email' = fcrMeEmail || fcrIsAdmin) && Lower(r.'Requested By Email') = fcrMeEmail && !IsBlank(fcrSelfDOA.Name),
+                  "doa", Lower(r.'DOA Holder Email') = fcrMeEmail,
+                  "ack", r.'Requested By Email' = fcrMeEmail && Coalesce(r.RequesterAckStatus, "") <> r.Status,
+                  false)));
+      CanMoveInvoice(docId: Number, action: Text): Boolean = With({d: LookUp('G4xG8 Request Documents', ID = docId)},
+          !IsBlank(d.ID) && With({r: LookUp(colFCR, ID = d.RequestItemId), m: LookUp(fcrInvMoves, A = action && From = Coalesce(d.InvoiceStatus, ""))},
+              !IsBlank(m.A) && Switch(m.Who,
+                  "requesterOrAdmin", Lower(r.'Requested By Email') = fcrMeEmail || fcrIsAdmin,
+                  "fmc", fcrIsFMC,
+                  false)));
+      fcrCanDecide = CanMove(fcrSel.ID, "Issue");
+      fcrCanDOADecide = CanMove(fcrSel.ID, "DOAApprove");
+      fcrCanSendDOA = CanMove(fcrSel.ID, "SendDOA");
+      fcrCanSelfSign = CanMove(fcrSel.ID, "SelfSign");
+      fcrCanWithdraw = CanMove(fcrSel.ID, "Withdraw");
+      fcrCanAck = CanMove(fcrSel.ID, "Ack");
+      // note / value per action: Issue (FMC comment / fin code text), Return, Reject (comment / -), DOAApprove, DOADecline (DOA comment / -),
+      // SendDOA (holder's email / holder's SN), AddInvoice (invoice summary / -), Resubmit (what changed / -), Close (note / -), SelfSign, Withdraw, Order, Ack (- / -).
+      MoveRequest(id: Number, action: Text, note: Text, value: Text): Void = {
+          If(!CanMove(id, action),
+              Notify(If(varDOALanguage = "FR", "Cette action n'est pas permise pour cette demande.", "This action isn't allowed for this request."), NotificationType.Error),
+              With({r: LookUp(colFCR, ID = id)},
+                  With({to: Coalesce(LookUp(fcrMoves, A = action && From = r.Status).To, r.Status),
+                        h: LookUp(fcrDOAHolders, SN = value), mu: LookUp(colDOAUsers, Mail = note), sd: fcrSelfDOA},
+                      With({nm: Trim(h.Rank & " " & h.Name)},
+                          If(action = "Issue", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'FMC Comment': note, 'Decided At': Now(), 'Decided By Email': fcrMeEmail, 'Fin Code': value}));
+                          If(action = "Return" || action = "Reject", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'FMC Comment': note, 'Decided At': Now(), 'Decided By Email': fcrMeEmail}));
+                          If(action = "Withdraw", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'Decided At': Now(), 'Decided By Email': fcrMeEmail}));
+                          If(action = "SendDOA", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'DOA Holder': nm, 'DOA Holder Email': If(fcrDemoMode, fcrDemoEmail, Lower(mu.Mail)), 'DOA Holder Position': h.Position, 'DOA Record ID': h.RecordId, 'DOA Sent At': Now(), 'DOA Notified At': Blank(), 'DOA Comment': "", 'DOA Decided At': Blank()}));
+                          If(action = "DOAApprove" || action = "DOADecline", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'DOA Comment': note, 'DOA Decided At': Now()}));
+                          If(action = "SelfSign", Patch('G4xG8 Fin Code Requests', r, {Status: to, 'DOA Holder': sd.Name, 'DOA Holder Email': fcrMeEmail, 'DOA Holder Position': sd.Position, 'DOA Record ID': sd.RecordId, 'DOA Sent At': Now(), 'DOA Notified At': Now(), 'DOA Comment': "Self-signed by the requester (EIA and Section 32). Declared: no personal benefit.", 'DOA Decided At': Now()}));
+                          If(action = "Order", Patch('G4xG8 Fin Code Requests', r, {Status: to, OrderedAt: Now(), OrderedByEmail: fcrMeEmail, OrderedByName: fcrMeName}));
+                          If(action = "AddInvoice" || action = "Close", Patch('G4xG8 Fin Code Requests', r, {Status: to}));
+                          If(action = "Resubmit", Patch('G4xG8 Fin Code Requests', r, {Status: to, RequesterAckStatus: "", 'Decided At': Blank(), 'DOA Decided At': Blank()}));
+                          If(action = "Ack", Patch('G4xG8 Fin Code Requests', r, {RequesterAckStatus: r.Status, RequesterAckAt: Now()}));
+                          Patch('G4xG8 Request History', Defaults('G4xG8 Request History'), {Title: r.'Request ID', RequestItemId: r.ID, FromStatus: r.Status, ToStatus: to,
+                              ActionTaken: Switch(action, "Issue", "Issue fin code", "Return", "Return for info", "Reject", "Reject", "Withdraw", "Withdraw", "SendDOA", "Send to DOA",
+                                  "DOAApprove", "DOA approve", "DOADecline", "DOA decline", "SelfSign", "DOA self-sign", "Order", "Mark as ordered", "Ack", "Mark as read",
+                                  "AddInvoice", "Add invoice", "Resubmit", "Resubmit", "Close", "Close request", action),
+                              ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(),
+                              Comment: Switch(action,
+                                  "Issue", "Fin code " & value & If(IsBlank(note), "", " · " & note),
+                                  "Return", note, "Reject", note, "DOADecline", note, "AddInvoice", note, "Resubmit", note, "Close", note,
+                                  "DOAApprove", "Approved (EIA and Section 32)" & If(IsBlank(note), "", " · " & note),
+                                  "SendDOA", "Sent to " & nm & " (" & h.Position & ")" & If(fcrDemoMode, " [demo: notice sent to " & fcrDemoEmail & "]", ""),
+                                  "SelfSign", "Signed EIA and Section 32 as the requester (" & sd.Name & If(IsBlank(sd.Position), "", ", " & sd.Position) & "). Declared that the purchase does not benefit them personally.",
+                                  "")});
+                          If(action <> "Ack", Notify(r.'Request ID' & " · " & Switch(action,
+                              "Issue", FcrLabels.StIssued, "Return", FcrLabels.StReturned, "Reject", FcrLabels.StRejected, "Withdraw", FcrLabels.StCancelled,
+                              "SendDOA", FcrLabels.DOASent & ": " & nm, "DOAApprove", FcrLabels.StDOAApproved, "SelfSign", FcrLabels.StDOAApproved,
+                              "DOADecline", FcrLabels.StDOADeclined, "Order", FcrLabels.StOrdered,
+                              "AddInvoice", If(varDOALanguage = "FR", "Facture enregistrée", "Invoice saved"), "Resubmit", If(varDOALanguage = "FR", "Renvoyée au GCF", "Sent back to the FMC"),
+                              "Close", FcrLabels.StClosed, action), NotificationType.Success))
+                      )
+                  )
+              )
+          );
+          ClearCollect(colFCR, 'G4xG8 Fin Code Requests')
+      };
+      // a / b per action: GSR (receiver's rank and name / date yyyy-mm-dd), Stamp (signer's DOA # / stamp placement),
+      // S34InApp (signer's DOA # / stamp placement), S34Upload (signed file name / -), Paid (Doc # / -).
+      MoveInvoice(docId: Number, action: Text, a: Text, b: Text): Void = {
+          If(!CanMoveInvoice(docId, action),
+              Notify(If(varDOALanguage = "FR", "Cette étape n'est pas permise pour cette facture.", "This step isn't allowed for this invoice."), NotificationType.Error),
+              With({d: LookUp('G4xG8 Request Documents', ID = docId)},
+                  With({r: LookUp(colFCR, ID = d.RequestItemId), to: LookUp(fcrInvMoves, A = action && From = Coalesce(d.InvoiceStatus, "")).To},
+                      If(action = "GSR", Patch('G4xG8 Request Documents', d, {InvoiceStatus: to, GSRRankName: a, GSRDate: DateValue(b), GSREnteredByEmail: fcrMeEmail, GSREnteredAt: Now()}));
+                      If(action = "Stamp", Patch('G4xG8 Request Documents', d, {InvoiceStatus: to, S34SignerEmail: fcrMeEmail, S34SignerName: fcrMeName, S34DoaNo: a}));
+                      If(action = "S34InApp", Patch('G4xG8 Request Documents', d, {InvoiceStatus: to, S34SignerEmail: fcrMeEmail, S34SignerName: fcrMeName, S34DoaNo: a, S34SignedAt: Now()}));
+                      If(action = "S34Upload", Patch('G4xG8 Request Documents', d, {InvoiceStatus: to, S34SignedAt: Now()}));
+                      If(action = "Paid", Patch('G4xG8 Request Documents', d, {InvoiceStatus: to, PaidDocNo: a, PaidAt: Now(), PaidByEmail: fcrMeEmail}));
+                      Patch('G4xG8 Request History', Defaults('G4xG8 Request History'), {Title: r.'Request ID', RequestItemId: r.ID, FromStatus: r.Status, ToStatus: r.Status,
+                          ActionTaken: Switch(action, "GSR", "Record GSR", "Stamp", "Make stamped copy", "S34InApp", "Section 34 signed in app", "S34Upload", "Section 34 signed", "Paid", "Mark paid", action),
+                          ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(),
+                          Comment: Switch(action, "GSR", a & " · " & b, "Stamp", "Stamps: " & b, "S34InApp", fcrMeName & " · DOA# " & a & " · stamps: " & b, "S34Upload", a, "Paid", "Doc # " & a, "")});
+                      Notify(r.'Request ID' & " · " & Switch(action,
+                          "GSR", If(varDOALanguage = "FR", "RBS consignée", "GSR recorded"),
+                          "Stamp", If(varDOALanguage = "FR", "Copie estampillée créée", "Stamped copy made"),
+                          "Paid", If(varDOALanguage = "FR", "Payé", "Paid"),
+                          If(varDOALanguage = "FR", "Article 34 signé", "Section 34 signed")), NotificationType.Success);
+                      // Last unpaid invoice paid: the request moves from Invoiced to Paid.
+                      If(action = "Paid" && r.Status = "Invoiced" && With({rid: d.RequestItemId, did: d.ID}, With({ds: Filter('G4xG8 Request Documents', RequestItemId = rid)}, IsBlank(LookUp(ds, DocType = "Invoice" && ID <> did && Coalesce(InvoiceStatus, "") <> "Paid").ID))),
+                          Patch('G4xG8 Fin Code Requests', r, {Status: "Paid"});
+                          Patch('G4xG8 Request History', Defaults('G4xG8 Request History'), {Title: r.'Request ID', RequestItemId: r.ID, FromStatus: r.Status, ToStatus: "Paid", ActionTaken: "All invoices paid", ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Comment: ""}))
+                  )
+              )
+          );
+          Refresh('G4xG8 Request Documents');
+          ClearCollect(colFCR, 'G4xG8 Fin Code Requests')
+      };
+    OnStart: |-
+      =Set(varMMOnlyOM, false);
+      // Lists the named formulas read from. Loaded once here; each screen action that writes to a list reloads it.
+      Concurrent(
+          ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)),
+          ClearCollect(colPeople, 'G4xG8 People'),
+          ClearCollect(colUnits, 'G4xG8 Units'),
+          ClearCollect(colSettings, 'G4xG8 Settings'),
+          ClearCollect(colFMC, 'G4xG8 FMC Assignments'),
+          ClearCollect(colAccReq, 'G4xG8 Access Requests'),
+          ClearCollect(colFCR, 'G4xG8 Fin Code Requests'),
+          ClearCollect(colDOAInForce, Filter('32 CBG DOA List', 'Current Status' = 20 || 'Current Status' = 30)),
+          ClearCollect(colIOList, Filter('G4xG8 IOList', 'In Latest Report' = true))
+      );
+      Set(varDOALanguage, "EN");
+
+      Set(varAtlasUnit,"ALL"); Set(varAtlasSearch,""); Set(varAtlasBalance,"ALL"); Set(varAtlasSort,"IO"); Set(varAtlasSelectedID,""); Set(varAtlasPanel,"overview");
+      ClearCollect(colColW, ForAll(Filter(Split(Coalesce(LookUp('G4xG8 User Prefs', Title = Lower(User().Email)).ColWidths, ""), "|"), !IsBlank(Value)), {K: First(Split(Value, "=")).Value, W: Value(Last(Split(Value, "=")).Value)})); Set(varCDStart, -1); Set(varCDLine, {K: "", P: 0, A: 0, S: 0}); Set(varCDLive, {K: "", W: 0})
+    StartScreen: =If(Lower(Trim(LookUp('G4xG8 Settings', Key = "TestMode").Value)) = "true", scrTestIntro, !IsBlank(Param("requestId")), scrFinRequests, !IsBlank(Param("accessRequest")), scrAdmin, scrOverview)
+    Theme: =PowerAppsTheme

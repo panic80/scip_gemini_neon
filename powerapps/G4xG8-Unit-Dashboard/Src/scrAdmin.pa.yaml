@@ -1,0 +1,1911 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrAdmin:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: |-
+        =ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+        Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests');Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true));
+        If(!IsBlank(Param("accessRequest")) && !Coalesce(varAdmDeepDone, false),
+            Set(varAdmDeepDone, true); Set(varAdmTab, "requests"); Set(varAdmReqStat, "ALL"); Set(varAdmPanel, "req");
+            Set(varAdmReqID, IfError(Value(Param("accessRequest")), 0)); Set(varAdmGDOA, 0); Set(varAdmGEnd, "NONE"); Set(varAdmReqUA, false))
+    Children:
+      - hxADRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxADRail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900
+                  Width: =If(App.Width>=1200,216,192)
+                Children:
+                  - hxADBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxADNav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxADNavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxADMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200,24,16)
+                  PaddingRight: =If(App.Width>=1200,24,16)
+                  PaddingTop: =16
+                  Visible: =!(App.Width<700 && admPanel<>"")
+                Children:
+                  - hxADHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700,100,52)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                      Children:
+                        - hxADBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#8392A6")
+                              DisabledFill: =ColorValue("#F3F5F8")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Navigate(scrOverview,ScreenTransition.None)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Back
+                              Visible: =App.Width<900
+                              Width: =72
+                        - hxADTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AdmLabels.Title & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AdmLabels.Sub & admDot & AdmLabels.SignedIn & " " & Substitute(Substitute(fcrMeName,"&","&amp;"),"<","&lt;") & " (" & fcrRole & ")</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(App.Width<700,App.Width-140,0)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxADRefresh:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#8392A6")
+                              DisabledFill: =ColorValue("#F3F5F8")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests');Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true));Refresh('G4xG8 People'); ClearCollect(colPeople, 'G4xG8 People');Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));Refresh('G4xG8 FMC Assignments'); ClearCollect(colFMC, 'G4xG8 FMC Assignments');Refresh('G4xG8 Settings'); ClearCollect(colSettings, 'G4xG8 Settings');Refresh('G4xG8 Units'); ClearCollect(colUnits, 'G4xG8 Units');Refresh('32 CBG DOA List'); ClearCollect(colDOAInForce, Filter('32 CBG DOA List', 'Current Status' = 20 || 'Current Status' = 30))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Text: =UniChar(8635) & "  " & AdmLabels.Refresh
+                              Width: =24 + Len(Self.Text) * 6.8
+                        - hxADUnitLabel:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =AdmLabels.Unit
+                              Visible: =App.Width>=700 && accCanAdmin && !(admTab in ["units","settings"])
+                              Width: =44
+                        - hxADUnit:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.Unit
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(admUnitOptions,Key=admUnitKey)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =admUnitOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmUnit,Self.Selected.Key);Set(varAdmPanel,Blank())
+                              Visible: =accCanAdmin && !(admTab in ["units","settings"])
+                              Width: =If(App.Width<700,200,230)
+                        - hxADLang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxADEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxADFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxADNoAccess:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =160
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & AdmLabels.NoAccessTitle & "</div><div style='font-size:13px;margin-top:6px'>" & AdmLabels.NoAccessBody & "</div></div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =!accCanAdmin
+                  - hxADTabBar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =41
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =accCanAdmin
+                      Children:
+                        - hxADTabs:
+                            Control: Gallery@2.15.0
+                            Variant: Horizontal
+                            Properties:
+                              AccessibleLabel: ="Sections"
+                              Height: =40
+                              Items: =admTabs
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              ShowScrollbar: =false
+                              TemplatePadding: =0
+                              TemplateSize: =If(admIsFR,178,158)
+                            Children:
+                              - hxADTabBtn:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =If(ThisItem.K=admTab,ColorValue("#1F5FBF"),ColorValue("#33465E"))
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =If(ThisItem.K=admTab,FontWeight.Semibold,FontWeight.Normal)
+                                    Height: =Parent.TemplateHeight-3
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#EEF1F5")
+                                    OnSelect: =Set(varAdmTab,ThisItem.K);Set(varAdmPanel,Blank());Set(varAdmSearch,"");Reset(hxADSearch)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =4
+                                    PaddingRight: =4
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#E3EAF5")
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =10.5
+                                    Text: =ThisItem.T & If(ThisItem.C>0,"  (" & Text(ThisItem.C) & ")","")
+                                    Width: =Parent.TemplateWidth-6
+                              - hxADTabLine:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Fill: =ColorValue("#1F5FBF")
+                                    Height: =3
+                                    Text: =""
+                                    Visible: =ThisItem.K=admTab
+                                    Width: =Parent.TemplateWidth-6
+                                    Y: =Parent.TemplateHeight-3
+                        - hxADTabRule:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =1
+                              HtmlText: ="<div style='height:1px;background:#E2E7EE'></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                  - hxADKpi:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =If(Parent.Width<820,140,80)
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;box-sizing:border-box;padding:12px 18px;height:" & Text(Self.Height-4) & "px;overflow:hidden'>" & admKpiInner & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =accCanAdmin && admTab in ["requests","people","doa"]
+                  - hxADToolbar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(Parent.Width<700,88,40)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =Parent.Width<700
+                        Visible: =accCanAdmin && admTab<>"settings"
+                      Children:
+                        - hxADSearch:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.Search
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =Coalesce(varAdmSearch,"")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(Parent.Width<700,Parent.Width,200)
+                              OnChange: =Set(varAdmSearch,Self.Text)
+                              Placeholder: =Switch(admTab,"doa",AdmLabels.SearchDOA,"log",AdmLabels.SearchLog,"units",AdmLabels.SearchUnits,AdmLabels.Search)
+                        - hxADRoleF:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.Role
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(admPeopleRoleOptions,K=admPeopleRoleF)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =admPeopleRoleOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmRoleF,Self.Selected.K)
+                              Visible: =admTab="people"
+                              Width: =200
+                        - hxADAdd:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#FFFFFF")
+                              DisabledBorderColor: =ColorValue("#C9D1DC")
+                              DisabledColor: =ColorValue("#FFFFFF")
+                              DisabledFill: =ColorValue("#C9D1DC")
+                              Fill: =ColorValue("#14253B")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#FFFFFF")
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAdmPanel,"add");Set(varAdmPerson,Blank());Set(varAdmDirQ,"");Reset(hxADDirQ);Set(varAdmAct,"grant");Set(varAdmActRole,Blank());Set(varAdmGRole,"Unit personnel");Set(varAdmGUnit,Blank());Set(varAdmGDOA,Blank());Set(varAdmGEnd,"NONE");Reset(hxADFReason);Reset(hxADFRole);Reset(hxADFUnit);Reset(hxADFDOA);Reset(hxADFEnd)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#FFFFFF")
+                              PressedFill: =ColorValue("#0B1B2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AdmLabels.AddPerson
+                              Visible: =admTab="people"
+                              Width: =28 + Len(Self.Text) * 7
+                  - hxADChipRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =36
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =accCanAdmin
+                      Children:
+                        - hxADChips:
+                            Control: Gallery@2.15.0
+                            Variant: Horizontal
+                            Properties:
+                              AccessibleLabel: ="Filter"
+                              Height: =36
+                              Items: =If(admTab="doa",admDOAChips,admReqChips)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              ShowScrollbar: =false
+                              TemplatePadding: =0
+                              TemplateSize: =140
+                              Visible: =admTab in ["requests","doa"]
+                            Children:
+                              - hxADChipsBtn:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(If(admTab="doa",admDOAF,admReqStat)=ThisItem.K,ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(If(admTab="doa",admDOAF,admReqStat)=ThisItem.K,ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(If(admTab="doa",admDOAF,admReqStat)=ThisItem.K,ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(If(admTab="doa",admDOAF,admReqStat)=ThisItem.K,ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(If(admTab="doa",admDOAF,admReqStat)=ThisItem.K,ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    OnSelect: =If(admTab="doa",Set(varAdmDOAF,ThisItem.K),Set(varAdmReqStat,ThisItem.K));Set(varAdmPanel,Blank())
+                                    PaddingBottom: =0
+                                    PaddingLeft: =8
+                                    PaddingRight: =8
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =9.5
+                                    Text: =ThisItem.T & "  " & Text(ThisItem.C,"#,##0")
+                                    Width: =Parent.TemplateWidth-8
+                                    Y: =2
+                        - hxADCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              FillPortions: =If(admTab in ["requests","doa"],0,1)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =Text(Switch(admTab,"requests",CountRows(admReqRows),"people",CountRows(admPeopleRows),"doa",CountRows(admDOARows),"units",CountRows(admUnitRowsView),"log",CountRows(admLogRows),CountRows(admSettings)),"#,##0") & " " & AdmLabels.Shown
+                              Width: =140
+                              Wrap: =false
+                  - hxADStale:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;padding:10px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px;line-height:19px;color:#33465E'><b style='color:#9A5B00'>" & AdmLabels.StaleHd & " (" & Text(CountRows(admDOAStale)) & ")</b>: " & Concat(admDOAStale, Substitute(Substitute(Name,"&","&amp;"),"<","&lt;") & " (" & Substitute(Substitute(DOARecord,"&","&amp;"),"<","&lt;") & ")", ", ") & ". " & AdmLabels.StaleBody & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =accCanAdmin && admTab="doa" && !IsEmpty(admDOAStale)
+                  - hxADSetNote:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;padding:10px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px;line-height:19px;color:#9A5B00'>" & AdmLabels.DevNote & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =accCanAdmin && admTab="settings"
+                  - hxADTable:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#E2E7EE")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFFFF")
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =accCanAdmin
+                      Children:
+                        - hxADHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =36
+                              HtmlText: |-
+                                =With({w:hxADTable.Width},
+                                "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 24px 0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0'>" &
+                                If(w<600, "<div style='flex:1'>" & Switch(admTab,"requests",AdmLabels.CPerson,"people",AdmLabels.CPerson,"doa",AdmLabels.CHolder,"units",AdmLabels.CUnit,"log",AdmLabels.CAction,AdmLabels.CKey) & "</div>",
+                                Switch(admTab,
+                                "requests", "<div style='width:272px;flex:none'>" & AdmLabels.CPerson & "</div>" & "<div style='width:132px;flex:none'>" & AdmLabels.CUnit & "</div>" & "<div style='flex:1;min-width:0'>" & AdmLabels.CPosition & "</div>" & If(w>=800,"<div style='width:142px;flex:none'>" & AdmLabels.CRequested & "</div>","") & "<div style='width:100px;flex:none;text-align:right'>" & AdmLabels.CStatus & "</div>",
+                                "people", "<div style='width:272px;flex:none'>" & AdmLabels.CPerson & "</div>" & "<div style='flex:1;min-width:0'>" & AdmLabels.CRoles & "</div>" & If(w>=800,"<div style='width:120px;flex:none;text-align:right'>" & AdmLabels.CNextEnd & "</div>",""),
+                                "doa", "<div style='width:242px;flex:none'>" & AdmLabels.CHolder & "</div>" & "<div style='flex:1;min-width:0'>" & AdmLabels.CPosition & "</div>" & If(w>=900,"<div style='width:112px;flex:none'>" & AdmLabels.CRecord & "</div>","") & If(w>=760,"<div style='width:122px;flex:none'>" & AdmLabels.CExpiry & "</div>","") & "<div style='width:220px;flex:none'>" & AdmLabels.CLinked & "</div>",
+                                "units", "<div style='width:212px;flex:none'>" & AdmLabels.CUnit & "</div>" & If(w>=900,"<div style='width:142px;flex:none'>" & AdmLabels.CFunds & "</div>","") & "<div style='flex:1;min-width:0'>" & AdmLabels.CFMC & "</div>" & If(w>=1000,"<div style='width:212px;flex:none'>" & AdmLabels.CBackup & "</div>","") & "<div style='width:70px;flex:none;text-align:right'>" & AdmLabels.CPeopleN & "</div>" & If(w>=760,"<div style='width:70px;flex:none;text-align:right'>" & AdmLabels.CAdminsN & "</div>",""),
+                                "log", "<div style='width:142px;flex:none'>" & AdmLabels.CWhen & "</div>" & "<div style='width:202px;flex:none'>" & AdmLabels.CAction & "</div>" & "<div style='flex:1;min-width:0'>" & AdmLabels.CPerson & "</div>" & If(w>=900,"<div style='width:122px;flex:none'>" & AdmLabels.CUnit & "</div>","") & If(w>=760,"<div style='width:200px;flex:none'>" & AdmLabels.CBy & "</div>",""),
+                                "<div style='width:212px;flex:none'>" & AdmLabels.CKey & "</div>" & "<div style='width:212px;flex:none'>" & AdmLabels.CValue & "</div>" & "<div style='flex:1;min-width:0'>" & AdmLabels.CDesc & "</div>" & If(w>=800,"<div style='width:150px;flex:none;text-align:right'>" & AdmLabels.CUpdated & "</div>",""))) & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                        - hxADEmpty:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A'><div style='font-size:15px;font-weight:600;color:#14253B'>" & Switch(admTab,"requests",AdmLabels.EmptyReq,"people",AdmLabels.EmptyPeople,"doa",AdmLabels.EmptyDOA,"log",AdmLabels.EmptyLog,AdmLabels.EmptyPeople) & "</div><div style='font-size:13px;margin-top:6px'>" & Switch(admTab,"requests",AdmLabels.EmptyReqBody,"people",AdmLabels.EmptyPeopleBody,"doa",AdmLabels.EmptyDOABody,AdmLabels.EmptyBody) & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                        - hxADReqList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="requests"
+                              Items: =admReqRows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,58)
+                              Visible: =admTab="requests" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADReqListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:admPanel="req" && ThisItem.ID=varAdmReqID,st:Switch(ThisItem.Status,"Open",{T:AdmLabels.POpen,Bg:"#FFF4E5",Fg:"#9A5B00"},"Approved",{T:AdmLabels.PApproved,Bg:"#E7F5EC",Fg:"#18794E"},"Declined",{T:AdmLabels.PDeclined,Bg:"#FDECEA",Fg:"#B42318"},{T:ThisItem.Status,Bg:"#EEF1F5",Fg:"#55657A"}),un:Coalesce(LookUp(admUnitsLocal,Key=ThisItem.UnitKey).Short,ThisItem.UnitKey)},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.'Requester Name',"&","&amp;"),"<","&lt;") & "</div>" & "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & st.Bg & ";color:" & st.Fg & "'>" & st.T & "</span>" & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & admDot & Text(ThisItem.RequestedAt,"yyyy-mm-dd") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:260px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.'Requester Name',"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(Lower(ThisItem.RequesterEmail),"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='width:120px;flex:none;min-width:0;padding-right:12px'>" & "<div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'>" & "<div style='color:#33465E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;") & "</div>" & If(IsBlank(ThisItem.Note), "", "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Note,"&","&amp;"),"<","&lt;") & "</div>") & "</div>" &
+                                      If(w>=800,"<div style='width:130px;flex:none;min-width:0;padding-right:12px'>" & "<span style='color:#55657A;font-variant-numeric:tabular-nums'>" & Text(ThisItem.RequestedAt,"yyyy-mm-dd hh:mm") & "</span>" & "</div>","") &
+                                      "<div style='width:100px;flex:none;text-align:right'>" & "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & st.Bg & ";color:" & st.Fg & "'>" & st.T & "</span>" & "</div>" &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADReqListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varAdmPanel,"req");Set(varAdmReqID,ThisItem.ID);Set(varAdmGDOA,0);Set(varAdmGEnd,"NONE");Set(varAdmReqUA,false);Reset(hxADFReason);Reset(hxADFDOA);Reset(hxADFEnd)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                        - hxADPplList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="people"
+                              Items: =admPeopleRows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,58)
+                              Visible: =admTab="people" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADPplListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:admPanel="person" && ThisItem.Email=admPersonEmail,nx:First(Sort(Filter(admScopeRoles,Email=ThisItem.Email && !IsBlank(EndsOn)),EndsOn,SortOrder.Ascending))},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;") & "</div>" & "" & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Concat(Sort(Filter(admScopeRoles, Email = ThisItem.Email), Coalesce(LookUp(admRoleInfo, K = Role).Ord, 0), SortOrder.Descending), "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;margin:0 6px 0 0;background:" & Coalesce(LookUp(admRoleInfo, K = Role).Bg, "#EEF1F5") & ";color:" & Coalesce(LookUp(admRoleInfo, K = Role).Fg, "#33465E") & "'>" & Coalesce(LookUp(admRoleInfo, K = Role).T, Role) & If(admUnitKey = "ALL" && !IsBlank(UnitKey), " " & UniChar(183) & " " & Coalesce(LookUp(admUnitsLocal, Key = UnitKey).Short, UnitKey), "") & If(IsBlank(DOARecord), "", " " & UniChar(183) & " " & DOARecord) & "</span>") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:260px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Email,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Concat(Sort(Filter(admScopeRoles, Email = ThisItem.Email), Coalesce(LookUp(admRoleInfo, K = Role).Ord, 0), SortOrder.Descending), "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;margin:0 6px 0 0;background:" & Coalesce(LookUp(admRoleInfo, K = Role).Bg, "#EEF1F5") & ";color:" & Coalesce(LookUp(admRoleInfo, K = Role).Fg, "#33465E") & "'>" & Coalesce(LookUp(admRoleInfo, K = Role).T, Role) & If(admUnitKey = "ALL" && !IsBlank(UnitKey), " " & UniChar(183) & " " & Coalesce(LookUp(admUnitsLocal, Key = UnitKey).Short, UnitKey), "") & If(IsBlank(DOARecord), "", " " & UniChar(183) & " " & DOARecord) & "</span>") & "</div>" &
+                                      If(w>=800,"<div style='width:120px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:" & If(!IsBlank(nx.EndsOn) && nx.EndsOn<=admSoon,"#B42318","#55657A") & "'>" & If(IsBlank(nx.EndsOn),"&ndash;",Text(nx.EndsOn,"yyyy-mm-dd")) & "</div>","") &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADPplListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varAdmPanel,"person");Set(varAdmPerson,ThisItem.Email);Set(varAdmNewName,Blank());Set(varAdmNewJob,Blank());Set(varAdmAct,"grant");Set(varAdmActRole,Blank());Set(varAdmGRole,"Unit personnel");Set(varAdmGUnit,Blank());Set(varAdmGDOA,Blank());Set(varAdmGEnd,"NONE");Reset(hxADFReason);Reset(hxADFRole);Reset(hxADFUnit);Reset(hxADFDOA);Reset(hxADFEnd)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                        - hxADDOAList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="doa"
+                              Items: =admDOARows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,58)
+                              Visible: =admTab="doa" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADDOAListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:admPanel="doa" && ThisItem.ID=varAdmDOAID},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;") & "</div>" & If(IsBlank(ThisItem.LinkEmail), "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & "#FFF4E5" & ";color:" & "#9A5B00" & "'>" & AdmLabels.NotLinked & "</span>", "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & "#E7F5EC" & ";color:" & "#18794E" & "'>" & AdmLabels.DLinked & "</span>") & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Record,"&","&amp;"),"<","&lt;") & admDot & Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:230px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Rank,"&","&amp;"),"<","&lt;") & If(IsBlank(ThisItem.Rank) || IsBlank(ThisItem.UnitName), "", admDot) & Substitute(Substitute(ThisItem.UnitName,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'>" & "<div style='color:#33465E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Funds,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      If(w>=900,"<div style='width:100px;flex:none;min-width:0;padding-right:12px'>" & "<span style='color:#55657A;font-variant-numeric:tabular-nums'>" & Substitute(Substitute(ThisItem.Record,"&","&amp;"),"<","&lt;") & "</span>" & "</div>","") &
+                                      If(w>=760,"<div style='width:110px;flex:none;min-width:0;padding-right:12px'>" & "<span style='color:#55657A;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.Expiry),"&ndash;",Text(ThisItem.Expiry,"yyyy-mm-dd")) & "</span>" & "</div>","") &
+                                      "<div style='width:220px;flex:none;min-width:0'>" & If(IsBlank(ThisItem.LinkEmail), "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:#FFF4E5;color:#9A5B00'>" & AdmLabels.NotLinked & "</span>", "<div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#18794E;font-weight:600'>&#10003; " & Substitute(Substitute(ThisItem.LinkName,"&","&amp;"),"<","&lt;") & "</div><div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.LinkEmail,"&","&amp;"),"<","&lt;") & "</div>") & "</div>" &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADDOAListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varAdmPanel,"doa");Set(varAdmDOAID,ThisItem.ID);Set(varAdmPick,Blank());Set(varAdmDirQ,ThisItem.Surname);Reset(hxADDirQ);Reset(hxADFReason)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                        - hxADUnitList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="units"
+                              Items: =admUnitRowsView
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,58)
+                              Visible: =admTab="units" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADUnitListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:admPanel="unit" && ThisItem.Key=varAdmUnitSel},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.Short,"&","&amp;"),"<","&lt;") & "</div>" & If(IsBlank(ThisItem.PE), "<span style='color:#B42318;font-weight:600'>" & AdmLabels.NoFMC & "</span>", "") & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.P,"&","&amp;"),"<","&lt;") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:200px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Short,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Key,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      If(w>=900,"<div style='width:130px;flex:none;min-width:0;padding-right:12px'>" & "<span style='color:#55657A'>" & Substitute(Substitute(ThisItem.Funds,"&","&amp;"),"<","&lt;") & "</span>" & "</div>","") &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'>" & If(IsBlank(ThisItem.PE), "<span style='color:#B42318;font-weight:600'>" & AdmLabels.NoFMC & "</span>", "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.P,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.PE,"&","&amp;"),"<","&lt;") & "</div>") & "</div>" &
+                                      If(w>=1000,"<div style='width:200px;flex:none;min-width:0;padding-right:12px'>" & If(IsBlank(ThisItem.BE), "<span style='color:#8392A6'>&ndash;</span>", "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.B,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.BE,"&","&amp;"),"<","&lt;") & "</div>") & "</div>","") &
+                                      "<div style='width:70px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & Text(ThisItem.People) & "</div>" &
+                                      If(w>=760,"<div style='width:70px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & Text(ThisItem.Admins) & "</div>","") &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADUnitListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varAdmPanel,"unit");Set(varAdmUnitSel,ThisItem.Key);Set(varAdmFMCSlot,"");Set(varAdmFMCP,Blank());Set(varAdmFMCB,Blank());Set(varAdmFMCBClear,false);Set(varAdmDirQ,"");Reset(hxADDirQ);Reset(hxADFReason)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                        - hxADLogList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="log"
+                              Items: =admLogRows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,56)
+                              Visible: =admTab="log" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADLogListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:false},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.Action,"&","&amp;"),"<","&lt;") & admDot & Substitute(Substitute(ThisItem.TargetName,"&","&amp;"),"<","&lt;") & "</div>" & "<span style='font-size:12px;color:#55657A;font-weight:400'>" & Text(ThisItem.ActionAt,"yyyy-mm-dd") & "</span>" & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(ThisItem.After,""),"&","&amp;"),"<","&lt;") & admDot & Substitute(Substitute(Coalesce(ThisItem.ActorName,""),"&","&amp;"),"<","&lt;") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:130px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Text(ThisItem.ActionAt,"yyyy-mm-dd") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Text(ThisItem.ActionAt,"hh:mm") & "</div>" & "</div>" &
+                                      "<div style='width:190px;flex:none;min-width:0;padding-right:12px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.Action,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Role,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.TargetName,"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.TargetEmail,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      If(w>=900,"<div style='width:110px;flex:none;min-width:0;padding-right:12px'>" & "<span style='color:#55657A'>" & Substitute(Substitute(Coalesce(LookUp(admUnitsLocal,Key=ThisItem.UnitKey).Short,ThisItem.UnitKey,""),"&","&amp;"),"<","&lt;") & "</span>" & "</div>","") &
+                                      If(w>=760,"<div style='width:200px;flex:none;min-width:0'>" & "<div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(ThisItem.ActorName,ThisItem.ActorEmail,""),"&","&amp;"),"<","&lt;") & "</div>" & "<div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(ThisItem.Reason,"&","&amp;"),"<","&lt;") & "</div>" & "</div>","") &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADLogListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =If(!IsBlank(ThisItem.TargetEmail) && "@" in ThisItem.TargetEmail,Set(varAdmPanel,"person");Set(varAdmPerson,Lower(ThisItem.TargetEmail));Set(varAdmNewName,Blank());Set(varAdmNewJob,Blank());Set(varAdmAct,"grant");Set(varAdmActRole,Blank());Set(varAdmGRole,"Unit personnel");Set(varAdmGUnit,Blank());Set(varAdmGDOA,Blank());Set(varAdmGEnd,"NONE");Reset(hxADFReason);Reset(hxADFRole);Reset(hxADFUnit);Reset(hxADFDOA);Reset(hxADFEnd))
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+                        - hxADSetList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="settings"
+                              Items: =admSettings
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,56)
+                              Visible: =admTab="settings" && !Switch(admTab,"requests",IsEmpty(admReqRows),"people",IsEmpty(admPeopleRows),"doa",IsEmpty(admDOARows),"units",IsEmpty(admUnitRowsView),"log",IsEmpty(admLogRows),IsEmpty(admSettings))
+                            Children:
+                              - hxADSetListRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:admPanel="setting" && ThisItem.ID=varAdmSetID},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & Substitute(Substitute(ThisItem.K,"&","&amp;"),"<","&lt;") & "</div>" & "<b>" & Substitute(Substitute(ThisItem.V,"&","&amp;"),"<","&lt;") & "</b>" & "</div><div style='font-size:12px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.D,"&","&amp;"),"<","&lt;") & "</div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:200px;flex:none;min-width:0;padding-right:12px'>" & "<div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#14253B'>" & Substitute(Substitute(ThisItem.K,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      "<div style='width:200px;flex:none;min-width:0;padding-right:12px'>" & "<b>" & Substitute(Substitute(ThisItem.V,"&","&amp;"),"<","&lt;") & "</b>" & "</div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'>" & "<div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#55657A'>" & Substitute(Substitute(ThisItem.D,"&","&amp;"),"<","&lt;") & "</div>" & "</div>" &
+                                      If(w>=800,"<div style='width:150px;flex:none;text-align:right;color:#55657A;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.At),"&ndash;",Text(ThisItem.At,"yyyy-mm-dd")) & "</div>","") &
+                                      "</div>")))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADSetListHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varAdmPanel,"setting");Set(varAdmSetID,ThisItem.ID);Reset(hxADFVal);Reset(hxADFReason)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth
+            - hxADDrawer:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =admPanel<>""
+                  Width: =If(App.Width<700,App.Width,460)
+                Children:
+                  - hxADDrBar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =56
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =20
+                        PaddingRight: =12
+                      Children:
+                        - hxADDrKicker:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =Switch(admPanel,"req",AdmLabels.TRequests,"person",AdmLabels.CPerson,"add",AdmLabels.AddTitle,"doa",AdmLabels.CHolder,"unit",AdmLabels.CUnit,"setting",AdmLabels.CKey,"")
+                        - hxADDrClose:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =0
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#8392A6")
+                              DisabledFill: =ColorValue("#F3F5F8")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAdmPanel,Blank())
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =18
+                              RadiusBottomRight: =18
+                              RadiusTopLeft: =18
+                              RadiusTopRight: =18
+                              Size: =11
+                              Text: =UniChar(10005)
+                              Tooltip: =AdmLabels.Close
+                              Width: =36
+                  - hxADDrScroll:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =24
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                      Children:
+                        - hxADDrBody:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: =Switch(admPanel,"req",admReqHtml,"person",admPersonHtml,"add",admAddHtml,"doa",admDOAHtml,"unit",admUnitHtml,"setting",admSetHtml,"")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxADRoles:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: =AdmLabels.RolesHd
+                              FillPortions: =0
+                              Height: =Max(1,CountRows(admPersonRoles))*72
+                              Items: =admPersonRoles
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              ShowScrollbar: =false
+                              TemplatePadding: =0
+                              TemplateSize: =72
+                              Visible: =admPanel="person" && !IsEmpty(admPersonRoles)
+                            Children:
+                              - hxADRoleRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({sel: admAct <> "grant" && ThisItem.ID = varAdmActRole, soon: !IsBlank(ThisItem.EndsOn) && ThisItem.EndsOn <= admSoon},
+                                      "<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-1) & "px;padding:9px 0 0 10px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & "'>" &
+                                      "<div style='display:flex;align-items:center;white-space:nowrap;overflow:hidden'><span style='flex:none;display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:" & ThisItem.Bg & ";color:" & ThisItem.Fg & "'>" & ThisItem.RoleT & "</span><span style='margin-left:8px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.UnitName,"&","&amp;"),"<","&lt;") & If(IsBlank(ThisItem.DOARecord), "", admDot & Substitute(Substitute(ThisItem.DOARecord,"&","&amp;"),"<","&lt;")) & "</span></div>" &
+                                      "<div style='font-size:11.5px;color:#55657A;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AdmLabels.GivenBy & " " & Substitute(Substitute(ThisItem.By,"&","&amp;"),"<","&lt;") & " " & AdmLabels.On & " " & Text(ThisItem.At, "yyyy-mm-dd") & "</div>" &
+                                      "<div style='font-size:11.5px;margin-top:2px;color:" & If(soon, "#B42318", "#8392A6") & "'>" & If(IsBlank(ThisItem.EndsOn), AdmLabels.NoEnd, AdmLabels.SetEnd & ": " & Text(ThisItem.EndsOn, "yyyy-mm-dd")) & "</div></div>")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =If(ThisItem.CanEdit,Parent.TemplateWidth-176,Parent.TemplateWidth)
+                              - hxADRoleEnd:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =30
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    OnSelect: =Set(varAdmAct,"end");Set(varAdmActRole,ThisItem.ID);Set(varAdmGEnd,"NONE");Reset(hxADFEnd);Reset(hxADFReason)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9
+                                    Text: =AdmLabels.SetEnd
+                                    Visible: =ThisItem.CanEdit
+                                    Width: =84
+                                    X: =Parent.TemplateWidth-174
+                                    Y: =20
+                              - hxADRoleRm:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#B42318")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =30
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    OnSelect: =Set(varAdmAct,"remove");Set(varAdmActRole,ThisItem.ID);Reset(hxADFReason)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9
+                                    Text: =AdmLabels.Remove
+                                    Visible: =ThisItem.CanEdit
+                                    Width: =82
+                                    X: =Parent.TemplateWidth-84
+                                    Y: =20
+                        - hxADUnitBtns:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =admPanel="unit" && IsBlank(varAdmFMCSlot) && accIsG8Admin
+                            Children:
+                              - hxADChgP:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varAdmFMCSlot,"P");Set(varAdmDirQ,"");Reset(hxADDirQ)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: =AdmLabels.ChangeP
+                                    Width: =24 + Len(Self.Text) * 6.6
+                              - hxADChgB:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varAdmFMCSlot,"B");Set(varAdmDirQ,"");Reset(hxADDirQ)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: =AdmLabels.ChangeB
+                                    Width: =24 + Len(Self.Text) * 6.6
+                              - hxADClrB:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#1F5FBF")
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#1F5FBF")
+                                    HoverFill: =ColorValue("#EEF4FF")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varAdmFMCBClear,true);Set(varAdmFMCB,Blank());Set(varAdmFMCSlot,"")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#1F5FBF")
+                                    PressedFill: =ColorValue("#DCE7FA")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: =AdmLabels.ClearB
+                                    Visible: =!IsBlank(admUnitSel.BE) && !Coalesce(varAdmFMCBClear,false)
+                                    Width: =24 + Len(Self.Text) * 6.6
+                        - hxADDirLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =AdmLabels.DirLbl
+                              Visible: =admDirShow
+                        - hxADDirQ:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.DirLbl
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =Coalesce(varAdmDirQ,"")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmDirQ,Self.Text)
+                              Placeholder: =AdmLabels.DirPh
+                              Visible: =admDirShow
+                        - hxADDirList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: =AdmLabels.DirLbl
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Height: =280
+                              Items: =If(Len(admDirQ)>=3,Filter(Office365Users.SearchUserV2({searchTerm:admDirQ,top:15}).value,!IsBlank(Mail)))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =56
+                              Visible: =admDirShow && Len(admDirQ)>=3
+                            Children:
+                              - hxADDirRow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-1) & "px;padding:8px 10px 0 10px;border-bottom:1px solid #EEF1F5'><div style='font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(ThisItem.DisplayName,"&","&amp;"),"<","&lt;") & "</div><div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(Lower(ThisItem.Mail),"&","&amp;"),"<","&lt;") & If(IsBlank(ThisItem.JobTitle), "", admDot & Substitute(Substitute(ThisItem.JobTitle,"&","&amp;"),"<","&lt;")) & "</div></div>"
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxADDirHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: |-
+                                      =With({nm: Coalesce(If(!IsBlank(ThisItem.Surname) && !IsBlank(ThisItem.GivenName), If(Upper(ThisItem.Surname) = ThisItem.Surname, Proper(ThisItem.Surname), ThisItem.Surname) & ", " & If(Upper(ThisItem.GivenName) = ThisItem.GivenName, Proper(ThisItem.GivenName), ThisItem.GivenName)), ThisItem.DisplayName), em: Lower(ThisItem.Mail), dp: ThisItem.DisplayName & If(IsBlank(ThisItem.JobTitle), "", " - " & ThisItem.JobTitle)},
+                                          Switch(admPanel,
+                                              "add", Set(varAdmPanel, "person"); Set(varAdmPerson, em); Set(varAdmNewName, nm); Set(varAdmNewJob, dp); Set(varAdmAct,"grant");Set(varAdmActRole,Blank());Set(varAdmGRole,"Unit personnel");Set(varAdmGUnit,Blank());Set(varAdmGDOA,Blank());Set(varAdmGEnd,"NONE");Reset(hxADFReason);Reset(hxADFRole);Reset(hxADFUnit);Reset(hxADFDOA);Reset(hxADFEnd),
+                                              "doa", Set(varAdmPick, {Name: nm, Email: em, Disp: dp}),
+                                              "unit", If(varAdmFMCSlot = "P", Set(varAdmFMCP, {Name: nm, Email: em, Disp: dp}), Set(varAdmFMCB, {Name: nm, Email: em, Disp: dp}); Set(varAdmFMCBClear, false)); Set(varAdmFMCSlot, "")))
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Tooltip: =ThisItem.DisplayName
+                                    Width: =Parent.TemplateWidth
+                        - hxADDirNone:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =24
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =AdmLabels.DirNone
+                              Visible: =admDirShow && Len(admDirQ)>=3 && IsEmpty(hxADDirList.AllItems)
+                        - hxADDirCancel:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#1F5FBF")
+                              HoverFill: =ColorValue("#EEF4FF")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAdmFMCSlot,"")
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#1F5FBF")
+                              PressedFill: =ColorValue("#DCE7FA")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AdmLabels.Cancel
+                              Visible: =admPanel="unit" && !IsBlank(varAdmFMCSlot)
+                              Width: =100
+                        - hxADFDiv:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =12
+                              HtmlText: ="<div style='height:1px;background:#E2E7EE;margin-top:8px'></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =admFormShow
+                        - hxADFTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =26
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:15px;font-weight:600;color:#14253B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(admFormTitle,"&","&amp;"),"<","&lt;") & "</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =admFormShow
+                        - hxADFRoleL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =AdmLabels.Role
+                              Visible: =admFormShow && admPanel="person" && admAct="grant"
+                        - hxADFRole:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.Role
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(admGrantRoles,K=admGRole)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =admGrantRoles
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmGRole,Self.Selected.K);Set(varAdmGDOA,Blank());Reset(hxADFDOA)
+                              Visible: =admFormShow && admPanel="person" && admAct="grant"
+                        - hxADFRoleD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =LookUp(admRoleInfo,K=admGRole).D
+                              Visible: =admFormShow && admPanel="person" && admAct="grant"
+                              Wrap: =false
+                        - hxADFUnitL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =AdmLabels.Unit
+                              Visible: =admFormShow && admPanel="person" && admAct="grant" && !admGBrigade
+                        - hxADFUnit:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.Unit
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(admGUnitOptions,Key=admGUnit)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =admGUnitOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmGUnit,Self.Selected.Key);Set(varAdmGDOA,Blank());Reset(hxADFDOA)
+                              Visible: =admFormShow && admPanel="person" && admAct="grant" && !admGBrigade
+                        - hxADFDOAL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =If(admPanel="req",AdmLabels.LinkDOA,AdmLabels.PickDOA)
+                              Visible: =admFormShow && ((admPanel="person" && admAct="grant" && admGRole="DOA holder") || admPanel="req")
+                        - hxADFDOA:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.PickDOA
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =If(admPanel="req",LookUp(admReqDOAOptions,ID=Coalesce(varAdmGDOA,0)),LookUp(admGDOAOptions,ID=varAdmGDOA))
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =If(admPanel="req",admReqDOAOptions,admGDOAOptions)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmGDOA,Self.Selected.ID)
+                              Visible: =admFormShow && ((admPanel="person" && admAct="grant" && admGRole="DOA holder") || admPanel="req")
+                        - hxADFUA:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =ColorValue("#14253B")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#1F5FBF")
+                              HoverFill: =ColorValue("#EEF4FF")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAdmReqUA,!Coalesce(varAdmReqUA,false))
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#1F5FBF")
+                              PressedFill: =ColorValue("#DCE7FA")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =If(Coalesce(varAdmReqUA,false),UniChar(9745),UniChar(9744)) & "  " & AdmLabels.AlsoUA
+                              Visible: =admFormShow && admPanel="req"
+                        - hxADFEndL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =AdmLabels.EndDate
+                              Visible: =admFormShow && ((admPanel="person" && admAct in ["grant","end"]) || admPanel="req")
+                        - hxADFEnd:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.EndDate
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(admEndOptions,K=admGEnd)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =admEndOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAdmGEnd,Self.Selected.K)
+                              Visible: =admFormShow && ((admPanel="person" && admAct in ["grant","end"]) || admPanel="req")
+                        - hxADFValL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =AdmLabels.NewValue
+                              Visible: =admFormShow && admPanel="setting"
+                        - hxADFVal:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.NewValue
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =admSetSel.V
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Placeholder: =""
+                              Visible: =admFormShow && admPanel="setting"
+                        - hxADFReasonL:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =If(admPanel="req",AdmLabels.ReqNoteLbl,AdmLabels.ReasonLbl)
+                              Visible: =admFormShow
+                        - hxADFReason:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =AdmLabels.ReasonLbl
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Placeholder: =If(admPanel="req",AdmLabels.ReqNotePh,AdmLabels.ReasonPh)
+                              Visible: =admFormShow
+                        - hxADFIssue:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =If(admPanel="person" && admAct="grant" && !IsBlank(admGIssue) && admGIssue<>AdmLabels.PickDOAFirst,ColorValue("#B42318"),ColorValue("#55657A"))
+                              Font: =Font.'Segoe UI'
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: |-
+                                =If(admPanel="req", If(admReqCanAct && Len(Trim(hxADFReason.Text))<3, AdmLabels.NeedNote, ""),
+                                    admPanel="person" && admAct="grant" && !IsBlank(admGIssue), admGIssue,
+                                    Len(Trim(hxADFReason.Text))<3, AdmLabels.NeedReason,
+                                    admPanel="setting" && Trim(hxADFVal.Text)=admSetSel.V, AdmLabels.SameValue, "")
+                              Visible: =admFormShow
+                              Wrap: =false
+                        - hxADFBtns:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =admFormShow
+                            Children:
+                              - hxADFGo:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#FFFFFF")
+                                    DisabledBorderColor: =ColorValue("#C9D1DC")
+                                    DisabledColor: =ColorValue("#FFFFFF")
+                                    DisabledFill: =ColorValue("#C9D1DC")
+                                    DisplayMode: |-
+                                      =If(Switch(admPanel,
+                                          "req", admReqCanAct,
+                                          "person", If(admAct = "grant", admGCan, !IsBlank(admActRole.ID) && admActRole.CanEdit) && Len(Trim(hxADFReason.Text)) >= 3,
+                                          "doa", (accSeesAll || admDOASel.UnitKey in accAdminUnits.'Unit Key') && (!IsBlank(admDOASel.LinkEmail) || !IsBlank(varAdmPick.Email)) && Len(Trim(hxADFReason.Text)) >= 3,
+                                          "unit", accIsG8Admin && Len(Trim(hxADFReason.Text)) >= 3,
+                                          "setting", accIsG8Admin && Trim(hxADFVal.Text) <> admSetSel.V && Len(Trim(hxADFReason.Text)) >= 3,
+                                          false), DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =If(admGoDanger,ColorValue("#B42318"),ColorValue("#14253B"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#FFFFFF")
+                                    HoverFill: =If(admGoDanger,ColorValue("#912018"),ColorValue("#24395A"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Switch(admPanel,
+                                          "req",
+                                              With({r: admReqSel, e: Lower(Trim(admReqSel.RequesterEmail)), n: admReqSel.'Requester Name', uk: admReqSel.UnitKey, un: admReqSelUnit, ua: Coalesce(varAdmReqUA, false), d: LookUp(admDOAAll, ID = Coalesce(varAdmGDOA, 0)), en: admGEndValue, nt: Trim(hxADFReason.Text)},
+                                              With({have: Filter(admRolesAll, Email = e && UnitKey = uk), rs: Coalesce(nt, "Access request approved"), gr: "Unit personnel" & If(ua, ", Unit Admin", "") & If(IsBlank(d.ID), "", ", DOA holder " & d.Record)},
+                                                  If(IsBlank(LookUp('G4xG8 People', Email = e).ID), Patch('G4xG8 People', Defaults('G4xG8 People'), {IsTest: tstOn, 'Name (Title)': n, Email: e, Active: true}));
+                                                  If(IsBlank(LookUp(have, Role = "Unit personnel").ID), Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: tstOn, Summary: "Unit personnel" & admDot & un, PersonEmail: e, PersonName: n, Role: "Unit personnel", UnitKey: uk, GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), EndsOn: en, Active: true, Reason: rs}));
+                                                  If(ua && IsBlank(LookUp(have, Role = "Unit Admin").ID), Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: tstOn, Summary: "Unit Admin" & admDot & un, PersonEmail: e, PersonName: n, Role: "Unit Admin", UnitKey: uk, GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), EndsOn: en, Active: true, Reason: rs}));
+                                                  If(!IsBlank(d.ID), Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: tstOn, Summary: "DOA holder" & admDot & un & admDot & d.Record, PersonEmail: e, PersonName: n, Role: "DOA holder", UnitKey: uk, DOARecord: d.Record, DOAListItemId: d.ID, GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), EndsOn: en, Active: true, Reason: rs}));
+                                                  Patch('G4xG8 Access Requests', With({_k1: r.ID}, LookUp('G4xG8 Access Requests', ID = _k1)), {Status: "Approved", HandledByEmail: fcrMeEmail, HandledByName: fcrMeName, HandledAt: Now(), HandledNote: nt, GrantedRoles: gr});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Approve access", TargetEmail: e, TargetName: n, Role: gr, UnitKey: uk, Before: "Access request " & Text(r.ID), After: gr & admDot & un & If(IsBlank(en), "", admDot & "ends " & Text(en, "yyyy-mm-dd")), ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs});
+                                                  IfError(Office365Outlook.SendEmailV2(If(fcrDemoMode, fcrDemoEmail, e), "G4xG8: access approved / accès approuvé",
+                                                      mailWrap & "<p>Your request for access to G4xG8 (<b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>) was <b>approved</b> by " & Substitute(Substitute(fcrMeName,"&","&amp;"),"<","&lt;") & ".</p><p>Roles: " & Substitute(Substitute(gr,"&","&amp;"),"<","&lt;") & If(IsBlank(en), "", " (until " & Text(en, "yyyy-mm-dd") & ")") & "</p>" &
+                                                      If(IsBlank(nt), "", "<p>Note: " & Substitute(Substitute(Substitute(nt,"&","&amp;"),"<","&lt;"),Char(10),"<br>") & "</p>") & "<p><a href='" & appLink & "'>Open G4xG8</a></p>" & mailRule &
+                                                      "<p>Votre demande d’accès à G4xG8 (<b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>) a été <b>approuvée</b> par " & Substitute(Substitute(fcrMeName,"&","&amp;"),"<","&lt;") & ". <a href='" & appLink & "'>Ouvrir G4xG8</a></p>" &
+                                                      If(fcrDemoMode, "<p style='color:#9A5B00;font-size:12px'>Demo mode: sent to " & fcrDemoEmail & " instead of " & e & ".</p>", "") & "</div>"),
+                                                      Notify(MailLabels.AdmFail, NotificationType.Warning))));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 People'); ClearCollect(colPeople, 'G4xG8 People'); Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmReqUA, false); Set(varAdmGDOA, 0); Reset(hxADFReason); Reset(hxADFDOA);
+                                              Notify(AdmLabels.ApprovedOK, NotificationType.Success),
+                                          "person",
+                                              Switch(admAct,
+                                              "remove",
+                                              With({r: LookUp('G4xG8 Role Assignments', ID = varAdmActRole), rs: Trim(hxADFReason.Text)},
+                                                  Patch('G4xG8 Role Assignments', r, {Active: false});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Remove role", TargetEmail: Lower(r.PersonEmail), TargetName: r.PersonName, Role: r.Role, UnitKey: r.UnitKey, Before: r.Summary, After: "Removed", ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs}));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmAct, "grant"); Set(varAdmActRole, Blank()); Reset(hxADFReason);
+                                              Notify(AdmLabels.RemovedOK, NotificationType.Success),
+                                              "end",
+                                              With({r: LookUp('G4xG8 Role Assignments', ID = varAdmActRole), rs: Trim(hxADFReason.Text), en: admGEndValue},
+                                                  Patch('G4xG8 Role Assignments', r, {EndsOn: en});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Set end date", TargetEmail: Lower(r.PersonEmail), TargetName: r.PersonName, Role: r.Role, UnitKey: r.UnitKey, Before: r.Summary & admDot & If(IsBlank(r.EndsOn), "no end date", "ends " & Text(r.EndsOn, "yyyy-mm-dd")), After: If(IsBlank(en), "No end date", "Ends " & Text(en, "yyyy-mm-dd")), ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs}));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmAct, "grant"); Set(varAdmActRole, Blank()); Set(varAdmGEnd, "NONE"); Reset(hxADFReason); Reset(hxADFEnd);
+                                              Notify(AdmLabels.EndSavedOK, NotificationType.Success),
+                                              With({e: admPersonEmail, n: admPersonName, rk: admGRole, uk: If(admGBrigade, "", admGUnit), d: LookUp(admDOAAll, ID = Coalesce(varAdmGDOA, 0)), en: admGEndValue, rs: Trim(hxADFReason.Text)},
+                                              With({un: If(admGBrigade, AdmLabels.Brigade, Coalesce(LookUp(admUnitsLocal, Key = uk).Short, uk)), dr: If(rk = "DOA holder", d.Record, "")},
+                                                  If(IsBlank(LookUp('G4xG8 People', Email = e).ID), Patch('G4xG8 People', Defaults('G4xG8 People'), {IsTest: tstOn, 'Name (Title)': n, Email: e, Active: true}));
+                                                  Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: tstOn, Summary: rk & admDot & un & If(IsBlank(dr), "", admDot & dr), PersonEmail: e, PersonName: n, Role: rk, UnitKey: uk, DOARecord: dr, DOAListItemId: If(rk = "DOA holder", d.ID, Blank()), GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), EndsOn: en, Active: true, Reason: rs});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Grant role", TargetEmail: e, TargetName: n, Role: rk, UnitKey: uk, Before: "", After: rk & admDot & un & If(IsBlank(dr), "", admDot & dr) & If(IsBlank(en), "", admDot & "ends " & Text(en, "yyyy-mm-dd")), ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs})));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 People'); ClearCollect(colPeople, 'G4xG8 People'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmGDOA, Blank()); Set(varAdmGEnd, "NONE"); Reset(hxADFReason); Reset(hxADFDOA); Reset(hxADFEnd);
+                                              Notify(AdmLabels.GrantedOK, NotificationType.Success)),
+                                          "doa",
+                                              If(IsBlank(admDOASel.LinkEmail),
+                                              With({d: admDOASel, e: Lower(varAdmPick.Email), n: varAdmPick.Name, rs: Trim(hxADFReason.Text)},
+                                                  With({un: Coalesce(LookUp(admUnitsLocal, Key = d.UnitKey).Short, d.UnitKey)},
+                                                      If(IsBlank(LookUp('G4xG8 People', Email = e).ID), Patch('G4xG8 People', Defaults('G4xG8 People'), {IsTest: tstOn, 'Name (Title)': n, Email: e, Rank: d.Rank, Active: true}));
+                                                      Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: tstOn, Summary: "DOA holder" & admDot & un & admDot & d.Record, PersonEmail: e, PersonName: n, Role: "DOA holder", UnitKey: d.UnitKey, DOARecord: d.Record, DOAListItemId: d.ID, GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), Active: true, Reason: rs});
+                                                      Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Link DOA record", TargetEmail: e, TargetName: n, Role: "DOA holder", UnitKey: d.UnitKey, Before: "Not linked", After: "DOA record " & d.Record & admDot & d.Name & admDot & un, ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs})));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 People'); ClearCollect(colPeople, 'G4xG8 People'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmPick, Blank()); Reset(hxADFReason);
+                                              Notify(AdmLabels.LinkedOK, NotificationType.Success),
+                                              With({r: With({lid: admDOASel.LinkID}, LookUp('G4xG8 Role Assignments', ID = lid)), rs: Trim(hxADFReason.Text)},
+                                                  Patch('G4xG8 Role Assignments', r, {Active: false});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Unlink DOA record", TargetEmail: Lower(r.PersonEmail), TargetName: r.PersonName, Role: "DOA holder", UnitKey: r.UnitKey, Before: r.Summary, After: "Not linked", ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs}));
+                                              Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending)); Reset(hxADFReason);
+                                              Notify(AdmLabels.UnlinkedOK, NotificationType.Success)),
+                                          "unit",
+                                              With({u: admUnitSel, rs: Trim(hxADFReason.Text),
+                                                  p: If(IsBlank(varAdmFMCP.Email), {Name: admUnitSel.P, Email: admUnitSel.PE}, {Name: varAdmFMCP.Name, Email: Lower(varAdmFMCP.Email)}),
+                                                  b: If(Coalesce(varAdmFMCBClear, false), {Name: "", Email: ""}, IsBlank(varAdmFMCB.Email), {Name: admUnitSel.B, Email: admUnitSel.BE}, {Name: varAdmFMCB.Name, Email: Lower(varAdmFMCB.Email)})},
+                                                  If(u.FID > 0,
+                                                      Patch('G4xG8 FMC Assignments', With({_k1: u.FID}, LookUp('G4xG8 FMC Assignments', ID = _k1)), {'Primary FMC Name': p.Name, 'Primary FMC Email': p.Email, 'Backup FMC Name': b.Name, 'Backup FMC Email': b.Email, Active: true}),
+                                                      Patch('G4xG8 FMC Assignments', Defaults('G4xG8 FMC Assignments'), {Title: u.Key, UnitCode: u.Code, 'Primary FMC Name': p.Name, 'Primary FMC Email': p.Email, 'Backup FMC Name': b.Name, 'Backup FMC Email': b.Email, Active: true}));
+                                                  If(!IsBlank(p.Email), If(IsBlank(With({_k1: p.Email}, LookUp('G4xG8 People', Email = _k1)).ID), Patch('G4xG8 People', Defaults('G4xG8 People'), {IsTest: false, 'Name (Title)': p.Name, Email: p.Email, Active: true})));
+                                                  If(!IsBlank(b.Email) && b.Email <> p.Email, If(IsBlank(With({_k1: b.Email}, LookUp('G4xG8 People', Email = _k1)).ID), Patch('G4xG8 People', Defaults('G4xG8 People'), {IsTest: false, 'Name (Title)': b.Name, Email: b.Email, Active: true})));
+                                                  If(!IsBlank(p.Email) && IsBlank(LookUp(admRolesAll, Email = p.Email && Role = "FMC").ID), Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: false, Summary: "FMC" & admDot & "Brigade", PersonEmail: p.Email, PersonName: p.Name, Role: "FMC", UnitKey: "", GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), Active: true, Reason: "Primary FMC for " & u.Short & admDot & rs}));
+                                                  If(b.Email <> p.Email, If(!IsBlank(b.Email) && IsBlank(LookUp(admRolesAll, Email = b.Email && Role = "FMC").ID), Patch('G4xG8 Role Assignments', Defaults('G4xG8 Role Assignments'), {IsTest: false, Summary: "FMC" & admDot & "Brigade", PersonEmail: b.Email, PersonName: b.Name, Role: "FMC", UnitKey: "", GrantedByEmail: fcrMeEmail, GrantedByName: fcrMeName, GrantedAt: Now(), Active: true, Reason: "Backup FMC for " & u.Short & admDot & rs})));
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: false, Action: "Set FMC", TargetEmail: p.Email, TargetName: p.Name, Role: "FMC", UnitKey: u.Key, Before: "Primary: " & Coalesce(u.P, "none") & "; backup: " & Coalesce(u.B, "none"), After: "Primary: " & Coalesce(p.Name, "none") & "; backup: " & Coalesce(b.Name, "none"), ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs}));
+                                              Refresh('G4xG8 FMC Assignments'); ClearCollect(colFMC, 'G4xG8 FMC Assignments'); Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)); Refresh('G4xG8 People'); ClearCollect(colPeople, 'G4xG8 People'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending));
+                                              Set(varAdmFMCP, Blank()); Set(varAdmFMCB, Blank()); Set(varAdmFMCBClear, false); Set(varAdmFMCSlot, ""); Reset(hxADFReason);
+                                              Notify(AdmLabels.FMCSavedOK, NotificationType.Success),
+                                          "setting",
+                                              With({s: With({sid: admSetSel.ID}, LookUp('G4xG8 Settings', ID = sid)), v: Trim(hxADFVal.Text), rs: Trim(hxADFReason.Text)},
+                                                  Patch('G4xG8 Settings', s, {SettingValue: v, UpdatedByEmail: fcrMeEmail, UpdatedAt: Now()});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: false, Action: "Change setting", TargetEmail: "", TargetName: s.Title, Role: "", UnitKey: "", Before: s.SettingValue, After: v, ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: rs}));
+                                              Refresh('G4xG8 Settings'); ClearCollect(colSettings, 'G4xG8 Settings'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending)); Reset(hxADFReason); Reset(hxADFVal);
+                                              Notify(AdmLabels.SavedOK, NotificationType.Success))
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#FFFFFF")
+                                    PressedFill: =ColorValue("#0B1B2C")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =admGoText
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7.4)
+                              - hxADFAlt:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(admPanel="req",ColorValue("#B42318"),ColorValue("#14253B"))
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    DisplayMode: =If(admPanel="req",If(admReqCanAct && Len(Trim(hxADFReason.Text))>=3,DisplayMode.Edit,DisplayMode.Disabled),DisplayMode.Edit)
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Switch(admPanel,
+                                          "req",
+                                              With({r: admReqSel, nt: Trim(hxADFReason.Text)},
+                                                  Patch('G4xG8 Access Requests', With({_k1: r.ID}, LookUp('G4xG8 Access Requests', ID = _k1)), {Status: "Declined", HandledByEmail: fcrMeEmail, HandledByName: fcrMeName, HandledAt: Now(), HandledNote: nt});
+                                                  Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'), {IsTest: tstOn, Action: "Decline access", TargetEmail: Lower(r.RequesterEmail), TargetName: r.'Requester Name', Role: "", UnitKey: r.UnitKey, Before: "Access request " & Text(r.ID), After: "Declined", ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: nt});
+                                                  With({un: admReqSelUnit, e: Lower(r.RequesterEmail)},
+                                                  IfError(Office365Outlook.SendEmailV2(If(fcrDemoMode, fcrDemoEmail, e), "G4xG8: access request declined / demande d’accès refusée",
+                                                      mailWrap & "<p>Your request for access to G4xG8 (<b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>) was <b>declined</b> by " & Substitute(Substitute(fcrMeName,"&","&amp;"),"<","&lt;") & ".</p><p>Note: " & Substitute(Substitute(Substitute(nt,"&","&amp;"),"<","&lt;"),Char(10),"<br>") & "</p><p>You can send a new request from <a href='" & appLink & "'>G4xG8</a>.</p>" & mailRule &
+                                                      "<p>Votre demande d’accès à G4xG8 (<b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>) a été <b>refusée</b> par " & Substitute(Substitute(fcrMeName,"&","&amp;"),"<","&lt;") & ". Note : " & Substitute(Substitute(Substitute(nt,"&","&amp;"),"<","&lt;"),Char(10),"<br>") & "</p>" &
+                                                      If(fcrDemoMode, "<p style='color:#9A5B00;font-size:12px'>Demo mode: sent to " & fcrDemoEmail & " instead of " & e & ".</p>", "") & "</div>"),
+                                                      Notify(MailLabels.AdmFail, NotificationType.Warning))));
+                                              Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests'); Refresh('G4xG8 Admin Log'); ClearCollect(colAdminLog, Sort('G4xG8 Admin Log', ActionAt, SortOrder.Descending)); Reset(hxADFReason);
+                                              Notify(AdmLabels.DeclinedOK, NotificationType.Information),
+                                          "person", Set(varAdmAct, "grant"); Set(varAdmActRole, Blank()); Reset(hxADFReason),
+                                          "doa", Set(varAdmPick, Blank()); Set(varAdmDirQ, admDOASel.Surname); Reset(hxADDirQ),
+                                          "unit", Set(varAdmFMCP, Blank()); Set(varAdmFMCB, Blank()); Set(varAdmFMCBClear, false); Set(varAdmFMCSlot, ""))
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(admPanel="req",AdmLabels.Decline,AdmLabels.Cancel)
+                                    Visible: =admPanel="req" || (admPanel="person" && admAct<>"grant") || (admPanel="doa" && IsBlank(admDOASel.LinkEmail) && !IsBlank(varAdmPick.Email)) || admPanel="unit"
+                                    Width: =Max(100, 32 + Len(Self.Text) * 7)
+                        - hxADDrLog:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: =admPersonLogHtml
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =admPanel="person"
+      - hxADTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxADTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxADTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxADTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxADTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

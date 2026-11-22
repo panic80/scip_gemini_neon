@@ -1,0 +1,534 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrRequestAccess:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: =Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests')
+    Children:
+      - hxRARoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            PaddingBottom: =24
+            PaddingTop: =24
+            Width: =Parent.Width
+          Children:
+            - hxRACard:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =24
+                  PaddingLeft: =If(App.Width<600,18,32)
+                  PaddingRight: =If(App.Width<600,18,32)
+                  PaddingTop: =24
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Width: =Min(Parent.Width-32,640)
+                Children:
+                  - hxRAHead:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxRABrand:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:36px;box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;font-size:16px;font-weight:600'>G4xG8</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Width: =90
+                        - hxRAHeadSp:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =""
+                        - hxRALang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxRAEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxRAFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxRAIntro:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:24px;font-weight:600;line-height:30px'>" & RaLabels.Title & "</div><div style='font-size:14px;line-height:21px;color:#33465E;margin-top:8px'>" & RaLabels.Intro & "</div></div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxRAStatus:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: =raStatusHtml
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =!IsBlank(raStatusHtml)
+                  - hxRAStatusBtns:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxRAGo:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#FFFFFF")
+                              DisabledBorderColor: =ColorValue("#C9D1DC")
+                              DisabledColor: =ColorValue("#FFFFFF")
+                              DisabledFill: =ColorValue("#C9D1DC")
+                              Fill: =ColorValue("#14253B")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#FFFFFF")
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Navigate(scrOverview,ScreenTransition.None)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#FFFFFF")
+                              PressedFill: =ColorValue("#0B1B2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =If(accHasAccess,RaLabels.Go,If(Coalesce(varDOALanguage,"EN")="FR","Retour à G4xG8","Back to G4xG8"))
+                              Width: =Max(140, 32 + Len(Self.Text) * 7.4)
+                        - hxRACheck:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#8392A6")
+                              DisabledFill: =ColorValue("#F3F5F8")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests');Refresh('G4xG8 Role Assignments'); ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true));If(accHasAccess,Navigate(scrOverview,ScreenTransition.None))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =RaLabels.Check
+                              Visible: =!accHasAccess && raLast.Status="Open"
+                              Width: =Max(140, 32 + Len(Self.Text) * 7)
+                  - hxRAYou:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:13px;color:#33465E;padding:12px 14px;border-radius:8px;background:#F7F9FB;margin-top:4px'><span style='color:#55657A'>" & RaLabels.You & ":</span> <b>" & Substitute(Substitute(raMyName,"&","&amp;"),"<","&lt;") & "</b> &middot; " & Substitute(Substitute(fcrMeEmail,"&","&amp;"),"<","&lt;") & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =raShowForm
+                  - hxRAUnitL:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#33465E")
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =RaLabels.Unit
+                        Visible: =raShowForm
+                  - hxRAUnit:
+                      Control: ModernDropdown@1.0.3
+                      Properties:
+                        AccessibleLabel: =RaLabels.Unit
+                        Appearance: =Appearance.Outline
+                        BorderColor: =ColorValue("#B8C2CF")
+                        Color: =ColorValue("#14253B")
+                        Default: =LookUp(raUnitOptions,Key=varRAUnit)
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        ItemDisplayText: =ThisItem.Label
+                        Items: =raUnitOptions
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnChange: =Set(varRAUnit,Self.Selected.Key)
+                        Visible: =raShowForm
+                  - hxRAPosL:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#33465E")
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =RaLabels.Position
+                        Visible: =raShowForm
+                  - hxRAPos:
+                      Control: ModernTextInput@1.1.3
+                      Properties:
+                        AccessibleLabel: =RaLabels.Position
+                        Appearance: =Appearance.Outline
+                        BorderColor: =ColorValue("#B8C2CF")
+                        Color: =ColorValue("#14253B")
+                        Default: =Coalesce(raProfile.jobTitle,"")
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Placeholder: =RaLabels.PositionPh
+                        Visible: =raShowForm
+                  - hxRANoteL:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#33465E")
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =RaLabels.Note
+                        Visible: =raShowForm
+                  - hxRANote:
+                      Control: ModernTextInput@1.1.3
+                      Properties:
+                        AccessibleLabel: =RaLabels.Note
+                        Appearance: =Appearance.Outline
+                        BorderColor: =ColorValue("#B8C2CF")
+                        Color: =ColorValue("#14253B")
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Placeholder: =RaLabels.NotePh
+                        Visible: =raShowForm
+                  - hxRAIssue:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#55657A")
+                        Font: =Font.'Segoe UI'
+                        Height: =22
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =9.5
+                        Text: =If(!raCanSend,RaLabels.NeedUnit,Len(Trim(hxRAPos.Text))<2,RaLabels.NeedPos,"")
+                        Visible: =raShowForm
+                  - hxRASendRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =raShowForm
+                      Children:
+                        - hxRASend:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#FFFFFF")
+                              DisabledBorderColor: =ColorValue("#C9D1DC")
+                              DisabledColor: =ColorValue("#FFFFFF")
+                              DisabledFill: =ColorValue("#C9D1DC")
+                              DisplayMode: =If(raCanSend && Len(Trim(hxRAPos.Text))>=2,DisplayMode.Edit,DisplayMode.Disabled)
+                              Fill: =ColorValue("#14253B")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              HoverColor: =ColorValue("#FFFFFF")
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =With({un: Coalesce(LookUp(admUnitsLocal, Key = varRAUnit).Short, varRAUnit), pos: Trim(hxRAPos.Text), nt: Trim(hxRANote.Text)},
+                                    Set(varRANew, Patch('G4xG8 Access Requests', Defaults('G4xG8 Access Requests'), {IsTest: tstOn, 'Requester Name': raMyName, RequesterEmail: fcrMeEmail, UnitKey: varRAUnit, Position: pos, Note: nt, Status: "Open", RequestedAt: Now()}));
+                                    With({lnk: appLink & "&accessRequest=" & Text(varRANew.ID)},
+                                    IfError(Office365Outlook.SendEmailV2(raNotifyTo, "G4xG8: access request / demande d’accès - " & raMyName & " (" & un & ")",
+                                        mailWrap & "<p><b>" & Substitute(Substitute(raMyName,"&","&amp;"),"<","&lt;") & "</b> (" & fcrMeEmail & ") is asking for access to G4xG8 for <b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>.</p>" &
+                                        "<p>Position: " & Substitute(Substitute(pos,"&","&amp;"),"<","&lt;") & If(IsBlank(nt), "", "<br>Note: " & Substitute(Substitute(Substitute(nt,"&","&amp;"),"<","&lt;"),Char(10),"<br>")) & "</p>" &
+                                        "<p><a href='" & lnk & "'>Open the request in G4xG8 Admin</a> to approve or decline it.</p>" & mailRule &
+                                        "<p><b>" & Substitute(Substitute(raMyName,"&","&amp;"),"<","&lt;") & "</b> demande l’accès à G4xG8 pour <b>" & Substitute(Substitute(un,"&","&amp;"),"<","&lt;") & "</b>. <a href='" & lnk & "'>Ouvrir la demande</a> pour l’approuver ou la refuser.</p>" &
+                                        If(fcrDemoMode, "<p style='color:#9A5B00;font-size:12px'>Demo mode: sent to " & fcrDemoEmail & " instead of the unit admins.</p>", "") & "</div>"),
+                                        Notify(MailLabels.RaFail, NotificationType.Warning))));
+                                Refresh('G4xG8 Access Requests'); ClearCollect(colAccReq, 'G4xG8 Access Requests');
+                                Reset(hxRANote);
+                                Notify(RaLabels.SentOK, NotificationType.Success)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#FFFFFF")
+                              PressedFill: =ColorValue("#0B1B2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =RaLabels.Send
+                              Width: =Max(160, 36 + Len(Self.Text) * 7.6)
+                  - hxRAHelp:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;color:#8392A6;padding-top:12px;border-top:1px solid #EEF1F5;margin-top:8px'>" & RaLabels.Help & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+      - hxRATstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxRATstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxRATstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxRATstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxRATstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

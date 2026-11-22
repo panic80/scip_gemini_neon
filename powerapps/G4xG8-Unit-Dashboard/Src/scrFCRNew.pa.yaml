@@ -1,0 +1,1942 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrFCRNew:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: =If(IsBlank(varNRStep), Set(varNRStep, 1)); If(Coalesce(varNRFresh, false), Set(varNRFresh, false); Set(varNRBusy, false); Set(varNRSending, false); Set(varNRPrev, Blank()); Clear(colNRLines); Set(varNRStep, 1); Set(varNRPath, Blank()); Set(varNRCI, "510"); Set(varNRRead, Blank()); Set(varNRForm, Blank()); Clear(colNRQ); Reset(hxNRQFile); Reset(hxNRFFile); Reset(hxNRQOK); Reset(hxNRFOK); Reset(hxNRQUse); Reset(hxNRQDate); Reset(hxNRWhen); Set(varNRRst, false); Set(varNRRst, true); Set(varNRRst, false)); If(varNRMode = "invoice", Set(varNRStep, 2); Set(varNRPath, "LPO"))
+    Children:
+      - hxNRRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#FFFFFF")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - hxNRTop:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                Children:
+                  - hxNRBack:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#CBD3DE")
+                        BorderThickness: =1
+                        Color: =ColorValue("#14253B")
+                        DisabledBorderColor: =ColorValue("#E2E7EE")
+                        DisabledColor: =ColorValue("#A6B0BE")
+                        DisabledFill: =ColorValue("#FFFFFF")
+                        Fill: =ColorValue("#FFFFFF")
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =32
+                        HoverColor: =ColorValue("#14253B")
+                        HoverFill: =ColorValue("#F0F3F7")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Set(varNRMode, Blank()); Back()
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#14253B")
+                        PressedFill: =ColorValue("#DDE4EE")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10.5
+                        Text: =If(varDOALanguage = "FR", "← Retour", "← Back")
+                        Width: =110
+                  - hxNRTitle:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#14253B")
+                        FillPortions: =1
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Ajouter une facture", "Add invoice") & " · " & varNRInv.'Request ID', FcrLabels.FormTitle)
+            - hxNRIO:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =60
+                  HtmlText: |-
+                    =With({r: fcrIO, f: fcrIOFMC, d: Substitute(Substitute(Substitute(Coalesce(fcrIO.ActivityText, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:10px 24px 10px'><div style='max-width:880px;margin:0 auto'><div style='font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & r.IONumber & " <span style='font-weight:400;color:#33465E;font-size:13.5px'>" & d & "</span></div><div style='font-size:12px;color:#55657A;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & r.UnitKey & " &middot; " & AtlasLabels.Available & ": <b style='color:" & If(r.TotAvailable < 0, "#B42318", "#14253B") & "'>" & If(IsBlank(r.TotAvailable), AtlasLabels.Missing, Text(r.TotAvailable, "#,##0.00", "en-US")) & "</b>" & If(r.HasSplit, " &middot; " & FcrLabels.CIOMShort & " <b>" & Text(r.OMAvailable, "#,##0.00", "en-US") & "</b> &middot; " & FcrLabels.CIPayShort & " <b>" & Text(r.PayAvailable, "#,##0.00", "en-US") & "</b>", "") & " &middot; <span style='color:" & If(IsBlank(f.PrimaryFMCEmail), "#B42318", "#55657A") & "'>" & If(IsBlank(f.PrimaryFMCEmail), FcrLabels.NoFMC, FcrLabels.GoesTo & ": <b style='color:#14253B'>" & Substitute(Substitute(Substitute(f.PrimaryFMCName, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>") & "</span></div></div></div>")
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Visible: =!(varNRMode = "invoice")
+            - hxNRSteps:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =48
+                  HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;padding:0 24px 10px'><div style='max-width:880px;margin:0 auto;display:flex;gap:8px'>" & "<div style='flex:1;min-width:0;padding:8px 10px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:" & If(varNRStep = 1, "#14253B", varNRStep > 1, "#E6F2EC", "#EEF1F5") & ";color:" & If(varNRStep = 1, "#FFFFFF", varNRStep > 1, "#1E7B4F", "#55657A") & "'><b>" & If(varNRStep > 1, "&#10003;", "1") & "</b>&nbsp; " & If(varDOALanguage = "FR", "Type", "Type") & "</div>" & "<div style='flex:1;min-width:0;padding:8px 10px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:" & If(varNRStep = 2, "#14253B", varNRStep > 2, "#E6F2EC", "#EEF1F5") & ";color:" & If(varNRStep = 2, "#FFFFFF", varNRStep > 2, "#1E7B4F", "#55657A") & "'><b>" & If(varNRStep > 2, "&#10003;", "2") & "</b>&nbsp; " & If(varDOALanguage = "FR", "Documents", "Documents") & "</div>" & "<div style='flex:1;min-width:0;padding:8px 10px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:" & If(varNRStep = 3, "#14253B", varNRStep > 3, "#E6F2EC", "#EEF1F5") & ";color:" & If(varNRStep = 3, "#FFFFFF", varNRStep > 3, "#1E7B4F", "#55657A") & "'><b>" & If(varNRStep > 3, "&#10003;", "3") & "</b>&nbsp; " & If(varDOALanguage = "FR", "À propos de l'achat", "About the purchase") & "</div>" & "<div style='flex:1;min-width:0;padding:8px 10px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:" & If(varNRStep = 4, "#14253B", varNRStep > 4, "#E6F2EC", "#EEF1F5") & ";color:" & If(varNRStep = 4, "#FFFFFF", varNRStep > 4, "#1E7B4F", "#55657A") & "'><b>" & If(varNRStep > 4, "&#10003;", "4") & "</b>&nbsp; " & If(varDOALanguage = "FR", "Vérifier et envoyer", "Review and send") & "</div>" & "</div></div>"
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Visible: =!(varNRMode = "invoice")
+            - hxNRMid:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#EEF1F5")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =If(hxNRPdf.Visible, LayoutJustifyContent.End, LayoutJustifyContent.Start)
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxNRBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =If(hxNRPdf.Visible, 0, 1)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =24
+                        PaddingTop: =8
+                        Width: =If(hxNRPdf.Visible, Max(520, Min(640, Parent.Width * 0.42)), Parent.Width)
+                      Children:
+                        - hxNRS1Head:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:18px;font-weight:600'>" & If(varDOALanguage = "FR", "À quoi sert cette demande?", "What is this request for?") & "</div><div style='font-size:12.5px;color:#55657A;margin-top:4px;line-height:1.5'>" & If(varDOALanguage = "FR", "Choisissez une option. Les étapes suivantes en dépendent.", "Pick one. The next steps change with your choice.") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRP645:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: =If(varNRPath = "645", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(varNRPath = "645", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                              Fill: =If(varNRPath = "645", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverColor: =If(varNRPath = "645", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                              HoverFill: =If(varNRPath = "645", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNRPath, "645")
+                              PaddingBottom: =0
+                              PaddingLeft: =16
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10.5
+                              Text: =If(varDOALanguage = "FR", "DND 645 – demande de transport (véhicule, autobus, location)", "DND 645 – transport request (vehicle, bus, rental)")
+                              Visible: =varNRStep = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRPLPO:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: =If(varNRPath = "LPO", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(varNRPath = "LPO", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                              Fill: =If(varNRPath = "LPO", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverColor: =If(varNRPath = "LPO", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                              HoverFill: =If(varNRPath = "LPO", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNRPath, "LPO")
+                              PaddingBottom: =0
+                              PaddingLeft: =16
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10.5
+                              Text: =If(varDOALanguage = "FR", "BCL – bon de commande local (jusqu'à 5 000 $)", "LPO – local purchase order (up to $5,000)")
+                              Visible: =varNRStep = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRPSOA:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderColor: =If(varNRPath = "SOA", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(varNRPath = "SOA", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                              Fill: =If(varNRPath = "SOA", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =48
+                              HoverColor: =If(varNRPath = "SOA", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                              HoverFill: =If(varNRPath = "SOA", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNRPath, "SOA")
+                              PaddingBottom: =0
+                              PaddingLeft: =16
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10.5
+                              Text: =If(varDOALanguage = "FR", "OC – offre à commandes (jusqu'à 25 000 $)", "SOA – standing offer (up to $25,000)")
+                              Visible: =varNRStep = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRS1Info:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#33465E;background:#F4F7FB;border:1px solid #E2E7EE;border-radius:8px;padding:12px 14px;line-height:1.6'><b>" & If(varDOALanguage = "FR", "Ce qu'il vous faut", "What you'll need") & "</b><br>" & Switch(varNRPath, "645", If(varDOALanguage = "FR", "Le DND 645 (PDF ou photo/scan), rempli, avec le bloc du code financier laissé vide. Le FMC émet le code FIN et confirme le montant. Aucune soumission requise.", "The DND 645 as a PDF or photo/scan, filled in, with the financial code block left empty. The FMC issues the fin code and confirms the amount. No quote is needed."), "LPO", If(varDOALanguage = "FR", "Vos soumissions (PDF ou image) : 1 jusqu'à 1 000 $, 2 jusqu'à 2 500 $, 3 au-delà. Plus de 5 000 $ n'est pas un BCL.", "Your quotes (PDF or image): 1 quote up to $1,000, 2 up to $2,500, 3 above that. Over $5,000 is not an LPO."), If(varDOALanguage = "FR", "Le numéro de l'offre à commandes (OC) et au moins 1 soumission ou commande subséquente du titulaire de l'OC.", "The standing offer (SOA) number and at least 1 quote or call-up from the SOA holder.")) & "</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 1 && !IsBlank(varNRPath)
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:18px;font-weight:600'>" & If(varDOALanguage = "FR", "Joindre le DND 645", "Attach the DND 645") & "</div><div style='font-size:12.5px;color:#55657A;margin-top:4px;line-height:1.5'>" & If(varDOALanguage = "FR", "Un PDF ou une photo/scan : le formulaire rempli, avec le bloc du code financier laissé vide.", "One PDF or photo/scan: the filled-in form, with the financial code block left empty.") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath = "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFFile:
+                            Control: ModernAttachments@1.4.0
+                            Properties:
+                              AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
+                              AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF ou image du DND 645", "DND 645 PDF or image file")
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Height: =140
+                              Items: =Defaults('G4xG8 Fin Code Requests').Attachments
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              MaxAttachments: =1
+                              MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                              OnAddFile: |-
+                                =Set(varNRForm, Blank()); Reset(hxNRFOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNRFRead))
+                              OnRemoveFile: =Set(varNRForm, Blank()); Reset(hxNRFOK); Set(varNRPrev, Blank())
+                              Visible: =varNRStep = 2 && varNRPath = "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFReadRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath = "645" && fcrQROn && hxNRFFile.AttachmentsCount = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRFRead:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#A6B0BE")
+                                    DisabledFill: =ColorValue("#FFFFFF")
+                                    DisplayMode: =If(!varNRBusy && hxNRFFile.AttachmentsCount = 1, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({f: First(hxNRFFile.Attachments)},
+                                          If(!IsBlank(f.Value),
+                                              Set(varNRBusy, true); Set(varNRForm, Blank());
+                                              With({raw: IfError(G4xG8ReadQuote.Run({file: {contentBytes: f.Value, name: "V3~dnd645~" & f.DisplayName}}).result, "{""ok"":false}")}, With({j: IfError(ParseJSON(raw), ParseJSON("{}"))},
+                                                  Set(varNRForm, {
+                                                      File: f.DisplayName, Raw: Left(raw, 100000),
+                                                      Ok: Coalesce(Boolean(j.ok), false),
+                                                      Kind: Coalesce(Text(j.kind), ""),
+                                                      Source: IfError(Coalesce(Text(j.source), ""), ""),
+                                                      FormNo: Coalesce(Text(j.form.no), ""), FormEd: Coalesce(Text(j.form.edition), ""),
+                                                      Known: Coalesce(Boolean(j.form.known), false),
+                                                      Is645: "645" in Coalesce(Text(j.form.no), ""),
+                                                      Name: Coalesce(Text(j.form.data.name), ""), Rank: Coalesce(Text(j.form.data.rank), ""), Unit: Coalesce(Text(j.form.data.unit), ""), UIC: Coalesce(Text(j.form.data.uic), ""),
+                                                      DateReq: Coalesce(Text(j.form.data.dateRequired), ""), TimeReq: Coalesce(Text(j.form.data.timeRequired), ""), DateRet: Coalesce(Text(j.form.data.dateReturn), ""), TimeRet: Coalesce(Text(j.form.data.timeReturn), ""),
+                                                      Vehicle: Coalesce(Text(j.form.data.vehicle), ""), OtherVehicle: Coalesce(Text(j.form.data.otherVehicle), ""), Services: Coalesce(Text(j.form.data.services), ""), ReportTo: Coalesce(Text(j.form.data.reportTo), ""), Location: Coalesce(Text(j.form.data.location), ""),
+                                                      EIAAmt: Coalesce(IfError(Value(Coalesce(Text(j.form.data.eiaAmount), ""), "en-US"), 0), 0),
+                                                      FinCode: Coalesce(Text(j.form.data.finCode), ""),
+                                                      FCFilled: CountRows(Filter([Coalesce(Text(j.form.data.fundCentre), ""), Coalesce(Text(j.form.data.costCentre), ""), Coalesce(Text(j.form.data.fund), ""), Coalesce(Text(j.form.data.gl), ""), Coalesce(Text(j.form.data.fundsReservation), ""), Coalesce(Text(j.form.data.line), ""), Coalesce(Text(j.form.data.io), "")], !IsBlank(Trim(Value)))),
+                                                      EIASigned: Coalesce(Text(j.form.data.eiaSigned), ""), S32Signed: Coalesce(Text(j.form.data.s32Signed), ""),
+                                                      Checks: IfError(Concat(Table(j.form.checks), Text(ThisRecord.Value), ","), ""),
+                                                      Version: Coalesce(Text(j.version), "")
+                                                  })
+                                              ));
+                                              Set(varNRBusy, false)
+                                          )
+                                      )
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(varNRBusy, If(varDOALanguage = "FR", "Lecture en cours…", "Reading…"), If(varDOALanguage = "FR", "Relire le formulaire", "Read the form again"))
+                                    Width: =190
+                        - hxNRFMsg:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varNRForm, has: !IsBlank(varNRForm) && varNRForm.File = First(hxNRFFile.Attachments).DisplayName}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#33465E;line-height:1.5'>" & If(varNRBusy, If(varDOALanguage = "FR", "Lecture du formulaire…", "Reading the form…"), !has, "", !m.Ok, "<b style='color:#8A5300'>" & If(varDOALanguage = "FR", "Lecture impossible.", "Couldn't read this file.") & "</b> " & If(varDOALanguage = "FR", "Vous pouvez quand même l'envoyer : entrez le montant ci-dessous.", "You can still send it: type the amount below."), !m.Is645, "<b style='color:#B42318'>" & If(varDOALanguage = "FR", "Ceci ne ressemble pas à un DND 645.", "This doesn't look like a DND 645.") & "</b> " & If(IsBlank(m.FormNo), "", Substitute(Substitute(Substitute(m.FormNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & ". ") & If(varDOALanguage = "FR", "Vérifiez que vous avez joint le bon fichier.", "Check that you attached the right file."), !m.Known, "<b>DND 645" & If(IsBlank(m.FormEd), "", " (" & Substitute(Substitute(Substitute(m.FormEd, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & ")") & "</b>. " & If(varDOALanguage = "FR", "Les cases de cette copie n'ont pas pu être lues. Entrez le montant ci-dessous.", "This copy's boxes couldn't be read. Type the amount below."), "<div style='border:1px solid #E2E7EE;border-radius:8px;padding:10px 14px'><b>" & If(varDOALanguage = "FR", "Lu dans le formulaire", "Read from the form") & "</b> &middot; DND 645" & If(IsBlank(m.FormEd), "", " (" & Substitute(Substitute(Substitute(m.FormEd, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & ")") & "<table style='border-collapse:collapse;font-size:12.5px;margin-top:6px'>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Demandé par", "Requested by") & "</td><td style='padding:3px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(m.Rank & " " & m.Name), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Unité", "Unit") & "</td><td style='padding:3px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(m.UIC & " " & m.Unit), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Véhicule", "Vehicle") & "</td><td style='padding:3px 0;color:#14253B'>" & Substitute(Substitute(Substitute(m.Vehicle & If(IsBlank(m.OtherVehicle), "", " (" & m.OtherVehicle & ")"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Requis", "Required") & "</td><td style='padding:3px 0;color:#14253B'>" & m.DateReq & " " & m.TimeReq & If(IsBlank(m.DateRet), "", " &rarr; " & m.DateRet & " " & m.TimeRet) & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Services", "Services") & "</td><td style='padding:3px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Left(m.Services, 300), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & If(Len(m.Services) > 300, "…", "") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Se présenter à", "Report to") & "</td><td style='padding:3px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(m.ReportTo & If(IsBlank(m.Location), "", " · " & m.Location)), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Montant (EIA)", "EIA amount") & "</td><td style='padding:3px 0;color:#14253B'>" & If(m.EIAAmt > 0, "$" & Text(m.EIAAmt, "#,##0.00", "en-US"), "–") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Bloc du code financier", "Fin code block") & "</td><td style='padding:3px 0;color:#14253B'>" & If(m.FCFilled = 0, "<span style='color:#1E7B4F'>" & If(varDOALanguage = "FR", "Vide. Le FMC émettra le code.", "Empty. The FMC will issue the code.") & "</span>", "<span style='color:#8A5300'>" & If(m.FCFilled < 7, If(varDOALanguage = "FR", "Rempli en partie", "Partly filled") & " (" & m.FCFilled & "/7)", If(varDOALanguage = "FR", "Déjà rempli", "Already filled in")) & ": " & Substitute(Substitute(Substitute(m.FinCode, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "<br>" & If(varDOALanguage = "FR", "Le FMC le comparera au code émis.", "The FMC will check it against the code they issue.") & "</span>") & "</td></tr>" & "<tr><td style='padding:3px 14px 3px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Signatures", "Signatures") & "</td><td style='padding:3px 0;color:#14253B'>" & "EIA: " & Switch(m.EIASigned, "yes", If(varDOALanguage = "FR", "signé", "signed"), "no", If(varDOALanguage = "FR", "non signé", "not signed"), "printed", If(varDOALanguage = "FR", "timbre seulement", "stamp only"), "–") & " &middot; " & If(varDOALanguage = "FR", "Article 32", "Section 32") & ": " & Switch(m.S32Signed, "yes", If(varDOALanguage = "FR", "signé", "signed"), "no", If(varDOALanguage = "FR", "non signé", "not signed"), "printed", If(varDOALanguage = "FR", "timbre seulement", "stamp only"), "–") & "</td></tr>" & "</table>" & If(m.EIASigned = "yes" || m.S32Signed = "yes", "<div style='color:#8A5300;margin-top:6px'>" & If(varDOALanguage = "FR", "Ce formulaire est déjà signé. Le code FIN est normalement demandé avant la signature.", "This form is already signed. A fin code is normally asked for before it is signed.") & "</div>", "") & "</div>") & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath = "645" && fcrQROn && (varNRBusy || hxNRFFile.AttachmentsCount = 1)
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFAmtLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =If(varDOALanguage = "FR", "Montant requis ($) *", "Amount needed ($) *")
+                              Visible: =varNRStep = 2 && varNRPath = "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFAmt:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =If(hxNRvFHas.Text = "1" && varNRForm.EIAAmt > 0, Text(varNRForm.EIAAmt, "0.00"), "")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Format: =TextFormat.Number
+                              Height: =36
+                              HintText: =If(varDOALanguage = "FR", "Par exemple location, carburant et chauffeur", "For example the rental, fuel and driver costs")
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 2 && varNRPath = "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRFOK:
+                            Control: Classic/CheckBox@2.1.0
+                            Properties:
+                              CheckboxBorderColor: =RGBA(31, 95, 191, 1)
+                              CheckboxSize: =22
+                              Color: =RGBA(20, 37, 59, 1)
+                              Height: =40
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =10.5
+                              Text: =If(hxNRvFHas.Text = "1", If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport au formulaire", "I've checked these details against the form"), If(varDOALanguage = "FR", "J'ai vérifié que le formulaire est complet et que le montant est exact", "I've checked the form is complete and the amount is right"))
+                              Visible: =varNRStep = 2 && varNRPath = "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:18px;font-weight:600'>" & If(varDOALanguage = "FR", "Joindre et confirmer vos soumissions", "Attach and confirm your quotes") & "</div><div style='font-size:12.5px;color:#55657A;margin-top:4px;line-height:1.5'>" & If(varNRPath = "SOA", If(varDOALanguage = "FR", "Offre à commandes, jusqu'à 25 000 $ : le numéro d'OC et au moins 1 soumission du titulaire. Une soumission à la fois : joignez le PDF, vérifiez la lecture, puis confirmez.", "Standing offer, up to $25,000: the SOA number and at least 1 quote from the SOA holder. Add one quote at a time: attach the PDF, check what was read, then Confirm quote."), If(varDOALanguage = "FR", "Achat local, jusqu'à 5 000 $ : 1 soumission jusqu'à 1 000 $, 2 jusqu'à 2 500 $, 3 au-delà. Une soumission à la fois : joignez le PDF, vérifiez la lecture, puis confirmez.", "Local purchase, up to $5,000: 1 quote up to $1,000, 2 up to $2,500, 3 above that. Add one quote at a time: attach the PDF, check what was read, then Confirm quote.")) & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQSOA:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =If(varNRPath = "SOA", Coalesce(If(hxNRvHas.Text = "1" && varNRRead.Ok && !IsBlank(varNRRead.SoaNo), varNRRead.SoaNo, ""), LookUp(colNRQ, !IsBlank(SoaNo)).SoaNo, ""), "")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: =If(varDOALanguage = "FR", "Numéro d'offre à commandes (ex. W8486-123456) *", "SOA number (e.g. W8486-123456) *")
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 2 && varNRPath = "SOA"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQFile:
+                            Control: ModernAttachments@1.4.0
+                            Properties:
+                              AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
+                              AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF de la soumission", "Quote PDF file")
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Height: =140
+                              Items: =Defaults('G4xG8 Fin Code Requests').Attachments
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              MaxAttachments: =1
+                              MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                              OnAddFile: |-
+                                =Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNRQOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNRQRead))
+                              OnRemoveFile: =Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNRQOK); Set(varNRPrev, Blank())
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQReadRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && fcrQROn && hxNRQFile.AttachmentsCount = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRQRead:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#A6B0BE")
+                                    DisabledFill: =ColorValue("#FFFFFF")
+                                    DisplayMode: =If(!varNRBusy && hxNRQFile.AttachmentsCount = 1, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({f: First(hxNRQFile.Attachments), v3p: If(varNRMode = "invoice", "V3~" & JSON({profile: "invoice", expectedVendor: Substitute(Coalesce(varNRInv.SelectedVendor, ""), "~", "-"), expectedTotal: Coalesce(varNRInv.'Estimated Cost', 0)}, JSONFormat.Compact) & "~", varNRPath = "SOA", "V3~" & If(!IsBlank(Trim(hxNRQSOA.Text)), JSON({profile: "soa", expectedSoaNo: Substitute(Trim(hxNRQSOA.Text), "~", "-")}, JSONFormat.Compact), "soa") & "~", "V3~quote~")},
+                                          If(!IsBlank(f.Value),
+                                              Set(varNRBusy, true); Set(varNRRead, Blank());
+                                              With({raw: IfError(G4xG8ReadQuote.Run({file: {contentBytes: f.Value, name: v3p & f.DisplayName}}).result, "{""ok"":false}")}, With({j: IfError(ParseJSON(raw), ParseJSON("{}"))},
+                                                  Set(varNRRead, {
+                                                      File: f.DisplayName, Raw: Left(raw, 100000),
+                                                      Ok: Coalesce(Boolean(j.ok), false),
+                                                      Kind: Coalesce(Text(j.kind), ""),
+                                                      Source: IfError(Coalesce(Text(j.source), ""), ""),
+                                                      Vendor: Coalesce(Text(j.vendor), ""), VendorConf: Coalesce(Text(j.vendorConf), "none"),
+                                                      DocNo: Coalesce(Text(j.docNo), ""),
+                                                      DateS: Coalesce(Text(j.docDate), ""), DateConf: Coalesce(Text(j.dateConf), "none"), DateAmb: Coalesce(Boolean(j.dateAmbiguous), false),
+                                                      Subtotal: Coalesce(Value(j.subtotal), 0), Tax: Coalesce(Value(j.tax), 0),
+                                                      Total: Coalesce(Value(j.total), 0), TotalConf: Coalesce(Text(j.totalConf), "none"),
+                                                      Currency: Coalesce(Text(j.currency), "CAD"), Version: Coalesce(Text(j.version), ""), Chars: Coalesce(Value(j.chars), 0),
+                                                      Warnings: IfError(Concat(Table(j.warnings), Text(ThisRecord.Value), ","), ""),
+                                                      ItemsN: IfError(CountRows(Table(j.items)), 0), ItemsSum: Coalesce(Value(j.itemsSum), 0), ItemsConf: Coalesce(Text(j.itemsConf), "none"),
+                                                      FormNo: Coalesce(Text(j.form.no), ""),
+                                                      SoaNo: IfError(Coalesce(Text(j.contract.soaNumber), Text(j.contract.contractNumber), ""), ""),
+                                                      CallUpNo: IfError(Coalesce(Text(j.contract.callUpNumber), ""), ""),
+                                                      SoaExpiry: IfError(Coalesce(Text(j.contract.expiryDate), ""), ""),
+                                                      SoaCeiling: IfError(Coalesce(Value(j.contract.ceilingAmount), 0), 0),
+                                                      BadChecks: IfError(Concat(Filter(Table(j.checks), !Coalesce(Boolean(ThisRecord.Value.ok), true)), Coalesce(Text(ThisRecord.Value.message), ""), " · "), "")
+                                                  });
+                                                  ClearCollect(colNRLines, With({tb: IfError(Table(j.items), Table(ParseJSON("[]")))}, ForAll(Sequence(Min(CountRows(tb), 200)) As s, With({v: Index(tb, s.Value).Value}, {K: s.Value, LineNo: s.Value, Code: Coalesce(Text(v.code), ""), Desc: Coalesce(Text(v.desc), ""), Qty: Value(v.qty), Unit: Coalesce(Text(v.uom), ""), UnitPrice: Value(v.unitPrice), Amount: Value(v.amount), LineTax: Value(v.tax), RDesc: Coalesce(Text(v.desc), ""), RQty: Value(v.qty), RUnitPrice: Value(v.unitPrice), RAmount: Value(v.amount), Src: "Read", Removed: false}))))
+                                              ));
+                                              Set(varNRBusy, false)
+                                          )
+                                      )
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(varNRBusy, If(varDOALanguage = "FR", "Lecture en cours…", "Reading…"), If(varDOALanguage = "FR", "Relire la soumission", "Read the quote again"))
+                                    Width: =190
+                        - hxNRQMsg:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varNRRead, has: hxNRvHas.Text = "1", isInv: varNRMode = "invoice", isSoa: varNRPath = "SOA"}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#33465E;line-height:1.5'>" & If(varNRBusy, If(isInv, If(varDOALanguage = "FR", "Lecture de la facture…", "Reading the invoice…"), If(varDOALanguage = "FR", "Lecture de la soumission…", "Reading the quote…")), !has, "", !m.Ok, "<b style='color:#8A5300'>" & If(m.Chars < 20, If(varDOALanguage = "FR", "Aucun texte lisible (image numérisée).", "No readable text (scanned image)."), If(varDOALanguage = "FR", "Lecture impossible.", "Couldn't read this file.")) & "</b> " & If(varDOALanguage = "FR", "Entrez les détails à la main.", "Enter the details by hand."), m.Kind = "form", "<b style='color:#B42318'>" & If(varDOALanguage = "FR", "Ceci est un formulaire, pas une soumission", "This is a form, not a quote") & If(IsBlank(m.FormNo), "", " (" & Substitute(Substitute(Substitute(m.FormNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & ")") & ".</b> " & If(varDOALanguage = "FR", "Joignez la soumission ici. Un DND 645 suit son propre parcours (étape 1).", "Attach the quote here. A DND 645 goes on its own path (step 1)."), "<b>" & If(m.Source = "ocr", If(varDOALanguage = "FR", "Lu par ROC.", "Read by OCR."), If(varDOALanguage = "FR", "Lu dans le PDF.", "Read from the PDF.")) & "</b> " & If(varDOALanguage = "FR", "Vérifiez chaque champ et chaque ligne par rapport au document. Les cases en ambre demandent une attention particulière. Corrigez toute erreur.", "Check each field and line against the document. Amber boxes need a closer look. Fix anything that is wrong.") & If(If(isInv, m.Kind in ["quote", "receipt", "packing_slip", "purchase_order", "statement", "credit_note", "order_confirmation", "email"], isSoa, m.Kind in ["invoice", "receipt", "packing_slip", "statement", "credit_note", "email"], m.Kind in ["invoice", "receipt", "packing_slip", "purchase_order", "statement", "credit_note", "order_confirmation", "email"]), "<br><span style='color:#8A5300'>" & If(varDOALanguage = "FR", "Ceci ressemble à", "This looks like") & " " & Switch(m.Kind, "invoice", If(varDOALanguage = "FR", "une facture", "an invoice"), "quote", If(varDOALanguage = "FR", "une soumission", "a quote"), "receipt", If(varDOALanguage = "FR", "un reçu", "a receipt"), "packing_slip", If(varDOALanguage = "FR", "un bordereau d'expédition", "a packing slip"), "purchase_order", If(varDOALanguage = "FR", "un bon de commande", "a purchase order"), "email", If(varDOALanguage = "FR", "un courriel", "an email"), If(varDOALanguage = "FR", "un autre type de document", "another kind of document")) & ", " & If(isInv, If(varDOALanguage = "FR", "pas à une facture.", "not an invoice."), If(varDOALanguage = "FR", "pas à une soumission.", "not a quote.")) & "</span>", "") & If(isSoa && !IsBlank(m.SoaNo), "<br><span style='color:#1E7B4F'>&#10003; " & If(varDOALanguage = "FR", "OC / Contrat : ", "SOA / Contract: ") & "<b>" & Substitute(Substitute(Substitute(m.SoaNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>" & If(IsBlank(m.CallUpNo), "", " &middot; " & If(varDOALanguage = "FR", "Commande ", "Call-up ") & Substitute(Substitute(Substitute(m.CallUpNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & If(IsBlank(m.SoaExpiry), "", " &middot; " & If(varDOALanguage = "FR", "Expire ", "Expires ") & m.SoaExpiry) & If(m.SoaCeiling > 0, " &middot; " & If(varDOALanguage = "FR", "Plafond ", "Ceiling ") & Text(m.SoaCeiling, "$#,##0.00", "en-US"), "") & "</span>", "") & If(IsBlank(m.BadChecks), "", "<br><span style='color:#8A5300'>&#9888; " & Substitute(Substitute(Substitute(m.BadChecks, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span>") & If(m.Currency = "USD", "<br><span style='color:#8A5300'>" & If(varDOALanguage = "FR", "Montants en dollars US.", "Amounts are in US dollars.") & "</span>", "") & If(m.DateAmb, "<br><span style='color:#8A5300'>" & If(varDOALanguage = "FR", "Date ambiguë (jour ou mois) : vérifiez-la.", "The date could be read two ways (day or month): check it.") & "</span>", "") & If(m.ItemsN = 0, "<br><span style='color:#55657A'>" & If(varDOALanguage = "FR", "Aucune ligne trouvée. Vous pouvez en ajouter ci-dessous.", "No line items were found on this quote. You can add them below.") & "</span>", "")) & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && fcrQROn && (varNRBusy || hxNRQFile.AttachmentsCount = 1)
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQLblA:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='display:flex;gap:8px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'><div style='flex:1'>" & If(varDOALanguage = "FR", "Fournisseur *", "Vendor *") & "</div><div style='width:220px'>" & If(varDOALanguage = "FR", "N° de soumission", "Quote #") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQRowA:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRQVendor:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.VendorConf in ["low", "medium"], ColorValue("#D99A00"), ColorValue("#B8C2CF"))
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(hxNRvHas.Text = "1" && varNRRead.Ok, varNRRead.Vendor, "")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HintText: =If(varDOALanguage = "FR", "Nom du fournisseur", "Vendor name")
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Reset: =varNRRst
+                                    Size: =10.5
+                              - hxNRQNo:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(hxNRvHas.Text = "1" && varNRRead.Ok, varNRRead.DocNo, "")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HintText: =If(varDOALanguage = "FR", "Numéro", "Quote number")
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Reset: =varNRRst
+                                    Size: =10.5
+                                    Width: =220
+                        - hxNRQLblB:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='display:flex;gap:8px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'><div style='width:170px'>" & If(varDOALanguage = "FR", "Date", "Quote date") & "</div><div style='flex:1'>" & If(varDOALanguage = "FR", "Total avant taxes", "Total before tax") & "</div><div style='flex:1'>" & If(varDOALanguage = "FR", "Total des taxes", "Total tax") & "</div><div style='flex:1'>" & If(varDOALanguage = "FR", "Total général *", "Grand total *") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQRowB:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRQDate:
+                                  Control: Classic/DatePicker@2.6.0
+                                  Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Date de la soumission", "Quote date")
+                                    BorderColor: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.DateConf in ["low", "medium"], ColorValue("#D99A00"), ColorValue("#B8C2CF"))
+                                    Color: =ColorValue("#14253B")
+                                    DefaultDate: =If(hxNRvHas.Text = "1" && varNRRead.Ok && IsMatch(varNRRead.DateS, "\d{4}-\d{2}-\d{2}"), Date(Value(Left(varNRRead.DateS, 4)), Value(Mid(varNRRead.DateS, 6, 2)), Value(Mid(varNRRead.DateS, 9, 2))))
+                                    Font: =Font.'Segoe UI'
+                                    Format: ="yyyy-mm-dd"
+                                    Height: =36
+                                    IconBackground: =ColorValue("#14253B")
+                                    InputTextPlaceholder: ="YYYY-MM-DD"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =10.5
+                                    Width: =170
+                              - hxNRQSub:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.Subtotal > 0, Text(varNRRead.Subtotal, "0.00"), "")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =36
+                                    HintText: ="0.00"
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Reset: =varNRRst
+                                    Size: =10.5
+                              - hxNRQTax:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.Tax > 0, Text(varNRRead.Tax, "0.00"), "")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =36
+                                    HintText: ="0.00"
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Reset: =varNRRst
+                                    Size: =10.5
+                              - hxNRQTotal:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.TotalConf in ["low", "medium"], ColorValue("#D99A00"), ColorValue("#B8C2CF"))
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(hxNRvHas.Text = "1" && varNRRead.Ok && varNRRead.Total > 0, Text(varNRRead.Total, "0.00"), "")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =36
+                                    HintText: ="0.00"
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =10
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Reset: =varNRRst
+                                    Size: =10.5
+                        - hxNRLHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#14253B;padding-top:6px'><b>" & If(varDOALanguage = "FR", "Lignes", "Lines") & " (" & CountRows(Filter(colNRLines, !Removed)) & ")</b> <span style='color:#55657A;font-size:11.5px'>" & If(varDOALanguage = "FR", "Modifiez une case pour la corriger. ✕ retire une ligne.", "Edit a box to correct it. Use ✕ to remove a line.") & "</span></div><div style='display:flex;gap:4px;margin-top:6px;font-family:Segoe UI,sans-serif;font-size:11.5px;font-weight:600;color:#55657A'><div style='flex:1'>" & If(varDOALanguage = "FR", "Description", "Description") & "</div><div style='width:62px;text-align:right'>" & If(varDOALanguage = "FR", "Qté", "Qty") & "</div><div style='width:86px;text-align:right'>" & If(varDOALanguage = "FR", "Prix unit.", "Unit price") & "</div><div style='width:92px;text-align:right'>" & If(varDOALanguage = "FR", "Montant", "Amount") & "</div><div style='width:32px'></div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && hxNRQFile.AttachmentsCount = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRLGal:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              FillPortions: =0
+                              Height: =Min(CountRows(Self.AllItems), 12) * 38
+                              Items: =Sort(Filter(colNRLines, !Removed), LineNo)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =38
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && hxNRQFile.AttachmentsCount = 1 && CountRows(Filter(colNRLines, !Removed)) > 0
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRLDesc:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =ThisItem.Desc
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HintText: =If(varDOALanguage = "FR", "Description", "Description")
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =9.5
+                                    Width: =Parent.TemplateWidth - 284
+                                    Y: =3
+                              - hxNRLQty:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(IsBlank(ThisItem.Qty), "", Text(ThisItem.Qty))
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =32
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =9.5
+                                    Width: =62
+                                    X: =Parent.TemplateWidth - 280
+                                    Y: =3
+                              - hxNRLPrice:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(IsBlank(ThisItem.UnitPrice), "", Text(ThisItem.UnitPrice, "0.00"))
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =32
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =9.5
+                                    Width: =86
+                                    X: =Parent.TemplateWidth - 214
+                                    Y: =3
+                              - hxNRLAmt:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =If(!IsBlank(Value(hxNRLQty.Text)) && !IsBlank(Value(hxNRLPrice.Text)) && !IsBlank(Value(Self.Text)) && Abs(Value(hxNRLQty.Text) * Value(hxNRLPrice.Text) - Value(Self.Text)) > 0.015, ColorValue("#D99A00"), ColorValue("#B8C2CF"))
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Default: =If(IsBlank(ThisItem.Amount), "", Text(ThisItem.Amount, "0.00"))
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Format: =TextFormat.Number
+                                    Height: =32
+                                    HoverBorderColor: =ColorValue("#8392A6")
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
+                                    RadiusBottomLeft: =4
+                                    RadiusBottomRight: =4
+                                    RadiusTopLeft: =4
+                                    RadiusTopRight: =4
+                                    Size: =9.5
+                                    Width: =92
+                                    X: =Parent.TemplateWidth - 124
+                                    Y: =3
+                              - hxNRLDel:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#8593A3")
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    Height: =32
+                                    HoverColor: =ColorValue("#B42318")
+                                    HoverFill: =ColorValue("#FBEAE8")
+                                    OnSelect: |-
+                                      =With({k: ThisItem.K, sr: ThisItem.Src}, ClearCollect(colNRTmp, ForAll(hxNRLGal.AllItems As g, {K: g.K, Desc: Trim(g.hxNRLDesc.Text), Qty: Value(g.hxNRLQty.Text), UnitPrice: Value(g.hxNRLPrice.Text), Amount: Value(g.hxNRLAmt.Text)})); ForAll(colNRTmp As m, Patch(colNRLines, LookUp(colNRLines, K = m.K), {Desc: m.Desc, Qty: m.Qty, UnitPrice: m.UnitPrice, Amount: m.Amount})); If(sr = "Added", RemoveIf(colNRLines, K = k), UpdateIf(colNRLines, K = k, {Removed: true})))
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PressedColor: =ColorValue("#B42318")
+                                    PressedFill: =ColorValue("#F5D0CC")
+                                    Size: =10
+                                    Text: ="✕"
+                                    Tooltip: =If(varDOALanguage = "FR", "Retirer cette ligne", "Remove this line")
+                                    Width: =28
+                                    X: =Parent.TemplateWidth - 28
+                                    Y: =3
+                        - hxNRLAddRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && hxNRQFile.AttachmentsCount = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRLAdd:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#A6B0BE")
+                                    DisabledFill: =ColorValue("#FFFFFF")
+                                    DisplayMode: =If(CountRows(Filter(colNRLines, !Removed)) < 200, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =30
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =ClearCollect(colNRTmp, ForAll(hxNRLGal.AllItems As g, {K: g.K, Desc: Trim(g.hxNRLDesc.Text), Qty: Value(g.hxNRLQty.Text), UnitPrice: Value(g.hxNRLPrice.Text), Amount: Value(g.hxNRLAmt.Text)})); ForAll(colNRTmp As m, Patch(colNRLines, LookUp(colNRLines, K = m.K), {Desc: m.Desc, Qty: m.Qty, UnitPrice: m.UnitPrice, Amount: m.Amount})); Collect(colNRLines, {K: Coalesce(Max(colNRLines, K), 0) + 1, LineNo: Coalesce(Max(colNRLines, LineNo), 0) + 1, Code: "", Desc: "", Qty: Value(""), Unit: "", UnitPrice: Value(""), Amount: Value(""), LineTax: Value(""), RDesc: "", RQty: Value(""), RUnitPrice: Value(""), RAmount: Value(""), Src: "Added", Removed: false})
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: =If(varDOALanguage = "FR", "+ Ajouter une ligne", "+ Add a line")
+                                    Width: =150
+                              - hxNRLUndo:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#A6B0BE")
+                                    DisabledFill: =ColorValue("#FFFFFF")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =30
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =ClearCollect(colNRTmp, ForAll(hxNRLGal.AllItems As g, {K: g.K, Desc: Trim(g.hxNRLDesc.Text), Qty: Value(g.hxNRLQty.Text), UnitPrice: Value(g.hxNRLPrice.Text), Amount: Value(g.hxNRLAmt.Text)})); ForAll(colNRTmp As m, Patch(colNRLines, LookUp(colNRLines, K = m.K), {Desc: m.Desc, Qty: m.Qty, UnitPrice: m.UnitPrice, Amount: m.Amount})); UpdateIf(colNRLines, Removed, {Removed: false})
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: =If(varDOALanguage = "FR", "Remettre les lignes retirées", "Put back removed lines")
+                                    Visible: =CountRows(Filter(colNRLines, Removed)) > 0
+                                    Width: =200
+                        - hxNRQSums:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({s: Coalesce(Value(hxNRQSub.Text), 0), t: Coalesce(Value(hxNRQTax.Text), 0), g: Coalesce(Value(hxNRQTotal.Text), 0), n: CountRows(hxNRLGal.AllItems), ls: Sum(hxNRLGal.AllItems, Value(hxNRLAmt.Text))}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;line-height:1.6'>" & If(s > 0 && g > 0, If(Abs(s + t - g) < 0.015, "<div style='color:#1E7B4F'>&#10003; " & If(varDOALanguage = "FR", "Total avant taxes + taxes = total général", "Total before tax + tax = grand total") & "</div>", "<div style='color:#B42318'>&#10007; " & If(varDOALanguage = "FR", "Total avant taxes + taxes donne", "Total before tax + tax is") & " " & Text(s + t, "$#,##0.00", "en-US") & ", " & If(varDOALanguage = "FR", "pas le total général", "not the grand total") & " (" & Text(g, "$#,##0.00", "en-US") & ")</div>"), "") & If(n > 0 && s > 0, If(Abs(ls - s) < 0.015, "<div style='color:#1E7B4F'>&#10003; " & If(varDOALanguage = "FR", "Les lignes correspondent au total avant taxes", "The lines add up to the total before tax") & "</div>", "<div style='color:#8A5300'>&#9888; " & If(varDOALanguage = "FR", "Les lignes donnent", "The lines add up to") & " " & Text(ls, "$#,##0.00", "en-US") & ", " & If(varDOALanguage = "FR", "pas le total avant taxes. Vérifiez les montants.", "not the total before tax. Check the amounts.") & "</div>"), "") & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQOK:
+                            Control: Classic/CheckBox@2.1.0
+                            Properties:
+                              CheckboxBorderColor: =RGBA(31, 95, 191, 1)
+                              CheckboxSize: =22
+                              Color: =RGBA(20, 37, 59, 1)
+                              Height: =40
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =10.5
+                              Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport à la facture", "I've checked these details against the invoice"), If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport à la soumission", "I've checked these details against the quote"))
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && hxNRQFile.AttachmentsCount = 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQBtnRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =36
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRQAdd:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#FFFFFF")
+                                    DisabledBorderColor: =ColorValue("#C7CFDA")
+                                    DisabledColor: =ColorValue("#FFFFFF")
+                                    DisabledFill: =ColorValue("#C7CFDA")
+                                    DisplayMode: =If(hxNRQOK.Value && !varNRBusy && !IsBlank(Trim(hxNRQVendor.Text)) && Coalesce(Value(hxNRQTotal.Text), 0) > 0 && hxNRQFile.AttachmentsCount = 1 && CountRows(colNRQ) < 5, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =ColorValue("#14253B")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#FFFFFF")
+                                    HoverFill: =ColorValue("#24395A")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =ClearCollect(colNRTmp, ForAll(hxNRLGal.AllItems As g, {K: g.K, Desc: Trim(g.hxNRLDesc.Text), Qty: Value(g.hxNRLQty.Text), UnitPrice: Value(g.hxNRLPrice.Text), Amount: Value(g.hxNRLAmt.Text)})); ForAll(colNRTmp As m, Patch(colNRLines, LookUp(colNRLines, K = m.K), {Desc: m.Desc, Qty: m.Qty, UnitPrice: m.UnitPrice, Amount: m.Amount})); With({hr: hxNRvHas.Text = "1" && varNRRead.Ok, f: First(hxNRQFile.Attachments)},
+                                          Collect(colNRQ, {N: Coalesce(Max(colNRQ, N), 0) + 1, Vendor: Trim(hxNRQVendor.Text), QuoteNo: Trim(hxNRQNo.Text), QuoteDate: hxNRQDate.SelectedDate,
+                                              Subtotal: Value(hxNRQSub.Text), Tax: Value(hxNRQTax.Text), Amount: Value(hxNRQTotal.Text), FileName: f.DisplayName, FileData: f.Value,
+                                              HasRead: hr,
+                                              ReadVendor: If(hr, varNRRead.Vendor, ""),
+                                              ReadAmount: If(hr && varNRRead.Total > 0, varNRRead.Total),
+                                              ReadQuoteDate: If(hr, hxNRvRDate.Text, ""),
+                                              ReadConf: If(hr, "vendor " & varNRRead.VendorConf & ", total " & varNRRead.TotalConf & ", date " & varNRRead.DateConf & ", lines " & varNRRead.ItemsConf & If(IsBlank(varNRRead.Warnings), "", " | " & varNRRead.Warnings), ""),
+                                              ReadVersion: If(hr, varNRRead.Version, ""),
+                                              ReadEdited: hr && (CountRows(Filter(colNRLines, Removed || Src = "Added" || Desc <> RDesc || Coalesce(Qty, 0) <> Coalesce(RQty, 0) || Coalesce(UnitPrice, 0) <> Coalesce(RUnitPrice, 0) || Coalesce(Amount, 0) <> Coalesce(RAmount, 0))) > 0 || Trim(hxNRQVendor.Text) <> varNRRead.Vendor || Abs(Coalesce(Value(hxNRQTotal.Text), 0) - varNRRead.Total) > 0.005 || Text(hxNRQDate.SelectedDate, "yyyy-mm-dd") <> hxNRvRDate.Text || Trim(hxNRQNo.Text) <> varNRRead.DocNo || Abs(Coalesce(Value(hxNRQSub.Text), 0) - varNRRead.Subtotal) > 0.005 || Abs(Coalesce(Value(hxNRQTax.Text), 0) - varNRRead.Tax) > 0.005),
+                                              ItemsN: CountRows(Filter(colNRLines, !Removed)),
+                                              Items: Filter(colNRLines, !(Removed && Src = "Added")),
+                                              ReadJson: If(hr, varNRRead.Raw, ""),
+                                              Kind: If(hr, varNRRead.Kind, ""),
+                                              Currency: If(hr, varNRRead.Currency, "CAD"),
+                                              SoaNo: If(hr, varNRRead.SoaNo, ""),
+                                              FieldsChanged: If(!hr, "", With({c: If(Trim(hxNRQVendor.Text) <> varNRRead.Vendor, "Vendor, ", "") & If(Trim(hxNRQNo.Text) <> varNRRead.DocNo, "Quote #, ", "") & If(Text(hxNRQDate.SelectedDate, "yyyy-mm-dd") <> hxNRvRDate.Text, "Quote date, ", "") & If(Abs(Coalesce(Value(hxNRQSub.Text), 0) - varNRRead.Subtotal) > 0.005, "Total before tax, ", "") & If(Abs(Coalesce(Value(hxNRQTax.Text), 0) - varNRRead.Tax) > 0.005, "Total tax, ", "") & If(Abs(Coalesce(Value(hxNRQTotal.Text), 0) - varNRRead.Total) > 0.005, "Grand total, ", "") & If(CountRows(Filter(colNRLines, Removed || Src = "Added" || Desc <> RDesc || Coalesce(Qty, 0) <> Coalesce(RQty, 0) || Coalesce(UnitPrice, 0) <> Coalesce(RUnitPrice, 0) || Coalesce(Amount, 0) <> Coalesce(RAmount, 0))) > 0, "Lines, ", "")}, If(Len(c) > 2, Left(c, Len(c) - 2), ""))),
+                                              ConfirmedAt: Now()
+                                          })
+                                      ); Set(varNRRead, Blank()); Reset(hxNRQVendor); Reset(hxNRQNo); Reset(hxNRQDate); Reset(hxNRQSub); Reset(hxNRQTax); Reset(hxNRQTotal); Reset(hxNRQOK); Reset(hxNRQFile); Clear(colNRLines); Set(varNRPrev, Blank())
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#FFFFFF")
+                                    PressedFill: =ColorValue("#0B1A2C")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Confirmer la facture", "Confirm invoice"), If(varDOALanguage = "FR", "Confirmer la soumission", "Confirm quote"))
+                                    Width: =190
+                              - hxNRQClear:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#A6B0BE")
+                                    DisabledFill: =ColorValue("#FFFFFF")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Clear(colNRQ); Reset(hxNRQUse); Reset(hxNRQWhy)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(varDOALanguage = "FR", "Retirer toutes les soumissions", "Remove all quotes")
+                                    Visible: =CountRows(colNRQ) > 0
+                                    Width: =220
+                        - hxNRQList:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({n: CountRows(colNRQ), selN: Value(hxNRvSelN.Text), lowN: Value(hxNRvLowN.Text), cost: Value(hxNRvCost.Text, "en-US"), mx: Value(hxNRvMax.Text), need: Value(hxNRvNeed.Text)}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#33465E;border-top:1px solid #E1E6ED;padding-top:10px;margin-top:6px'><b>" & If(varDOALanguage = "FR", "Soumissions confirmées", "Confirmed quotes") & " (" & n & ")</b>" & If(n = 0, "<div style='color:#8593A3;margin-top:4px'>" & If(varDOALanguage = "FR", "Aucune. Joignez une soumission, vérifiez-la, puis confirmez.", "None yet. Attach a quote above, check it, then Confirm quote.") & "</div>", Concat(Sort(colNRQ, Amount), "<div style='padding:5px 0;border-bottom:1px solid #EEF1F5'>" & If(N = selN, "<b>&#10003; ", "") & Substitute(Substitute(Substitute(Vendor, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; " & Text(Amount, "$#,##0.00", "en-US") & If(N = selN, "</b>", "") & If(n > 1 && N = lowN, " <span style='color:#1E7B4F'>" & If(varDOALanguage = "FR", "(plus basse)", "(lowest)") & "</span>", "") & "<br><span style='color:#8593A3;font-size:11.5px'>" & If(IsBlank(QuoteNo), "", "# " & Substitute(Substitute(Substitute(QuoteNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; ") & If(IsBlank(QuoteDate), "", Text(QuoteDate, "yyyy-mm-dd") & " &middot; ") & Substitute(Substitute(Substitute(FileName, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; " & If(!HasRead, If(varDOALanguage = "FR", "saisie à la main", "entered by hand"), ReadEdited, If(varDOALanguage = "FR", "confirmée avec corrections", "confirmed with corrections"), If(varDOALanguage = "FR", "confirmée telle que lue", "confirmed as read")) & "</span></div>")) & "<div style='margin-top:8px;line-height:1.6'>" & "<div style='color:" & If(n >= need, "#1E7B4F", "#B42318") & "'>" & If(n >= need, "&#10003; ", "&#10007; ") & If(varDOALanguage = "FR", "Soumissions : ", "Quotes: ") & n & If(varDOALanguage = "FR", " sur ", " of ") & need & If(varNRPath = "SOA", "", " (PAM)") & "</div>" & If(n = 0, "", "<div style='color:" & If(cost <= mx, "#1E7B4F", "#B42318") & "'>" & If(cost <= mx, "&#10003; ", "&#10007; ") & If(cost > mx, If(varNRPath = "SOA", If(varDOALanguage = "FR", "Au-delà de la limite de l'unité (25 000 $). Communiquer avec G4/Approvisionnement pour un contrat.", "Over the unit limit ($25,000). Contact G4/Supply for a contract."), If(varDOALanguage = "FR", "Au-delà de la limite BCL (5 000 $). Si une offre à commandes s'applique, revenez choisir OC; sinon, communiquer avec G4/Approvisionnement.", "Over the LPO limit ($5,000). If a standing offer covers this, go back and choose SOA; otherwise contact G4/Supply for a contract.")), If(varDOALanguage = "FR", "Dans la limite (", "Within the limit (") & Text(mx, "$#,##0", "en-US") & ")") & "</div>") & If(varNRPath = "SOA", "<div style='color:" & If(!IsBlank(Trim(hxNRQSOA.Text)), "#1E7B4F", "#B42318") & "'>" & If(!IsBlank(Trim(hxNRQSOA.Text)), "&#10003; ", "&#10007; ") & If(IsBlank(Trim(hxNRQSOA.Text)), If(varDOALanguage = "FR", "Numéro d'OC requis", "SOA number required"), If(varDOALanguage = "FR", "OC ", "SOA ") & Substitute(Substitute(Substitute(Trim(hxNRQSOA.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div>", "") & If(hxNRvNotLow.Text = "1", "<div style='color:" & If(!IsBlank(Trim(hxNRQWhy.Text)), "#1E7B4F", "#B42318") & "'>" & If(!IsBlank(Trim(hxNRQWhy.Text)), "&#10003; ", "&#10007; ") & If(IsBlank(Trim(hxNRQWhy.Text)), If(varDOALanguage = "FR", "Raison requise : la soumission retenue n'est pas la plus basse", "Reason required: the quote to use isn't the lowest"), If(varDOALanguage = "FR", "Raison fournie pour ne pas retenir la plus basse", "Reason given for not using the lowest quote")) & "</div>", "") & If(hxNRQFile.AttachmentsCount = 1, "<div style='color:#8A5300'>&#9888; " & If(varDOALanguage = "FR", "Le fichier joint n'est pas encore confirmé. Confirmez-le ou retirez-le.", "The attached file isn't confirmed yet. Confirm it or remove it.") & "</div>", "") & "</div></div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 2 && varNRPath <> "645"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQUseLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =If(varDOALanguage = "FR", "Soumission retenue", "Quote to use")
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && CountRows(colNRQ) > 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQUse:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Height: =36
+                              Items: |-
+                                =ForAll(Sort(colNRQ, Amount), {Value: Vendor & " · " & Text(Amount, "$#,##0.00", "en-US"), N: N, Amount: Amount})
+                              Items.Value: =Value
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =10.5
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && CountRows(colNRQ) > 1
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRQWhy:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =""
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: =If(varDOALanguage = "FR", "Raison de ne pas retenir la soumission la plus basse *", "Reason for not using the lowest quote *")
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && hxNRvNotLow.Text = "1"
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRAHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:18px;font-weight:600'>" & If(varDOALanguage = "FR", "À propos de l'achat", "About the purchase") & "</div><div style='font-size:12.5px;color:#55657A;margin-top:4px;line-height:1.5'>" & If(varDOALanguage = "FR", "Indiquez au FMC qui en a besoin, quoi, quand, où et pourquoi.", "Tell the FMC who needs it, what it is, when, where and why.") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRCILbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.CIPick & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRCIRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                            Children:
+                              - hxNRCIOM:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(varNRCI = "510", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(varNRCI = "510", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(varNRCI = "510", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =38
+                                    HoverColor: =If(varNRCI = "510", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                    HoverFill: =If(varNRCI = "510", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varNRCI, "510")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =10.5
+                                    Text: =FcrLabels.CIOM & If(fcrIO.HasSplit, "  " & Text(fcrIO.OMAvailable, "#,##0.00", "en-US"), "")
+                              - hxNRCIPay:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(varNRCI = "512", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(varNRCI = "512", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(varNRCI = "512", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FillPortions: =1
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =38
+                                    HoverColor: =If(varNRCI = "512", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                    HoverFill: =If(varNRCI = "512", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varNRCI, "512")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =10.5
+                                    Text: =FcrLabels.CIPay & If(fcrIO.HasSplit, "  " & Text(fcrIO.PayAvailable, "#,##0.00", "en-US"), "")
+                        - hxNRWhoLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.Who & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWho:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =If(varNRPath = "645" && hxNRvFHas.Text = "1", Trim(varNRForm.Rank & " " & varNRForm.Name), "")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: =FcrLabels.WhoHint
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhatLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.What & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhat:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: |-
+                                =If(varNRPath = "645" && hxNRvFHas.Text = "1", Left(Trim(varNRForm.Vehicle & If(IsBlank(varNRForm.Services), "", ": " & First(Split(varNRForm.Services, Char(10))).Value)), 500), "")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =72
+                              HintText: =FcrLabels.WhatHint
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Mode: =TextMode.MultiLine
+                              PaddingLeft: =10
+                              PaddingTop: =6
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhenLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.When & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhen:
+                            Control: Classic/DatePicker@2.6.0
+                            Properties:
+                              AccessibleLabel: =FcrLabels.When
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              DefaultDate: =If(varNRPath = "645" && hxNRvFHas.Text = "1" && IsMatch(varNRForm.DateReq, "\d{4}-\d{2}-\d{2}"), Date(Value(Left(varNRForm.DateReq, 4)), Value(Mid(varNRForm.DateReq, 6, 2)), Value(Mid(varNRForm.DateReq, 9, 2))))
+                              Font: =Font.'Segoe UI'
+                              Format: ="yyyy-mm-dd"
+                              Height: =36
+                              IconBackground: =ColorValue("#14253B")
+                              InputTextPlaceholder: ="YYYY-MM-DD"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =10.5
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhereLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.Where & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhere:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =If(varNRPath = "645" && hxNRvFHas.Text = "1", Trim(Coalesce(varNRForm.Location, varNRForm.ReportTo)), "")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: =FcrLabels.WhereHint
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhyLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =26
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =6
+                              Size: =9.5
+                              Text: =FcrLabels.Why & " *"
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRWhy:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Default: =""
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =72
+                              HintText: =FcrLabels.WhyHint
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Mode: =TextMode.MultiLine
+                              PaddingLeft: =10
+                              PaddingTop: =6
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Reset: =varNRRst
+                              Size: =10.5
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRAAmt:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({cost: Value(hxNRvCost.Text, "en-US"), avail: With({io: fcrIO}, If(!io.HasSplit, io.TotAvailable, varNRCI = "510", io.OMAvailable, io.PayAvailable))}, "<div style='font-family:Segoe UI,sans-serif;font-size:13px;color:#14253B;background:#F4F7FB;border:1px solid #E2E7EE;border-radius:8px;padding:12px 14px;margin-top:8px'>" & If(varDOALanguage = "FR", "Montant demandé", "Amount requested") & ": <b style='font-size:16px'>" & Text(cost, "$#,##0.00", "en-US") & "</b> <span style='color:#55657A;font-size:12px'>" & If(varNRPath = "645", If(varDOALanguage = "FR", "(de l'étape DND 645)", "(from the DND 645 step)"), If(varDOALanguage = "FR", "(total général de la soumission retenue)", "(grand total of the quote to use)")) & "</span>" & If(!IsBlank(varNRCI) && !IsBlank(avail) && cost > avail, "<div style='color:#B42318;font-size:12.5px;margin-top:4px'>" & FcrLabels.Over & "</div>", "") & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 3
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRRHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding-top:8px'><div style='font-size:18px;font-weight:600'>" & If(varDOALanguage = "FR", "Vérifier et envoyer", "Review and send") & "</div><div style='font-size:12.5px;color:#55657A;margin-top:4px;line-height:1.5'>" & If(varDOALanguage = "FR", "Vérifiez le tout une dernière fois.", "Check everything once more.") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 4
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRRev:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({cost: Value(hxNRvCost.Text, "en-US"), avail: With({io: fcrIO}, If(!io.HasSplit, io.TotAvailable, varNRCI = "510", io.OMAvailable, io.PayAvailable)), f: fcrIOFMC, selN: Value(hxNRvSelN.Text), is645: varNRPath = "645"}, "<div style='font-family:Segoe UI,sans-serif;font-size:13px;color:#14253B'><div style='border:1px solid #E2E7EE;border-radius:8px;padding:12px 16px;margin-top:8px'><table style='border-collapse:collapse;font-size:13px'>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Type de demande", "Request type") & "</td><td style='padding:5px 0;color:#14253B'>" & Switch(varNRPath, "645", If(varDOALanguage = "FR", "DND 645 – demande de transport", "DND 645 – transport request"), "SOA", If(varDOALanguage = "FR", "OC – offre à commandes", "SOA – standing offer") & " " & Substitute(Substitute(Substitute(Trim(hxNRQSOA.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), If(varDOALanguage = "FR", "BCL – bon de commande local", "LPO – local purchase order")) & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Documents", "Documents") & "</td><td style='padding:5px 0;color:#14253B'>" & If(is645, Substitute(Substitute(Substitute(First(hxNRFFile.Attachments).DisplayName, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & If(hxNRvFHas.Text = "1", " &middot; " & If(varDOALanguage = "FR", "bloc du code financier", "fin code block") & " " & If(varNRForm.FCFilled = 0, If(varDOALanguage = "FR", "vide", "empty"), If(varDOALanguage = "FR", "contient déjà des données", "already has entries")), ""), Concat(Sort(colNRQ, Amount), If(N = selN, "<b>&#10003; ", "") & Substitute(Substitute(Substitute(Vendor, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; " & Text(Amount, "$#,##0.00", "en-US") & If(N = selN, "</b> <span style='color:#1E7B4F'>" & If(varDOALanguage = "FR", "(retenue)", "(quote to use)") & "</span>", "") & " <span style='color:#8593A3;font-size:11.5px'>" & If(IsBlank(QuoteNo), "", "# " & Substitute(Substitute(Substitute(QuoteNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; ") & If(!HasRead, If(varDOALanguage = "FR", "saisie à la main", "entered by hand"), ReadEdited, If(varDOALanguage = "FR", "confirmée avec corrections", "confirmed with corrections"), If(varDOALanguage = "FR", "confirmée telle que lue", "confirmed as read")) & "</span>", "<br>") & If(hxNRvNotLow.Text = "1", "<br><span style='color:#8A5300'>" & If(varDOALanguage = "FR", "Pas la plus basse : ", "Not the lowest: ") & Substitute(Substitute(Substitute(Trim(hxNRQWhy.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span>", "")) & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & FcrLabels.Who & "</td><td style='padding:5px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(hxNRWho.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & FcrLabels.What & "</td><td style='padding:5px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(hxNRWhat.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & FcrLabels.When & "</td><td style='padding:5px 0;color:#14253B'>" & Text(hxNRWhen.SelectedDate, "yyyy-mm-dd") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & FcrLabels.Where & "</td><td style='padding:5px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(hxNRWhere.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & FcrLabels.Why & "</td><td style='padding:5px 0;color:#14253B'>" & Substitute(Substitute(Substitute(Trim(hxNRWhy.Text), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Imputer à", "Charge to") & "</td><td style='padding:5px 0;color:#14253B'>" & Switch(varNRCI, "510", FcrLabels.CIOM, "512", FcrLabels.CIPay, "–") & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Montant demandé", "Amount requested") & "</td><td style='padding:5px 0;color:#14253B'>" & "<b style='font-size:15px'>" & Text(cost, "$#,##0.00", "en-US") & "</b>" & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Solde du compte", "Left in the account") & "</td><td style='padding:5px 0;color:#14253B'>" & If(IsBlank(avail), "–", Text(avail, "$#,##0.00", "en-US") & " &rarr; <b style='color:" & If(avail - cost < 0, "#B42318", "#14253B") & "'>" & Text(avail - cost, "$#,##0.00", "en-US") & "</b> " & If(varDOALanguage = "FR", "après cette demande", "after this request")) & "</td></tr>" & "<tr><td style='padding:5px 16px 5px 0;color:#55657A;white-space:nowrap;vertical-align:top'>" & If(varDOALanguage = "FR", "Destinataire", "Goes to") & "</td><td style='padding:5px 0;color:#14253B'>" & If(IsBlank(f.PrimaryFMCEmail), "<span style='color:#B42318'>" & FcrLabels.NoFMC & "</span>", Substitute(Substitute(Substitute(If(tstOn, fcrMeName, f.PrimaryFMCName), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & If(tstOn || IsBlank(f.BackupFMCName), "", " (" & FcrLabels.Backup & " " & Substitute(Substitute(Substitute(f.BackupFMCName, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & ")")) & "</td></tr>" & "</table></div><div style='font-size:12px;color:#55657A;margin-top:8px'>" & If(varDOALanguage = "FR", "Rien n'est envoyé avant d'appuyer sur Envoyer au FMC. Utilisez Précédent pour modifier.", "Nothing is sent until you press Send to FMC. Use Back to change anything.") & "</div></div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varNRStep = 4
+                              Width: =Min(Parent.Width - 48, 880)
+                        - hxNRvHas:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(!IsBlank(varNRRead) && varNRRead.File = First(hxNRQFile.Attachments).DisplayName, "1", "0")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvFHas:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(!IsBlank(varNRForm) && varNRForm.File = First(hxNRFFile.Attachments).DisplayName && varNRForm.Ok && varNRForm.Is645 && varNRForm.Known, "1", "0")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvRDate:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(IsMatch(Coalesce(varNRRead.DateS, ""), "\d{4}-\d{2}-\d{2}"), varNRRead.DateS, "")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvLowN:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =Text(Coalesce(First(Sort(colNRQ, Amount)).N, 0))
+                              Visible: =false
+                              Width: =1
+                        - hxNRvSelN:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =Text(Coalesce(If(IsBlank(hxNRQUse.Selected.N), First(Sort(colNRQ, Amount)).N, hxNRQUse.Selected.N), 0))
+                              Visible: =false
+                              Width: =1
+                        - hxNRvCost:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =Text(Coalesce(If(varNRPath = "645", Value(hxNRFAmt.Text), LookUp(colNRQ, N = Value(hxNRvSelN.Text)).Amount), 0), "0.00", "en-US")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvMax:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(varNRPath = "SOA", "25000", "5000")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvNeed:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: |-
+                                =With({c: Value(hxNRvCost.Text, "en-US")}, If(varNRPath = "SOA", "1", c > 2500, "3", c > 1000, "2", "1"))
+                              Visible: =false
+                              Width: =1
+                        - hxNRvNotLow:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(CountRows(colNRQ) > 1 && LookUp(colNRQ, N = Value(hxNRvSelN.Text)).Amount > First(Sort(colNRQ, Amount)).Amount, "1", "0")
+                              Visible: =false
+                              Width: =1
+                        - hxNRvStepOK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Height: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Text: =If(Switch(varNRStep, 1, !IsBlank(varNRPath), 2, If(varNRPath = "645", hxNRFFile.AttachmentsCount = 1 && Coalesce(Value(hxNRFAmt.Text), 0) > 0 && hxNRFOK.Value && !varNRBusy, CountRows(colNRQ) >= Value(hxNRvNeed.Text) && Value(hxNRvCost.Text, "en-US") > 0 && Value(hxNRvCost.Text, "en-US") <= Value(hxNRvMax.Text) && (varNRPath <> "SOA" || !IsBlank(Trim(hxNRQSOA.Text))) && (hxNRvNotLow.Text <> "1" || !IsBlank(Trim(hxNRQWhy.Text)))), 3, !IsBlank(varNRCI) && !IsBlank(Trim(hxNRWho.Text)) && !IsBlank(Trim(hxNRWhat.Text)) && !IsBlank(hxNRWhen.SelectedDate) && !IsBlank(Trim(hxNRWhere.Text)) && !IsBlank(Trim(hxNRWhy.Text)), If(varNRPath = "645", hxNRFFile.AttachmentsCount = 1 && Coalesce(Value(hxNRFAmt.Text), 0) > 0 && hxNRFOK.Value && !varNRBusy, CountRows(colNRQ) >= Value(hxNRvNeed.Text) && Value(hxNRvCost.Text, "en-US") > 0 && Value(hxNRvCost.Text, "en-US") <= Value(hxNRvMax.Text) && (varNRPath <> "SOA" || !IsBlank(Trim(hxNRQSOA.Text))) && (hxNRvNotLow.Text <> "1" || !IsBlank(Trim(hxNRQWhy.Text)))) && !IsBlank(varNRCI) && !IsBlank(Trim(hxNRWho.Text)) && !IsBlank(Trim(hxNRWhat.Text)) && !IsBlank(hxNRWhen.SelectedDate) && !IsBlank(Trim(hxNRWhere.Text)) && !IsBlank(Trim(hxNRWhy.Text)) && !IsBlank(fcrIOFMC.PrimaryFMCEmail) && !IsBlank(fcrIO.AllocationID)), "1", "0")
+                              Visible: =false
+                              Width: =1
+            - hxNRFoot:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =24
+                  PaddingRight: =24
+                Children:
+                  - hxNRCancel:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#14253B")
+                        BorderThickness: =1
+                        Color: =ColorValue("#14253B")
+                        DisabledBorderColor: =ColorValue("#E2E7EE")
+                        DisabledColor: =ColorValue("#A6B0BE")
+                        DisabledFill: =ColorValue("#FFFFFF")
+                        Fill: =ColorValue("#FFFFFF")
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        HoverColor: =ColorValue("#14253B")
+                        HoverFill: =ColorValue("#F0F3F7")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Set(varNRMode, Blank()); Set(varNRPrev, Blank()); Clear(colNRLines); Set(varNRStep, 1); Set(varNRPath, Blank()); Set(varNRCI, "510"); Set(varNRRead, Blank()); Set(varNRForm, Blank()); Clear(colNRQ); Reset(hxNRQFile); Reset(hxNRFFile); Reset(hxNRQOK); Reset(hxNRFOK); Reset(hxNRQUse); Reset(hxNRQDate); Reset(hxNRWhen); Set(varNRRst, false); Set(varNRRst, true); Set(varNRRst, false); Back()
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#14253B")
+                        PressedFill: =ColorValue("#DDE4EE")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10.5
+                        Text: =FcrLabels.Cancel
+                        Width: =110
+                  - hxNRFootGap:
+                      Control: Label@2.5.1
+                      Properties:
+                        Height: =10
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Text: =""
+                        Width: =Max(0, Min(Parent.Width - 48, 880) - 110 - 120 - 190 - 24)
+                  - hxNRPrev:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#14253B")
+                        BorderThickness: =1
+                        Color: =ColorValue("#14253B")
+                        DisabledBorderColor: =ColorValue("#E2E7EE")
+                        DisabledColor: =ColorValue("#A6B0BE")
+                        DisabledFill: =ColorValue("#FFFFFF")
+                        DisplayMode: =If(varNRStep > 1 && !varNRSending && !(varNRMode = "invoice"), DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =ColorValue("#FFFFFF")
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        HoverColor: =ColorValue("#14253B")
+                        HoverFill: =ColorValue("#F0F3F7")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Set(varNRStep, Max(1, varNRStep - 1))
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#14253B")
+                        PressedFill: =ColorValue("#DDE4EE")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10.5
+                        Text: =If(varDOALanguage = "FR", "Précédent", "Back")
+                        Width: =120
+                  - hxNRNext:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =ColorValue("#FFFFFF")
+                        DisabledBorderColor: =ColorValue("#C7CFDA")
+                        DisabledColor: =ColorValue("#FFFFFF")
+                        DisabledFill: =ColorValue("#C7CFDA")
+                        DisplayMode: =If(If(varNRMode = "invoice", CountRows(colNRQ) >= 1, hxNRvStepOK.Text = "1") && !varNRSending, DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =ColorValue("#14253B")
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        HoverColor: =ColorValue("#FFFFFF")
+                        HoverFill: =ColorValue("#24395A")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =If(varNRMode = "invoice",
+                          If(CountRows(colNRQ) >= 1 && !varNRSending,
+                              Set(varNRSending, true);
+                              With({r: varNRInv, rid: varNRInv.'Request ID'},
+                                  ForAll(colNRQ As q, With({docId: IfError(Value(Text(G4xG8UploadRequestDocument.Run({contentBytes: q.FileData, name: q.FileName}, "INV" & q.N & "-" & q.FileName, With({mb: JSON({RequestItemId: r.ID, RequestRef: rid, DocType: "Invoice", Stage: "Invoice", InvoiceStatus: "Invoice in", Vendor: q.Vendor, Amount: q.Amount, Selected: false, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, IsTest: tstOn, DocKind: "invoice", DocNumber: q.QuoteNo, Subtotal: q.Subtotal, TaxTotal: q.Tax, Currency: q.Currency, ConfirmedByEmail: fcrMeEmail, ConfirmedByName: fcrMeName, ConfirmedAt: q.ConfirmedAt, FieldsChanged: q.FieldsChanged, ReadJson: q.ReadJson})}, Left(mb, Len(mb) - 1) & If(IsBlank(q.QuoteDate), "", ",""QuoteDate"":""" & Text(q.QuoteDate, "yyyy-mm-dd") & "T12:00:00Z""") & If(!q.HasRead, "", ",""ReadVendor"":" & JSON(q.ReadVendor) & ",""ReadConfidence"":" & JSON(q.ReadConf) & ",""ReadVersion"":" & JSON(q.ReadVersion) & ",""ReadEdited"":" & If(q.ReadEdited, "true", "false") & If(IsBlank(q.ReadAmount), "", ",""ReadAmount"":" & JSON(q.ReadAmount)) & If(IsBlank(q.ReadQuoteDate), "", ",""ReadQuoteDate"":""" & q.ReadQuoteDate & "T12:00:00Z""")) & "}")).itemid)), 0)}, If(docId = 0, Notify(fcrQL.UploadErr & q.FileName, NotificationType.Error), CountRows(q.Items) > 0, Collect('G4xG8 Document Lines', ForAll(q.Items As it, {Title: rid, RequestItemId: r.ID, DocumentId: docId, DocName: "INV" & q.N & "-" & q.FileName, LineNo: it.LineNo, Code: it.Code, Description: it.Desc, Qty: it.Qty, Unit: it.Unit, UnitPrice: it.UnitPrice, Amount: it.Amount, LineTax: it.LineTax, ReadDescription: it.RDesc, ReadQty: it.RQty, ReadUnitPrice: it.RUnitPrice, ReadAmount: it.RAmount, Source: If(it.Src = "Added", "Added by hand", it.Desc <> it.RDesc || Coalesce(it.Qty, 0) <> Coalesce(it.RQty, 0) || Coalesce(it.UnitPrice, 0) <> Coalesce(it.RUnitPrice, 0) || Coalesce(it.Amount, 0) <> Coalesce(it.RAmount, 0), "Corrected", "Read"), Removed: it.Removed, IsTest: tstOn})))));
+                                  MoveRequest(r.ID, "AddInvoice", Concat(colNRQ, Vendor & " · " & QuoteNo & " · " & Text(Amount, "#,##0.00"), "; "), "");
+                                  Set(varNRPrev, Blank()); Clear(colNRLines); Set(varNRStep, 1); Set(varNRPath, Blank()); Set(varNRCI, "510"); Set(varNRRead, Blank()); Set(varNRForm, Blank()); Clear(colNRQ); Reset(hxNRQFile); Reset(hxNRFFile); Reset(hxNRQOK); Reset(hxNRFOK); Reset(hxNRQUse); Reset(hxNRQDate); Reset(hxNRWhen); Set(varNRRst, false); Set(varNRRst, true); Set(varNRRst, false);
+                                  Set(varNRMode, Blank());
+                                  ClearCollect(colFCR, 'G4xG8 Fin Code Requests');
+                                  Navigate(scrFinRequests, ScreenTransition.None)
+                              );
+                              Set(varNRSending, false)
+                          ),
+                          If(varNRStep < 4, Set(varNRStep, varNRStep + 1),
+                          If(hxNRvStepOK.Text = "1" && !varNRSending,
+                              Set(varNRSending, true);
+                              With({cost: Value(hxNRvCost.Text, "en-US"), f: fcrIOFMC, io: fcrIO, src: fcrIOSource, sel: LookUp(colNRQ, N = Value(hxNRvSelN.Text)), is645: varNRPath = "645", ff: First(hxNRFFile.Attachments)},
+                              With({avail: If(!io.HasSplit, io.TotAvailable, varNRCI = "510", io.OMAvailable, io.PayAvailable)},
+                                  With({r: Patch('G4xG8 Fin Code Requests', Defaults('G4xG8 Fin Code Requests'), {IsTest: tstOn,
+                                          'Request ID': "FCR-NEW",
+                                          'Unit Key': io.UnitKey,
+                                          Unit: Coalesce(src.UnitCode, f.UnitCode),
+                                          Fund: src.Fund,
+                                          'Fiscal Year': src.FiscalYear,
+                                          'IO Number': io.IONumber,
+                                          'IO Description': io.ActivityText,
+                                          'Commitment Item': varNRCI,
+                                          'Available At Request': avail,
+                                          'Requested By Email': fcrMeEmail,
+                                          'Requested By': fcrMeName,
+                                          Who: Trim(hxNRWho.Text),
+                                          What: Trim(hxNRWhat.Text),
+                                          'When Needed': hxNRWhen.SelectedDate,
+                                          Where: Trim(hxNRWhere.Text),
+                                          Why: Trim(hxNRWhy.Text),
+                                          'Estimated Cost': cost,
+                                          Quantity: 1,
+                                          'Over Available': !IsBlank(avail) && cost > avail,
+                                          Status: "Submitted",
+                                          'FMC Email': If(tstOn, fcrMeEmail, Lower(f.PrimaryFMCEmail)),
+                                          'FMC Name': If(tstOn, fcrMeName, f.PrimaryFMCName),
+                                          'Backup FMC Email': If(tstOn, "", Lower(f.BackupFMCEmail)),
+                                          'Submitted At': Now(),
+                                          Sourcing: If(is645, "DND 645", varNRPath),
+                                          SOANumber: If(varNRPath = "SOA", Trim(hxNRQSOA.Text), ""),
+                                          SelectedVendor: If(is645, "", sel.Vendor),
+                                          NotLowestReason: If(!is645 && hxNRvNotLow.Text = "1", Trim(hxNRQWhy.Text), ""),
+                                          QuoteCount: If(is645, 0, CountRows(colNRQ))})},
+                                      If(IsBlank(r.ID),
+                                          Notify(FcrLabels.SaveError, NotificationType.Error),
+                                          With({rid: "FCR-" & Text(r.ID, "000000")},
+                                              Patch('G4xG8 Fin Code Requests', r, {'Request ID': rid});
+                                              If(is645,
+                                                  IfError(G4xG8UploadRequestDocument.Run({contentBytes: ff.Value, name: ff.DisplayName}, "DND645-" & ff.DisplayName, JSON({RequestItemId: r.ID, RequestRef: rid, DocType: "DND 645", Stage: "Request", Vendor: "", Amount: cost, Selected: false, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, IsTest: tstOn, DocKind: "form", DocNumber: "DND 645", ConfirmedByEmail: fcrMeEmail, ConfirmedByName: fcrMeName, ConfirmedAt: Now(), ReadJson: If(hxNRvFHas.Text = "1", varNRForm.Raw, "")})); true, Notify(fcrQL.UploadErr & ff.DisplayName, NotificationType.Error)),
+                                                  ForAll(colNRQ As q, With({docId: IfError(Value(Text(G4xG8UploadRequestDocument.Run({contentBytes: q.FileData, name: q.FileName}, "Q" & q.N & "-" & q.FileName, With({mb: JSON({RequestItemId: r.ID, RequestRef: rid, DocType: "Quote", Stage: "Request", Vendor: q.Vendor, Amount: q.Amount, Selected: q.N = sel.N, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, IsTest: tstOn, DocKind: If(IsBlank(q.Kind), "quote", q.Kind), DocNumber: q.QuoteNo, Subtotal: q.Subtotal, TaxTotal: q.Tax, Currency: q.Currency, ConfirmedByEmail: fcrMeEmail, ConfirmedByName: fcrMeName, ConfirmedAt: q.ConfirmedAt, FieldsChanged: q.FieldsChanged, ReadJson: q.ReadJson})}, Left(mb, Len(mb) - 1) & If(IsBlank(q.QuoteDate), "", ",""QuoteDate"":""" & Text(q.QuoteDate, "yyyy-mm-dd") & "T12:00:00Z""") & If(!q.HasRead, "", ",""ReadVendor"":" & JSON(q.ReadVendor) & ",""ReadConfidence"":" & JSON(q.ReadConf) & ",""ReadVersion"":" & JSON(q.ReadVersion) & ",""ReadEdited"":" & If(q.ReadEdited, "true", "false") & If(IsBlank(q.ReadAmount), "", ",""ReadAmount"":" & JSON(q.ReadAmount)) & If(IsBlank(q.ReadQuoteDate), "", ",""ReadQuoteDate"":""" & q.ReadQuoteDate & "T12:00:00Z""")) & "}")).itemid)), 0)}, If(docId = 0, Notify(fcrQL.UploadErr & q.FileName, NotificationType.Error), CountRows(q.Items) > 0, Collect('G4xG8 Document Lines', ForAll(q.Items As it, {Title: rid, RequestItemId: r.ID, DocumentId: docId, DocName: "Q" & q.N & "-" & q.FileName, LineNo: it.LineNo, Code: it.Code, Description: it.Desc, Qty: it.Qty, Unit: it.Unit, UnitPrice: it.UnitPrice, Amount: it.Amount, LineTax: it.LineTax, ReadDescription: it.RDesc, ReadQty: it.RQty, ReadUnitPrice: it.RUnitPrice, ReadAmount: it.RAmount, Source: If(it.Src = "Added", "Added by hand", it.Desc <> it.RDesc || Coalesce(it.Qty, 0) <> Coalesce(it.RQty, 0) || Coalesce(it.UnitPrice, 0) <> Coalesce(it.RUnitPrice, 0) || Coalesce(it.Amount, 0) <> Coalesce(it.RAmount, 0), "Corrected", "Read"), Removed: it.Removed, IsTest: tstOn})))))
+                                              );
+                                              Patch('G4xG8 Request History', Defaults('G4xG8 Request History'), {
+                                                  Title: rid, RequestItemId: r.ID, FromStatus: "", ToStatus: "Submitted", ActionTaken: "Submit",
+                                                  ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(),
+                                                  Comment: "Sent to " & If(tstOn, fcrMeName, f.PrimaryFMCName) & If(IsBlank(If(tstOn, "", f.BackupFMCName)), "", " (backup " & If(tstOn, "", f.BackupFMCName) & ")") & " · " & If(is645, "DND 645", varNRPath)});
+                                              Notify(rid & " " & FcrLabels.Sent & " " & If(tstOn, fcrMeName, f.PrimaryFMCName), NotificationType.Success);
+                                              Set(varNRPrev, Blank()); Clear(colNRLines); Set(varNRStep, 1); Set(varNRPath, Blank()); Set(varNRCI, "510"); Set(varNRRead, Blank()); Set(varNRForm, Blank()); Clear(colNRQ); Reset(hxNRQFile); Reset(hxNRFFile); Reset(hxNRQOK); Reset(hxNRFOK); Reset(hxNRQUse); Reset(hxNRQDate); Reset(hxNRWhen); Set(varNRRst, false); Set(varNRRst, true); Set(varNRRst, false);
+                                              ClearCollect(colFCR, 'G4xG8 Fin Code Requests');
+                                              Set(varFRTab, "mine"); Set(varFRSelID, Blank());
+                                              Navigate(scrFinRequests, ScreenTransition.None)
+                                          )
+                                      )
+                                  )
+                              ));
+                              Set(varNRSending, false)
+                          )
+                          ))
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#FFFFFF")
+                        PressedFill: =ColorValue("#0B1A2C")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10.5
+                        Text: =If(varNRMode = "invoice", If(varNRSending, If(varDOALanguage = "FR", "Enregistrement…", "Saving…"), If(varDOALanguage = "FR", "Enregistrer la facture", "Save invoice")), If(varNRStep = 4, If(varNRSending, If(varDOALanguage = "FR", "Envoi…", "Sending…"), FcrLabels.Send), If(varDOALanguage = "FR", "Suivant", "Next")))
+                        Width: =190
+      - hxNRPdf:
+          Control: PDFViewer@2.5.0
+          Properties:
+            Document: =If(EndsWith(Lower(If(varNRPath = "645", First(hxNRFFile.Attachments).DisplayName, First(hxNRQFile.Attachments).DisplayName)), ".pdf"), Coalesce(varNRPrev, ""), "")
+            Height: =Parent.Height - 160 - 64
+            Visible: =varNRStep = 2 && !IsBlank(varNRPrev) && Parent.Width >= 1100 && If(varNRPath = "645", hxNRFFile.AttachmentsCount = 1, hxNRQFile.AttachmentsCount = 1)
+            Width: =Parent.Width - Max(520, Min(640, Parent.Width * 0.42))
+            Y: =160
+      - hxNRTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxNRTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxNRTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxNRTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxNRTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback
+      - hxNRImg:
+          Control: Image@2.2.3
+          Properties:
+            Fill: =Color.White
+            Height: =hxNRPdf.Height
+            Image: =If(varNRPath = "645", First(hxNRFFile.Attachments).Value, First(hxNRQFile.Attachments).Value)
+            Visible: =hxNRPdf.Visible && !EndsWith(Lower(If(varNRPath = "645", First(hxNRFFile.Attachments).DisplayName, First(hxNRQFile.Attachments).DisplayName)), ".pdf")
+            Width: =hxNRPdf.Width
+            X: =hxNRPdf.X
+            Y: =hxNRPdf.Y

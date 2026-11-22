@@ -1,0 +1,913 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrViewDOAs:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: =If(IsEmpty(colDOVRaw),Select(hxDVRefresh))
+    Children:
+      - hxDVRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxDVRail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900
+                  Width: =If(App.Width>=1200,216,192)
+                Children:
+                  - hxDVBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxDVNav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxDVNavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxDVMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200,24,16)
+                  PaddingRight: =If(App.Width>=1200,24,16)
+                  PaddingTop: =16
+                  Visible: =!(App.Width<700 && hxDVDrawer.Visible)
+                Children:
+                  - hxDVHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700,100,52)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                      Children:
+                        - hxDVBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              OnSelect: =Navigate(scrOverview,ScreenTransition.None)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Back
+                              Visible: =App.Width<900
+                              Width: =72
+                        - hxDVTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DovLabels.Title & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DovLabels.Source & " &middot; " & If(varDOVLoading,DovLabels.Loading,Text(CountRows(colDOV),"#,##0") & " " & DovLabels.Loaded & " " & Text(varDOVLoadedAt,"hh:mm")) & " &middot; " & DovLabels.SignedIn & " " & fcrMeName & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(App.Width<700,App.Width-140,0)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxDVRefresh:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              OnSelect: |-
+                                =If(!IsEmpty(colDOVRaw),Refresh('32 CBG DOA List'));
+                                Set(varDOVLoading,true);
+                                ClearCollect(colDOVRaw,
+                                    Filter('32 CBG DOA List','Current Status'<25),
+                                    Filter('32 CBG DOA List','Current Status'>=25 && 'Current Status'<55),
+                                    Filter('32 CBG DOA List','Current Status'>=55 && 'Current Status'<65),
+                                    Filter('32 CBG DOA List','Current Status'>=65));
+                                ClearCollect(colDOV,
+                                    ForAll(colDOVRaw,
+                                        With({st:'Current Status',ex:'Expiry Date',cr:'Creation Date',fu:Trim(Coalesce('Unit(s)',""))},
+                                        With({g:Switch(st,10,"PENDING",20,"INFORCE",30,"INFORCE",50,"EXPIRED",60,"INACTIVE",70,"DELETED","OTHER")},
+                                        {
+                                            ID:ID,
+                                            Status:st,
+                                            Grp:g,
+                                            GrpOrder:Switch(g,"INFORCE",1,"PENDING",2,"EXPIRED",3,"INACTIVE",4,"DELETED",5,6),
+                                            PillBg:Switch(g,"INFORCE","#E7F5EC","PENDING","#FFF4E5","EXPIRED","#FDECEA","#EEF1F5"),
+                                            PillFg:Switch(g,"INFORCE","#18794E","PENDING","#9A5B00","EXPIRED","#B42318","DELETED","#8392A6","#55657A"),
+                                            Soon:g="INFORCE" && !IsBlank(ex) && ex>=Today() && ex<=DateAdd(Today(),30,TimeUnit.Days),
+                                            SN:Coalesce('SN / PRI',""),
+                                            Name:Coalesce('Incumbent Name',Trim(Coalesce('First Name',"") & " " & Coalesce(Surname,""))),
+                                            SortName:Lower(Coalesce(Surname,'Incumbent Name',"") & " " & Coalesce('First Name',"")),
+                                            Rank:Coalesce(Rank,""),
+                                            Position:Coalesce('Incumbent Position Title',""),
+                                            UnitName:Coalesce(Unit,""),
+                                            Funds:fu,
+                                            Fund1:First(Split(fu," ")).Value,
+                                            CostCentre:Coalesce('Cost Centre',""),
+                                            Record:Coalesce('DoA Record',""),
+                                            Area:Coalesce('Area of Authority Text',""),
+                                            Valid:Coalesce(Valid,""),
+                                            Created:cr,
+                                            CreatedKey:Coalesce(cr,DateTime(1900,1,1,0,0,0)),
+                                            Expiry:ex,
+                                            ExpKey:Coalesce(ex,DateTime(2999,12,31,0,0,0)),
+                                            S32:'1 (Control of Commitments - Sec 32 of FA',
+                                            EIA:'13 (Expenditure Initiation - Goods & Ser',
+                                            PIA:Coalesce('14 (Procurement Initiation - Goods & Ser',0),
+                                            S34:'25 (Certification Authority - Sec 34 of',
+                                            Hosp:Coalesce('6 (Hospitality Approval Authority)',0),
+                                            Goods:Coalesce('15 (Goods -General)',0),
+                                            Svc:Coalesce('17 (Services Competitive - General)',0)
+                                        }))));
+                                ClearCollect(colDOVUnits,{Key:"ALL",Label:""});
+                                Collect(colDOVUnits,
+                                    ForAll(Sort(Distinct(Filter(colDOV,!IsBlank(Fund1)),Fund1),Value),
+                                        With({k:Value},
+                                        With({top:First(Sort(GroupBy(Filter(colDOV,Fund1=k && UnitName<>"Not Found" && !IsBlank(UnitName)),UnitName,Rs),CountRows(Rs),SortOrder.Descending))},
+                                        {Key:k,Label:k & If(IsBlank(top.UnitName),""," · " & top.UnitName)}))));
+                                Set(varDOVLoadedAt,Now());
+                                Set(varDOVLoading,false)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Text: ="↻  " & DovLabels.Refresh
+                              Tooltip: =DovLabels.Refresh
+                              Width: =24 + Len(Self.Text) * 6.8
+                        - hxDVUnitLabel:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =9.5
+                              Text: =DovLabels.Unit
+                              Visible: =App.Width>=700
+                              Width: =44
+                        - hxDVUnit:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =DovLabels.Unit
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(dovUnitOptions,Key=dovUnitKey)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =dovUnitOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varDOVUnit,Self.Selected.Key); Set(varDOVSel,Blank())
+                              Width: =If(App.Width<700,200,250)
+                        - hxDVLang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxDVEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxDVFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxDVKpi:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =If(App.Width<700,250,80)
+                        HtmlText: |-
+                          =With({t:CountRows(dovScope),f:CountIf(dovScope,Grp="INFORCE"),h:CountRows(Distinct(Filter(dovScope,Grp="INFORCE" && !IsBlank(SN)),SN)),s:CountIf(dovScope,Soon),p:CountIf(dovScope,Grp="PENDING"),x:CountIf(dovScope,GrpOrder>=3),
+                          a:"<div style='flex:1 1 0;min-width:120px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>",
+                          b:"</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:"},
+                          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;box-sizing:border-box;padding:12px 18px;height:" & Text(Self.Height-4) & "px;overflow:hidden'><div style='display:flex;flex-wrap:wrap;align-items:flex-end'>" &
+                          a & DovLabels.KTotal & b & "#14253B'>" & Text(t,"#,##0") & "</div></div>" &
+                          a & DovLabels.KInForce & b & "#18794E'>" & Text(f,"#,##0") & "</div></div>" &
+                          a & DovLabels.KHolders & b & "#14253B'>" & Text(h,"#,##0") & "</div></div>" &
+                          a & DovLabels.KSoon & b & If(s>0,"#B42318","#14253B") & "'>" & Text(s,"#,##0") & "</div></div>" &
+                          a & DovLabels.KPending & b & If(p>0,"#9A5B00","#14253B") & "'>" & Text(p,"#,##0") & "</div></div>" &
+                          a & DovLabels.KHistory & b & "#55657A'>" & Text(x,"#,##0") & "</div></div>" &
+                          "</div></div>")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxDVToolbar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(Parent.Width<700,128,40)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =Parent.Width<700
+                      Children:
+                        - hxDVSearch:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =DovLabels.Search
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =Coalesce(varDOVSearch,"")
+                              FillPortions: =If(Parent.Width<700,0,1)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(Parent.Width<700,Parent.Width,200)
+                              OnChange: =Set(varDOVSearch,Self.Text); Set(varDOVSel,Blank())
+                              Placeholder: =DovLabels.Search
+                        - hxDVAuth:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =DovLabels.Authority
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(dovAuthOptions,K=dovAuth)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =dovAuthOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varDOVAuth,Self.Selected.K); Set(varDOVSel,Blank())
+                              Width: =If(Parent.Width<700,(Parent.Width-8)/2,210)
+                        - hxDVSort:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =DovLabels.SortBy
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(dovSortOptions,K=dovSortKey)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.T
+                              Items: =dovSortOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varDOVSort,Self.Selected.K)
+                              Width: =If(Parent.Width<700,(Parent.Width-8)/2,200)
+                  - hxDVChipRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =36
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxDVChips:
+                            Control: Gallery@2.15.0
+                            Variant: Horizontal
+                            Properties:
+                              AccessibleLabel: =DovLabels.Status
+                              Height: =36
+                              Items: =dovStatChips
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              ShowScrollbar: =false
+                              TemplatePadding: =0
+                              TemplateSize: =If(Coalesce(varDOALanguage,"EN")="FR",150,138)
+                            Children:
+                              - hxDVChip:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(dovStat=ThisItem.K,ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(dovStat=ThisItem.K,ColorValue("#FFFFFF"),If(ThisItem.K="SOON" && ThisItem.C>0,ColorValue("#B42318"),ColorValue("#33465E")))
+                                    Fill: =If(dovStat=ThisItem.K,ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(dovStat=ThisItem.K,ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(dovStat=ThisItem.K,ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    OnSelect: =Set(varDOVStat,ThisItem.K); Set(varDOVSel,Blank())
+                                    PaddingBottom: =0
+                                    PaddingLeft: =8
+                                    PaddingRight: =8
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =9.5
+                                    Text: =ThisItem.T & "  " & Text(ThisItem.C,"#,##0")
+                                    Width: =Parent.TemplateWidth-8
+                                    Y: =2
+                        - hxDVClear:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =ColorValue("#1F5FBF")
+                              HoverFill: =ColorValue("#EEF4FF")
+                              OnSelect: =Set(varDOVSearch,""); Set(varDOVStat,"ALL"); Set(varDOVAuth,"ANY"); Set(varDOVSel,Blank()); Reset(hxDVSearch); Reset(hxDVAuth)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DCE7FA")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =DovLabels.Clear
+                              Visible: =!IsBlank(dovSearch) || dovStat<>"ALL" || dovAuth<>"ANY"
+                              Width: =24 + Len(Self.Text) * 6.8
+                        - hxDVCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =8
+                              PaddingRight: =4
+                              Size: =9.5
+                              Text: =Text(CountRows(dovViewRows),"#,##0") & " " & DovLabels.Matching
+                              Visible: =Parent.Width>=700
+                              Width: =120
+                              Wrap: =false
+                  - hxDVTable:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#E2E7EE")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFFFF")
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                      Children:
+                        - hxDVHeadDrag:
+                            Control: CanvasComponent
+                            ComponentName: cmpColDrag
+                            Properties:
+                              Height: =36
+                              Html: =hxDVHead.HtmlText
+                              Lines: |-
+                                =With({w: hxDVList.Width, c: dvCW, R: Self.Width - 24}, With({ex: R - c.exp}, With({ei: If(w >= 880, ex - c.eia, ex)}, With({s3: If(w >= 780, ei - c.s32, ei)}, With({st: s3 - c.status}, With({rc: If(w >= 1000, st - c.rec, st)}, Filter(Table({K: "dv.holder", P: 16 + c.holder, A: 16, S: 1}, {K: If(w >= 1000, "dv.rec", ""), P: rc, A: st, S: -1}, {K: "dv.status", P: st, A: s3, S: -1}, {K: If(w >= 780, "dv.s32", ""), P: s3, A: ei, S: -1}, {K: If(w >= 880, "dv.eia", ""), P: ei, A: ex, S: -1}, {K: "dv.exp", P: ex, A: R, S: -1}), K <> "" && w >= 600)))))))
+                              Visible: =!IsEmpty(dovViewRows) && !varDOVLoading
+                              Width: =1000
+                        - hxDVHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =36
+                              HtmlText: |-
+                                =With({w:hxDVList.Width},
+                                "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 24px 0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0'>" &
+                                If(w<600,
+                                "<div style='flex:1'>" & DovLabels.Holder & "</div><div style='text-align:right'>" & DovLabels.Status & "</div>",
+                                "<div style='width:" & dvCW.holder & "px;flex:none;box-sizing:border-box;border-right:1px solid #D5DCE5'>" & DovLabels.Holder & "</div><div style='flex:1;min-width:0'>" & DovLabels.Position & "</div>" &
+                                If(w>=1000,"<div style='width:" & dvCW.rec & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & DovLabels.Record & "</div>","") &
+                                "<div style='width:" & dvCW.status & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & DovLabels.Status & "</div>" &
+                                If(w>=780,"<div style='width:" & dvCW.s32 & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DovLabels.S32 & "</div>","") &
+                                If(w>=880,"<div style='width:" & dvCW.eia & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DovLabels.EIA & "</div>","") &
+                                "<div style='width:" & dvCW.exp & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DovLabels.Expiry & "</div>") & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =false
+                        - hxDVEmpty:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A'><div style='font-size:15px;font-weight:600;color:#14253B'>" & If(varDOVLoading,DovLabels.Loading,DovLabels.Empty) & "</div><div style='font-size:13px;margin-top:6px'>" & If(varDOVLoading,"",DovLabels.EmptyBody) & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =IsEmpty(dovViewRows) || varDOVLoading
+                        - hxDVList:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: =DovLabels.Title
+                              Items: =dovViewRows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,56)
+                              Visible: =!IsEmpty(dovViewRows) && !varDOVLoading
+                            Children:
+                              - hxDVRowHtml:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:ThisItem.ID=varDOVSel,hist:ThisItem.GrpOrder>=3,
+                                      nm:Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;"),
+                                      pos:Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;"),
+                                      ar:Substitute(Substitute(ThisItem.Area,"&","&amp;"),"<","&lt;")},
+                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";",
+                                      pill:"<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & ThisItem.PillBg & ";color:" & ThisItem.PillFg & "'>" & Text(ThisItem.Status) & " &middot; " & Switch(ThisItem.Grp,"INFORCE",DovLabels.InForce,"PENDING",DovLabels.Pending,"EXPIRED",DovLabels.PExp,"INACTIVE",DovLabels.PInact,"DELETED",DovLabels.PDel,DovLabels.Other) & "</span>",
+                                      late:!hist && !IsBlank(ThisItem.Expiry) && ThisItem.Expiry<Today(),
+                                      days:If(IsBlank(ThisItem.Expiry) || hist,"",With({d:DateDiff(Today(),ThisItem.Expiry,TimeUnit.Days)},If(d>=0,Text(d) & " " & DovLabels.DaysLeft,DovLabels.DaysAgo & " " & Text(-d) & " " & DovLabels.Days)))},
+                                      With({exp:If(IsBlank(ThisItem.Expiry),"<span style='color:#8392A6'>&ndash;</span>","<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;background:" & If(ThisItem.Soon || late,"#FDECEA","#EEF1F5") & ";color:" & If(ThisItem.Soon || late,"#B42318",hist,"#8392A6","#33465E") & "'>" & Text(ThisItem.Expiry,"yyyy-mm-dd") & "</span>")},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:8px 16px 0 13px'><div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & nm & "</div>" & pill & "</div><div style='display:flex;font-size:12px;color:#55657A;margin-top:5px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & pos & "</div><div style='margin-left:10px;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.Expiry),"",Text(ThisItem.Expiry,"yyyy-mm-dd")) & "</div></div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
+                                      "<div style='width:" & dvCW.holder & "px;flex:none;min-width:0;padding-right:12px'><div style='font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" & If(hist,";color:#55657A","") & "'>" & nm & "</div><div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & ThisItem.Rank & If(IsBlank(ThisItem.Rank) || IsBlank(ThisItem.UnitName),""," &middot; ") & ThisItem.UnitName & "</div></div>" &
+                                      "<div style='flex:1;min-width:0;padding-right:16px'><div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & pos & "</div><div style='font-size:11.5px;color:#8392A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & ar & "</div></div>" &
+                                      If(w>=1000,"<div style='width:" & dvCW.rec & "px;flex:none;color:#55657A;font-variant-numeric:tabular-nums'>" & ThisItem.Record & "</div>","") &
+                                      "<div style='width:" & dvCW.status & "px;flex:none'>" & pill & "</div>" &
+                                      If(w>=780,"<div style='width:" & dvCW.s32 & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.S32),"&ndash;",ThisItem.S32=0,DovLabels.UpToBudget,ThisItem.S32>=1000000000,DovLabels.Unlimited,Text(ThisItem.S32,"$#,##0","en-US")) & "</div>","") &
+                                      If(w>=880,"<div style='width:" & dvCW.eia & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.EIA),"&ndash;",ThisItem.EIA=0,DovLabels.UpToBudget,ThisItem.EIA>=1000000000,DovLabels.Unlimited,Text(ThisItem.EIA,"$#,##0","en-US")) & "</div>","") &
+                                      "<div style='width:" & dvCW.exp & "px;flex:none;text-align:right'>" & exp & "<div style='font-size:11px;color:" & If(late,"#B42318","#8392A6") & ";margin-top:3px'>" & days & "</div></div></div>"))))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxDVRowHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =Set(varDOVSel,ThisItem.ID); Set(varDOVShowAll,false)
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Tooltip: =ThisItem.Name & " · " & ThisItem.Position
+                                    Width: =Parent.TemplateWidth
+            - hxDVDrawer:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =!IsBlank(varDOVSel) && !IsBlank(dovSel.ID)
+                  Width: =If(App.Width<700,App.Width,460)
+                Children:
+                  - hxDVDrawerBar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =56
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =20
+                        PaddingRight: =12
+                      Children:
+                        - hxDVDrawerKicker:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              Size: =9.5
+                              Text: =DovLabels.Details
+                        - hxDVShowAll:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#33465E")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =30
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              OnSelect: =Set(varDOVShowAll,!Coalesce(varDOVShowAll,false))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =15
+                              RadiusBottomRight: =15
+                              RadiusTopLeft: =15
+                              RadiusTopRight: =15
+                              Size: =9
+                              Text: =If(Coalesce(varDOVShowAll,false),DovLabels.ShowGranted,DovLabels.ShowAll)
+                              Width: =24 + Len(Self.Text) * 6.2
+                        - hxDVDrawerClose:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#33465E")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#EEF1F5")
+                              OnSelect: =Set(varDOVSel,Blank())
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =18
+                              RadiusBottomRight: =18
+                              RadiusTopLeft: =18
+                              RadiusTopRight: =18
+                              Size: =11
+                              Text: ="✕"
+                              Tooltip: =DovLabels.Close
+                              Width: =36
+                  - hxDVDrawerScroll:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                      Children:
+                        - hxDVDrawerBody:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({p:dovSel,r:dovSelRaw,a:dovSelAuth},
+                                With({nm:Substitute(Substitute(p.Name,"&","&amp;"),"<","&lt;"),
+                                pos:Substitute(Substitute(p.Position,"&","&amp;"),"<","&lt;"),
+                                ar:Substitute(Substitute(Coalesce(r.'Area of Authority Text',""),"&","&amp;"),"<","&lt;"),
+                                rl:Substitute(Substitute(Coalesce(r.'Report Level ID Text',""),"&","&amp;"),"<","&lt;"),
+                                rq:Substitute(Substitute(Coalesce(r.'Requestor Name',""),"&","&amp;"),"<","&lt;"),
+                                cm:Substitute(Substitute(Coalesce(r.Comments,""),"&","&amp;"),"<","&lt;"),
+                                nt:Substitute(Substitute(Substitute(Coalesce(r.Note,""),"&","&amp;"),"<","&lt;"),Char(10),"<br>"),
+                                mcc:Substitute(Substitute(Coalesce(r.'Multi CC',""),"&","&amp;"),"<","&lt;"),
+                                mfc:Substitute(Substitute(Coalesce(r.'Multi FC2',""),"&","&amp;"),"<","&lt;"),
+                                k:"<tr><td style='padding:4px 10px 4px 0;color:#55657A;vertical-align:top;width:40%'>",
+                                m:"</td><td style='padding:4px 0;vertical-align:top;word-break:break-word'>",
+                                e:"</td></tr>",
+                                hd:"<div style='margin-top:22px;padding-bottom:6px;border-bottom:1px solid #E2E7EE;font-size:11.5px;font-weight:600;color:#55657A;text-transform:uppercase;letter-spacing:.04em'>",
+                                tl:"<div style='flex:1 1 0;min-width:150px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>",
+                                tv:"</div><div style='font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>",
+                                pl:"<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 6px 0'>",
+                                late:p.Grp="INFORCE" && !IsBlank(p.Expiry) && p.Expiry<Today(),
+                                ng:CountIf(a,Granted)},
+                                "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 20px 28px'>" &
+                                "<div style='font-size:12px;color:#55657A;line-height:16px'>" & p.Rank & "</div>" &
+                                "<div style='font-size:22px;font-weight:600;line-height:28px'>" & nm & "</div>" &
+                                "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'>" & pos & "</div>" &
+                                "<div style='margin-top:10px'><span style='display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;margin:0 6px 6px 0;background:" & p.PillBg & ";color:" & p.PillFg & "'>" & Text(p.Status) & " &middot; " & Switch(p.Grp,"INFORCE",DovLabels.InForce,"PENDING",DovLabels.Pending,"EXPIRED",DovLabels.PExp,"INACTIVE",DovLabels.PInact,"DELETED",DovLabels.PDel,DovLabels.Other) & "</span>" &
+                                pl & DovLabels.Record & " " & p.Record & "</span>" &
+                                If(IsBlank(p.UnitName),"",pl & p.UnitName & "</span>") &
+                                If(IsBlank(p.Funds),"",pl & p.Funds & "</span>") &
+                                If(IsBlank(p.SN),"",pl & DovLabels.Sn & " " & p.SN & "</span>") & "</div>" &
+                                If(p.Soon,"<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#FDECEA;border-left:3px solid #B42318;font-size:13px;color:#B42318'><b>" & DovLabels.KSoon & "</b> &middot; " & Text(DateDiff(Today(),p.Expiry,TimeUnit.Days)) & " " & DovLabels.DaysLeft & "</div>",
+                                late,"<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#FDECEA;border-left:3px solid #B42318;font-size:13px;color:#B42318'><b>" & DovLabels.PastExpiry & "</b></div>",
+                                p.GrpOrder>=3,"<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#F3F5F8;border-left:3px solid #8392A6;font-size:13px;color:#33465E'>" & DovLabels.NotInForce & "</div>",
+                                p.Grp="PENDING","<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFF4E5;border-left:3px solid #9A5B00;font-size:13px;color:#9A5B00'>" & DovLabels.PendingNote & "</div>","") &
+                                "<div style='display:flex;flex-wrap:wrap;margin-top:14px'>" &
+                                tl & DovLabels.S32 & tv & If(IsBlank(p.S32),"&ndash;",p.S32=0,DovLabels.UpToBudget,p.S32>=1000000000,DovLabels.Unlimited,Text(p.S32,"$#,##0","en-US")) & "</div></div>" &
+                                tl & DovLabels.EIA & tv & If(IsBlank(p.EIA),"&ndash;",p.EIA=0,DovLabels.UpToBudget,p.EIA>=1000000000,DovLabels.Unlimited,Text(p.EIA,"$#,##0","en-US")) & "</div></div>" &
+                                tl & DovLabels.PIA & tv & If(p.PIA=0,"&ndash;",p.PIA>=1000000000,DovLabels.Unlimited,Text(p.PIA,"$#,##0","en-US")) & "</div></div>" &
+                                tl & DovLabels.S34 & tv & If(IsBlank(p.S34),"&ndash;",p.S34=0,DovLabels.UpToBudget,p.S34>=1000000000,DovLabels.Unlimited,Text(p.S34,"$#,##0","en-US")) & "</div></div>" & "</div>" &
+                                hd & DovLabels.SecAuth & " &middot; " & Text(ng) & " / 44</div>" &
+                                If(ng=0 && !Coalesce(varDOVShowAll,false),"<div style='font-size:13px;color:#55657A;padding:8px 0'>" & DovLabels.NoAmounts & "</div>",
+                                Concat(Filter(a,Coalesce(varDOVShowAll,false) || Granted),"<div style='display:flex;padding:7px 0;border-bottom:1px solid #EEF1F5;font-size:12.5px;line-height:17px'><div style='width:28px;flex:none;color:#8392A6;font-variant-numeric:tabular-nums'>" & Text(N) & "</div><div style='flex:1;min-width:0;padding-right:10px;color:" & If(Granted,"#14253B","#8392A6") & "'>" & Name & "</div><div style='flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:" & If(Granted,"#14253B","#8392A6") & "'>" & If(!Granted,"&ndash;",UpTo,DovLabels.UpToBudget,Amt<0,Substitute(Substitute(Raw,"&","&amp;"),"<","&lt;"),Amt>=1000000000,DovLabels.Unlimited,Text(Amt,"$#,##0","en-US")) & "</div></div>")) &
+                                hd & DovLabels.SecNotes & "</div>" &
+                                "<div style='font-size:13px;line-height:19px;color:" & If(IsBlank(nt),"#8392A6","#33465E") & ";padding-top:8px'>" & If(IsBlank(nt),DovLabels.NoNote,nt) & "</div>" &
+                                hd & DovLabels.SecDeleg & "</div>" &
+                                "<table style='width:100%;border-collapse:collapse;margin-top:4px;font-size:12.5px'>" &
+                                k & DovLabels.Area & m & Coalesce(Text(r.'Area of Authority Code'),"") & If(IsBlank(ar),""," &middot; " & ar) & e &
+                                k & DovLabels.RecType & m & Coalesce(Text(r.'DoA Record Type'),"&ndash;") & e &
+                                k & DovLabels.MgmtLevel & m & Coalesce(r.'Management Level Identifier',"&ndash;") & e &
+                                k & DovLabels.ReportLevel & m & If(IsBlank(rl),"&ndash;",rl) & e &
+                                k & DovLabels.CDO & m & Coalesce(Text(r.CDO),"&ndash;") & e &
+                                k & DovLabels.CostCentre & m & Coalesce(r.'Cost Centre',"&ndash;") & e &
+                                k & DovLabels.MultiCC & m & If(IsBlank(mcc),"&ndash;",mcc) & e &
+                                k & DovLabels.Funds & m & If(IsBlank(p.Funds),"&ndash;",p.Funds) & e &
+                                k & DovLabels.MultiFC & m & If(IsBlank(mfc),"&ndash;",mfc) & e & "</table>" &
+                                hd & DovLabels.SecDates & "</div>" &
+                                "<table style='width:100%;border-collapse:collapse;margin-top:4px;font-size:12.5px'>" &
+                                k & DovLabels.Created & m & If(IsBlank(p.Created),"&ndash;",Text(p.Created,"yyyy-mm-dd")) & e &
+                                k & DovLabels.ExpiryDate & m & If(IsBlank(p.Expiry),"&ndash;","<span style='font-variant-numeric:tabular-nums;" & If(p.Soon || late,"color:#B42318;font-weight:600","") & "'>" & Text(p.Expiry,"yyyy-mm-dd") & "</span>") & e &
+                                k & DovLabels.InactiveDate & m & If(IsBlank(r.'Inactive Date'),"&ndash;",Text(r.'Inactive Date',"yyyy-mm-dd")) & e &
+                                k & DovLabels.DeletionDate & m & If(IsBlank(r.'Deletion Date'),"&ndash;",Text(r.'Deletion Date',"yyyy-mm-dd")) & e & "</table>" &
+                                hd & DovLabels.SecAdmin & "</div>" &
+                                "<table style='width:100%;border-collapse:collapse;margin-top:4px;font-size:12.5px'>" &
+                                k & DovLabels.Requestor & m & If(IsBlank(rq),"&ndash;",rq) & e &
+                                k & DovLabels.Valid & m & If(IsBlank(p.Valid),"&ndash;",Lower(p.Valid)="yes",DovLabels.Yes,Lower(p.Valid)="no",DovLabels.No,p.Valid) & e &
+                                k & DovLabels.Comments & m & If(IsBlank(cm),"&ndash;",cm) & e & "</table>" &
+                                With({o:Sort(Filter(colDOV,!IsBlank(p.SN) && SN=p.SN && ID<>p.ID),GrpOrder)},
+                                If(IsEmpty(o),"",hd & DovLabels.Others & " (" & Text(CountRows(o)) & ")</div>" &
+                                Concat(o,"<div style='margin-top:8px;padding:10px 12px;border:1px solid #E2E7EE;border-radius:8px;font-size:12.5px'><div style='display:flex;align-items:center'><div style='flex:1;font-weight:600'>" & DovLabels.Record & " " & Record & "</div><span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:" & PillBg & ";color:" & PillFg & "'>" & Text(Status) & "</span></div><div style='color:#55657A;margin-top:4px'>" & Substitute(Substitute(Position,"&","&amp;"),"<","&lt;") & "</div><div style='display:flex;color:#55657A;margin-top:4px;font-variant-numeric:tabular-nums'><div style='flex:1'>" & DovLabels.S32 & " " & If(IsBlank(S32),"&ndash;",S32=0,DovLabels.UpToBudget,S32>=1000000000,DovLabels.Unlimited,Text(S32,"$#,##0","en-US")) & "</div><div>" & DovLabels.Expiry & " " & If(IsBlank(Expiry),"&ndash;",Text(Expiry,"yyyy-mm-dd")) & "</div></div></div>"))) &
+                                "</div>"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+      - hxDVTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxDVTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxDVTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxDVTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxDVTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

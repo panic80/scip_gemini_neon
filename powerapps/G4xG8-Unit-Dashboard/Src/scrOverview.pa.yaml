@@ -1,0 +1,1607 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrOverview:
+    Properties:
+      Fill: =ColorValue("#F3F5F8")
+      OnVisible: =Set(varNavOpen,false)
+    Children:
+      - hxIORoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxIORail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900 || Coalesce(varNavOpen,false)
+                  Width: =If(App.Width>=1200,216,192)
+                Children:
+                  - hxIOBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxIONav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxIONavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxIOMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200,24,16)
+                  PaddingRight: =If(App.Width>=1200,24,16)
+                  PaddingTop: =16
+                  Visible: =!(App.Width<700 && hxIODrawer.Visible)
+                Children:
+                  - hxIOHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700,100,52)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                      Children:
+                        - hxIOMenu:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNavOpen,!Coalesce(varNavOpen,false))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Menu
+                              Visible: =App.Width<900
+                              Width: =72
+                        - hxIOTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: |-
+                                =If(varAtlasPanel = "money", "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(mmFR, "L'argent de mon unité", "My unit's money") & "</div><div style='font-size:12px;color:#45556B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(mmFR, "Combien d'argent il reste à votre unité cette année, et dans quels comptes.", "How much money your unit has left this year, and which accounts it's in.") & "</div></div>", "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(Coalesce(varAtlasPanel,"overview")="overview",AtlasLabels.Overview,AtlasLabels.Orders) & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.AsOf & ": " & atlasLatestSource & "</div></div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(App.Width<700,App.Width-140,0)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxIOUnitLabel:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =9.5
+                              Text: =AtlasLabels.Unit
+                              Visible: =App.Width>=700
+                              Width: =40
+                        - hxIOUnit:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AtlasLabels.Unit
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(atlasUnitOptions, Key = atlasUnitKey)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =If(varAtlasPanel = "money", mmUnitOptions, atlasUnitOptions)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAtlasUnit,Self.Selected.Key); Set(varAtlasSelectedID,""); Set(varMMAcct, Blank())
+                              Width: =If(App.Width<700,180,200)
+                        - hxIOFundsLabel:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =9.5
+                              Text: =If(Coalesce(varDOALanguage,"EN")="FR","Fonds","Funds")
+                              Visible: =App.Width>=700 && varAtlasPanel <> "money"
+                              Width: =44
+                        - hxIOFunds:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =If(Coalesce(varDOALanguage,"EN")="FR","Fonds","Funds")
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(atlasCIOptions,Key=atlasCI)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =atlasCIOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAtlasCI,Self.Selected.Key); Set(varAtlasSelectedID,"")
+                              Visible: =varAtlasPanel <> "money"
+                              Width: =If(App.Width<700,150,160)
+                        - hxIOLang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxIOEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxIOFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                        - hxIOReqAccess:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Fill: =ColorValue("#14253B")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =Navigate(scrRequestAccess, ScreenTransition.None)
+                              PressedFill: =ColorValue("#0B1A2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =If(Coalesce(varDOALanguage,"EN")="FR","Demander l'accès","Request access")
+                              Visible: =!accHasAccess
+                              Width: =150
+                  - hxIOKpi:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =If(varAtlasPanel = "money", If(Self.Width < 700, 116, Self.Width < 1100, 184, 130) + If(CountIf(atlasScopeRows, !HasSplit) > 0, 20, 0), If(App.Width<700,300,148))
+                        HtmlText: |-
+                          =If(varAtlasPanel = "money",
+                          With({fr: Coalesce(varDOALanguage, "EN") = "FR", W: Self.Width, sp: Filter(atlasScopeRows, HasSplit), ns: CountIf(atlasScopeRows, !HasSplit)},
+                          With({mode: If(W < 700, "s", W < 1100, "m", "w"), ul: If(fr, "Utilisé", "Used"), cards: Table(
+                           {t: FcrLabels.CIOM, s: If(fr, "biens, services et déplacements", "goods, services and travel"), b: Sum(sp, OMAllocated), a: Sum(sp, OMActual), c: Sum(sp, OMCommitted), v: Sum(sp, OMAvailable), ng: CountIf(sp, !IsBlank(OMAvailable) && OMAvailable < 0)},
+                           {t: FcrLabels.CIPay, s: If(fr, "solde des membres", "member pay"), b: Sum(sp, PayAllocated), a: Sum(sp, PayActual), c: Sum(sp, PayCommitted), v: Sum(sp, PayAvailable), ng: CountIf(sp, !IsBlank(PayAvailable) && PayAvailable < 0)})},
+                          "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='display:flex;gap:12px;height:" & (Self.Height - 4 - If(ns > 0, 20, 0)) & "px'>" &
+                          Concat(cards, With({pa: If(b > 0, Max(0, Min(100, a / b * 100)), 0), u: If(b > 0, (a + c) / b * 100, 0)}, With({pc: If(b > 0, Max(0, Min(100 - pa, c / b * 100)), 0), uC: If(u > 100, "#B42318", "#14253B")},
+                           "<div style='flex:1 1 0;min-width:0;box-sizing:border-box;height:100%;overflow:hidden;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:" & If(mode = "s", "10px 12px", "12px 18px") & "'>" &
+                           If(mode = "s",
+                            "<div style='font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & t & "</div><div style='font-size:11px;line-height:14px;color:#55657A;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.Available & "</div><div style='font-size:16px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & If(v < 0, "#B42318", "#14253B") & "'>" & Text(v, "#,##0.00", "en-US") & "</div><div style='display:flex;height:6px;border-radius:3px;background:#E8EDF3;overflow:hidden;margin-top:6px'><div style='width:" & Text(pa, "0.0", "en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc, "0.0", "en-US") & "%;background:#2E9E5B'></div></div><div style='font-size:11px;line-height:14px;margin-top:4px;color:" & If(u > 100, "#B42318", "#55657A") & "'>" & Text(u, "0", "en-US") & If(fr, " % utilisé", "% used") & "</div>",
+                            "<div style='display:flex;align-items:baseline;gap:8px;white-space:nowrap'><span style='font-size:13px;line-height:20px;font-weight:600'>" & t & "</span><span style='flex:1;min-width:0;font-size:12px;color:#55657A;overflow:hidden;text-overflow:ellipsis'>" & s & "</span><span style='font-size:12px;color:#55657A'>" & ul & " <b style='font-size:14px;color:" & uC & "'>" & Text(u, "0", "en-US") & "%</b></span></div>" &
+                            "<div style='margin-top:8px;" & If(mode = "w", "display:flex;gap:12px", "display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px") & "'>" &
+                            Concat(Table({k: AtlasLabels.Budget, x: b, r: false}, {k: AtlasLabels.Actuals, x: a, r: false}, {k: AtlasLabels.Commitments, x: c, r: false}, {k: AtlasLabels.Available, x: v, r: v < 0}),
+                             "<div style='flex:1 1 0;min-width:0'><div style='font-size:12px;line-height:16px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & k & "</div><div style='font-size:18px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:" & If(r, "#B42318", "#14253B") & "'>" & Text(x, "#,##0.00", "en-US") & "</div></div>") & "</div>" &
+                            "<div style='display:flex;align-items:center;gap:14px;margin-top:10px'><div style='flex:1;min-width:60px;display:flex;height:6px;border-radius:3px;background:#E8EDF3;overflow:hidden'><div style='width:" & Text(pa, "0.0", "en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc, "0.0", "en-US") & "%;background:#2E9E5B'></div></div><div style='font-size:12px;line-height:16px;color:#55657A;white-space:nowrap'><span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#14253B;margin-right:6px'></span>" & AtlasLabels.Actuals & "&nbsp;&nbsp;<span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#2E9E5B;margin-right:6px'></span>" & AtlasLabels.Commitments & "</div><div style='font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;color:" & If(ng > 0, "#B42318", "#55657A") & "'>" & Text(ng) & " " & Lower(AtlasLabels.Negative) & "</div></div>") &
+                           "</div>"))) &
+                          "</div>" & If(ns > 0, "<div style='font-size:11px;line-height:16px;color:#8392A6;padding-top:4px'>" & Text(ns) & If(fr, " OI sans ventilation F et E / Solde (pas dans ces totaux)", " IOs without an O&amp;M / Pay split (not in these totals)") & "</div>", "") & "</div>")),
+                          With({sp:Filter(atlasScopeRows,HasSplit),ns:CountIf(atlasScopeRows,!HasSplit)},With({sob:Sum(sp,OMAllocated),sou:Sum(sp,OMActual)+Sum(sp,OMCommitted),sov:Sum(sp,OMAvailable),spb:Sum(sp,PayAllocated),spu:Sum(sp,PayActual)+Sum(sp,PayCommitted),spv:Sum(sp,PayAvailable)},
+                          With({b:Sum(atlasScopeRows,Allocated),a:Sum(atlasScopeRows,Actual),c:Sum(atlasScopeRows,Committed),v:Sum(atlasScopeRows,Available),ng:CountIf(atlasScopeRows,!IsBlank(Available) && Available<0),mb:CountIf(atlasScopeRows,IsBlank(Allocated)),ma:CountIf(atlasScopeRows,IsBlank(Actual)),mc:CountIf(atlasScopeRows,IsBlank(Committed)),mv:CountIf(atlasScopeRows,IsBlank(Available))},
+                          With({pa:If(b>0,Max(0,Min(100,a/b*100)),0),pc:If(b>0,Max(0,Min(100-Max(0,Min(100,a/b*100)),c/b*100)),0),u:If(b>0,(a+c)/b*100,0)},
+                          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;box-sizing:border-box;padding:12px 18px;height:" & Text(Self.Height-4) & "px;overflow:hidden'>" &
+                          "<div style='display:flex;flex-wrap:wrap;align-items:flex-end'>" &
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.Budget & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & If(mb>0,AtlasLabels.Missing,Text(b,"#,##0.00","en-US")) & "</div></div>" &
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.Actuals & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & If(ma>0,AtlasLabels.Missing,Text(a,"#,##0.00","en-US")) & "</div></div>" &
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.Commitments & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & If(mc>0,AtlasLabels.Missing,Text(c,"#,##0.00","en-US")) & "</div></div>" &
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & AtlasLabels.Available & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & If(v<0,"#B42318","#14253B") & "'>" & If(mv>0,AtlasLabels.Missing,Text(v,"#,##0.00","en-US")) & "</div></div>" &
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & If(u>100,"#B42318","#14253B") & "'>" & Text(u,"0","en-US") & "%" & "</div></div>" &
+                          "</div>" &
+                          "<div style='display:flex;flex-wrap:wrap;align-items:center;margin-top:6px'><div style='flex:1 1 160px;min-width:120px'>" & "<div style='display:flex;height:6px;border-radius:3px;background:#E8EDF3;overflow:hidden;margin-top:0px'><div style='width:" & Text(pa,"0.0","en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc,"0.0","en-US") & "%;background:#7FA3D6'></div></div>" & "</div>" &
+                          "<div style='margin-left:16px;font-size:12px;color:#55657A;white-space:nowrap'><span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#14253B;margin-right:8px'></span>" & AtlasLabels.Actuals & "&nbsp;&nbsp;&nbsp;<span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#7FA3D6;margin-right:8px'></span>" & AtlasLabels.Commitments & "</div>" &
+                          "<div style='margin-left:20px;font-size:12px;font-weight:600;white-space:nowrap;color:" & If(ng>0,"#B42318","#55657A") & "'>" & Text(ng) & " " & Lower(AtlasLabels.Negative) & "</div>" &
+                          "</div>" &
+                          "<div style='display:flex;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid #EEF1F5'>" &
+                          If(IsEmpty(sp),"<div style='font-size:12px;color:#55657A;padding-top:4px'>" & FcrLabels.CINoSplit & "</div>",
+                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIOM & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sob,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sou,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(sov<0,"#B42318","#14253B") & "'>" & Text(sov,"#,##0.00","en-US") & "</b></div>" &
+                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIPay & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spb,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spu,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(spv<0,"#B42318","#14253B") & "'>" & Text(spv,"#,##0.00","en-US") & "</b></div>" &
+                          If(ns>0,"<div style='flex:1 1 100%;font-size:11px;color:#8392A6;padding-top:2px'>" & Text(ns) & If(Coalesce(varDOALanguage,"EN")="FR"," OI sans ventilation F et E / Solde"," IOs without an O&amp;M / Pay split") & "</div>","")) &
+                          "</div></div>")))))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =varAtlasPanel <> "money" || IsBlank(varMMAcct)
+                  - hxIOToolbar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(Parent.Width<600,176,Parent.Width<1100,80,40)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =Parent.Width<1100
+                        Visible: =varAtlasPanel <> "money"
+                      Children:
+                        - hxIOSearch:
+                            Control: ModernTextInput@1.1.3
+                            Properties:
+                              AccessibleLabel: =AtlasLabels.Search
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =Coalesce(varAtlasSearch,"")
+                              FillPortions: =If(Parent.Width<600, 0, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMaxWidth: =If(Parent.Width<600, 0, 280)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =110
+                              OnChange: =Set(varAtlasSearch,Self.Text); Set(varAtlasSelectedID,"")
+                              Placeholder: =AtlasLabels.Search
+                              Width: =If(Parent.Width<600,Parent.Width,Parent.Width>=1250,280,Parent.Width>=1150,200,140)
+                        - hxIOChipAll:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =If(Coalesce(varAtlasBalance,"ALL")="ALL",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(Coalesce(varAtlasBalance,"ALL")="ALL",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                              Fill: =If(Coalesce(varAtlasBalance,"ALL")="ALL",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =If(Coalesce(varAtlasBalance,"ALL")="ALL",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                              HoverFill: =If(Coalesce(varAtlasBalance,"ALL")="ALL",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasBalance,"ALL"); Set(varAtlasSelectedID,"")
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =16
+                              RadiusBottomRight: =16
+                              RadiusTopLeft: =16
+                              RadiusTopRight: =16
+                              Size: =10
+                              Text: =AtlasLabels.AllBalances & "  " & Text(CountRows(atlasScopeRows),"#,##0")
+                              Width: =28 + Len(Self.Text) * 6.6
+                        - hxIOChipNeg:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =If(Coalesce(varAtlasBalance,"ALL")="NEGATIVE",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(Coalesce(varAtlasBalance,"ALL")="NEGATIVE",ColorValue("#FFFFFF"),If(CountIf(atlasScopeRows,!IsBlank(Available) && Available<0)>0,ColorValue("#B42318"),ColorValue("#33465E")))
+                              Fill: =If(Coalesce(varAtlasBalance,"ALL")="NEGATIVE",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =If(Coalesce(varAtlasBalance,"ALL")="NEGATIVE",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                              HoverFill: =If(Coalesce(varAtlasBalance,"ALL")="NEGATIVE",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasBalance,"NEGATIVE"); Set(varAtlasSelectedID,"")
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =16
+                              RadiusBottomRight: =16
+                              RadiusTopLeft: =16
+                              RadiusTopRight: =16
+                              Size: =10
+                              Text: =AtlasLabels.Negative & "  " & Text(CountIf(atlasScopeRows,!IsBlank(Available) && Available<0),"#,##0")
+                              Width: =28 + Len(Self.Text) * 6.6
+                        - hxIOChipPos:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =If(Coalesce(varAtlasBalance,"ALL")="NONNEGATIVE",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(Coalesce(varAtlasBalance,"ALL")="NONNEGATIVE",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                              Fill: =If(Coalesce(varAtlasBalance,"ALL")="NONNEGATIVE",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =If(Coalesce(varAtlasBalance,"ALL")="NONNEGATIVE",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                              HoverFill: =If(Coalesce(varAtlasBalance,"ALL")="NONNEGATIVE",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasBalance,"NONNEGATIVE"); Set(varAtlasSelectedID,"")
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =16
+                              RadiusBottomRight: =16
+                              RadiusTopLeft: =16
+                              RadiusTopRight: =16
+                              Size: =10
+                              Text: =AtlasLabels.Nonnegative & "  " & Text(CountIf(atlasScopeRows,!IsBlank(Available) && Available>=0),"#,##0")
+                              Width: =28 + Len(Self.Text) * 6.6
+                        - hxIOChipMiss:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =If(Coalesce(varAtlasBalance,"ALL")="MISSING",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                              BorderThickness: =1
+                              Color: =If(Coalesce(varAtlasBalance,"ALL")="MISSING",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                              Fill: =If(Coalesce(varAtlasBalance,"ALL")="MISSING",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =If(Coalesce(varAtlasBalance,"ALL")="MISSING",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                              HoverFill: =If(Coalesce(varAtlasBalance,"ALL")="MISSING",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasBalance,"MISSING"); Set(varAtlasSelectedID,"")
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =16
+                              RadiusBottomRight: =16
+                              RadiusTopLeft: =16
+                              RadiusTopRight: =16
+                              Size: =10
+                              Text: =AtlasLabels.Missing & "  " & Text(CountIf(atlasScopeRows,IsBlank(Available)),"#,##0")
+                              Width: =28 + Len(Self.Text) * 6.6
+                        - hxIOClear:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =ColorValue("#1F5FBF")
+                              HoverFill: =ColorValue("#EEF4FF")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasSearch,""); Set(varAtlasBalance,"ALL"); Set(varAtlasSort,"IO"); Set(varAtlasSelectedID,""); Reset(hxIOSearch); Reset(hxIOSort)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DCE7FA")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Clear
+                              Visible: =!IsBlank(Trim(Coalesce(varAtlasSearch,""))) || Coalesce(varAtlasBalance,"ALL")<>"ALL" || Coalesce(varAtlasSort,"IO")<>"IO"
+                              Width: =24 + Len(Self.Text) * 6.8
+                        - hxIOCount:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =90
+                              PaddingLeft: =8
+                              PaddingRight: =4
+                              Size: =9.5
+                              Text: =Text(CountRows(atlasVisibleRows),"#,##0") & " " & AtlasLabels.Matching
+                              Wrap: =false
+                        - hxIOSort:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AtlasLabels.Sort
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(atlasSortOptions,Key=Coalesce(varAtlasSort,"IO"))
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =atlasSortOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varAtlasSort,Self.Selected.Key); Set(varAtlasSelectedID,"")
+                              Width: =160
+                        - hxIOExpandAll:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#B8C2CF")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =34
+                              HoverBorderColor: =ColorValue("#8392A6")
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =If(IsEmpty(colIOOpen),ClearCollect(colIOOpen,ForAll(atlasRegisterRows,{AllocationID:ThisRecord.AllocationID})),Clear(colIOOpen))
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Text: =If(IsEmpty(colIOOpen),If(Coalesce(varDOALanguage,"EN")="FR","Tout développer","Expand all"),If(Coalesce(varDOALanguage,"EN")="FR","Tout réduire","Collapse all"))
+                              Visible: =Coalesce(varAtlasPanel,"overview")="register"
+                              Width: =116
+                  - hxIOTable:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#E2E7EE")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFFFF")
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =varAtlasPanel <> "money"
+                      Children:
+                        - hxIOHeadDrag:
+                            Control: CanvasComponent
+                            ComponentName: cmpColDrag
+                            Properties:
+                              Height: =36
+                              Html: =hxIOHead.HtmlText
+                              Lines: |-
+                                =With({w: hxIOList.Width, c: ioCW, R: Self.Width - 24}, With({st: R - c.status}, With({pa: If(w >= 1150, st - c.pay, st)}, With({om: If(w >= 1150, pa - c.om, pa)}, With({av: om - c.avail}, With({us: If(w >= 700, av - c.used, av)}, With({bu: If(w >= 820, us - c.budget, us)}, With({un: If(w >= 1000, bu - c.unit, bu)}, Filter(Table({K: "io.io", P: 16 + c.io, A: 16, S: 1}, {K: If(w >= 1000, "io.unit", ""), P: un, A: bu, S: -1}, {K: If(w >= 820, "io.budget", ""), P: bu, A: us, S: -1}, {K: If(w >= 700, "io.used", ""), P: us, A: av, S: -1}, {K: "io.avail", P: av, A: om, S: -1}, {K: If(w >= 1150, "io.om", ""), P: om, A: pa, S: -1}, {K: If(w >= 1150, "io.pay", ""), P: pa, A: st, S: -1}, {K: "io.status", P: st, A: R, S: -1}), K <> "" && w >= 600)))))))))
+                              Visible: =!IsEmpty(atlasVisibleRows)
+                              Width: =1000
+                        - hxIOHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =36
+                              HtmlText: |-
+                                =With({w:hxIOList.Width},
+                                "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 24px 0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0'>" &
+                                If(w<600,
+                                "<div style='flex:1'>" & AtlasLabels.IO & "</div><div style='text-align:right'>" & AtlasLabels.Available & "</div>",
+                                "<div style='width:" & ioCW.io & "px;flex:none;box-sizing:border-box;border-right:1px solid #D5DCE5'>" & AtlasLabels.IO & "</div><div style='flex:1;min-width:0'>" & AtlasLabels.Description & "</div>" & If(w>=1000,"<div style='width:" & ioCW.unit & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & AtlasLabels.Unit & "</div>","") & If(w>=820,"<div style='width:" & ioCW.budget & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & AtlasLabels.Budget & "</div>","") & If(w>=700,"<div style='width:" & ioCW.used & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;padding-left:20px;box-sizing:border-box'>" & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & "</div>","") & "<div style='width:" & ioCW.avail & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & AtlasLabels.Available & "</div>" & If(w>=1150,"<div style='width:" & ioCW.om & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & FcrLabels.CIOMShort & "</div><div style='width:" & ioCW.pay & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & FcrLabels.CIPayShort & "</div>","") & "<div style='width:" & ioCW.status & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & AtlasLabels.Status & "</div>") & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =false
+                        - hxIOEmpty:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A'><div style='font-size:15px;font-weight:600;color:#14253B'>" & If(accHasAccess,AtlasLabels.Empty,If(Coalesce(varDOALanguage,"EN")="FR","Aucune unité pour l'instant","No unit yet")) & "</div><div style='font-size:13px;margin-top:6px'>" & If(!accHasAccess,If(Coalesce(varDOALanguage,"EN")="FR","Vous n'avez pas encore de rôle. Utilisez Demander l'accès (en haut à droite) pour voir les ordres internes de votre unité.","You don't have a role yet. Use Request access (top right) to see your unit's internal orders."),If(Coalesce(varDOALanguage,"EN")="FR","Essayez une autre recherche ou effacez les filtres.","Try a different search, or clear the filters.")) & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =IsEmpty(atlasVisibleRows)
+                        - hxIOList:
+                            Control: Gallery@2.15.0
+                            Variant: VariableHeight
+                            Properties:
+                              AccessibleLabel: =If(Coalesce(varAtlasPanel,"overview")="overview",AtlasLabels.Overview,AtlasLabels.Orders)
+                              Items: =atlasRegisterRows
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplateFill: =If(Coalesce(varAtlasPanel,"overview")="register" && ThisItem.AllocationID in colIOOpen.AllocationID,ColorValue("#F7F9FC"),ColorValue("#FFFFFF"))
+                              TemplatePadding: =0
+                              TemplateSize: =If(App.Width<600,60,48)
+                              Visible: =!IsEmpty(atlasVisibleRows)
+                            Children:
+                              - hxIODetail:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    AutoHeight: =true
+                                    HtmlText: |-
+                                      =With({r:ThisItem,fr:Coalesce(varDOALanguage,"EN")="FR"},With({b:Coalesce(r.TotAllocated,0),a:Coalesce(r.TotActual,0),c:Coalesce(r.TotCommitted,0),v:r.TotAvailable},With({u:If(b>0,(a+c)/b*100,0),pa:If(b>0,Max(0,Min(100,a/b*100)),0),pc:If(b>0,Max(0,Min(100-Max(0,Min(100,a/b*100)),c/b*100)),0),td:"padding:6px 0 6px 12px;border-top:1px solid #E2E7EE;text-align:right;font-variant-numeric:tabular-nums;",th:"padding:0 0 6px 12px;font-size:11px;color:#55657A;text-align:right;font-weight:400;"},"<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:14px 20px 12px 19px;display:flex;flex-wrap:wrap;gap:16px 40px'><div style='flex:0 0 230px'><div style='font-size:12px;color:#55657A'>" & AtlasLabels.Available & " &middot; " & FcrLabels.CITotal & "</div><div style='font-size:24px;font-weight:600;line-height:32px;font-variant-numeric:tabular-nums;color:" & If(!IsBlank(v) && v<0,"#B42318","#14253B") & "'>" & If(IsBlank(v),AtlasLabels.Missing,Text(v,"#,##0.00","en-US")) & "</div>" & If(r.HasSplit,"<div style='font-size:13px;color:#55657A'>" & FcrLabels.CIOMShort & " <b style='color:" & If(r.OMAvailable<0,"#B42318","#14253B") & "'>" & Text(r.OMAvailable,"#,##0.00","en-US") & "</b> &middot; " & FcrLabels.CIPayShort & " <b style='color:" & If(r.PayAvailable<0,"#B42318","#14253B") & "'>" & Text(r.PayAvailable,"#,##0.00","en-US") & "</b></div>","") & "<div style='display:flex;height:6px;border-radius:3px;background:#E2E7EE;overflow:hidden;margin-top:10px'><div style='width:" & Text(pa,"0.0","en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc,"0.0","en-US") & "%;background:#7FA3D6'></div></div><div style='font-size:12px;margin-top:6px;color:" & If(u>100,"#B42318","#55657A") & "'>" & Text(u,"0","en-US") & "% " & If(fr,"du budget utilis&eacute;","of budget used") & "</div><div style='font-size:12px;margin-top:10px;color:#55657A'>" & AtlasLabels.AsOf & ": " & r.SourceTimestamp & "</div></div><div style='flex:1 1 380px;min-width:0'><table style='width:100%;border-collapse:collapse;font-size:13px'><tr><th></th><th style='" & th & "'>" & FcrLabels.CITotal & "</th><th style='" & th & "'>" & FcrLabels.CIOM & "</th><th style='" & th & "'>" & FcrLabels.CIPay & "</th></tr>" & Concat(Table({k:AtlasLabels.Budget,t:r.TotAllocated,o:r.OMAllocated,p:r.PayAllocated,w:false},{k:AtlasLabels.Actuals,t:r.TotActual,o:r.OMActual,p:r.PayActual,w:false},{k:AtlasLabels.Commitments,t:r.TotCommitted,o:r.OMCommitted,p:r.PayCommitted,w:false},{k:AtlasLabels.Available,t:r.TotAvailable,o:r.OMAvailable,p:r.PayAvailable,w:true}),"<tr><td style='padding:6px 0;border-top:1px solid #E2E7EE;color:#33465E;" & If(w,"font-weight:600;","") & "'>" & k & "</td>" & Concat(Table({x:t},{x:If(r.HasSplit,o)},{x:If(r.HasSplit,p)}),"<td style='" & td & If(w,"font-weight:600;","") & If(x<0,"color:#B42318;","") & "'>" & If(IsBlank(x),"&ndash;",Text(x,"#,##0.00","en-US")) & "</td>") & "</tr>") & "</table>" & If(r.HasSplit,"","<div style='margin-top:6px;font-size:12px;color:#55657A'>" & FcrLabels.CINoSplit & "</div>") & "</div></div>")))
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Visible: =Coalesce(varAtlasPanel,"overview")="register" && ThisItem.AllocationID in colIOOpen.AllocationID
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight
+                              - hxIORowHtml:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.TemplateHeight
+                                    HtmlText: |-
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:If(Coalesce(varAtlasPanel,"overview")="register",ThisItem.AllocationID in colIOOpen.AllocationID,ThisItem.AllocationID=varAtlasSelectedID),b:Coalesce(ThisItem.Allocated,0),a:Coalesce(ThisItem.Actual,0),c:Coalesce(ThisItem.Committed,0),v:ThisItem.Available,d:Substitute(Substitute(Coalesce(ThisItem.ActivityText,""),"&","&amp;"),"<","&lt;")},
+                                      With({pa:If(b>0,Max(0,Min(100,a/b*100)),0),pc:If(b>0,Max(0,Min(100-Max(0,Min(100,a/b*100)),c/b*100)),0),u:If(b>0,(a+c)/b*100,0),neg:!IsBlank(v) && v<0,miss:IsBlank(v)},
+                                      With({avc:If(neg,"#B42318",miss,"#55657A","#14253B"),avt:If(miss,AtlasLabels.Missing,Text(v,"#,##0.00","en-US")),frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-2) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";"},
+                                      If(w<600,
+                                      "<div style='" & frame & "padding:9px 16px 0 13px'><div style='display:flex;font-size:13px;font-weight:600'><div style='flex:1'>" & If(Coalesce(varAtlasPanel,"overview")="register",If(sel,"&#9662;&nbsp;","&#9656;&nbsp;"),"") & ThisItem.IONumber & "</div><div style='font-variant-numeric:tabular-nums;color:" & avc & "'>" & avt & "</div></div><div style='display:flex;font-size:12px;color:#55657A;margin-top:4px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div><div style='margin-left:12px'>" & ThisItem.UnitKey & "</div></div></div>",
+                                      "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'><div style='width:" & ioCW.io & "px;flex:none;font-weight:600;font-variant-numeric:tabular-nums'>" & If(Coalesce(varAtlasPanel,"overview")="register",If(sel,"&#9662;&nbsp;","&#9656;&nbsp;"),"") & ThisItem.IONumber & "</div><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px'>" & d & "</div>" & If(w>=1000,"<div style='width:" & ioCW.unit & "px;flex:none;color:#55657A'>" & ThisItem.UnitKey & "</div>","") & If(w>=820,"<div style='width:" & ioCW.budget & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.Allocated),"&ndash;",Text(b,"#,##0.00","en-US")) & "</div>","") & If(w>=700,"<div style='width:" & ioCW.used & "px;flex:none;padding-left:20px;box-sizing:border-box'>" & "<div style='display:flex;height:6px;border-radius:3px;background:#E8EDF3;overflow:hidden;margin-top:0px'><div style='width:" & Text(pa,"0.0","en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc,"0.0","en-US") & "%;background:#7FA3D6'></div></div>" & "<div style='font-size:11px;line-height:14px;margin-top:3px;font-variant-numeric:tabular-nums;color:" & If(u>100,"#B42318","#55657A") & "'>" & Text(u,"0","en-US") & "%</div></div>","") & "<div style='width:" & ioCW.avail & "px;flex:none;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:" & avc & "'>" & avt & "</div>" & If(w>=1150,"<div style='width:" & ioCW.om & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:" & If(ThisItem.HasSplit && ThisItem.OMAvailable<0,"#B42318",!ThisItem.HasSplit,"#8392A6","#33465E") & "'>" & If(ThisItem.HasSplit,Text(ThisItem.OMAvailable,"#,##0.00","en-US"),"&ndash;") & "</div>" & "<div style='width:" & ioCW.pay & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums;color:" & If(ThisItem.HasSplit && ThisItem.PayAvailable<0,"#B42318",!ThisItem.HasSplit,"#8392A6","#33465E") & "'>" & If(ThisItem.HasSplit,Text(ThisItem.PayAvailable,"#,##0.00","en-US"),"&ndash;") & "</div>","") & "<div style='width:" & ioCW.status & "px;flex:none;text-align:right'>" & If(neg,"<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:#FDECEA;color:#B42318;font-size:11px;font-weight:600'>" & AtlasLabels.Negative & "</span>",miss,"<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:#EEF1F5;color:#55657A;font-size:11px;font-weight:600'>" & AtlasLabels.Missing & "</span>","") & "</div></div>")
+                                      )))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.TemplateWidth
+                              - hxIORowHit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverFill: =RGBA(31,95,191,0.05)
+                                    OnSelect: =If(Coalesce(varAtlasPanel,"overview")="register",If(ThisItem.AllocationID in colIOOpen.AllocationID,RemoveIf(colIOOpen,AllocationID=ThisItem.AllocationID),Collect(colIOOpen,{AllocationID:ThisItem.AllocationID})),Set(varAtlasSelectedID,ThisItem.AllocationID))
+                                    PressedFill: =RGBA(31,95,191,0.10)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Tooltip: =ThisItem.IONumber & " " & ThisItem.ActivityText
+                                    Width: =Parent.TemplateWidth
+                              - hxIORowOpen:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =ColorValue("#14253B")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    HoverFill: =ColorValue("#24395A")
+                                    OnSelect: =Set(varAtlasSelectedID,ThisItem.AllocationID); Navigate(scrIODetail,ScreenTransition.None)
+                                    PressedFill: =ColorValue("#0B1A2C")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(Coalesce(varDOALanguage,"EN")="FR","Ouvrir le dossier complet","Open full record")
+                                    Visible: =hxIODetail.Visible
+                                    Width: =190
+                                    X: =19
+                                    Y: =hxIODetail.Y + hxIODetail.Height
+                              - hxIORowFCR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#14253B")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =34
+                                    HoverBorderColor: =ColorValue("#14253B")
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    OnSelect: =AskFinCode(ThisItem.AllocationID)
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =FcrLabels.Request
+                                    Visible: =hxIODetail.Visible && fcrCanRequest
+                                    X: =hxIORowOpen.X + hxIORowOpen.Width + 8
+                                    Y: =hxIORowOpen.Y
+                              - hxIORowPad:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =RGBA(0,0,0,0)
+                                    Height: =14
+                                    OnSelect: =Select(Parent)
+                                    Visible: =hxIODetail.Visible
+                                    Width: =Parent.TemplateWidth
+                                    Y: =hxIORowOpen.Y + hxIORowOpen.Height
+                  - hxMMBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =20
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =24
+                        PaddingRight: =10
+                        Visible: =varAtlasPanel = "money" && IsBlank(varMMAcct)
+                      Children:
+                        - hxMMAcctBar:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: |-
+                                =hxMMAcctHead.Height + 12 + With({aw: Self.Width - Self.PaddingLeft - Self.PaddingRight, s: hxMMSearch.Width, t: hxMMOnlyOM.Width, e: If(hxMMExpandAll.Visible, hxMMExpandAll.Width + 12, 0)}, If(aw >= s + 12 + t + e, 44, aw >= s + 12 + t, 100, aw >= t + e, 100, 156)) + If(hxMMEmpty.Visible, 12 + hxMMEmpty.Height, 0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              LayoutWrap: =true
+                            Children:
+                              - hxMMAcctHead:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;line-height:28px;font-weight:600'>" & If(mmFR, "Vos comptes", "Your accounts") & " (" & CountRows(atlasScopeRows) & ")</div><div style='font-size:14px;line-height:20px;color:#45556B;margin-top:2px'>" & If(mmFR, "Chaque compte est un ordre interne (OI). Demandez un code financier sur le compte qui correspond à votre achat. Cliquez sur une ligne pour voir comment son argent est réparti.", "Each account is an internal order (IO). Ask for a fin code on the account that matches what you're buying. Click a row to see how its money is split.") & "</div>" & "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:12px;line-height:16px;color:#45556B'>" & Concat(Table({lc: "#14253B", lt: If(mmFR, "Réel", "Actuals")}, {lc: "#2E9E5B", lt: If(mmFR, "Engagements", "Commitments")}, {lc: "#A9C4EC", lt: If(mmFR, "Disponible", "Available")}, {lc: "#B42318", lt: If(mmFR, "Dépassé", "Overspent")}), "<span style='display:inline-flex;align-items:center;gap:6px;white-space:nowrap'><span style='display:inline-block;width:10px;height:10px;border-radius:2px;background:" & lc & "'></span>" & lt & "</span>") & "</div>" & "</div>"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxMMSearch:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    Default: =""
+                                    DelayOutput: =true
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HintText: =If(mmFR, "Trouver un compte (nom ou numéro)", "Find an account (name or number)")
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    Size: =11
+                                    Width: =Min(300, Parent.Width - Parent.PaddingLeft - Parent.PaddingRight)
+                              - hxMMOnlyOM:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(varMMOnlyOM, ColorValue("#1F5FBF"), ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(varMMOnlyOM, ColorValue("#1F5FBF"), ColorValue("#14253B"))
+                                    Fill: =If(varMMOnlyOM, ColorValue("#EEF4FF"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =If(varMMOnlyOM, ColorValue("#1F5FBF"), ColorValue("#9AA8BA"))
+                                    HoverColor: =If(varMMOnlyOM, ColorValue("#1F5FBF"), ColorValue("#14253B"))
+                                    HoverFill: =If(varMMOnlyOM, ColorValue("#E3EDFF"), ColorValue("#F3F5F8"))
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: =Set(varMMOnlyOM, !varMMOnlyOM)
+                                    PressedBorderColor: =ColorValue("#1F5FBF")
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#E3EAF5")
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =11
+                                    Text: =If(varMMOnlyOM, "✓ ", "") & If(mmFR, "Seulement les comptes avec de l'argent de F et E", "Only accounts with O&M money") & " (" & CountRows(Filter(atlasScopeRows, Coalesce(OMAvailable, 0) > 0)) & ")"
+                                    Width: =Min(If(mmFR, 440, 320), Parent.Width - Parent.PaddingLeft - Parent.PaddingRight)
+                              - hxMMExpandAll:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =44
+                                    HoverBorderColor: =ColorValue("#9AA8BA")
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F3F5F8")
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =If(CountRows(Filter(hxMMGal.AllItems, AllocationID in colMMOpen.AllocationID)) = 0, ClearCollect(colMMOpen, ForAll(hxMMGal.AllItems, {AllocationID: ThisRecord.AllocationID})), Clear(colMMOpen))
+                                    PressedBorderColor: =ColorValue("#1F5FBF")
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#E3EAF5")
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =11
+                                    Text: =If(CountRows(Filter(hxMMGal.AllItems, AllocationID in colMMOpen.AllocationID)) = 0, If(mmFR, "Tout développer", "Expand all"), If(mmFR, "Tout réduire", "Collapse all"))
+                                    Visible: =CountRows(hxMMGal.AllItems) > 0
+                                    Width: =If(mmFR, 170, 130)
+                              - hxMMEmpty:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    FillPortions: =1
+                                    Height: =56
+                                    HtmlText: |-
+                                      ="<div style='box-sizing:border-box;height:" & (Self.Height - 1) & "px;display:flex;align-items:center;padding:0 16px;background:#F7F9FC;border:1px dashed #CBD3DE;border-radius:8px;font-family:Segoe UI,sans-serif;font-size:14px;color:#33465E'>" & If(mmFR, "Aucun compte ne correspond. Effacez la recherche ou le filtre pour tout voir.", "No accounts match. Clear the search or the filter to see them all.") & "</div>"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Visible: =CountRows(hxMMGal.AllItems) = 0
+                        - hxMMTable:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =If(CountRows(hxMMGal.AllItems) = 0, 0, 1)
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =0
+                              Height: =If(CountRows(hxMMGal.AllItems) = 0, 0, 36 + hxMMGal.Height + 2)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =16
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                            Children:
+                              - hxMMHead:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =36
+                                    HtmlText: |-
+                                      =With({f: mmFR, w: hxMMGal.Width}, With({cAct: If(fcrCanRequest && w >= 700, If(f, 250, 200), 0)}, With({cg: Max(110, Min(600, RoundDown((w - 32 - cAct - If(w >= 1000, 300, 220)) / 2, 0)))}, "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:34px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0;white-space:nowrap'>" & If(w < 700, "<div style='flex:1'>" & If(f, "Compte", "Account") & "</div>", "<div style='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis'>" & If(f, "Compte", "Account") & "</div><div style='width:" & cg & "px;flex:none;padding-left:24px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis'>" & FcrLabels.CIOM & "</div><div style='width:" & cg & "px;flex:none;padding-left:24px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis'>" & FcrLabels.CIPay & "</div><div style='width:" & cAct & "px;flex:none'></div>") & "</div>")))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Visible: =CountRows(hxMMGal.AllItems) > 0
+                              - hxMMGal:
+                                  Control: Gallery@2.15.0
+                                  Variant: VariableHeight
+                                  Properties:
+                                    AccessibleLabel: =If(mmFR, "Vos comptes", "Your accounts")
+                                    FillPortions: =0
+                                    Height: |-
+                                      =With({gw: Self.Width}, CountRows(Self.AllItems) * Self.TemplateHeight + Sum(Filter(Self.AllItems, AllocationID in colMMOpen.AllocationID), With({sp: !IsBlank(OMAvailable) || !IsBlank(PayAvailable)}, If(gw < 700, If(sp, 454, 476), gw < 1000, If(sp, 472, 494), gw < 1250, 330, 360)) + If(gw < 700 && fcrCanRequest, 76, 34) + 14))
+                                    Items: |-
+                                      =With({q: Lower(Trim(hxMMSearch.Text))}, SortByColumns(Filter(atlasScopeRows, (IsBlank(q) || q in Lower(IONumber) || q in Lower(ActivityText)) && (!varMMOnlyOM || Coalesce(OMAvailable, 0) > 0)), "IONumber"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    ShowScrollbar: =false
+                                    TemplateFill: =If(ThisItem.AllocationID in colMMOpen.AllocationID, ColorValue("#F7F9FC"), ColorValue("#FFFFFF"))
+                                    TemplatePadding: =0
+                                    TemplateSize: =If(Self.Width < 700, 112, 64)
+                                  Children:
+                                    - hxMMRowHtml:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =Parent.TemplateHeight
+                                          HtmlText: |-
+                                            =With({f: mmFR, w: Parent.Width, h: Parent.TemplateHeight, sel: ThisItem.AllocationID in colMMOpen.AllocationID, sp: !IsBlank(ThisItem.OMAvailable) || !IsBlank(ThisItem.PayAvailable), d: Substitute(Substitute(With({mmT0: Trim(Coalesce(ThisItem.ActivityText, ""))}, With({mmT1: Trim(Concat(Filter(Split(mmT0, " "), !IsMatch(Value, "\d{4}[A-Za-z]{2}")), Value & " "))}, If(IsBlank(mmT1), mmT0, mmT1))), "&", "&amp;"), "<", "&lt;")},
+                                            With({ask: fcrCanRequest && w >= 700, Ns: If(f, "Pas encore réparti", "Not split yet"), ioT: If(f, "OI ", "IO ") & ThisItem.IONumber, mk: "<span style='display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:6px;font-size:19px;line-height:1;" & If(sel, "background:#1F5FBF;color:#FFFFFF;'>&#9662;", "background:#DCE6F5;color:#1F5FBF;'>&#9656;") & "</span>", frame: "font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & (h - 1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel, "#1F5FBF", "transparent") & ";background:" & If(sel, "#EEF4FF", "#FFFFFF") & ";", gT: Table({gK: 1, gL: FcrLabels.CIOMShort, gB: Coalesce(ThisItem.OMAllocated, 0), gA: Coalesce(ThisItem.OMActual, 0), gC: Coalesce(ThisItem.OMCommitted, 0), gV: Coalesce(ThisItem.OMAvailable, 0)}, {gK: 2, gL: FcrLabels.CIPayShort, gB: Coalesce(ThisItem.PayAllocated, 0), gA: Coalesce(ThisItem.PayActual, 0), gC: Coalesce(ThisItem.PayCommitted, 0), gV: Coalesce(ThisItem.PayAvailable, 0)})},
+                                            With({cAct: If(ask, If(f, 250, 200), 0)},
+                                            With({cg: Max(110, Min(600, RoundDown((w - 32 - cAct - If(w >= 1000, 300, 220)) / 2, 0)))},
+                                            With({iw: cg - 24},
+                                            With({cells: Concat(gT, With({gS: Max(gB, Max(gA, 0) + Max(gC, 0))}, With({pa: If(gS > 0, Max(gA, 0) / gS * 100, 0), pc: If(gS > 0, Max(gC, 0) / gS * 100, 0)}, With({pv: If(gS > 0, Max(0, Min(Max(gV, 0) / gS * 100, 100 - pa - pc)), 0), ov: gV < 0, bh: If(w < 700, 6, 8), vS: If(f, Text(Abs(gV), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(gV), "#,##0.00", "en-CA")), bS: If(f, Text(gB, "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(gB, "#,##0.00", "en-CA"))}, With({bar: If(ov, "<div style='height:" & bh & "px;border-radius:" & (bh / 2) & "px;background:#B42318'></div>", "<div style='position:relative;display:flex;height:" & bh & "px;border-radius:" & (bh / 2) & "px;background:#E8EDF3;overflow:hidden'><div style='flex:none;width:" & Text(pa, "0.0", "en-US") & "%;background:#14253B'></div><div style='flex:none;width:" & Text(pc, "0.0", "en-US") & "%;background:#2E9E5B'></div><div style='flex:none;width:" & Text(pv, "0.0", "en-US") & "%;background:#A9C4EC'></div>" & "</div>")}, If(w < 700, "<div style='flex:1 1 0;min-width:0'><div style='display:flex;justify-content:space-between;gap:6px;font-size:12px;line-height:16px;white-space:nowrap'><span style='color:#55657A'>" & gL & "</span><b style='font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;color:" & If(ov, "#B42318", "#14253B") & "'>" & If(gS = 0 && gV = 0, "&ndash;", If(ov, "&minus;", "") & vS) & "</b></div><div style='margin-top:4px'>" & bar & "</div></div>", "<div style='width:" & cg & "px;flex:none;padding-left:24px;box-sizing:border-box'>" & If(!sp, "<div style='font-size:12px;line-height:16px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(gK = 1, Ns, "&ndash;") & "</div>", bar & "<div style='font-size:12px;line-height:16px;margin-top:6px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums'>" & If(gS = 0 && gV = 0, If(f, "Pas de budget", "No budget"), ov, "<span style='color:#B42318;font-weight:600'>" & If(iw >= If(f, 170, 150), If(f, "Dépassement de ", "Overspent by "), "&minus;") & vS & "</span>", "<b style='color:#14253B;font-weight:600'>" & vS & "</b>" & If(iw >= If(f, 160, 140), If(f, " disponible", " available") & If(iw >= If(f, 270, 240), If(f, " sur ", " of ") & bS, ""), "")) & "</div>") & "</div>"))))))},
+                                            If(w < 700,
+                                            "<div style='" & frame & "padding:10px 16px 10px 13px;display:flex;align-items:center;gap:10px'>" & mk & "<div style='flex:1;min-width:0'>" & "<div style='font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div><div style='margin-top:3px;font-size:12px;line-height:20px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ioT & "</div>" & If(!sp, "<div style='margin-top:4px;font-size:12px;line-height:16px;color:#55657A'>" & Ns & "</div>", "<div style='display:flex;gap:16px;margin-top:6px'>" & cells & "</div>") & "</div></div>",
+                                            "<div style='" & frame & "display:flex;align-items:center;padding:0 16px 0 13px'><div style='flex:1;min-width:0;padding-right:16px;display:flex;align-items:center;gap:10px'>" & mk & "<div style='flex:1;min-width:0'>" & "<div style='font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div><div style='margin-top:2px;font-size:12px;line-height:20px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ioT & "</div></div></div>" & cells & "<div style='width:" & cAct & "px;flex:none'></div></div>")))))))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Width: =Parent.TemplateWidth
+                                    - hxMMDetail:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: |-
+                                            =With({sp: !IsBlank(ThisItem.OMAvailable) || !IsBlank(ThisItem.PayAvailable)}, If(Parent.Width < 700, If(sp, 454, 476), Parent.Width < 1000, If(sp, 472, 494), Parent.Width < 1250, 330, 360))
+                                          HtmlText: |-
+                                            =With({f: mmFR, w: Parent.Width, r: ThisItem},
+                                            With({sp: !IsBlank(r.OMAvailable) || !IsBlank(r.PayAvailable), b: Coalesce(r.TotAllocated, 0), lv: Coalesce(r.TotAvailable, 0), ph: w < 700, side: w >= 1000, src: Left(Coalesce(r.SourceTimestamp, ""), 10), dz: If(w >= 1250, 210, w >= 1000, 180, w >= 700, 160, 128)},
+                                            With({rd: dz / 2, rl: dz / 2 * 0.62, pct: If(b > 0, Round((b - lv) / b * 100, 0), 0), lvS: If(f, Text(Abs(lv), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(lv), "#,##0.00", "en-CA")), th: "padding:0 0 6px " & If(ph, "10px", "24px") & ";font-size:11px;line-height:16px;color:#55657A;text-align:right;font-weight:600;white-space:nowrap;", tdl: "padding:" & If(ph, "5px", "4px") & " 0;border-top:1px solid #E2E7EE;color:#33465E;white-space:nowrap;", tdn: "padding:" & If(ph, "5px 0 5px 10px", "4px 0 4px 24px") & ";border-top:1px solid #E2E7EE;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"},
+                                            With({usedT: If(b > 0, pct & If(f, " % du budget utilisé", "% of the budget used"), If(f, "Pas encore de budget", "No budget yet")), srcT: If(IsBlank(src), "", If(f, "Chiffres du SIGRD, mis à jour le ", "Figures from DRMIS, updated ") & src), lvT: If(lv < 0, If(f, "Dépassement de ", "Overspent by ") & lvS, lvS), note: If(sp, "", "<div style='margin-top:6px;font-size:12px;line-height:16px;color:#55657A'>" & If(f, "Ce compte n'est pas encore réparti entre F et E et solde.", "This account isn't split into O&M and pay yet.") & "</div>")},
+                                            With({tbl: "<table style='width:" & If(ph, "100%", "auto") & ";border-collapse:collapse;font-size:12px;line-height:16px'><tr><th style='" & th & "text-align:left;padding-left:0'></th>" & If(sp, "<th style='" & th & "'>" & If(f, "F et E", "O&M") & "</th><th style='" & th & "'>" & If(f, "Solde", "Pay") & "</th>", "") & If(!ph || !sp, "<th style='" & th & "'>" & If(f, "Compte entier", "Whole account") & "</th>", "") & "</tr>" & Concat(Table({k: "Budget", q: "", o: r.OMAllocated, p: r.PayAllocated, t: r.TotAllocated, z: false}, {k: If(f, "Dépensé", "Spent"), q: "#14253B", o: r.OMActual, p: r.PayActual, t: r.TotActual, z: false}, {k: If(f, "Réservé", "Set aside"), q: "#2E9E5B", o: r.OMCommitted, p: r.PayCommitted, t: r.TotCommitted, z: false}, {k: If(f, "Restant", "Left"), q: "#A9C4EC", o: r.OMAvailable, p: r.PayAvailable, t: r.TotAvailable, z: true}), "<tr><td style='" & tdl & If(z, "font-weight:600;color:#14253B;", "") & "'>" & If(IsBlank(q), "<span style='display:inline-block;width:14px'></span>", "<span style='display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:" & q & "'></span>") & k & "</td>" & Concat(Filter(Table({x: o, s: sp}, {x: p, s: sp}, {x: t, s: !ph || !sp}), s), "<td style='" & tdn & If(z, "font-weight:600;", "") & If(z && Coalesce(x, 0) < 0, "color:#B42318;", "") & "'>" & If(IsBlank(x), "&ndash;", If(x < 0, "&minus;", "") & If(f, Text(Abs(x), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(x), "#,##0.00", "en-CA"))) & "</td>") & "</tr>") & "</table>", pies: Concat(If(sp, Table({pt: If(f, "F et E (510)", "O&M (510)"), pb: Coalesce(r.OMAllocated, 0), pa: Coalesce(r.OMActual, 0), pc: Coalesce(r.OMCommitted, 0), pv: Coalesce(r.OMAvailable, 0)}, {pt: If(f, "Solde (512)", "Pay (512)"), pb: Coalesce(r.PayAllocated, 0), pa: Coalesce(r.PayActual, 0), pc: Coalesce(r.PayCommitted, 0), pv: Coalesce(r.PayAvailable, 0)}), Table({pt: If(f, "Compte entier", "Whole account"), pb: Coalesce(r.TotAllocated, 0), pa: Coalesce(r.TotActual, 0), pc: Coalesce(r.TotCommitted, 0), pv: Coalesce(r.TotAvailable, 0)})), With({gS: Max(pb, Max(pa, 0) + Max(pc, 0))}, With({qa: If(gS > 0, Max(pa, 0) / gS * 100, 0), qc: If(gS > 0, Max(pc, 0) / gS * 100, 0)}, With({qv: If(gS > 0, Max(0, Min(Max(pv, 0) / gS * 100, 100 - qa - qc)), 0), ov: pv < 0}, "<div style='" & If(ph, "flex:1 1 0;min-width:0", "flex:none;width:" & Max(dz, 210) & "px") & ";text-align:center'><div style='font-size:" & If(ph, "13px;line-height:18px", "15px;line-height:20px") & ";font-weight:600;color:#14253B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & pt & "</div><div style='position:relative;width:" & dz & "px;height:" & dz & "px;border-radius:50%;margin:" & If(ph, "8px", "10px") & " auto 0;background:" & If(ov, "#B42318", gS <= 0, "#E8EDF3", "conic-gradient(#14253B 0 " & Text(qa, "0.0", "en-US") & "%" & ", #2E9E5B " & Text(qa, "0.0", "en-US") & "%" & " " & Text(qa + qc, "0.0", "en-US") & "%" & ", #A9C4EC " & Text(qa + qc, "0.0", "en-US") & "%" & " " & Text(qa + qc + qv, "0.0", "en-US") & "%" & ", #E8EDF3 " & Text(qa + qc + qv, "0.0", "en-US") & "%" & " 100%)") & "'>" & If(ov, "<div style='position:absolute;left:0;right:0;top:" & (rd - 10) & "px;text-align:center;font-size:" & If(ph, "12px", "14px") & ";line-height:20px;font-weight:700;color:#FFFFFF'>" & If(f, "Dépassé", "Overspent") & "</div>", gS <= 0, "<div style='position:absolute;left:0;right:0;top:" & (rd - 10) & "px;text-align:center;font-size:12px;line-height:20px;color:#55657A'>" & If(f, "Pas de budget", "No budget") & "</div>", If(qa >= 6, "<div style='position:absolute;width:48px;height:16px;line-height:16px;text-align:center;font-size:" & If(ph, "11px", "12px") & ";font-weight:700;color:#FFFFFF;left:" & Round(rd + rl * Sin(Radians((0 + qa / 2) * 3.6)) - 24, 0) & "px;top:" & Round(rd - rl * Cos(Radians((0 + qa / 2) * 3.6)) - 8, 0) & "px'>" & Round(qa, 0) & If(f, "&nbsp;%", "%") & "</div>", "") & If(qc >= 6, "<div style='position:absolute;width:48px;height:16px;line-height:16px;text-align:center;font-size:" & If(ph, "11px", "12px") & ";font-weight:700;color:#FFFFFF;left:" & Round(rd + rl * Sin(Radians((qa + qc / 2) * 3.6)) - 24, 0) & "px;top:" & Round(rd - rl * Cos(Radians((qa + qc / 2) * 3.6)) - 8, 0) & "px'>" & Round(qc, 0) & If(f, "&nbsp;%", "%") & "</div>", "") & If(qv >= 6, "<div style='position:absolute;width:48px;height:16px;line-height:16px;text-align:center;font-size:" & If(ph, "11px", "12px") & ";font-weight:700;color:#14253B;left:" & Round(rd + rl * Sin(Radians((qa + qc + qv / 2) * 3.6)) - 24, 0) & "px;top:" & Round(rd - rl * Cos(Radians((qa + qc + qv / 2) * 3.6)) - 8, 0) & "px'>" & Round(qv, 0) & If(f, "&nbsp;%", "%") & "</div>", "")) & "</div>" & "<div style='margin:" & If(ph, "10px", "14px") & " auto 0;text-align:left;width:" & If(ph, "100%", Max(dz, 210) & "px") & "'>" & "<div style='display:flex;align-items:center;gap:8px;font-size:" & If(ph, "11px;line-height:18px", "12px;line-height:20px") & "'><span style='display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;background:#14253B'></span><span style='flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & If(f, "Réel", "Actuals") & "</span><b style='flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:" & "#14253B" & "'>" & If(pa < 0, "&minus;", "") & If(f, Text(Abs(pa), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(pa), "#,##0.00", "en-CA")) & "</b></div>" & "<div style='display:flex;align-items:center;gap:8px;font-size:" & If(ph, "11px;line-height:18px", "12px;line-height:20px") & "'><span style='display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;background:#2E9E5B'></span><span style='flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & If(f, "Engagements", "Commitments") & "</span><b style='flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:" & "#14253B" & "'>" & If(pc < 0, "&minus;", "") & If(f, Text(Abs(pc), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(pc), "#,##0.00", "en-CA")) & "</b></div>" & If(ov, "<div style='display:flex;align-items:center;gap:8px;font-size:" & If(ph, "11px;line-height:18px", "12px;line-height:20px") & "'><span style='display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;background:#B42318'></span><span style='flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & If(f, "Dépassé", "Overspent") & "</span><b style='flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:" & "#B42318" & "'>" & "&minus;" & If(f, Text(Abs(pv), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(pv), "#,##0.00", "en-CA")) & "</b></div>", "<div style='display:flex;align-items:center;gap:8px;font-size:" & If(ph, "11px;line-height:18px", "12px;line-height:20px") & "'><span style='display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;background:#A9C4EC'></span><span style='flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#33465E'>" & If(f, "Disponible", "Available") & "</span><b style='flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:" & "#14253B" & "'>" & If(pv < 0, "&minus;", "") & If(f, Text(Abs(pv), "#,##0.00", "fr-CA") & "&nbsp;$", "$" & Text(Abs(pv), "#,##0.00", "en-CA")) & "</b></div>") & "</div>" & "</div>")))), foot: "<div style='font-size:12px;line-height:16px;margin-top:10px;color:#55657A'>" & If(ph, If(f, "Compte entier : ", "Whole account: ") & "<b style='color:" & If(lv < 0, "#B42318", "#14253B") & "'>" & If(lv < 0, lvT, lvS & If(f, " restant", " left")) & "</b> · ", "") & usedT & If(IsBlank(srcT), "", " · " & srcT) & "</div>"},
+                                            "<div style='box-sizing:border-box;height:" & (Self.Height - 2) & "px;overflow:hidden;font-family:Segoe UI,sans-serif;color:#14253B;padding:" & If(ph, "16px 16px 14px", side, "24px 28px 20px 27px", "20px 24px 18px 23px") & "'>" & If(side, "<div style='display:flex;align-items:flex-start;gap:48px'>" & pies & "<div style='flex:1 1 0;min-width:0;padding-top:30px'>" & tbl & note & foot & "</div></div>", "<div style='display:flex;justify-content:" & If(ph, "space-between", "flex-start") & ";gap:" & If(ph, "16px", "48px") & ";margin-bottom:" & If(ph, "16px", "20px") & "'>" & pies & "</div>" & tbl & note & foot) & "</div>")))))
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
+                                          Width: =Parent.TemplateWidth
+                                          Y: =Parent.TemplateHeight
+                                    - hxMMRowHit:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Height: =Parent.TemplateHeight
+                                          HoverFill: =RGBA(31, 95, 191, 0.05)
+                                          OnSelect: |-
+                                            =If(ThisItem.AllocationID in colMMOpen.AllocationID, RemoveIf(colMMOpen, AllocationID = ThisItem.AllocationID), Collect(colMMOpen, {AllocationID: ThisItem.AllocationID}))
+                                          PressedFill: =RGBA(31, 95, 191, 0.10)
+                                          RadiusBottomLeft: =0
+                                          RadiusBottomRight: =0
+                                          RadiusTopLeft: =0
+                                          RadiusTopRight: =0
+                                          Text: =""
+                                          Tooltip: =If(mmFR, "Afficher ou masquer le détail", "Show or hide the breakdown")
+                                          Width: =Parent.TemplateWidth
+                                    - hxMMAsk:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#1F5FBF")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#1F5FBF")
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#14253B")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          HoverBorderColor: =ColorValue("#1F5FBF")
+                                          HoverColor: =ColorValue("#1F5FBF")
+                                          HoverFill: =ColorValue("#EEF4FF")
+                                          OnSelect: =AskFinCode(ThisItem.AllocationID)
+                                          PressedBorderColor: =ColorValue("#1F5FBF")
+                                          PressedColor: =ColorValue("#14253B")
+                                          PressedFill: =ColorValue("#E3EAF5")
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Size: =10.5
+                                          Text: =If(mmFR, "Demander un code financier", "Ask for a fin code")
+                                          Visible: =fcrCanRequest && Parent.Width >= 700
+                                          Width: =If(mmFR, 230, 180)
+                                          X: =Parent.TemplateWidth - 16 - Self.Width
+                                          Y: =(Parent.TemplateHeight - Self.Height) / 2
+                                    - hxMMDetails:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Fill: =ColorValue("#14253B")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =34
+                                          HoverFill: =ColorValue("#24395A")
+                                          OnSelect: |-
+                                            =Set(varMMAcct, ThisItem.AllocationID); Set(varAtlasSelectedID, ThisItem.AllocationID); With({io: ThisItem.IONumber, fy: IfError(Value(Left(ThisItem.AllocationID, 4)), 0)}, ClearCollect(colIDCommit, Filter('G4xG8 IO Commitments', IONumber = io && FiscalYear = fy && InLatestReport = true)))
+                                          PressedFill: =ColorValue("#0B1A2C")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10.5
+                                          Text: =If(mmFR, "Voir les détails du compte", "See account details")
+                                          Visible: =hxMMDetail.Visible
+                                          Width: =If(Parent.Width < 700, Min(280, Parent.TemplateWidth - 32), If(mmFR, 240, 200))
+                                          X: =If(Parent.Width < 700, 16, 19)
+                                          Y: =hxMMDetail.Y + hxMMDetail.Height
+                                    - hxMMRowFCR:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#14253B")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#14253B")
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =34
+                                          HoverBorderColor: =ColorValue("#14253B")
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          OnSelect: =AskFinCode(ThisItem.AllocationID)
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10.5
+                                          Text: =If(mmFR, "Demander un code financier", "Ask for a fin code")
+                                          Visible: =hxMMDetail.Visible && fcrCanRequest && Parent.Width < 700
+                                          Width: =hxMMDetails.Width
+                                          X: =hxMMDetails.X
+                                          Y: =hxMMDetails.Y + 42
+                                    - hxMMRowPad:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          Height: =14
+                                          OnSelect: =Select(Parent)
+                                          Visible: =hxMMDetail.Visible
+                                          Width: =Parent.TemplateWidth
+                                          Y: =hxMMDetails.Y + If(hxMMRowFCR.Visible, 76, 34)
+                        - hxMMWords:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({f: mmFR}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:22px 24px'><div style='font-size:18px;line-height:24px;font-weight:600;margin-bottom:14px'>" & If(f, "Ce que les mots veulent dire", "What the words mean") & "</div><div style='display:flex;flex-wrap:wrap;gap:16px 28px'>" & Concat(If(f, Table({T: "Budget", D: "L'argent que votre unité a reçu pour l'année."}, {T: "Utilisé", D: "L'argent déjà dépensé, plus l'argent réservé pour des commandes pas encore payées."}, {T: "Restant", D: "Le budget moins ce qui est utilisé. Ce que vous pouvez encore prévoir de dépenser."}, {T: "Dépassement", D: "On a utilisé plus que ce que le compte a reçu."}, {T: "F et E (510)", D: "L'argent de fonctionnement : biens, services, déplacements et instruction."}, {T: "Solde (512)", D: "L'argent pour la solde des membres."}, {T: "Ordre interne (OI)", D: "Un compte dans le SIGRD qui garde une partie du budget de votre unité pour un seul but, comme un exercice."}, {T: "Code financier", D: "Le codage que votre CGF vous donne pour qu'un achat soit imputé au bon compte."}), Table({T: "Budget", D: "The money your unit was given for the year."}, {T: "Used", D: "Money already spent, plus money set aside for orders that aren't paid yet."}, {T: "Left", D: "Budget minus used. What you can still plan to spend."}, {T: "Overspent", D: "More has been used than the account was given."}, {T: "O&M (510)", D: "Operating money: goods, services, travel and training costs."}, {T: "Pay (512)", D: "Money for paying members."}, {T: "Internal order (IO)", D: "An account in DRMIS that holds part of your unit's budget for one purpose, such as an exercise."}, {T: "Fin code", D: "The coding your FMC gives you so a purchase is charged to the right account."})), "<div style='flex:1 1 250px;min-width:0'><div style='font-size:14px;line-height:20px;font-weight:600'>" & T & "</div><div style='font-size:14px;line-height:20px;color:#33465E;margin-top:3px'>" & D & "</div></div>") & "</div></div>")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxMMFull:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Height: =44
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =RGBA(0, 0, 0, 0)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =Set(varAtlasPanel, "register")
+                              PaddingLeft: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =RGBA(0, 0, 0, 0)
+                              Size: =11
+                              Text: =If(mmFR, "Ouvrir la vue complète des ordres internes →", "Open the full Internal orders view →")
+                              Underline: =true
+                              Width: =If(mmFR, 420, 320)
+                  - hxACBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =20
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =24
+                        PaddingLeft: =8
+                        PaddingRight: =18
+                        Visible: =varAtlasPanel = "money" && !IsBlank(varMMAcct)
+                      Children:
+                        - hxACBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              Font: =Font.'Segoe UI'
+                              Height: =44
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =RGBA(0, 0, 0, 0)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =Set(varMMAcct, Blank())
+                              PaddingLeft: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =RGBA(0, 0, 0, 0)
+                              Size: =11
+                              Text: =If(mmFR, "← Retour à L'argent de mon unité", "← Back to My unit's money")
+                              Width: =If(mmFR, 320, 260)
+                        - hxACHead:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =0
+                              Height: |-
+                                =With({inner: Self.Width - 48}, If(!hxACAsk.Visible, hxACHeadHtml.Height, inner >= Min(360, inner) + 16 + hxACAsk.Width, Max(hxACHeadHtml.Height, 48), hxACHeadHtml.Height + 16 + 48) + 44)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =16
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              LayoutWrap: =true
+                              PaddingBottom: =22
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                              PaddingTop: =22
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                            Children:
+                              - hxACHeadHtml:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    HtmlText: |-
+                                      =With({f: mmFR, a: LookUp(ioViewRows, AllocationID = varMMAcct)}, With({om: Coalesce(a.OMAvailable, 0), sp: !IsBlank(a.OMAvailable) || !IsBlank(a.PayAvailable), src: Left(a.SourceTimestamp, 10), un: LookUp(atlasUnitOptions, Key = a.UnitKey).Label}, If(IsBlank(a.AllocationID), "<div style='font-family:Segoe UI,sans-serif;color:#14253B;font-size:16px;line-height:24px'>" & If(f, "Ce compte n'est plus disponible. Retournez à L'argent de mon unité.", "This account isn't available any more. Go back to My unit's money.") & "</div>", "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><span style='display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;" & If(!sp, "background:#EEF1F5;color:#45556B", om < 0, "background:#FDECEA;color:#B42318", om = 0, "background:#EEF1F5;color:#45556B", "background:#E8F0FC;color:#1F4E8C") & "'>" & If(!sp, If(f, "Pas encore réparti", "Not split yet"), om < 0, If(f, "F et E dépassé", "O&M overspent"), om = 0, If(f, "Pas d'argent de F et E", "No O&M money"), If(f, "Argent de F et E restant", "O&M money left")) & "</span><div style='font-size:24px;line-height:32px;font-weight:600;margin-top:8px'>" & Substitute(Substitute(With({mmT0: Trim(Coalesce(a.ActivityText, ""))}, With({mmT1: Trim(Concat(Filter(Split(mmT0, " "), !IsMatch(Value, "\d{4}[A-Za-z]{2}")), Value & " "))}, If(IsBlank(mmT1), mmT0, mmT1))), "&", "&amp;"), "<", "&lt;") & "</div><div style='font-size:14px;line-height:21px;color:#45556B;margin-top:4px'>" & If(f, "OI ", "IO ") & a.IONumber & If(IsBlank(un), "", " · " & Substitute(Substitute(Coalesce(un, ""), "&", "&amp;"), "<", "&lt;")) & If(IsBlank(src), "", " · " & If(f, "Chiffres du SIGRD, mis à jour le ", "Figures from DRMIS, updated ") & src) & "</div></div>")))
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =Min(360, Parent.Width - 48)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxACAsk:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#1F5FBF")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#FFFFFF")
+                                    Fill: =ColorValue("#1F5FBF")
+                                    FocusedBorderColor: =ColorValue("#14253B")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =ColorValue("#174A96")
+                                    HoverColor: =ColorValue("#FFFFFF")
+                                    HoverFill: =ColorValue("#174A96")
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: =AskFinCode(varMMAcct)
+                                    PressedBorderColor: =ColorValue("#14253B")
+                                    PressedColor: =ColorValue("#FFFFFF")
+                                    PressedFill: =ColorValue("#14253B")
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Size: =11
+                                    Text: =If(mmFR, "Demander un code financier", "Ask for a fin code")
+                                    Visible: =fcrCanRequest && !IsBlank(LookUp(ioViewRows, AllocationID = varMMAcct).AllocationID)
+                                    Width: =If(mmFR, 250, 190)
+                        - hxACMoney:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({f: mmFR, a: LookUp(ioViewRows, AllocationID = varMMAcct)}, With({sp: !IsBlank(a.OMAvailable) || !IsBlank(a.PayAvailable), tb: Coalesce(a.TotAllocated, 0), ta: Coalesce(a.TotAvailable, 0)}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;line-height:28px;font-weight:600;margin-bottom:12px'>" & If(f, "Combien il reste", "How much is left") & "</div>" & "<div style='display:flex;flex-wrap:wrap;gap:16px'>" & If(sp, With({b: Coalesce(a.OMAllocated, 0), s: Coalesce(a.OMActual, 0), c: Coalesce(a.OMCommitted, 0), l: Coalesce(a.OMAvailable, 0)}, With({pct: If(b > 0, Round((b - l) / b * 100, 0), 0)}, "<div style='flex:1 1 320px;min-width:0;box-sizing:border-box;background:#FFFFFF;border-radius:12px;border:1px solid " & If(l < 0, "#F3C9C4", "#E2E7EE") & ";padding:22px 24px'>" & "<div style='display:flex;align-items:center;gap:10px;flex-wrap:wrap'><span style='font-size:16px;line-height:22px;font-weight:600'>" & If(f, "Pour acheter des biens, des services et des déplacements", "For buying goods, services and travel") & "</span>" & "<span style='font-size:12px;font-weight:600;color:#45556B;background:#EEF1F5;border-radius:999px;padding:3px 9px'>" & If(f, "F et E · 510", "O&M · 510") & "</span>" & "</div><div style='font-size:30px;line-height:40px;font-weight:700;margin-top:12px;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, If(f, "Dépassement de ", "Overspent by ") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")), If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & If(f, " restant", " left")) & "</div>" & "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;line-height:21px'>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Budget de l'année", "Budget for the year") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(b < 0, "−", "") & If(f, Text(Abs(b), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(b), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Dépensé", "Spent") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(s < 0, "−", "") & If(f, Text(Abs(s), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(s), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Réservé pour des commandes pas encore payées", "Set aside for orders not paid yet") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(c < 0, "−", "") & If(f, Text(Abs(c), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(c), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:2px solid #CBD3DE;font-weight:600'>" & If(f, "Restant", "Left") & "</td><td style='padding:9px 0 9px 12px;border-top:2px solid #CBD3DE;text-align:right;white-space:nowrap;font-weight:700;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, "−", "") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & "</td></tr></table>" & If(s < 0, "<div style='font-size:14px;line-height:21px;color:#33465E;background:#F3F6FA;border-radius:8px;padding:12px 14px;margin-top:12px'>" & If(f, "Plus d'argent est revenu qu'il n'en a été dépensé, alors ce compte a plus que son budget. C'est habituellement un remboursement ou une correction. Demandez à votre CGF en cas de doute.", "More money came back than was spent, so this account has more than its budget. That usually means a refund or a correction. Ask your FMC if you're not sure.") & "</div>", b > 0, "<div style='height:8px;border-radius:999px;background:#E6EAF0;overflow:hidden;margin-top:12px'><div style='height:8px;border-radius:999px;width:" & Min(Max(pct, 0), 100) & "%;background:" & If(pct > 100, "#B42318", pct >= 90, "#9A5B00", "#1F5FBF") & "'></div></div>" & "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:6px'>" & pct & If(f, " % du budget de F et E utilisé. " & If(l < 0, "Parlez à votre CGF avant de dépenser davantage sur ce compte.", "Cet argent sert aux biens, aux services et aux déplacements."), "% of the O&M budget used. " & If(l < 0, "Talk to your FMC before spending more from this account.", "Use this money for goods, services and travel.")) & "</div>", "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:12px'>" & If(f, "Pas encore de budget pour ceci.", "No budget for this yet.") & "</div>") & "</div>")) & With({b: Coalesce(a.PayAllocated, 0), s: Coalesce(a.PayActual, 0), c: Coalesce(a.PayCommitted, 0), l: Coalesce(a.PayAvailable, 0)}, With({pct: If(b > 0, Round((b - l) / b * 100, 0), 0)}, "<div style='flex:1 1 320px;min-width:0;box-sizing:border-box;background:#FFFFFF;border-radius:12px;border:1px solid " & If(l < 0, "#F3C9C4", "#E2E7EE") & ";padding:22px 24px'>" & "<div style='display:flex;align-items:center;gap:10px;flex-wrap:wrap'><span style='font-size:16px;line-height:22px;font-weight:600'>" & If(f, "Pour la solde des membres", "For paying members") & "</span>" & "<span style='font-size:12px;font-weight:600;color:#45556B;background:#EEF1F5;border-radius:999px;padding:3px 9px'>" & If(f, "Solde · 512", "Pay · 512") & "</span>" & "</div><div style='font-size:30px;line-height:40px;font-weight:700;margin-top:12px;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, If(f, "Dépassement de ", "Overspent by ") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")), If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & If(f, " restant", " left")) & "</div>" & "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;line-height:21px'>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Budget de l'année", "Budget for the year") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(b < 0, "−", "") & If(f, Text(Abs(b), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(b), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Dépensé", "Spent") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(s < 0, "−", "") & If(f, Text(Abs(s), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(s), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Réservé pour des commandes pas encore payées", "Set aside for orders not paid yet") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(c < 0, "−", "") & If(f, Text(Abs(c), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(c), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:2px solid #CBD3DE;font-weight:600'>" & If(f, "Restant", "Left") & "</td><td style='padding:9px 0 9px 12px;border-top:2px solid #CBD3DE;text-align:right;white-space:nowrap;font-weight:700;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, "−", "") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & "</td></tr></table>" & If(s < 0, "<div style='font-size:14px;line-height:21px;color:#33465E;background:#F3F6FA;border-radius:8px;padding:12px 14px;margin-top:12px'>" & If(f, "Plus d'argent est revenu qu'il n'en a été dépensé, alors ce compte a plus que son budget. C'est habituellement un remboursement ou une correction. Demandez à votre CGF en cas de doute.", "More money came back than was spent, so this account has more than its budget. That usually means a refund or a correction. Ask your FMC if you're not sure.") & "</div>", b > 0, "<div style='height:8px;border-radius:999px;background:#E6EAF0;overflow:hidden;margin-top:12px'><div style='height:8px;border-radius:999px;width:" & Min(Max(pct, 0), 100) & "%;background:" & If(pct > 100, "#B42318", pct >= 90, "#9A5B00", "#1F5FBF") & "'></div></div>" & "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:6px'>" & pct & If(f, " % du budget de solde utilisé. " & If(l < 0, "Parlez à votre CGF de ce compte.", "Cet argent sert à la solde des membres, pas aux achats."), "% of the pay budget used. " & If(l < 0, "Talk to your FMC about this account.", "This money is for member pay, not purchases.")) & "</div>", "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:12px'>" & If(f, "Pas encore de budget pour ceci.", "No budget for this yet.") & "</div>") & "</div>")), With({b: Coalesce(a.TotAllocated, 0), s: Coalesce(a.TotActual, 0), c: Coalesce(a.TotCommitted, 0), l: Coalesce(a.TotAvailable, 0)}, With({pct: If(b > 0, Round((b - l) / b * 100, 0), 0)}, "<div style='flex:1 1 320px;min-width:0;box-sizing:border-box;background:#FFFFFF;border-radius:12px;border:1px solid " & If(l < 0, "#F3C9C4", "#E2E7EE") & ";padding:22px 24px'>" & "<div style='display:flex;align-items:center;gap:10px;flex-wrap:wrap'><span style='font-size:16px;line-height:22px;font-weight:600'>" & If(f, "Tout le compte", "Whole account") & "</span>" & "</div><div style='font-size:30px;line-height:40px;font-weight:700;margin-top:12px;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, If(f, "Dépassement de ", "Overspent by ") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")), If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & If(f, " restant", " left")) & "</div>" & "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;line-height:21px'>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Budget de l'année", "Budget for the year") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(b < 0, "−", "") & If(f, Text(Abs(b), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(b), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Dépensé", "Spent") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(s < 0, "−", "") & If(f, Text(Abs(s), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(s), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & If(f, "Réservé pour des commandes pas encore payées", "Set aside for orders not paid yet") & "</td><td style='padding:9px 0 9px 12px;border-top:1px solid #EEF1F5;text-align:right;white-space:nowrap;font-weight:600'>" & If(c < 0, "−", "") & If(f, Text(Abs(c), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(c), "#,##0.00", "en-CA")) & "</td></tr>" & "<tr><td style='padding:9px 0;border-top:2px solid #CBD3DE;font-weight:600'>" & If(f, "Restant", "Left") & "</td><td style='padding:9px 0 9px 12px;border-top:2px solid #CBD3DE;text-align:right;white-space:nowrap;font-weight:700;" & If(l < 0, "color:#B42318", "") & "'>" & If(l < 0, "−", "") & If(f, Text(Abs(l), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(l), "#,##0.00", "en-CA")) & "</td></tr></table>" & If(s < 0, "<div style='font-size:14px;line-height:21px;color:#33465E;background:#F3F6FA;border-radius:8px;padding:12px 14px;margin-top:12px'>" & If(f, "Plus d'argent est revenu qu'il n'en a été dépensé, alors ce compte a plus que son budget. C'est habituellement un remboursement ou une correction. Demandez à votre CGF en cas de doute.", "More money came back than was spent, so this account has more than its budget. That usually means a refund or a correction. Ask your FMC if you're not sure.") & "</div>", b > 0, "<div style='height:8px;border-radius:999px;background:#E6EAF0;overflow:hidden;margin-top:12px'><div style='height:8px;border-radius:999px;width:" & Min(Max(pct, 0), 100) & "%;background:" & If(pct > 100, "#B42318", pct >= 90, "#9A5B00", "#1F5FBF") & "'></div></div>" & "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:6px'>" & pct & If(f, " % du budget utilisé." & If(l < 0, " Parlez à votre CGF avant de dépenser davantage sur ce compte.", ""), "% of the budget used." & If(l < 0, " Talk to your FMC before spending more from this account.", "")) & "</div>", "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:12px'>" & If(f, "Pas encore de budget pour ceci.", "No budget for this yet.") & "</div>") & "<div style='font-size:14px;line-height:21px;color:#33465E;background:#F3F6FA;border-radius:8px;padding:12px 14px;margin-top:12px'>" & If(f, "Ce compte n'est pas encore réparti entre F et E et solde, alors ce sont les totaux.", "This account isn't split into O&M and pay yet, so these are the totals.") & "</div>" & "</div>"))) & "</div>" & If(sp, "<div style='font-size:14px;line-height:21px;color:#45556B;margin-top:12px'>" & If(f, "Compte entier : ", "Whole account: ") & "<b style='color:#14253B'>" & If(tb < 0, "−", "") & If(f, Text(Abs(tb), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(tb), "#,##0.00", "en-CA")) & "</b>" & If(f, " de budget · ", " budget · ") & "<b style='color:#14253B'>" & If(ta < 0, "−", "") & If(f, Text(Abs(ta), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(ta), "#,##0.00", "en-CA")) & "</b>" & If(f, " restant", " left") & If(tb > 0, " · " & Round((tb - ta) / tb * 100, 0) & If(f, " % utilisé", "% used"), "") & "</div>", "") & "</div>"))
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxACOrders:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({f: mmFR, docs: SortByColumns(ForAll(Distinct(colIDCommit, DocNumber) As d, With({g: Sort(Filter(colIDCommit, DocNumber = d.Value), DocItem)}, With({fl: First(g), o: Sum(g, Coalesce(OpenAmount, 0))}, {Doc: d.Value, Kind: fl.DocType, CIx: fl.CommitmentItem, Txt: fl.LineText, PostedRaw: fl.PostingDate, Posted: IfError(If(Mid(fl.PostingDate, 5, 1) = "-", Date(Value(Left(fl.PostingDate, 4)), Value(Mid(fl.PostingDate, 6, 2)), Value(Mid(fl.PostingDate, 9, 2))), Mid(fl.PostingDate, 3, 1) = ".", Date(Value(Mid(fl.PostingDate, 7, 4)), Value(Mid(fl.PostingDate, 4, 2)), Value(Left(fl.PostingDate, 2))), Blank()), Blank()), Open: o, Used: Sum(g, Abs(Coalesce(ConsumedAmount, 0))), K1: If(fl.DocType = "PD", 1, o <> 0, 0, 2), Lines: g, N: CountRows(g)}))), "K1", SortOrder.Ascending, "Posted", SortOrder.Descending)}, With({n: CountRows(docs)}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;line-height:28px;font-weight:600'>" & If(f, "Commandes sur ce compte", "Orders on this account") & " (" & n & ")</div>" & "<div style='font-size:14px;line-height:21px;color:#45556B;margin:4px 0 12px'>" & If(f, "Une commande réserve de l'argent pour un achat de votre unité. Quand la facture est payée, cet argent passe à Dépensé.", "An order holds money for something your unit is buying. When the bill is paid, that money moves to Spent.") & "</div>" & If(n = 0, "<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:18px 20px;font-size:15px;line-height:22px;color:#45556B'>" & If(f, "Aucune commande sur ce compte dans le dernier rapport du SIGRD.", "No orders on this account in the latest DRMIS report.") & "</div>", Concat(FirstN(docs, 25), "<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:18px 20px;margin-bottom:12px'>" & "<div style='display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px'><div style='flex:1 1 260px;min-width:0'>" & "<div style='display:flex;align-items:center;gap:10px;flex-wrap:wrap'><span style='font-size:16px;line-height:22px;font-weight:600'>" & If(f, "Commande ", "Order ") & Doc & "</span>" & If(Kind = "PD", "<span style='display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#FFF4E5;color:#8A5300'>" & If(f, "Pas encore comptabilisée", "Not posted yet") & "</span>", Open <> 0, "<span style='display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#E8F0FC;color:#1F4E8C'>" & If(f, "Encore ouverte", "Still open") & "</span>", "<span style='display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:#EEF1F5;color:#45556B'>" & If(f, "Terminée", "Finished") & "</span>") & "</div>" & "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'>" & Substitute(Substitute(Coalesce(Txt, ""), "&", "&amp;"), "<", "&lt;") & If(CIx = "512", " · " & If(f, "Solde", "Pay"), CIx = "510", " · " & If(f, "F et E", "O&M"), "") & If(IsBlank(PostedRaw), "", " · " & If(f, "comptabilisée le ", "posted ") & If(IsBlank(Posted), PostedRaw, Text(Posted, "d mmm yyyy", If(f, "fr-CA", "en-CA")))) & " · " & If(Open <> 0, If(Open < 0, "−", "") & If(f, Text(Abs(Open), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(Open), "#,##0.00", "en-CA")) & If(f, " en attente de paiement", " still waiting to be paid"), If(f, "rien en attente de paiement", "nothing still waiting to be paid")) & "</div></div>" & "<div style='text-align:right'><div style='font-size:18px;line-height:24px;font-weight:700'>" & If(false, "−", "") & If(f, Text(Abs(Used), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(Used), "#,##0.00", "en-CA")) & "</div><div style='font-size:13px;color:#45556B'>" & If(f, "utilisé", "used") & "</div></div></div>" & If(N > 1, "<table style='width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;line-height:20px'><tr><th style='text-align:left;font-weight:600;color:#45556B;padding:8px 0;border-bottom:1px solid #E2E7EE'>" & If(f, "Quoi", "What") & "</th><th style='text-align:right;font-weight:600;color:#45556B;padding:8px 0;border-bottom:1px solid #E2E7EE;padding-left:12px'>" & If(f, "Utilisé", "Used") & "</th><th style='text-align:right;font-weight:600;color:#45556B;padding:8px 0;border-bottom:1px solid #E2E7EE;padding-left:12px'>" & If(f, "En attente", "Still waiting") & "</th></tr>" & Concat(FirstN(Lines, 8), "<tr><td style='padding:8px 0;border-bottom:1px solid #EEF1F5;padding-right:8px'>" & Substitute(Substitute(Coalesce(LineText, ""), "&", "&amp;"), "<", "&lt;") & "</td><td style='padding:8px 0;border-bottom:1px solid #EEF1F5;padding-left:12px;text-align:right;white-space:nowrap'>" & If(false, "−", "") & If(f, Text(Abs(Coalesce(ConsumedAmount, 0)), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(Coalesce(ConsumedAmount, 0)), "#,##0.00", "en-CA")) & "</td><td style='padding:8px 0;border-bottom:1px solid #EEF1F5;padding-left:12px;text-align:right;white-space:nowrap'>" & If(Coalesce(OpenAmount, 0) < 0, "−", "") & If(f, Text(Abs(Coalesce(OpenAmount, 0)), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(Coalesce(OpenAmount, 0)), "#,##0.00", "en-CA")) & "</td></tr>") & "</table>" & If(N > 8, "<div style='font-size:13px;color:#45556B;margin-top:6px'>+ " & (N - 8) & If(f, " autres lignes dans le dossier complet", " more lines in the full record") & "</div>", ""), "") & "</div>") & If(n > 25, "<div style='font-size:14px;line-height:21px;color:#45556B'>" & If(f, "25 commandes sur " & n & " affichées. Ouvrez le dossier complet pour les voir toutes.", "Showing 25 of " & n & " orders. Open the full record to see them all.") & "</div>", "")) & "</div>"))
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxACReqs:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({f: mmFR, a: LookUp(ioViewRows, AllocationID = varMMAcct)}, With({rs: Filter(fcrMyRows, 'IO Number' = a.IONumber)}, With({n: CountRows(rs)}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;line-height:28px;font-weight:600'>" & If(f, "Vos demandes de code financier sur ce compte", "Your fin code requests on this account") & "</div>" & "<div style='font-size:14px;line-height:21px;color:#45556B;margin:4px 0 12px'>" & If(f, "Où en est chaque demande.", "Where each request is now.") & "</div>" & If(n = 0, "<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:18px 20px;font-size:15px;line-height:22px;color:#45556B'>" & If(f, "Vous n'avez pas encore demandé de code financier pour ce compte.", "You haven't asked for a fin code on this account yet.") & "</div>", Concat(FirstN(rs, 5), With({sv: Status, cst: Coalesce('Estimated Cost', 0), ci: 'Commitment Item', sub: 'Submitted At'}, With({st: LookUp(fcrStatusInfo, Key = sv)}, "<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:14px 18px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px'><div style='flex:1 1 260px;min-width:0'>" & "<div style='font-size:15px;line-height:21px;font-weight:600'>" & Substitute(Substitute(Coalesce(What, ""), "&", "&amp;"), "<", "&lt;") & "</div>" & "<div style='font-size:13px;line-height:19px;color:#45556B;margin-top:2px'>" & 'Request ID' & If(ci = "512", " · " & If(f, "Pour la solde", "For pay"), ci = "510", " · " & If(f, "Pour les achats (F et E)", "For purchases (O&M)"), "") & " · " & If(cst < 0, "−", "") & If(f, Text(Abs(cst), "#,##0.00", "fr-CA") & " $", "$" & Text(Abs(cst), "#,##0.00", "en-CA")) & If(IsBlank(sub), "", " · " & If(f, "envoyée le ", "sent ") & Text(sub, "d mmm yyyy", If(f, "fr-CA", "en-CA"))) & "</div></div>" & "<span style='display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:" & Coalesce(st.Bg, "#EEF1F5") & ";color:" & Coalesce(st.Fg, "#55657A") & "'>" & Coalesce(st.Label, sv) & "</span></div>"))) & If(n > 5, "<div style='font-size:14px;line-height:21px;color:#45556B'>" & If(f, "Les 5 plus récentes sur " & n & ".", "Showing the latest 5 of " & n & ".") & "</div>", "")) & "</div>")))
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =fcrCanRequest
+                        - hxACSeeAll:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Height: =44
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =RGBA(0, 0, 0, 0)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =Set(varFRTab, "mine"); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
+                              PaddingLeft: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =RGBA(0, 0, 0, 0)
+                              Size: =11
+                              Text: =If(mmFR, "Voir toutes mes demandes →", "See all my requests →")
+                              Underline: =true
+                              Visible: =fcrCanRequest
+                              Width: =If(mmFR, 260, 210)
+                        - hxACWords:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({f: mmFR}, "<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:12px;padding:22px 24px'><div style='font-size:18px;line-height:24px;font-weight:600;margin-bottom:14px'>" & If(f, "Ce que les mots veulent dire", "What the words mean") & "</div>" & "<div style='display:flex;flex-wrap:wrap;gap:16px 28px'>" & Concat(If(f, Table({T: "Budget", D: "L'argent que ce compte a reçu pour l'année."}, {T: "Dépensé", D: "Les factures déjà payées. Un moins veut dire que de l'argent est revenu."}, {T: "Réservé", D: "L'argent gardé pour des commandes pas encore payées."}, {T: "Restant", D: "Le budget moins le dépensé et le réservé."}), Table({T: "Budget", D: "The money this account was given for the year."}, {T: "Spent", D: "Bills already paid. A minus means money came back."}, {T: "Set aside", D: "Money held for orders that aren't paid yet."}, {T: "Left", D: "Budget minus spent and set aside."})), "<div style='flex:1 1 220px;min-width:0'><div style='font-size:14px;line-height:20px;font-weight:600'>" & T & "</div><div style='font-size:14px;line-height:20px;color:#33465E;margin-top:3px'>" & D & "</div></div>") & "</div>" & "<div style='font-size:14px;line-height:21px;color:#45556B;margin-top:18px;padding-top:14px;border-top:1px solid #EEF1F5'>" & If(f, "Personnel des finances : besoin des comptes du GL, des réservations de fonds et de chaque ligne? Utilisez Ouvrir le dossier complet ci-dessous.", "Finance staff: need G/L accounts, fund reservations and every line? Use Open the full record below.") & "</div></div>")
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxACFull:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              AlignInContainer: =AlignInContainer.Start
+                              BorderThickness: =0
+                              Color: =ColorValue("#1F5FBF")
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Height: =44
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =RGBA(0, 0, 0, 0)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: =Navigate(scrIODetail, ScreenTransition.None)
+                              PaddingLeft: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =RGBA(0, 0, 0, 0)
+                              Size: =11
+                              Text: =If(mmFR, "Ouvrir le dossier complet →", "Open the full record →")
+                              Underline: =true
+                              Width: =If(mmFR, 260, 210)
+            - hxIODrawer:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  Visible: =!IsBlank(varAtlasSelectedID) && !IsBlank(LookUp(atlasRegisterRows,AllocationID=varAtlasSelectedID).AllocationID) && Coalesce(varAtlasPanel,"overview")<>"register" && varAtlasPanel <> "money"
+                  Width: =If(App.Width<700,App.Width,400)
+                Children:
+                  - hxIODrawerBar:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =56
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =20
+                        PaddingRight: =12
+                      Children:
+                        - hxIODrawerKicker:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#55657A")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              Size: =9.5
+                              Text: =If(Coalesce(varDOALanguage,"EN")="FR","Détails de l'ordre interne","Internal order details")
+                        - hxIODrawerClose:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#33465E")
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#EEF1F5")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasSelectedID,"")
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =18
+                              RadiusBottomRight: =18
+                              RadiusTopLeft: =18
+                              RadiusTopRight: =18
+                              Size: =11
+                              Text: ="✕"
+                              Tooltip: =If(Coalesce(varDOALanguage,"EN")="FR","Fermer les détails","Close details")
+                              Width: =36
+                  - hxIODrawerBody:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        FillPortions: =1
+                        HtmlText: |-
+                          =With({r:LookUp(atlasRegisterRows,AllocationID=varAtlasSelectedID)},
+                          With({b:Coalesce(r.TotAllocated,0),a:Coalesce(r.TotActual,0),c:Coalesce(r.TotCommitted,0),v:r.TotAvailable,d:Substitute(Substitute(Coalesce(r.ActivityText,""),"&","&amp;"),"<","&lt;")},
+                          With({pa:If(b>0,Max(0,Min(100,a/b*100)),0),pc:If(b>0,Max(0,Min(100-Max(0,Min(100,a/b*100)),c/b*100)),0),u:If(b>0,(a+c)/b*100,0),neg:!IsBlank(v) && v<0},
+                          "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 20px 24px'>" &
+                          "<div style='font-size:22px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums'>" & r.IONumber & "</div>" &
+                          "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:2px'>" & d & "</div>" &
+                          "<div style='display:inline-block;margin-top:10px;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E'>" & r.UnitKey & "</div>" &
+                          "<div style='margin-top:24px;font-size:12px;color:#55657A'>" & AtlasLabels.Available & " &middot; " & FcrLabels.CITotal & "</div>" &
+                          "<div style='font-size:30px;font-weight:600;line-height:38px;font-variant-numeric:tabular-nums;color:" & If(neg,"#B42318","#14253B") & "'>" & If(IsBlank(v),AtlasLabels.Missing,Text(v,"#,##0.00","en-US")) & "</div>" &
+                          If(r.HasSplit,"<div style='font-size:13px;margin-top:2px;color:#55657A'>" & FcrLabels.CIOMShort & " <b style='font-variant-numeric:tabular-nums;color:" & If(r.OMAvailable<0,"#B42318","#14253B") & "'>" & Text(r.OMAvailable,"#,##0.00","en-US") & "</b> &middot; " & FcrLabels.CIPayShort & " <b style='font-variant-numeric:tabular-nums;color:" & If(r.PayAvailable<0,"#B42318","#14253B") & "'>" & Text(r.PayAvailable,"#,##0.00","en-US") & "</b></div>","") &
+                          "<div style='display:flex;height:8px;border-radius:4px;background:#E8EDF3;overflow:hidden;margin-top:12px'><div style='width:" & Text(pa,"0.0","en-US") & "%;background:#14253B'></div><div style='width:" & Text(pc,"0.0","en-US") & "%;background:#7FA3D6'></div></div>" &
+                          "<div style='font-size:12px;margin-top:6px;color:" & If(u>100,"#B42318","#55657A") & "'>" & Text(u,"0","en-US") & "% " & If(Coalesce(varDOALanguage,"EN")="FR","du budget utilisé","of budget used") & "</div>" &
+                          "<table style='width:100%;border-collapse:collapse;margin-top:20px;font-size:13px'>" &
+                          "<tr><td style='padding:6px 0;font-size:11px;color:#55657A'></td><td style='padding:6px 0;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CITotal & "</td><td style='padding:6px 0;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIOM & "</td><td style='padding:6px 0;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIPay & "</td></tr>" &
+                          "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E;'>" & AtlasLabels.Budget & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.TotAllocated),"&ndash;",Text(r.TotAllocated,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.OMAllocated),"&ndash;",Text(r.OMAllocated,"#,##0.00","en-US")) & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.PayAllocated),"&ndash;",Text(r.PayAllocated,"#,##0.00","en-US")) & "</td>","<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td><td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td>") & "</tr>" &
+                          "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E;'><span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#14253B;margin-right:8px'></span>" & AtlasLabels.Actuals & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.TotActual),"&ndash;",Text(r.TotActual,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.OMActual),"&ndash;",Text(r.OMActual,"#,##0.00","en-US")) & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.PayActual),"&ndash;",Text(r.PayActual,"#,##0.00","en-US")) & "</td>","<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td><td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td>") & "</tr>" &
+                          "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E;'><span style='display:inline-block;width:8px;height:8px;border-radius:2px;background:#7FA3D6;margin-right:8px'></span>" & AtlasLabels.Commitments & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.TotCommitted),"&ndash;",Text(r.TotCommitted,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.OMCommitted),"&ndash;",Text(r.OMCommitted,"#,##0.00","en-US")) & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;" & "" & "'>" & If(IsBlank(r.PayCommitted),"&ndash;",Text(r.PayCommitted,"#,##0.00","en-US")) & "</td>","<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td><td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td>") & "</tr>" &
+                          "<tr><td style='padding:9px 0;border-top:1px solid #EEF1F5;color:#33465E;font-weight:600;'>" & AtlasLabels.Available & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;" & If(r.TotAvailable<0,"color:#B42318;","") & "'>" & If(IsBlank(r.TotAvailable),"&ndash;",Text(r.TotAvailable,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;" & If(r.OMAvailable<0,"color:#B42318;","") & "'>" & If(IsBlank(r.OMAvailable),"&ndash;",Text(r.OMAvailable,"#,##0.00","en-US")) & "</td>" & "<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;" & If(r.PayAvailable<0,"color:#B42318;","") & "'>" & If(IsBlank(r.PayAvailable),"&ndash;",Text(r.PayAvailable,"#,##0.00","en-US")) & "</td>","<td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td><td style='padding:9px 0;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;color:#8392A6'>&ndash;</td>") & "</tr>" &
+                          "</table>" &
+                          If(r.HasSplit,"","<div style='margin-top:10px;font-size:12px;color:#55657A'>" & FcrLabels.CINoSplit & "</div>") &
+                          "<div style='margin-top:20px;font-size:12px;line-height:18px;color:#55657A'>" & AtlasLabels.AsOf & ": " & r.SourceTimestamp & "</div>" &
+                          "</div>")))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxIODrawerFoot:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =76
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                      Children:
+                        - hxIODrawerOpen:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#FFFFFF")
+                              Fill: =ColorValue("#14253B")
+                              FillPortions: =1
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              HoverColor: =ColorValue("#FFFFFF")
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Navigate(scrIODetail,ScreenTransition.None)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#FFFFFF")
+                              PressedFill: =ColorValue("#0B1A2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =If(Coalesce(varDOALanguage,"EN")="FR","Ouvrir le dossier complet","Open full record")
+                        - hxIODrawerFCR:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#14253B")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#A6B0BE")
+                              DisabledFill: =ColorValue("#FFFFFF")
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =1
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =AskFinCode(varAtlasSelectedID)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =FcrLabels.Request
+                              Visible: =fcrCanRequest
+      - hxIOTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxIOTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxIOTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxIOTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxIOTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

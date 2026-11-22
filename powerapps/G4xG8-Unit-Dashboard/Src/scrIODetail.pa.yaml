@@ -1,0 +1,719 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrIODetail:
+    Properties:
+      Fill: =ColorValue("#F5F7FA")
+      OnVisible: |-
+        =Set(varIDType,"ALL"); Set(varIDCI,"ALL"); Set(varIDOpen,false); Set(varIDSearch,""); Reset(hxIDSearch); With({io: Coalesce(idIO.IONumber, "~"), fy: idFY}, ClearCollect(colIDCommit, Filter('G4xG8 IO Commitments', IONumber = io && FiscalYear = fy && InLatestReport = true)))
+    Children:
+      - hxIDRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxIDRail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900
+                  Width: =If(App.Width>=1200,216,192)
+                Children:
+                  - hxIDBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxIDNav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxIDNavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxIDMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200,24,16)
+                  PaddingRight: =If(App.Width>=1200,24,16)
+                  PaddingTop: =16
+                Children:
+                  - hxIDHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =56
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxIDBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#A6B0BE")
+                              DisabledFill: =ColorValue("#FFFFFF")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varAtlasPanel, If(varAtlasPanel = "money", "money", "register")); Navigate(scrOverview, ScreenTransition.None)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: ="‹  " & AtlasLabels.Back
+                              Tooltip: =IdLabels.Back
+                              Width: =96
+                        - hxIDTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:12px;line-height:16px;color:#55657A'>" & IdLabels.Title & "</div>" &
+                                "<div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(idIO),IdLabels.NoIO,idIO.IONumber & " <span style='font-weight:400;color:#33465E'>&middot; " & Substitute(Substitute(Coalesce(idIO.ActivityText,""),"&","&amp;"),"<","&lt;") & "</span>") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxIDLang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxIDEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxIDFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxIDScroll:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingRight: =4
+                      Children:
+                        - hxIDSummary:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({r:idIO},With({fr:Sum(Filter(idLines,Bucket="FR"),AmtOpen),cm:Sum(Filter(idLines,Bucket="COMMIT"),AmtOpen),pd:Sum(Filter(idLines,Bucket="PD"),AmtOpen),nd:CountRows(Distinct(idLines,DocNo))},
+                                If(IsBlank(r),
+                                "<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoIO & "</div><div style='font-size:13px;margin-top:6px'>" & IdLabels.NoIOBody & "</div></div>",
+                                "<div style='font-family:Segoe UI,sans-serif;color:#14253B'>" &
+                                "<div style='margin-bottom:12px'>" &
+                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 4px 0'>" & r.UnitKey & "</span>" &
+                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 4px 0'>" & IdLabels.FY & " " & Text(idFY) & "</span>" &
+                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#55657A;margin:0 6px 4px 0'>" & AtlasLabels.AsOf & " " & r.SourceTimestamp & "</span></div>" &
+                                "<div style='display:flex;flex-wrap:wrap;gap:12px'>" &
+                                "<div style='flex:1 1 380px;min-width:0;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 18px'>" &
+                                "<table style='width:100%;border-collapse:collapse;font-size:13px'><tr><td style='padding:4px 0;font-size:11px;color:#55657A'></td>" &
+                                "<td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CITotal & "</td>" &
+                                If(r.HasSplit,"<td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIOM & "</td><td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIPay & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & AtlasLabels.Budget & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotAllocated),"&ndash;",Text(r.TotAllocated,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMAllocated),"&ndash;",Text(r.OMAllocated,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayAllocated),"&ndash;",Text(r.PayAllocated,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & AtlasLabels.Actuals & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotActual),"&ndash;",Text(r.TotActual,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMActual),"&ndash;",Text(r.OMActual,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayActual),"&ndash;",Text(r.PayActual,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & IdLabels.CommittedShort & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotCommitted),"&ndash;",Text(r.TotCommitted,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMCommitted),"&ndash;",Text(r.OMCommitted,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayCommitted),"&ndash;",Text(r.PayCommitted,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E;font-weight:600'>" & AtlasLabels.Available & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.TotAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.TotAvailable),"&ndash;",Text(r.TotAvailable,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.OMAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.OMAvailable),"&ndash;",Text(r.OMAvailable,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.PayAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.PayAvailable),"&ndash;",Text(r.PayAvailable,"#,##0.00","en-US")) & "</td>","") & "</tr>" &
+                                "</table>" & If(r.HasSplit,"","<div style='margin-top:8px;font-size:12px;color:#55657A'>" & FcrLabels.CINoSplit & "</div>") & "</div>" &
+                                "<div style='flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 18px'>" &
+                                "<div style='display:flex;flex-wrap:wrap'>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenFR & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(fr,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenCommit & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(cm,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenParked & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(pd,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.DocCount & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(nd,"#,##0") & "</div></div>" & "</div>" &
+                                If(IsEmpty(idLines) && Abs(Coalesce(r.TotCommitted,0))<0.005,"",
+                                If(idLinesMatch,
+                                "<div style='margin-top:4px;padding:8px 12px;border-radius:6px;background:#E7F5EC;color:#18794E;font-size:12px;line-height:18px'>&#10003; " & IdLabels.Match & " &middot; " & Text(Coalesce(r.TotCommitted,0),"#,##0.00","en-US") & "</div>",
+                                "<div style='margin-top:4px;padding:8px 12px;border-radius:6px;background:#FFF4E5;border-left:3px solid #B54708;color:#8A5300;font-size:12px;line-height:18px'><b>" & IdLabels.NoMatch & "</b><br>" &
+                                IdLabels.LinesSay & " " & Text(idCommittedLines,"#,##0.00","en-US") & " &middot; " & IdLabels.ReportSays & " " & Text(Coalesce(r.TotCommitted,0),"#,##0.00","en-US") & " &middot; " & IdLabels.Diff & " " & Text(Coalesce(r.TotCommitted,0)-idCommittedLines,"#,##0.00","en-US") &
+                                "<br><span style='color:#55657A'>" & IdLabels.NoMatchBody & "</span></div>")) &
+                                "</div></div></div>")))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxIDToolbar:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(Parent.Width<700,216,Parent.Width<1250,84,40)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              LayoutWrap: =Parent.Width<1250
+                            Children:
+                              - hxIDSearch:
+                                  Control: ModernTextInput@1.1.3
+                                  Properties:
+                                    AccessibleLabel: =IdLabels.Search
+                                    Appearance: =Appearance.Outline
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    Color: =ColorValue("#14253B")
+                                    Default: =Coalesce(varIDSearch,"")
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnChange: =Set(varIDSearch,Self.Text)
+                                    Placeholder: =IdLabels.Search
+                                    Width: =If(Parent.Width<700,Parent.Width,Parent.Width>=1400,280,230)
+                              - hxIDChipAll:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idTypeKey="ALL",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idTypeKey="ALL",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idTypeKey="ALL",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idTypeKey="ALL",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idTypeKey="ALL",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDType,"ALL")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =IdLabels.AllTypes & "  " & Text(CountRows(Distinct(idLines,DocNo)),"#,##0")
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDChipFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idTypeKey="FR",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idTypeKey="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idTypeKey="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idTypeKey="FR",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idTypeKey="FR",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDType,"FR")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =IdLabels.FRs & "  " & Text(CountRows(Distinct(Filter(idLines,Bucket="FR"),DocNo)),"#,##0")
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDChipCM:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idTypeKey="COMMIT",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idTypeKey="COMMIT",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idTypeKey="COMMIT",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idTypeKey="COMMIT",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idTypeKey="COMMIT",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDType,"COMMIT")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =IdLabels.Commits & "  " & Text(CountRows(Distinct(Filter(idLines,Bucket="COMMIT"),DocNo)),"#,##0")
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDChipPD:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idTypeKey="PD",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idTypeKey="PD",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idTypeKey="PD",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idTypeKey="PD",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idTypeKey="PD",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDType,"PD")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =IdLabels.Parked & "  " & Text(CountRows(Distinct(Filter(idLines,Bucket="PD"),DocNo)),"#,##0")
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDCIAll:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idCIKey="ALL",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idCIKey="ALL",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idCIKey="ALL",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idCIKey="ALL",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idCIKey="ALL",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDCI,"ALL")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =IdLabels.AllCI
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDCIOM:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idCIKey="510",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idCIKey="510",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idCIKey="510",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idCIKey="510",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idCIKey="510",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDCI,"510")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =FcrLabels.CIOM
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDCIPay:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idCIKey="512",ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idCIKey="512",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idCIKey="512",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idCIKey="512",ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idCIKey="512",ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDCI,"512")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =FcrLabels.CIPay
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDOpenOnly:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(idOpenOnly,ColorValue("#14253B"),ColorValue("#CBD3DE"))
+                                    BorderThickness: =1
+                                    Color: =If(idOpenOnly,ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(idOpenOnly,ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(idOpenOnly,ColorValue("#FFFFFF"),ColorValue("#14253B"))
+                                    HoverFill: =If(idOpenOnly,ColorValue("#24395A"),ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDOpen,!idOpenOnly)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =12
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =16
+                                    RadiusBottomRight: =16
+                                    RadiusTopLeft: =16
+                                    RadiusTopRight: =16
+                                    Size: =10
+                                    Text: =If(idOpenOnly,"✓ ","") & IdLabels.OpenOnly
+                                    Width: =28 + Len(Self.Text) * 6.6
+                              - hxIDClear:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#1F5FBF")
+                                    Fill: =RGBA(0,0,0,0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =ColorValue("#1F5FBF")
+                                    HoverFill: =ColorValue("#EEF4FF")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varIDSearch,""); Set(varIDType,"ALL"); Set(varIDCI,"ALL"); Set(varIDOpen,false); Reset(hxIDSearch)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DCE7FA")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =IdLabels.Clear
+                                    Visible: =!IsBlank(idSearch) || idTypeKey<>"ALL" || idCIKey<>"ALL" || idOpenOnly
+                                    Width: =24 + Len(Self.Text) * 6.8
+                              - hxIDCount:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    Color: =ColorValue("#55657A")
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =90
+                                    PaddingLeft: =8
+                                    PaddingRight: =4
+                                    Size: =9.5
+                                    Text: =Text(CountRows(idDocs),"#,##0") & " " & IdLabels.Matching
+                                    Wrap: =false
+                        - hxIDDocs:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({w:Self.Width},
+                                "<div style='font-family:Segoe UI,sans-serif;color:#14253B'>" &
+                                "<div style='font-size:15px;font-weight:600;margin:4px 0 2px'>" & IdLabels.Docs & "</div>" &
+                                "<div style='font-size:12px;color:#55657A;margin-bottom:12px;line-height:17px'>" & IdLabels.DocsNote & "</div>" &
+                                If(IsBlank(idIO),"",
+                                IsEmpty(idLines),"<div style='padding:40px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoLines & "</div><div style='font-size:13px;margin-top:6px'>" & IdLabels.NoLinesBody & "</div></div>",
+                                IsEmpty(idDocs),"<div style='padding:40px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoMatchFilter & "</div></div>",
+                                Concat(idDocs As dd,"<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 16px 8px;margin-bottom:10px'>" &
+                                "<div style='display:flex;align-items:flex-start;gap:10px'>" &
+                                "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & Switch(dd.DocKind,"FR","#F3EEFF","FC","#EEF4FF","PO","#E6F6F1","PR","#EEF1F5","#FFF4E5") & ";color:" & Switch(dd.DocKind,"FR","#6B3FA0","FC","#1F5FBF","PO","#0E7C66","PR","#55657A","#8A5300") & "'>" & Switch(dd.DocKind,"FR",IdLabels.FR,"FC",IdLabels.FC,"PO",IdLabels.PO,"PR",IdLabels.PR,IdLabels.PD) & "</span>" &
+                                "<div style='flex:1;min-width:0'><div style='font-size:14px;font-weight:600;font-variant-numeric:tabular-nums'>" & dd.DocNo & If(dd.Closed," <span style='font-size:11px;font-weight:600;color:#55657A;background:#EEF1F5;border-radius:10px;padding:1px 8px;margin-left:4px'>" & IdLabels.Closed & "</span>","") & "</div>" &
+                                "<div style='font-size:12px;color:#55657A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(dd.LineDesc,""),"&","&amp;"),"<","&lt;") & "</div>" &
+                                "<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Posted & " " & dd.PostedOn & " " & IdLabels.By & " " & dd.PostedByUser & " &middot; " & IdLabels.CC & " " & dd.CC & " &middot; " & dd.LineCount & " " & If(dd.LineCount=1,IdLabels.LineOne,IdLabels.Lines) & "</div></div>" &
+                                "<div style='text-align:right;white-space:nowrap'><div style='font-size:11px;color:#55657A'>" & IdLabels.Open & "</div><div style='font-size:16px;font-weight:600;font-variant-numeric:tabular-nums'>" & If(Abs(dd.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(dd.AmtOpen<0,"<span style='color:#B42318'>" & Text(dd.AmtOpen,"#,##0.00","en-US") & "</span>",Text(dd.AmtOpen,"#,##0.00","en-US"))) & "</div>" &
+                                If(w>=520,"<div style='font-size:11px;color:#8392A6;font-variant-numeric:tabular-nums'>" & IdLabels.Original & " " & Text(dd.AmtOrig,"#,##0.00","en-US") & "</div>","") & "</div></div>" &
+                                "<table style='width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;color:#14253B'><tr>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.Line & "</th>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.Desc & "</th>" & If(w>=760,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.GL & "</th>","") & If(w>=620,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.CI & "</th>","") & If(w>=520,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Original & "</th>","") & If(w>=900,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Reduced & "</th>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Consumed & "</th>","") & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Open & "</th>" & "</tr>" &
+                                Concat(dd.Lines As ln,"<tr>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;width:36px'>" & Text(ln.LineNo) & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;'>" & Substitute(Substitute(Coalesce(ln.LineDesc,""),"&","&amp;"),"<","&lt;") & If(ln.ViaPred,"<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Via & " " & ln.PredDoc & " / " & ln.PredLine & "</div>","") & If(ln.Flag="X","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Closed & "</div>",ln.Flag="F","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Final & "</div>","") & "</td>" & If(w>=760,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A'>" & ln.GL & "</td>","") &  If(w>=620,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;white-space:nowrap'>" & Switch(ln.CI,"510",FcrLabels.CIOMShort,"512",FcrLabels.CIPayShort,ln.CI) & "</td>","") &  If(w>=520,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(ln.AmtOrig<0,"<span style='color:#B42318'>" & Text(ln.AmtOrig,"#,##0.00","en-US") & "</span>",Text(ln.AmtOrig,"#,##0.00","en-US")) & "</td>","") &  If(w>=900,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtRed)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & Text(Abs(ln.AmtRed),"#,##0.00","en-US") & "</span>") & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtCons)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & Text(Abs(ln.AmtCons),"#,##0.00","en-US") & "</span>") & "</td>","") & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;'>" & If(Abs(ln.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(ln.AmtOpen<0,"<span style='color:#B42318'>" & Text(ln.AmtOpen,"#,##0.00","en-US") & "</span>",Text(ln.AmtOpen,"#,##0.00","en-US"))) & "</td>" & "</tr>") & "</table></div>")) & "</div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!IsBlank(idIO)
+      - hxIDTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200,192,168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxIDTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxIDTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxIDTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxIDTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

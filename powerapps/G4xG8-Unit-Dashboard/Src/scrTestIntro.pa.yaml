@@ -1,0 +1,699 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrTestIntro:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: =Set(varTstPick, Coalesce(varTstPreset, varTstPick)); Set(varTstPickUnit, Coalesce(varTstUnit, varTstPickUnit)); Set(varTstConfirm, false); If(IsEmpty(colSettings), ClearCollect(colSettings, 'G4xG8 Settings'))
+    Children:
+      - hxTIRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            PaddingBottom: =24
+            PaddingTop: =24
+            Width: =Parent.Width
+          Children:
+            - hxTICard:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =24
+                  PaddingLeft: =If(App.Width<600,18,32)
+                  PaddingRight: =If(App.Width<600,18,32)
+                  PaddingTop: =24
+                  RadiusBottomLeft: =10
+                  RadiusBottomRight: =10
+                  RadiusTopLeft: =10
+                  RadiusTopRight: =10
+                  Width: =Min(Parent.Width-32,760)
+                Children:
+                  - hxTIHead:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxTIBrand:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:36px;box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;font-size:16px;font-weight:600'>G4xG8</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Width: =90
+                        - hxTIHeadSp:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#33465E")
+                              FillPortions: =1
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9.5
+                              Text: =""
+                        - hxTILang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxTIEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxTIFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage,"FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxTIIntro:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: |-
+                          =tstIntroHtml & If(tstOn && IsBlank(tstPreset), With({h: If(tstIsFR, {T: "Comment tester", S: ["Choisissez un rôle (et une unité si demandé), puis appuyez sur <b>Commencer l’essai</b>. Vous voyez l’application exactement comme cette personne.", "Pour jouer quelqu’un d’autre, appuyez sur <b>Changer de rôle</b> dans le panneau orangé MODE ESSAI, en bas à gauche. Ce que vous avez créé reste.", "Vous jouez tous les rôles. Les courriels destinés à un FMC ou à un titulaire de DdP arrivent dans votre propre Outlook, pour que vous voyiez ce qu’ils recevraient.", "Les demandes, rôles et personnes que vous ajoutez sont des données d’essai, supprimées avant le lancement. Les soldes des OI et les dossiers DdP sont réels et ne peuvent pas être modifiés ici.", "Appuyez sur <b>Commentaire</b> dans le panneau dès que quelque chose est erroné, confus ou manquant. Votre rôle et l’écran sont ajoutés automatiquement."]}, {T: "How to test", S: ["Pick a role (and a unit if asked), then press <b>Start testing</b>. You see the app exactly as that person would.", "To play someone else, press <b>Change role</b> in the amber TEST MODE panel at the bottom left. Anything you created stays.", "You play every part. Emails meant for an FMC or a DOA holder come to your own Outlook instead, so you see what they would get.", "Requests, roles and people you add are test data and are deleted before launch. IO balances and DOA records are real and can’t be changed here.", "Press <b>Feedback</b> in the panel whenever something is wrong, unclear or missing. Your role and the screen are added for you."]})}, "<div style='margin-top:12px;padding:12px 14px;border-radius:8px;background:#F7F9FB;border:1px solid #E2E7EE;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:2px'>" & h.T & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.S, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>"), "")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxTIStep1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#14253B")
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =TstLabels.Step1
+                        Visible: =tstOn && !varTstFb
+                  - hxTIRoles:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: =TstLabels.Step1
+                        FillPortions: =0
+                        Height: =CountRows(tstPresetRows)*64
+                        Items: =tstPresetRows
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =64
+                        Visible: =!varTstFb
+                      Children:
+                        - hxTIRoleCard:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Height: =Parent.TemplateHeight
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-6) & "px;margin-top:3px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:8px;border:1px solid " & If(tstPick=ThisItem.K,"#1F5FBF","#E2E7EE") & ";background:" & If(tstPick=ThisItem.K,"#EEF4FF","#FFFFFF") & "'><div style='flex:none;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:" & If(tstPick=ThisItem.K,"5px solid #1F5FBF","2px solid #8392A6") & ";background:#FFFFFF'></div><div style='min-width:0'><div style='font-size:14px;font-weight:600;color:#14253B'>" & ThisItem.T & "</div><div style='font-size:12.5px;color:#55657A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ThisItem.D & "</div></div></div>"
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Width: =Parent.TemplateWidth
+                        - hxTIRoleHit:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Fill: =RGBA(0,0,0,0)
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Height: =Parent.TemplateHeight
+                              HoverFill: =RGBA(31,95,191,0.05)
+                              OnSelect: =Set(varTstPick, ThisItem.K)
+                              PressedFill: =RGBA(31,95,191,0.10)
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Text: =""
+                              Tooltip: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                  - hxTIStep2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =ColorValue("#14253B")
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =11
+                        Text: =TstLabels.Step2
+                        Visible: =tstOn && !varTstFb && tstPickNeedsUnit
+                  - hxTIUnit:
+                      Control: ModernDropdown@1.0.3
+                      Properties:
+                        AccessibleLabel: =TstLabels.Step2
+                        Appearance: =Appearance.Outline
+                        BorderColor: =ColorValue("#B8C2CF")
+                        Color: =ColorValue("#14253B")
+                        Default: =LookUp(tstUnitOptions, Key = tstPickUnit)
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        ItemDisplayText: =ThisItem.Label
+                        Items: =tstUnitOptions
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnChange: =Set(varTstPickUnit, Self.Selected.Key)
+                        Visible: =tstOn && !varTstFb && tstPickNeedsUnit
+                  - hxTIStartRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =!varTstFb
+                      Children:
+                        - hxTIStart:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderThickness: =0
+                              Color: =ColorValue("#FFFFFF")
+                              DisabledBorderColor: =ColorValue("#C9D1DC")
+                              DisabledColor: =ColorValue("#FFFFFF")
+                              DisabledFill: =ColorValue("#C9D1DC")
+                              Fill: =ColorValue("#14253B")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              HoverColor: =ColorValue("#FFFFFF")
+                              HoverFill: =ColorValue("#24395A")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =If(tstOn,
+                                    Set(varTstPreset, tstPick);
+                                    Set(varTstUnit, If(tstPickNeedsUnit, tstPickUnit, Coalesce(varTstUnit, tstPickUnit)));
+                                    Set(varAtlasUnit, Blank()); Set(varAdmPanel, Blank()); Set(varAdmTab, Blank()); Set(varFRSelID, Blank()); Set(varDOVSel, Blank()); Set(varDOHSel, Blank()); Set(varAtlasPanel, "overview"); Set(varFRTab, Blank());
+                                    Set(varTstFb, false);
+                                    If(tstPick = "none", Navigate(scrOverview, ScreenTransition.None),
+                                        !IsBlank(Param("requestId")) && !varTstDeepDone, Set(varTstDeepDone, true); Navigate(scrFinRequests, ScreenTransition.None),
+                                        Navigate(scrOverview, ScreenTransition.None)),
+                                    Navigate(scrOverview, ScreenTransition.None))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#FFFFFF")
+                              PressedFill: =ColorValue("#0B1B2C")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =If(tstOn, TstLabels.Start & " · " & tstPickLabel, TstLabels.Continue)
+                              Width: =Max(120, 32 + Len(Self.Text) * 7.4)
+                        - hxTIBack:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              DisabledBorderColor: =ColorValue("#E2E7EE")
+                              DisabledColor: =ColorValue("#8392A6")
+                              DisabledFill: =ColorValue("#F3F5F8")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varTstFb, false); Back()
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =TstLabels.Back
+                              Visible: =tstOn && !IsBlank(tstPreset)
+                              Width: =Max(120, 32 + Len(Self.Text) * 7)
+                  - hxTITry:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AutoHeight: =true
+                        HtmlText: |-
+                          =tstTryHtml & If(tstOn, With({h: If(tstIsFR, {T: "Comment tester", W: "Parcours complet (environ 10 minutes)", S: ["Choisissez un rôle (et une unité si demandé), puis appuyez sur <b>Commencer l’essai</b>. Vous voyez l’application exactement comme cette personne.", "Pour jouer quelqu’un d’autre, appuyez sur <b>Changer de rôle</b> dans le panneau orangé MODE ESSAI, en bas à gauche. Ce que vous avez créé reste.", "Vous jouez tous les rôles. Les courriels destinés à un FMC ou à un titulaire de DdP arrivent dans votre propre Outlook, pour que vous voyiez ce qu’ils recevraient.", "Les demandes, rôles et personnes que vous ajoutez sont des données d’essai, supprimées avant le lancement. Les soldes des OI et les dossiers DdP sont réels et ne peuvent pas être modifiés ici.", "Appuyez sur <b>Commentaire</b> dans le panneau dès que quelque chose est erroné, confus ou manquant. Votre rôle et l’écran sont ajoutés automatiquement."], L: ["<b>Personnel d’unité</b>, votre unité : sur Aperçu, cliquez sur un OI, appuyez sur <b>Demander un code FIN</b>, remplissez la demande et appuyez sur <b>Envoyer au FMC</b>.", "<b>FMC</b> : dans la <b>Boîte FMC</b>, ouvrez la demande, entrez un code financier et appuyez sur <b>Émettre le code FIN</b>.", "De nouveau <b>Personnel d’unité</b> : dans <b>Demandes FIN</b>, ouvrez la demande et appuyez sur <b>Envoyer au titulaire DdP</b>. Puis <b>Détenteur de DdP</b>, même unité : approuvez-la dans <b>Approbations DdP</b>.", "Vérifiez dans Outlook les courriels envoyés en cours de route.", "<b>Pas encore ajouté</b> : envoyez une demande d’accès pour une unité. Puis <b>Admin d’unité</b> pour cette unité : approuvez-la dans <b>Admin › Demandes d’accès</b>."]}, {T: "How to test", W: "Full walk-through (about 10 minutes)", S: ["Pick a role (and a unit if asked), then press <b>Start testing</b>. You see the app exactly as that person would.", "To play someone else, press <b>Change role</b> in the amber TEST MODE panel at the bottom left. Anything you created stays.", "You play every part. Emails meant for an FMC or a DOA holder come to your own Outlook instead, so you see what they would get.", "Requests, roles and people you add are test data and are deleted before launch. IO balances and DOA records are real and can’t be changed here.", "Press <b>Feedback</b> in the panel whenever something is wrong, unclear or missing. Your role and the screen are added for you."], L: ["<b>Unit personnel</b>, your unit: on Overview, click an IO, press <b>Request fin code</b>, fill it in and press <b>Send to FMC</b>.", "<b>FMC</b>: in <b>FMC inbox</b>, open the request, enter a fin code and press <b>Issue fin code</b>.", "<b>Unit personnel</b> again: in <b>FIN requests</b>, open the request and press <b>Send to DOA holder</b>. Then <b>DOA holder</b>, same unit: approve it in <b>DOA approvals</b>.", "Check your Outlook for the emails sent along the way.", "<b>Not yet added</b>: send an access request for a unit. Then <b>Unit Admin</b> for that unit: approve it in <b>Admin › Access requests</b>."]})}, "<div style='margin-top:14px;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:4px'>" & h.W & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.L, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>" & If(!IsBlank(tstPreset), "<div style='margin-top:12px;padding:12px 14px;border-radius:8px;background:#F7F9FB;border:1px solid #E2E7EE;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:2px'>" & h.T & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.S, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>", "")), "")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =tstOn && !varTstFb
+                  - hxTIFb:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#E2E7EE")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#F7F9FB")
+                        FillPortions: =0
+                        Height: =hxTIFbHead.Height + 96 + 40 + 16 + 28
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =12
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =tstOn
+                      Children:
+                        - hxTIFbHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & TstLabels.FbTitle & "</div><div style='font-size:12.5px;line-height:18px;color:#55657A;margin-top:2px'>" & TstLabels.FbHint & "</div>" & If(varTstFb && !IsBlank(varTstFrom), "<div style='font-size:12.5px;color:#33465E;margin-top:6px'>" & TstLabels.FbFrom & ": <b>" & varTstFrom & "</b> · " & Substitute(Substitute(tstPersonaLabel,"&","&amp;"),"<","&lt;") & "</div>", "") & "</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxTIFbText:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              AccessibleLabel: =TstLabels.FbTitle
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =""
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =96
+                              HintText: =TstLabels.FbPh
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Mode: =TextMode.MultiLine
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                        - hxTIFbRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - hxTIFbSend:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#FFFFFF")
+                                    DisabledBorderColor: =ColorValue("#C9D1DC")
+                                    DisabledColor: =ColorValue("#FFFFFF")
+                                    DisabledFill: =ColorValue("#C9D1DC")
+                                    DisplayMode: =If(Len(Trim(hxTIFbText.Text)) >= 3, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =ColorValue("#14253B")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#FFFFFF")
+                                    HoverFill: =ColorValue("#24395A")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({c: Trim(hxTIFbText.Text)},
+                                          With({r: Patch('G4xG8 Trial Feedback', Defaults('G4xG8 Trial Feedback'),{Title: Left(Substitute(c, Char(10), " "), 80), Comment: c, PersonEmail: fcrMeEmail, PersonName: fcrMeName,
+                                              Persona: Coalesce(tstPersonaLabel, TstLabels.NoRole), UnitKey: If(tstPreset in ["unit", "doa", "uadmin"], tstUnitKey, ""), ScreenName: If(varTstFb, Coalesce(varTstFrom, ""), "Test intro"), SubmittedAt: Now()})},
+                                              If(IsBlank(r.ID), Notify(TstLabels.FbFail, NotificationType.Error),
+                                                  Reset(hxTIFbText); Notify(TstLabels.FbThanks, NotificationType.Success);
+                                                  If(varTstFb, Set(varTstFb, false); Back()))))
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#FFFFFF")
+                                    PressedFill: =ColorValue("#0B1B2C")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =TstLabels.FbSend
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7.4)
+                              - hxTIFbBack:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varTstFb, false); Back()
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =TstLabels.Back
+                                    Visible: =varTstFb
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7)
+                  - hxTIAdm:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#F1D7A0")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFBF2")
+                        FillPortions: =0
+                        Height: =hxTIAdmHead.Height + 40 + 8 + 28 + If(varTstConfirm, hxTIAdmAsk.Height + 40 + 16, 0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =12
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =accRealG8Admin && !varTstFb
+                      Children:
+                        - hxTIAdmHead:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & TstLabels.AdminTitle & "</div><div style='font-size:12.5px;line-height:18px;color:#33465E;margin-top:4px'>" & If(tstOn, TstLabels.ModeOn, TstLabels.ModeOff) & "</div><div style='font-size:12px;color:#55657A;margin-top:4px'>IsTest: " & Text(CountIf(colFCR, IsTest = true)) & " FCR · " & Text(CountIf(colAccReq, IsTest = true)) & " access · " & Text(CountIf(colRoles, IsTest = true)) & " roles · " & Text(CountIf(colPeople, IsTest = true)) & " people</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxTIAdmRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - hxTIAdmMode:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({s: LookUp('G4xG8 Settings', Key = "TestMode"), v: If(tstOn, "false", "true")},
+                                          Patch('G4xG8 Settings', s, {SettingValue: v, UpdatedByEmail: fcrMeEmail, UpdatedAt: Now()});
+                                          Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'),{Title: "Change setting", TargetEmail: "", TargetName: "TestMode", Role: "", UnitKey: "", BeforeValue: s.SettingValue, AfterValue: v,
+                                              ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: "Switched on the test intro page", IsTest: false}));
+                                      ClearCollect(colSettings, 'G4xG8 Settings');
+                                      Set(varTstConfirm, false);
+                                      Notify(TstLabels.ModeSaved, NotificationType.Success)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =If(tstOn, TstLabels.TurnOff, TstLabels.TurnOn)
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7)
+                              - hxTIAdmClear:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#B42318")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#B42318")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varTstConfirm, true)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#B42318")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =TstLabels.Clear
+                                    Visible: =!varTstConfirm
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7)
+                        - hxTIAdmAsk:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;line-height:18px;color:#B42318'>" & TstLabels.ClearAsk & "</div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =varTstConfirm
+                        - hxTIAdmAskRow:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =varTstConfirm
+                            Children:
+                              - hxTIAdmYes:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Color: =ColorValue("#FFFFFF")
+                                    DisabledBorderColor: =ColorValue("#C9D1DC")
+                                    DisabledColor: =ColorValue("#FFFFFF")
+                                    DisabledFill: =ColorValue("#C9D1DC")
+                                    Fill: =ColorValue("#B42318")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#FFFFFF")
+                                    HoverFill: =ColorValue("#912018")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({reqs: Filter('G4xG8 Fin Code Requests', IsTest = true)},
+                                          ForAll(reqs, With({k: ID}, Remove('G4xG8 Request History', Filter('G4xG8 Request History', RequestItemId = k))));
+                                          Remove('G4xG8 Fin Code Requests', reqs));
+                                      Remove('G4xG8 Access Requests', Filter('G4xG8 Access Requests', IsTest = true));
+                                      Remove('G4xG8 Role Assignments', Filter('G4xG8 Role Assignments', IsTest = true));
+                                      Remove('G4xG8 People', Filter('G4xG8 People', IsTest = true));
+                                      Remove('G4xG8 Admin Log', Filter('G4xG8 Admin Log', IsTest = true));
+                                      Patch('G4xG8 Admin Log', Defaults('G4xG8 Admin Log'),{Title: "Clear test data", TargetEmail: "", TargetName: "", Role: "", UnitKey: "", BeforeValue: "", AfterValue: "",
+                                          ActorEmail: fcrMeEmail, ActorName: fcrMeName, ActionAt: Now(), Reason: "Cleared on the test intro page", IsTest: false});
+                                      Concurrent(ClearCollect(colFCR, 'G4xG8 Fin Code Requests'), ClearCollect(colAccReq, 'G4xG8 Access Requests'),
+                                          ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)), ClearCollect(colPeople, 'G4xG8 People'));
+                                      Set(varTstConfirm, false);
+                                      Notify(TstLabels.Cleared, NotificationType.Success)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#FFFFFF")
+                                    PressedFill: =ColorValue("#7A1A14")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =TstLabels.ClearYes
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7.4)
+                              - hxTIAdmNo:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =ColorValue("#14253B")
+                                    DisabledBorderColor: =ColorValue("#E2E7EE")
+                                    DisabledColor: =ColorValue("#8392A6")
+                                    DisabledFill: =ColorValue("#F3F5F8")
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =36
+                                    HoverColor: =ColorValue("#14253B")
+                                    HoverFill: =ColorValue("#F0F3F7")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varTstConfirm, false)
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#14253B")
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Size: =10.5
+                                    Text: =TstLabels.Cancel
+                                    Width: =Max(120, 32 + Len(Self.Text) * 7)
