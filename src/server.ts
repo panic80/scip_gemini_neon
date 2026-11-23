@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import {join} from 'node:path';
+import {loadPowerAppsProject} from './previewer/yaml-loader';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -13,16 +14,17 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Power Apps .pa.yaml loader API (re-reads directly from disk on every request)
  */
+app.get('/api/powerapps/project', (_req, res) => {
+  try {
+    const project = loadPowerAppsProject(process.cwd());
+    res.json(project);
+  } catch (err) {
+    console.error('[api/powerapps/project] error:', err);
+    res.status(500).json({error: String(err)});
+  }
+});
 
 /**
  * Serve static files from /browser
