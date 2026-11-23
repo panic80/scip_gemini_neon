@@ -94,6 +94,18 @@ Screens:
                         PaddingRight: =0
                         PaddingTop: =0
                         Width: =152
+                  - hxAYHelpNote_1:
+                      Control: ModernLink@1.0.1
+                      Properties:
+                        AccessibleLabel: ="Help note (PDF), opens in a new tab"
+                        DisplayMode: =If(IsBlank(Self.URL), DisplayMode.Disabled, DisplayMode.Edit)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =13
+                        Text: ="Help note (PDF)"
+                        URL: =LookUp('G4xG8 Request Documents', RequestRef = "ARI-HELP" && 'File name with extension' = "ari-help-note.pdf", 'Link to item')
+                        Width: =106
+                        Wrap: =false
                   - hxAYTopGapL_1:
                       Control: Label@2.5.1
                       Properties:
@@ -365,7 +377,7 @@ Screens:
                         DisabledBorderColor: =ColorValue("#E2E8F0")
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =ColorValue("#F1F5F9")
-                        DisplayMode: =If(IsBlank(varAriBusy) && !IsEmpty(colAriLines) && CountRows(Filter(colAriLines, Status = "Check")) = 0, DisplayMode.Edit, DisplayMode.Disabled)
+                        DisplayMode: =If(IsBlank(varAriBusy) && !IsEmpty(colAriLines) && CountRows(Filter(colAriLines, Status = "Check")) = 0 && CountRows(Filter(colAriRec, BillId = varAriBill && ReceiptNo > 0 && Kind <> "Declaration" && IsBlank(GSRRankName))) = 0, DisplayMode.Edit, DisplayMode.Disabled)
                         Fill: =ColorValue("#0F766E")
                         FocusedBorderColor: =ColorValue("#0F172A")
                         FocusedBorderThickness: =2
@@ -413,6 +425,8 @@ Screens:
                         RadiusTopRight: =8
                         Size: =9.5
                         Text: ="Prepare pack"
+                        Tooltip: |-
+                          =With({c: CountRows(Filter(colAriLines, Status = "Check")), g: CountRows(Filter(colAriRec, BillId = varAriBill && ReceiptNo > 0 && Kind <> "Declaration" && IsBlank(GSRRankName)))}, If(c > 0, "First answer the " & c & If(c = 1, " line", " lines") & " marked Check", g > 0, If(g = 1, "1 receipt needs", g & " receipts need") & " a GSR from the unit first", "Number the sheet and receipts, and lock the month"))
                         Visible: =((Coalesce(varAriSimpleMode, "ledger") = "ledger" && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))) && (varAriView = "fmc" && fcrIsFMC) && LookUp(colAriBills, ID = varAriBill).Status = "Open"
                         Width: =118
                   - hxAYGo_1:
@@ -536,6 +550,176 @@ Screens:
                   PaddingRight: =0
                   PaddingTop: =0
                   Visible: =!IsBlank(varAriBusy)
+            - hxAYMonthWrap_1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F4F7FA")
+                  FillPortions: =0
+                  Height: =78
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 28, 20)
+                  PaddingRight: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 28, 20)
+                  PaddingTop: =16
+                  Visible: =(Coalesce(varAriSimpleMode, "ledger") in ["ledger", "intake"] && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))
+                Children:
+                  - hxAYUpMonthBar_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =ColorValue("#E2E8F0")
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        Height: =62
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                      Children:
+                        - hxAYUpMonthLbl_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =ColorValue("#64748B")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =9.5
+                              Text: ="INVOICE"
+                              Width: =70
+                              Wrap: =false
+                        - hxAYUpMonthPrev_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD5E1")
+                              BorderThickness: =1
+                              Color: =ColorValue("#0F172A")
+                              DisabledBorderColor: =ColorValue("#E2E8F0")
+                              DisabledColor: =ColorValue("#CBD5E1")
+                              DisabledFill: =ColorValue("#F8FAFC")
+                              DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#0F766E")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =34
+                              HoverBorderColor: =ColorValue("#64748B")
+                              HoverColor: =ColorValue("#0F172A")
+                              HoverFill: =ColorValue("#F8FAFC")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =With({m: Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)) - 1, 1), "yyyy-mm")},
+                                    Set(varAriUpMonth, m);
+                                    Set(varAriBill, LookUp(colAriBills, BillMonth = m).ID);
+                                    Set(varAriDetail, false); Set(varAriLine, Blank()); Set(varAriFix, Blank()); Set(varAriMenu, Blank()); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Set(varAriPrev, Blank()); Set(varAriSimpleFlt, "all");
+                                    If(IsBlank(varAriBill),
+                                        Clear(colAriLines); Clear(colAriFiles),
+                                        ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill));
+                                        With({fo: LookUp(colAriBills, ID = varAriBill).Folder}, If(IsBlank(fo), Clear(colAriFiles), ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType}))))))
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#0F172A")
+                              PressedFill: =ColorValue("#F1F5F9")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =13
+                              Text: ="‹"
+                              Tooltip: ="Previous invoice month"
+                              Width: =34
+                        - hxAYUpMonthTxt_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =ColorValue("#0F172A")
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: =34
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: =Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy")
+                              Width: =170
+                        - hxAYUpMonthNext_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD5E1")
+                              BorderThickness: =1
+                              Color: =ColorValue("#0F172A")
+                              DisabledBorderColor: =ColorValue("#E2E8F0")
+                              DisabledColor: =ColorValue("#CBD5E1")
+                              DisabledFill: =ColorValue("#F8FAFC")
+                              DisplayMode: =If(IsBlank(varAriBusy) && Value(Substitute(varAriUpMonth, "-", "")) < Value(Text(DateAdd(Today(), 1, TimeUnit.Months), "yyyymm")), DisplayMode.Edit, DisplayMode.Disabled)
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#0F766E")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =34
+                              HoverBorderColor: =ColorValue("#64748B")
+                              HoverColor: =ColorValue("#0F172A")
+                              HoverFill: =ColorValue("#F8FAFC")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =With({m: Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)) + 1, 1), "yyyy-mm")},
+                                    Set(varAriUpMonth, m);
+                                    Set(varAriBill, LookUp(colAriBills, BillMonth = m).ID);
+                                    Set(varAriDetail, false); Set(varAriLine, Blank()); Set(varAriFix, Blank()); Set(varAriMenu, Blank()); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Set(varAriPrev, Blank()); Set(varAriSimpleFlt, "all");
+                                    If(IsBlank(varAriBill),
+                                        Clear(colAriLines); Clear(colAriFiles),
+                                        ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill));
+                                        With({fo: LookUp(colAriBills, ID = varAriBill).Folder}, If(IsBlank(fo), Clear(colAriFiles), ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType}))))))
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#0F172A")
+                              PressedFill: =ColorValue("#F1F5F9")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =13
+                              Text: ="›"
+                              Tooltip: ="Next invoice month"
+                              Width: =34
+                        - hxAYUpMonthHelp_1:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =46
+                              HtmlText: |-
+                                =With({b: LookUp(colAriBills, ID = varAriBill), fmc: varAriView = "fmc" && fcrIsFMC, d1: First(Sort(Filter(colAriLines, !IsBlank(TransDate)), TransDate, SortOrder.Ascending)).TransDate, d2: First(Sort(Filter(colAriLines, !IsBlank(TransDate)), TransDate, SortOrder.Descending)).TransDate},
+                                "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;line-height:1.4;color:#475569;padding-left:10px;border-left:1px solid #E2E8F0;min-height:40px;display:flex;flex-direction:column;justify-content:center'>" &
+                                If(!IsBlank(b.ID) && !IsBlank(d1),
+                                    "<div><b style='color:#0F172A'>Fuel dated " & If(d1 = d2, IfError(Text(DateValue(d1), "mmm d, yyyy", "en-US"), d1), IfError(Text(DateValue(d1), "mmm d", "en-US"), d1) & " – " & IfError(Text(DateValue(d2), "mmm d, yyyy", "en-US"), d2)) & "</b> · " & CountRows(colAriLines) & If(CountRows(colAriLines) = 1, " line", " lines") & " on the activity sheet</div>",
+                                    "<div><b style='color:#0F172A'>No activity sheet for this invoice yet</b></div>") &
+                                "<div>" & If(fmc, "Receipts, stat decs, the activity sheet and the invoice all file under this invoice month.", "Upload receipts for the invoice they will be billed on, usually the month after the fuel was bought.") & "</div></div>")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
             - hxAYMid_1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -595,7 +779,7 @@ Screens:
                                           b: LookUp(colAriBills, ID = varAriBill),
                                           n: CountRows(colAriLines),
                                           cov: CountRows(Filter(colAriLines, ReceiptId > 0 && Status <> "Check")),
-                                          recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))
+                                          recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)
                                       },
                                       With({
                                           rq: CountRows(recs),
@@ -626,7 +810,7 @@ Screens:
                                           cov: CountRows(Filter(colAriLines, ReceiptId > 0)),
                                           chk: CountRows(Filter(colAriLines, Status = "Check")),
                                           miss: CountRows(Filter(colAriLines, !(ReceiptId > 0))),
-                                          recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))
+                                          recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)
                                       },
                                       With({
                                           rq: CountRows(recs),
@@ -634,7 +818,7 @@ Screens:
                                       },
                                       "<div style='font-family:Segoe UI,sans-serif;overflow:hidden;height:48px;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums'>" &
                                       "<div style='font-size:16.5px;font-weight:700;color:#0F172A;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" &
-                                      If(!IsBlank(b.ID), IfError(Text(DateValue(b.BillMonth & "-01"), "MMMM yyyy", "en-US"), b.BillMonth), rq > 0, "Queued receipts", "Fuel receipts") &
+                                      IfError(Text(DateValue(Coalesce(b.BillMonth, varAriUpMonth) & "-01"), "mmmm yyyy", "en-US"), "Fuel receipts") &
                                       "</div>" &
                                       "<div style='font-size:12px;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" &
                                       If(!IsBlank(b.ID),
@@ -677,7 +861,7 @@ Screens:
                                     RadiusTopLeft: =14
                                     RadiusTopRight: =14
                                     Size: =9
-                                    Text: ="All " & (CountRows(colAriLines) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                                    Text: ="All " & (CountRows(colAriLines) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                                     Width: =Max(58, Len(Self.Text) * 6.5 + 22)
                               - hxAYFltAct_1:
                                   Control: Classic/Button@2.2.0
@@ -708,7 +892,7 @@ Screens:
                                     RadiusTopLeft: =14
                                     RadiusTopRight: =14
                                     Size: =9
-                                    Text: ="Action " & (CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))))
+                                    Text: ="Action " & (CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))))
                                     Width: =Max(58, Len(Self.Text) * 6.5 + 22)
                               - hxAYFltRdy_1:
                                   Control: Classic/Button@2.2.0
@@ -739,7 +923,39 @@ Screens:
                                     RadiusTopLeft: =14
                                     RadiusTopRight: =14
                                     Size: =9
-                                    Text: ="Ready " & (CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))))
+                                    Text: ="Ready " & (CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))))
+                                    Width: =Max(58, Len(Self.Text) * 6.5 + 22)
+                              - hxAYFltOth_1:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(Coalesce(varAriSimpleFlt, "all") = "other", ColorValue("#0F766E"), ColorValue("#E2E8F0"))
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varAriSimpleFlt, "all") = "other", ColorValue("#0F766E"), ColorValue("#475569"))
+                                    Fill: =If(Coalesce(varAriSimpleFlt, "all") = "other", ColorValue("#F0FDFA"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#0F766E")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =If(Coalesce(varAriSimpleFlt, "all") = "other", FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =28
+                                    HoverBorderColor: =ColorValue("#0F766E")
+                                    HoverColor: =ColorValue("#0F766E")
+                                    HoverFill: =ColorValue("#F0FDFA")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varAriSimpleFlt, "other")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =10
+                                    PaddingRight: =10
+                                    PaddingTop: =0
+                                    PressedColor: =ColorValue("#0F766E")
+                                    PressedFill: =ColorValue("#F0FDFA")
+                                    RadiusBottomLeft: =14
+                                    RadiusBottomRight: =14
+                                    RadiusTopLeft: =14
+                                    RadiusTopRight: =14
+                                    Size: =9
+                                    Text: ="Other months " & CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth))
+                                    Visible: =Coalesce(varAriSimpleFlt, "all") = "other" || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)) > 0
                                     Width: =Max(58, Len(Self.Text) * 6.5 + 22)
                         - hxAYColHead_1:
                             Control: GroupContainer@1.5.0
@@ -755,7 +971,7 @@ Screens:
                               LayoutMinWidth: =0
                               PaddingLeft: =56
                               PaddingRight: =32
-                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "other", !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                             Children:
                               - hxAYColHeadL_1:
                                   Control: Label@2.5.1
@@ -797,18 +1013,18 @@ Screens:
                               Height: =1
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "other", !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                         - hxAYLines_1:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
                               Items: |-
-                                =Filter(Table(ForAll(Sort(colAriLines, RowNo) As l, {Src: "line", ID: l.ID, Status: l.Status, ReceiptId: l.ReceiptId, ReceiptNo: l.ReceiptNo, TransDate: l.TransDate, Supplier: l.Supplier, Location: l.Location, Gross: l.Gross, VehicleUnit: l.VehicleUnit, Product: l.Product, MatchEvidence: l.MatchEvidence, MatchScore: l.MatchScore, Where: "", Sev: false}), ForAll(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"])), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending) As r, {Src: "rec", ID: r.ID, Status: r.Status, ReceiptId: r.ID, ReceiptNo: 0, TransDate: Coalesce(r.RDate, ""), Supplier: Coalesce(r.RStation, ""), Location: "", Gross: r.RTotal, VehicleUnit: "", Product: "", MatchEvidence: "", MatchScore: 0, Where: Mid(r.FileName, 17) & " · page " & r.PageNo & If(Coalesce(r.Parts, 0) > 1, ", receipt " & r.Part, "") & If(r.Kind = "Declaration", " · stat dec", ""), Sev: "several" in Split(Coalesce(r.RMissing, ""), ",").Value})), Switch(Coalesce(varAriSimpleFlt, "all"), "action", If(Src = "line", Status = "Check" || !(ReceiptId > 0), Status = "Failed" || Status = "Rejected" || IsBlank(Gross) || IsBlank(TransDate) || Sev), "ready", If(Src = "line", Status in ["Matched", "Declaration"], !(Status in ["Failed", "Rejected"]) && !IsBlank(Gross) && !IsBlank(TransDate) && !Sev), true))
+                                =Filter(Table(ForAll(Sort(colAriLines, RowNo) As l, {Src: "line", ID: l.ID, Status: l.Status, ReceiptId: l.ReceiptId, ReceiptNo: l.ReceiptNo, TransDate: l.TransDate, Supplier: l.Supplier, Location: l.Location, Gross: l.Gross, VehicleUnit: l.VehicleUnit, Product: l.Product, MatchEvidence: l.MatchEvidence, MatchScore: l.MatchScore, Where: "", Sev: false}), ForAll(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && ((Coalesce(BillMonth, "") = varAriUpMonth) <> (Coalesce(varAriSimpleFlt, "all") = "other"))), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending) As r, {Src: "rec", ID: r.ID, Status: r.Status, ReceiptId: r.ID, ReceiptNo: 0, TransDate: Coalesce(r.RDate, ""), Supplier: Coalesce(r.RStation, ""), Location: "", Gross: r.RTotal, VehicleUnit: "", Product: "", MatchEvidence: "", MatchScore: 0, Where: If(Coalesce(varAriSimpleFlt, "all") = "other", If(IsBlank(r.BillMonth), "No month", IfError(Text(DateValue(r.BillMonth & "-01"), "mmm yyyy", "en-US"), r.BillMonth)) & " · ", "") & Mid(r.FileName, 17) & " · page " & r.PageNo & If(Coalesce(r.Parts, 0) > 1, ", receipt " & r.Part, "") & If(r.Kind = "Declaration", " · stat dec", ""), Sev: "several" in Split(Coalesce(r.RMissing, ""), ",").Value})), Switch(Coalesce(varAriSimpleFlt, "all"), "other", Src = "rec", "action", If(Src = "line", Status = "Check" || !(ReceiptId > 0), Status = "Failed" || Status = "Rejected" || IsBlank(Gross) || IsBlank(TransDate) || Sev), "ready", If(Src = "line", Status in ["Matched", "Declaration"], !(Status in ["Failed", "Rejected"]) && !IsBlank(Gross) && !IsBlank(TransDate) && !Sev), true))
                               LayoutMinHeight: =120
                               LayoutMinWidth: =0
                               TemplatePadding: =0
                               TemplateSize: =64
-                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                              Visible: =Switch(Coalesce(varAriSimpleFlt, "all"), "other", !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                             Children:
                               - hxAYLineRow_1:
                                   Control: HtmlViewer@2.1.0
@@ -817,15 +1033,15 @@ Screens:
                                     HtmlText: |-
                                       =If(ThisItem.Src = "rec",
                                       With({st: ThisItem.Status, nd: IsBlank(ThisItem.Gross) || IsBlank(ThisItem.TransDate) || ThisItem.Sev, sel: ThisItem.ReceiptId = varAriFix},
-                                      "<div style='font-family:Segoe UI,sans-serif;height:64px;box-sizing:border-box;padding:0 18px 0 56px;border-bottom:1px solid #F1F5F9;border-left:3px solid " & If(sel, "#0F766E", "transparent") & ";background:" & If(sel, "#F0FDFA", "#FFFFFF") & "'>" &
-                                      "<table style='width:100%;height:63px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums'><tr>" &
+                                      "<div style='font-family:Segoe UI,sans-serif;height:63px;box-sizing:border-box;padding:0 18px 0 56px;border-bottom:1px solid #F1F5F9;border-left:3px solid " & If(sel, "#0F766E", "transparent") & ";background:" & If(sel, "#F0FDFA", "#FFFFFF") & "'>" &
+                                      "<table style='width:100%;height:62px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums'><tr>" &
                                       "<td style='padding-right:12px'><div style='font-size:13.5px;font-weight:" & If(sel, "700", "600") & ";color:" & If(IsBlank(ThisItem.Supplier), "#64748B", "#0F172A") & ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(ThisItem.Supplier), "Station unreadable", Substitute(Substitute(Substitute(ThisItem.Supplier, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div>" &
                                       "<div style='font-size:11.5px;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(ThisItem.TransDate), "No date", ThisItem.TransDate) & " · " & Substitute(Substitute(Substitute(ThisItem.Where, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div></td>" &
                                       "<td style='width:116px;text-align:right;white-space:nowrap'><div style='font-size:13.5px;font-weight:700;color:#0F172A'>" & If(IsBlank(ThisItem.Gross), "—", Text(ThisItem.Gross, "$#,##0.00", "en-US")) & "</div>" &
                                       "<div style='font-size:11px;font-weight:600;margin-top:1px;color:" & If(st = "Failed", "#DC2626'>Unreadable", st = "Rejected", "#D97706'>Rejected", ThisItem.Sev, "#D97706'>Multiple", nd, "#D97706'>Needs details", "#0F766E'>Ready") & "</div></td></tr></table></div>"),
                                       With({st: ThisItem.Status, rc: LookUp(colAriRec, ID = ThisItem.ReceiptId), sel: ThisItem.ID = varAriLine, has: ThisItem.ReceiptId > 0},
-                                      "<div style='font-family:Segoe UI,sans-serif;height:64px;box-sizing:border-box;padding:0 18px 0 56px;border-bottom:1px solid #F1F5F9;border-left:3px solid " & If(sel, "#0F766E", "transparent") & ";background:" & If(sel, "#F0FDFA", "#FFFFFF") & "'>" &
-                                      "<table style='width:100%;height:63px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums'><tr>" &
+                                      "<div style='font-family:Segoe UI,sans-serif;height:63px;box-sizing:border-box;padding:0 18px 0 56px;border-bottom:1px solid #F1F5F9;border-left:3px solid " & If(sel, "#0F766E", "transparent") & ";background:" & If(sel, "#F0FDFA", "#FFFFFF") & "'>" &
+                                      "<table style='width:100%;height:62px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums'><tr>" &
                                       "<td style='padding-right:12px'><div style='font-size:13.5px;font-weight:" & If(sel, "700", "600") & ";color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Substitute(ThisItem.Supplier & " · " & ThisItem.Location, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>" &
                                       "<div style='font-size:11.5px;color:" & If(st = "Check", "#2563EB", !has, "#D97706", "#475569") & ";margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" &
                                       ThisItem.TransDate & If(ThisItem.ReceiptNo > 0, " · #" & ThisItem.ReceiptNo, "") & " · " &
@@ -983,7 +1199,7 @@ Screens:
                               LayoutJustifyContent: =LayoutJustifyContent.Center
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =!(Switch(Coalesce(varAriSimpleFlt, "all"), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))) && (!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                              Visible: =!(Switch(Coalesce(varAriSimpleFlt, "all"), "other", !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)), "action", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, "ready", (!IsBlank(varAriBill) && CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) > 0) || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))) > 0, (!IsBlank(varAriBill) && !IsEmpty(colAriLines)) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))) && (!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                             Children:
                               - hxAYFltEmptyTxt_1:
                                   Control: HtmlViewer@2.1.0
@@ -1041,13 +1257,13 @@ Screens:
                               LayoutJustifyContent: =LayoutJustifyContent.Center
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =!(!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                              Visible: =!(!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth))) && Coalesce(varAriSimpleFlt, "all") <> "other"
                             Children:
                               - hxAYEmptyMsg_1:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     AutoHeight: =true
-                                    HtmlText: ="<div style='text-align:center;font-family:Segoe UI,sans-serif'><div style='font-size:16px;font-weight:700;color:#0F172A'>No receipts yet</div><div style='font-size:12.5px;color:#475569;margin-top:4px'>Upload fuel receipts or your monthly activity sheet to begin.</div></div>"
+                                    HtmlText: ="<div style='text-align:center;font-family:Segoe UI,sans-serif'><div style='font-size:16px;font-weight:700;color:#0F172A'>No receipts for " & IfError(Text(DateValue(varAriUpMonth & "-01"), "mmmm yyyy", "en-US"), "this month") & " yet</div><div style='font-size:12.5px;color:#475569;margin-top:4px'>Upload fuel receipts or your monthly activity sheet to begin.</div></div>"
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -2137,7 +2353,7 @@ Screens:
                                           OnSelect: |-
                                             =With({r: LookUp(colAriRec, ID = varAriFix)},
                                                 If(IsBlank(varAriBusy) && r.DocId > 0,
-                                                    With({n: Patch('G4xG8 ARI Receipts', Defaults('G4xG8 ARI Receipts'), {Title: r.Title, Unit: r.Unit, UnitKey: r.UnitKey, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, UploadedAt: Now(), DocId: r.DocId, FileName: r.FileName, PageNo: r.PageNo, Pages: r.Pages,
+                                                    With({n: Patch('G4xG8 ARI Receipts', Defaults('G4xG8 ARI Receipts'), {Title: r.Title, Unit: r.Unit, UnitKey: r.UnitKey, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, UploadedAt: Now(), BillMonth: r.BillMonth, DocId: r.DocId, FileName: r.FileName, PageNo: r.PageNo, Pages: r.Pages,
                                                             Part: Max(Filter(colAriRec, DocId = r.DocId && PageNo = r.PageNo), Coalesce(Part, 0)) + 1, Parts: r.Parts, Box: "", Pic: "", Kind: "Receipt", ReadText: "", ReadWords: 0, Stitched: r.Stitched, Status: "Waiting", BillId: 0, ReceiptNo: 0,
                                                             RMissing: "date,total,litres", RFrom: "added by " & fcrMeName & " " & Text(Now(), "yyyy-mm-dd"), Note: "added by " & fcrMeName & " on " & Text(Now(), "yyyy-mm-dd"), IsTest: tstOn})},
                                                         ClearCollect(colAriRec, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit));
@@ -2543,8 +2759,8 @@ Screens:
                                       =With({l: LookUp(colAriLines, ID = varAriLine), r: LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId)},
                                       "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#0F172A;line-height:1.45;font-variant-numeric:tabular-nums'>" &
                                       Switch(l.Status,
-                                       "Check", "<div style='padding:8px 10px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#0F172A'><b>Please verify:</b> " & If(!("date" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value) && "date~" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value, "date is close", !("date" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value), "date not found on receipt", l.MatchScore - IfError(Value(Last(Split(Coalesce(l.MatchEvidence, ""), "next best ")).Value), 0) < 4, "another receipt looks close", "partial field match") & ".</div>",
-                                       "Missing", "<div style='padding:8px 10px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#D97706'>No receipt linked yet. Upload a receipt or pick one below.</div>",
+                                       "Check", "<div style='padding:8px 10px;border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#0F172A'>" & If(varAriView <> "fmc", "<b>Suggested match.</b> The FMC confirms it: ", "<b>Please verify:</b> ") & If(!("date" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value) && "date~" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value, "date is close", !("date" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value), "date not found on receipt", l.MatchScore - IfError(Value(Last(Split(Coalesce(l.MatchEvidence, ""), "next best ")).Value), 0) < 4, "another receipt looks close", "partial field match") & ".</div>",
+                                       "Missing", "<div style='padding:8px 10px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#D97706'>" & If(varAriView <> "fmc", "No receipt linked yet. Upload the receipt or a signed stat dec in Upload.", "No receipt linked yet. Pick one below, or ask the unit for it.") & "</div>",
                                        "<div style='padding:8px 10px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;color:#059669'>" & If(!IsBlank(l.ConfirmedByEmail), "Confirmed by " & Substitute(Substitute(Substitute(Coalesce(LookUp(colPeople, Lower(Email) = Lower(l.ConfirmedByEmail)).Title, l.ConfirmedByEmail), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "Matched automatically.") & "</div>") &
                                       If(l.ReceiptId > 0 && !("picked by hand" in Split(Coalesce(First(Split(Coalesce(l.MatchEvidence, ""), " · ")).Value, ""), "+").Value),
                                        "<table style='width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;border:1px solid #E2E8F0;border-radius:8px'>" &
@@ -2573,7 +2789,7 @@ Screens:
                                     LayoutGap: =8
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open"
+                                    Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open" && (varAriView = "fmc" && fcrIsFMC)
                                   Children:
                                     - hxAYYes2_1:
                                         Control: Classic/Button@2.2.0
@@ -2620,7 +2836,7 @@ Screens:
                                           RadiusTopRight: =8
                                           Size: =9.5
                                           Text: ="Confirm match"
-                                          Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open"
+                                          Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open" && (varAriView = "fmc" && fcrIsFMC)
                                     - hxAYNo2_1:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -2669,7 +2885,7 @@ Screens:
                                           RadiusTopRight: =8
                                           Size: =9.5
                                           Text: ="Different receipt"
-                                          Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open"
+                                          Visible: =LookUp(colAriLines, ID = varAriLine).Status = "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open" && (varAriView = "fmc" && fcrIsFMC)
                               - hxAYUnmatch_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2717,7 +2933,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =10.5
                                     Text: ="Not the right receipt"
-                                    Visible: =LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriLines, ID = varAriLine).Status <> "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open"
+                                    Visible: =LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriLines, ID = varAriLine).Status <> "Check" && LookUp(colAriBills, ID = varAriBill).Status = "Open" && (varAriView = "fmc" && fcrIsFMC)
                               - hxAYPickTgl_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2751,7 +2967,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =9.5
                                     Text: =If(varAriPickOn, "Hide the other receipts", "Pick a different receipt")
-                                    Visible: =LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriBills, ID = varAriBill).Status = "Open"
+                                    Visible: =LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriBills, ID = varAriBill).Status = "Open" && (varAriView = "fmc" && fcrIsFMC)
                               - hxAYPickLbl_1:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
@@ -2764,7 +2980,7 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
-                                    Visible: =LookUp(colAriBills, ID = varAriBill).Status = "Open" && (!(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0) || varAriPickOn)
+                                    Visible: =LookUp(colAriBills, ID = varAriBill).Status = "Open" && (!(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0) || varAriPickOn) && (varAriView = "fmc" && fcrIsFMC)
                               - hxAYPickGal_1:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
@@ -2776,7 +2992,7 @@ Screens:
                                     LayoutMinWidth: =0
                                     TemplatePadding: =0
                                     TemplateSize: =118
-                                    Visible: =LookUp(colAriBills, ID = varAriBill).Status = "Open" && (!(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0) || varAriPickOn)
+                                    Visible: =LookUp(colAriBills, ID = varAriBill).Status = "Open" && (!(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0) || varAriPickOn) && (varAriView = "fmc" && fcrIsFMC)
                                   Children:
                                     - hxAYPickPic_1:
                                         Control: Image@2.2.3
@@ -2840,8 +3056,13 @@ Screens:
                               - hxAYGsrLbl_1:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    Height: =28
-                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#4a5568;text-transform:uppercase;letter-spacing:.04em;padding-top:8px'>Goods received (GSR) for this receipt</div>"
+                                    AutoHeight: =true
+                                    HtmlText: |-
+                                      =With({r: LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId)},
+                                      "<div style='font-family:Segoe UI,sans-serif;padding-top:8px'><div style='font-size:12px;font-weight:600;color:#4a5568;text-transform:uppercase;letter-spacing:.04em'>Goods received (GSR) for this receipt</div>" &
+                                      If(varAriView <> "fmc", "",
+                                       IsBlank(r.GSRRankName), "<div style='margin-top:4px;font-size:12.5px;font-weight:600;color:#B45309'>Not signed yet. The unit signs the GSR.</div>",
+                                       "<div style='margin-top:4px;font-size:12.5px;color:#0F172A'>Signed by " & Substitute(Substitute(r.GSRRankName, "&", "&amp;"), "<", "&lt;") & If(IsBlank(r.GSRDate), "", " · " & r.GSRDate) & "</div>") & "</div>")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -2871,7 +3092,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Reset: =varAriRst
                                     Size: =10.5
-                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check"
+                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check" && varAriView <> "fmc"
                               - hxAYGsrDate_1:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
@@ -2894,7 +3115,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Reset: =varAriRst
                                     Size: =10.5
-                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check"
+                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check" && varAriView <> "fmc"
                               - hxAYGsrSave_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2928,7 +3149,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =10.5
                                     Text: ="Save GSR"
-                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check"
+                                    Visible: =(LookUp(colAriLines, ID = varAriLine).ReceiptId > 0 && LookUp(colAriRec, ID = LookUp(colAriLines, ID = varAriLine).ReceiptId).Kind <> "Declaration" && LookUp(colAriBills, ID = varAriBill).Status = "Open") && LookUp(colAriLines, ID = varAriLine).Status <> "Check" && varAriView <> "fmc"
                               - hxAYRawTgl_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -3040,7 +3261,7 @@ Screens:
                                   Properties:
                                     AutoHeight: =true
                                     HtmlText: |-
-                                      =With({b: LookUp(colAriBills, ID = varAriBill), chk: CountRows(Filter(colAriLines, Status = "Check")), miss: CountRows(Filter(colAriLines, !(ReceiptId > 0))), recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))},
+                                      =With({b: LookUp(colAriBills, ID = varAriBill), chk: CountRows(Filter(colAriLines, Status = "Check")), miss: CountRows(Filter(colAriLines, !(ReceiptId > 0))), recs: Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)},
                                       With({rq: CountRows(recs), nd: CountRows(Filter(recs, Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate)))},
                                       "<div style='text-align:center;font-family:Segoe UI,sans-serif;color:#0F172A'>" &
                                       "<div style='font-size:18px;font-weight:700;line-height:1.25'>" &
@@ -3082,7 +3303,7 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     OnSelect: |-
-                                      =With({chk: First(Sort(Filter(colAriLines, Status = "Check"), RowNo)), miss: First(Sort(Filter(colAriLines, !(ReceiptId > 0)), RowNo)), nd: First(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate))), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending)), anyr: First(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"])), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending)), anyl: First(Sort(colAriLines, RowNo))}, Set(varAriFixRawOn, false); If(!IsBlank(chk.ID), Set(varAriFix, Blank()); Set(varAriLine, chk.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), !IsBlank(miss.ID), Set(varAriFix, Blank()); Set(varAriLine, miss.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), !IsBlank(nd.ID), Set(varAriLine, Blank()); Set(varAriFix, nd.ID); Set(varAriFixRst, false); Set(varAriFixRst, true); Set(varAriFixRst, false), !IsBlank(anyr.ID), Set(varAriLine, Blank()); Set(varAriFix, anyr.ID); Set(varAriFixRst, false); Set(varAriFixRst, true); Set(varAriFixRst, false), !IsBlank(anyl.ID), Set(varAriFix, Blank()); Set(varAriLine, anyl.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), Set(varAriSimpleMode, "intake")))
+                                      =With({chk: First(Sort(Filter(colAriLines, Status = "Check"), RowNo)), miss: First(Sort(Filter(colAriLines, !(ReceiptId > 0)), RowNo)), nd: First(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate))), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending)), anyr: First(Sort(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending)), anyl: First(Sort(colAriLines, RowNo))}, Set(varAriFixRawOn, false); If(!IsBlank(chk.ID), Set(varAriFix, Blank()); Set(varAriLine, chk.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), !IsBlank(miss.ID), Set(varAriFix, Blank()); Set(varAriLine, miss.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), !IsBlank(nd.ID), Set(varAriLine, Blank()); Set(varAriFix, nd.ID); Set(varAriFixRst, false); Set(varAriFixRst, true); Set(varAriFixRst, false), !IsBlank(anyr.ID), Set(varAriLine, Blank()); Set(varAriFix, anyr.ID); Set(varAriFixRst, false); Set(varAriFixRst, true); Set(varAriFixRst, false), !IsBlank(anyl.ID), Set(varAriFix, Blank()); Set(varAriLine, anyl.ID); Set(varAriRst, false); Set(varAriRst, true); Set(varAriRst, false), Set(varAriSimpleMode, "intake")))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =Color.White
@@ -3092,7 +3313,7 @@ Screens:
                                     RadiusTopLeft: =9
                                     RadiusTopRight: =9
                                     Size: =10
-                                    Text: =If((!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"])))), "Review next item →", "Upload files →")
+                                    Text: =If((!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth))), "Review next item →", "Upload files →")
                                     Width: =210
                               - hxAYGoUpload_1:
                                   Control: Classic/Button@2.2.0
@@ -3124,7 +3345,7 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =9.5
                                     Text: ="Or upload new files"
-                                    Visible: =(!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]))))
+                                    Visible: =(!IsBlank(varAriBill) || !IsEmpty(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
                                     Width: =170
             - hxAYIntakeView_1:
                 Control: GroupContainer@1.5.0
@@ -3275,12 +3496,7 @@ Screens:
                                   Properties:
                                     AutoHeight: =true
                                     HtmlText: |-
-                                      =With({ob: LookUp(colAriBills, UnitKey = varAriUnit && Status = "Open")},
-                                          With({d: Filter(colAriRec, Kind in ["Receipt", "Declaration"] && Status <> "Removed" && (Coalesce(BillId, 0) = 0 || BillId = Coalesce(ob.ID, -1)))},
-                                              With({n: CountRows(d), f: CountRows(Filter(d, Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate)))},
-                                                  "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#4a5568;display:flex;justify-content:space-between;border-top:1px solid #eef1f5;padding-top:8px'><span>" &
-                                                  If(n = 0, "No receipts in yet", n & If(n = 1, " receipt or stat dec in", " receipts and stat decs in")) & "</span>" &
-                                                  If(f > 0, "<span style='color:#8a5300;font-weight:600'>" & f & " need details</span>", "") & "</div>")))
+                                      =With({d: Filter(colAriRec As rc, rc.Kind in ["Receipt", "Declaration"] && rc.Status <> "Removed" && Coalesce(LookUp(colAriBills, ID = rc.BillId).BillMonth, rc.BillMonth) = varAriUpMonth)}, With({n: CountRows(d), f: CountRows(Filter(d, Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate))), g: CountRows(Filter(d, Kind = "Receipt" && IsBlank(GSRRankName)))}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#4a5568;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #eef1f5;padding-top:8px'><span>" & If(n = 0, "No receipts for " & Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy") & " yet", n & If(n = 1, " receipt or stat dec", " receipts and stat decs") & " for " & Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy")) & "</span><span style='color:#8a5300;font-weight:600'>" & If(f > 0, f & " need details", "") & If(f > 0 && g > 0, " · ", "") & If(g > 0, g & If(g = 1, " needs", " need") & " a GSR", "") & "</span></div>"))
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -3291,6 +3507,7 @@ Screens:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
+                              Visible: =(varAriView = "fmc" && fcrIsFMC)
                               BorderColor: =ColorValue("#E2E8F0")
                               BorderThickness: =1
                               Fill: =ColorValue("#FFFFFF")
@@ -3360,11 +3577,7 @@ Screens:
                                   Properties:
                                     AutoHeight: =true
                                     HtmlText: |-
-                                      =With({b: First(SortByColumns(Filter(colAriBills, UnitKey = varAriUnit), "BillMonth", SortOrder.Descending))},
-                                          "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#4a5568;line-height:1.6;border-top:1px solid #eef1f5;padding-top:8px'>" &
-                                          If(IsBlank(b.ID), "No activity sheet loaded yet",
-                                              If(Coalesce(b.SheetDocId, 0) > 0, "<span style='color:#2e7d32;font-weight:700'>✓</span> " & IfError(Text(DateValue(b.BillMonth & "-01"), "mmmm yyyy"), b.BillMonth) & " · " & Coalesce(b.Lines, 0) & " lines" & If(!IsBlank(b.RunDate), " · run " & b.RunDate, ""), IfError(Text(DateValue(b.BillMonth & "-01"), "mmmm yyyy"), b.BillMonth) & ": activity sheet not added yet") &
-                                              "<br>" & If(!IsBlank(b.InvoiceNo), "<span style='color:#2e7d32;font-weight:700'>✓</span> Invoice " & b.InvoiceNo, "Invoice not added yet")) & "</div>")
+                                      =With({b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth)}, "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#4a5568;line-height:1.6;border-top:1px solid #eef1f5;padding-top:8px'><b style='color:#0F172A'>" & Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy") & "</b><br>" & If(Coalesce(b.SheetDocId, 0) > 0, "<span style='color:#2e7d32;font-weight:700'>✓</span> Activity sheet · " & Coalesce(b.Lines, 0) & " lines" & If(!IsBlank(b.RunDate), " · run " & b.RunDate, ""), "Activity sheet not added yet") & "<br>" & If(!IsBlank(b.InvoiceNo), "<span style='color:#2e7d32;font-weight:700'>✓</span> Invoice " & b.InvoiceNo, "Invoice not added yet") & "</div>")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -3425,7 +3638,7 @@ Screens:
                               HtmlText: |-
                                 =With({sel: ThisItem.ID = varAriBill},
                                 "<div style='font-family:Segoe UI,sans-serif;height:118px;box-sizing:border-box;background:#FFFFFF;border:1px solid " & If(sel, "#0F766E", "#E2E8F0") & ";border-radius:14px;padding:18px 18px 16px 72px'>" &
-                                "<div style='font-size:16px;font-weight:700;color:#0F172A'>" & IfError(Text(DateValue(ThisItem.BillMonth & "-01"), "MMMM yyyy", "en-US"), ThisItem.BillMonth) & "</div>" &
+                                "<div style='font-size:16px;font-weight:700;color:#0F172A'>" & IfError(Text(DateValue(ThisItem.BillMonth & "-01"), "mmmm yyyy", "en-US"), ThisItem.BillMonth) & "</div>" &
                                 "<div style='font-size:13.5px;font-weight:600;color:#0F172A;margin-top:6px;font-variant-numeric:tabular-nums'>" & Text(Coalesce(ThisItem.GrossTotal, 0), "$#,##0.00", "en-US") & " <span style='font-weight:400;font-size:12px;color:#475569'>· " & Coalesce(ThisItem.Lines, 0) & " lines</span></div>" &
                                 "<div style='font-size:11.5px;font-weight:600;margin-top:8px;color:" & Switch(ThisItem.Status, "Paid", "#059669'>Paid", "Section 34 signed", "#2563EB'>Section 34 signed", "Locked", "#0F766E'>Pack ready", "#475569'>Open") & "</div></div>")
                               PaddingBottom: =0
@@ -3468,7 +3681,7 @@ Screens:
                               HoverColor: =ColorValue("#1b2230")
                               HoverFill: =RGBA(15, 118, 110, 0.04)
                               OnSelect: |-
-                                =Set(varAriBill, ThisItem.ID); Set(varAriLine, Blank()); Set(varAriMenu, Blank()); Set(varAriDetail, true); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = ThisItem.ID)); With({fo: LookUp(colAriBills, ID = ThisItem.ID).Folder}, If(IsBlank(fo), Clear(colAriFiles), Refresh('G4xG8 Request Documents'); ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType})))); Set(varAriPrev, Blank()); Set(varAriSimpleMode, "ledger")
+                                =Set(varAriBill, ThisItem.ID); Set(varAriUpMonth, ThisItem.BillMonth); Set(varAriSimpleFlt, "all"); Set(varAriLine, Blank()); Set(varAriMenu, Blank()); Set(varAriDetail, true); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = ThisItem.ID)); With({fo: LookUp(colAriBills, ID = ThisItem.ID).Folder}, If(IsBlank(fo), Clear(colAriFiles), Refresh('G4xG8 Request Documents'); ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType})))); Set(varAriPrev, Blank()); Set(varAriSimpleMode, "ledger")
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedColor: =ColorValue("#1b2230")
@@ -4274,7 +4487,7 @@ Screens:
                               Height: =188 + If(CountRows(Filter(colAriLines, !(ReceiptId > 0))) > 0, 60, 0)
                               HtmlText: |-
                                 =With({b: LookUp(colAriBills, ID = varAriBill), miss: CountRows(Filter(colAriLines, !(ReceiptId > 0)))},
-                                With({pd: b.Status = "Paid", mo: IfError(Text(DateValue(b.BillMonth & "-01"), "MMMM yyyy", "en-US"), b.BillMonth),
+                                With({pd: b.Status = "Paid", mo: IfError(Text(DateValue(b.BillMonth & "-01"), "mmmm yyyy", "en-US"), b.BillMonth),
                                       ok: "<div style='width:24px;height:24px;border-radius:12px;background:#0F766E;color:#FFFFFF;font-size:13px;font-weight:700;line-height:24px;text-align:center'>✓</div>"},
                                     "<div style='font-family:Segoe UI,sans-serif;color:#0F172A;padding:24px 28px 0 28px'>" &
                                     "<table style='width:100%;border-collapse:collapse;table-layout:fixed'><tr>" &
@@ -4694,7 +4907,7 @@ Screens:
               =If(IsBlank(varAriUnit) || IsBlank(LookUp(accMyUnits, 'Unit Key' = varAriUnit).'Unit Key'), Set(varAriUnit, First(accMyUnits).'Unit Key'));
               ClearCollect(colAriBills, Filter('G4xG8 ARI Bills', UnitKey = varAriUnit));
               ClearCollect(colAriRec, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit));
-              If(IsBlank(LookUp(colAriBills, ID = varAriBill).ID), Set(varAriBill, First(Sort(colAriBills, BillMonth, SortOrder.Descending)).ID));
+              If(IsBlank(LookUp(colAriBills, ID = varAriBill).ID), Set(varAriBill, If(IsBlank(varAriUpMonth), First(Sort(colAriBills, BillMonth, SortOrder.Descending)).ID, LookUp(colAriBills, BillMonth = varAriUpMonth).ID))); Set(varAriUpMonth, Coalesce(LookUp(colAriBills, ID = varAriBill).BillMonth, varAriUpMonth, Text(Today(), "yyyy-mm")));
               ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill));
               With({fo: LookUp(colAriBills, ID = varAriBill).Folder}, If(IsBlank(fo), Clear(colAriFiles), Refresh('G4xG8 Request Documents'); ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType}))));
               Set(varAriBusy, Blank())
@@ -4888,7 +5101,7 @@ Screens:
               If(IsBlank(varAriUnit) || IsBlank(LookUp(accMyUnits, 'Unit Key' = varAriUnit).'Unit Key'), Set(varAriUnit, First(accMyUnits).'Unit Key'));
               ClearCollect(colAriBills, Filter('G4xG8 ARI Bills', UnitKey = varAriUnit));
               ClearCollect(colAriRec, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit));
-              If(IsBlank(LookUp(colAriBills, ID = varAriBill).ID), Set(varAriBill, First(Sort(colAriBills, BillMonth, SortOrder.Descending)).ID));
+              If(IsBlank(LookUp(colAriBills, ID = varAriBill).ID), Set(varAriBill, If(IsBlank(varAriUpMonth), First(Sort(colAriBills, BillMonth, SortOrder.Descending)).ID, LookUp(colAriBills, BillMonth = varAriUpMonth).ID))); Set(varAriUpMonth, Coalesce(LookUp(colAriBills, ID = varAriBill).BillMonth, varAriUpMonth, Text(Today(), "yyyy-mm")));
               ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill));
               With({fo: LookUp(colAriBills, ID = varAriBill).Folder}, If(IsBlank(fo), Clear(colAriFiles), ClearCollect(colAriFiles, ForAll(Filter('G4xG8 Request Documents', RequestRef = fo) As d, {ID: d.ID, Name: d.'File name with extension', DocType: d.DocType}))));
               Set(varAriBusy, Blank());
@@ -4948,10 +5161,11 @@ Screens:
                               With({fname: stamp & "-" & a.DisplayName, j1: With({x0: IfError(G4xG8ReadQuote.Run({file: {contentBytes: a.Value, name: "ARI-R~" & a.DisplayName}, text_2: If(zn = "S", "1*n", "1*"), text_3: jt & "p1"}).result, "!fail")}, With({j0: IfError(ParseJSON(If(x0 = "!fail", "{}", x0)), ParseJSON("{}"))}, If(x0 = "!fail" || IfError(CountRows(Table(j0.read)), 0) > 0, j0, Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {Sub: "retry", Tok: "f" & varAriQ & "p1r", At: Now()}); IfError(ParseJSON(G4xG8ReadQuote.Run({file: {contentBytes: a.Value, name: "ARI-R~" & a.DisplayName}, text_2: If(zn = "S", "1*n", "1*"), text_3: jt & "p1r"}).result), ParseJSON("{}")))))},
                                 With({k1: Coalesce(IfError(Text(Index(Table(j1.read), 1).Value.kind), ""), "")},
                                  If(zn <> "S" && k1 in ["Sheet", "Invoice"], Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {St: "rejected", Kind: "box1", Sub: "", Tok: ""}),
+                                                zn = "S" && !fcrIsFMC, Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {St: "rejected", Kind: "fmc", Sub: "", Tok: ""}),
                                                 zn = "S" && !(k1 in ["Sheet", "Invoice"]), Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {St: "rejected", Kind: "box2", Sub: "", Tok: ""}),
                                                 zn = "S" && k1 = "Sheet" && Coalesce(IfError(Text(Index(Table(j1.read), 1).Value.method), ""), "") <> "native", Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {St: "rejected", Kind: "scan", Sub: "", Tok: ""}),
                                                 k1 = "Invoice",
-                                  If(fcrIsFMC || zn = "S",
+                                  If(fcrIsFMC,
                                       Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {Sub: "invoice", Tok: "f" & varAriQ & "i", At: Now()}); With({i: IfError(G4xG8ReadQuote.Run({file: {contentBytes: a.Value, name: "ARI-I~" & a.DisplayName}, text_3: jt & "i"}).result, "{}")},
                                           Collect(colAriLoad, {Name: a.DisplayName, Data: a.Value, Kind: If(Coalesce(IfError(Boolean(IfError(ParseJSON(i), ParseJSON("{}")).ok), false), false), "invoice", "other"), Raw: i, Rec: "", Pg: 0, Turn: 0})),
                                       Collect(colAriSkip, {Name: a.DisplayName})),
@@ -4981,10 +5195,10 @@ Screens:
                                         With({q0: Coalesce(IfError(Value(r0.q), 0), 0), q1: If(IsBlank(t1), -1, Coalesce(IfError(Value(r1.q), 0), 0)), q2: If(IsBlank(t2), -1, Coalesce(IfError(Value(r2.q), 0), 0))},
                                           With({r: If(q2 > q1 && q2 > q0, r2, q1 > q0, r1, r0)},
                                             With({kind: Coalesce(IfError(Text(r.kind), ""), "Receipt"), fl: Coalesce(IfError(Text(r.flags), ""), "")},
-                                                              Patch('G4xG8 ARI Receipts', Defaults('G4xG8 ARI Receipts'), {Title: fname, Unit: u.ShortName, UnitKey: uk, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, UploadedAt: Now(), DocId: docId, FileName: fname, PageNo: s.Value, Pages: n, Part: If(spl > 0, pt, 0), Parts: spl, Box: If(spl > 0, Coalesce(IfError(Text(r.box), ""), ""), ""), Pic: Left(Coalesce(IfError(Text(r.pic), ""), ""), 61000),
+                                                              Patch('G4xG8 ARI Receipts', Defaults('G4xG8 ARI Receipts'), {Title: fname, Unit: u.ShortName, UnitKey: uk, UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, UploadedAt: Now(), BillMonth: varAriUpMonth, DocId: docId, FileName: fname, PageNo: s.Value, Pages: n, Part: If(spl > 0, pt, 0), Parts: spl, Box: If(spl > 0, Coalesce(IfError(Text(r.box), ""), ""), ""), Pic: Left(Coalesce(IfError(Text(r.pic), ""), ""), 61000),
                                                                   Kind: kind, ReadText: Left(Coalesce(IfError(Text(r.text), ""), ""), 6000), ReadWords: Coalesce(IfError(Value(r.words), 0), 0), Stitched: Coalesce(IfError(Text(j1.stitched), ""), ""),
                                                                   Status: If(kind in ["Sheet", "Invoice"], "Skipped", IsBlank(Coalesce(IfError(Text(r.kind), ""), "")), "Failed", "Waiting"), BillId: 0, ReceiptNo: 0,
-                                                                  GSRRankName: If(kind = "Receipt" && !IsBlank(Trim(hxAYGsrBy_1.Text)), Trim(hxAYGsrBy_1.Text), Blank()), GSRByEmail: If(kind = "Receipt" && !IsBlank(Trim(hxAYGsrBy_1.Text)), fcrMeEmail, Blank()), GSRAt: If(kind = "Receipt" && !IsBlank(Trim(hxAYGsrBy_1.Text)), Now(), Blank()), RDate: If(kind in ["Receipt", "Declaration"], Coalesce(IfError(Text(r.vdate), ""), ""), ""), RTotal: IfError(Value(r.vtotal), Blank()), RLitres: IfError(Value(r.vlit), Blank()), RHst: IfError(Value(r.vhst), Blank()), RStation: Left(Coalesce(IfError(Text(r.vstation), ""), ""), 255), RCard: Left(Coalesce(IfError(Text(r.vcard), ""), ""), 10), RTrans: Left(Coalesce(IfError(Text(r.vtrans), ""), ""), 20), RMissing: Left(Coalesce(IfError(Text(r.vmissing), ""), ""), 60), RFrom: If(kind in ["Receipt", "Declaration"], "read", ""), IsTest: tstOn});
+                                                                  GSRRankName: If(kind = "Receipt" && varAriView <> "fmc" && !IsBlank(Trim(hxAYGsrBy_1.Text)), Trim(hxAYGsrBy_1.Text), Blank()), GSRByEmail: If(kind = "Receipt" && varAriView <> "fmc" && !IsBlank(Trim(hxAYGsrBy_1.Text)), fcrMeEmail, Blank()), GSRAt: If(kind = "Receipt" && varAriView <> "fmc" && !IsBlank(Trim(hxAYGsrBy_1.Text)), Now(), Blank()), RDate: If(kind in ["Receipt", "Declaration"], Coalesce(IfError(Text(r.vdate), ""), ""), ""), RTotal: IfError(Value(r.vtotal), Blank()), RLitres: IfError(Value(r.vlit), Blank()), RHst: IfError(Value(r.vhst), Blank()), RStation: Left(Coalesce(IfError(Text(r.vstation), ""), ""), 255), RCard: Left(Coalesce(IfError(Text(r.vcard), ""), ""), 10), RTrans: Left(Coalesce(IfError(Text(r.vtrans), ""), ""), 20), RMissing: Left(Coalesce(IfError(Text(r.vmissing), ""), ""), 60), RFrom: If(kind in ["Receipt", "Declaration"], "read", ""), IsTest: tstOn});
                                                               If(IsBlank(Coalesce(IfError(Text(r.kind), ""), "")), Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {Bad: LookUp(colAriQ, I = varAriQ).Bad + 1}));
                                                               If(kind in ["Receipt", "Declaration"], Patch(colAriQ, LookUp(colAriQ, I = varAriQ), {Recs: LookUp(colAriQ, I = varAriQ).Recs + 1}));
                                                               If(kind = "Sheet" && zn <> "S", Collect(colAriBox1, {Name: a.DisplayName, Pg: s.Value}), kind = "Sheet", If(Coalesce(IfError(Text(r.method), ""), "") = "native", Collect(colAriLoad, {Name: a.DisplayName, Data: a.Value, Kind: "part", Raw: Coalesce(IfError(Text(r.sheet), ""), ""), Jn: Coalesce(IfError(Text(j1.joined), ""), ""), Rec: fname, Pg: s.Value, Turn: Mod(If("u" in fl, 2, 0) + If("r" in fl, 1, 0) + If("l" in fl, 3, 0), 4)}), Collect(colAriScan, {Name: a.DisplayName, Pg: s.Value})))
@@ -5440,6 +5654,7 @@ Screens:
                     "<div style='font-family:Segoe UI,sans-serif;color:#1b2430;padding:20px 4px 6px 4px'>" &
                     "<div style='font-size:18px;font-weight:600'>" & If(done, If(bad > 0, "Finished, with a problem", "Finished reading"), "Reading your files") & "</div>" &
                     "<div style='font-size:12px;color:#5b6b7f;margin-top:3px'>" & If(done, "Check the list below, then press Done.", "Please keep this screen open. The screen is locked until reading is finished.") & "</div>" &
+                    If(CountRows(Filter(colAriQ, Coalesce(Z, "") <> "S")) > 0, "<div style='margin-top:8px;display:inline-block;padding:3px 10px;border-radius:999px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:12.5px;font-weight:600'>Receipts and stat decs go on the " & Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy") & " invoice</div>", "") &
                     "<div style='margin-top:14px;height:8px;background:#e6ebf1;border-radius:4px;overflow:hidden'><div style='width:" & pct & "%;height:8px;background:" & If(done, If(bad > 0, "#b26a00", "#2e7d32"), "#2b6cb0") & "'></div></div>" &
                     "<table style='width:100%;font-size:12px;color:#5b6b7f;margin-top:4px;border-collapse:collapse'><tr><td>" & If(done, Text(CountRows(Filter(colAriQ, St = "done"))) & " of " & varAriQn & If(varAriQn = 1, " file", " files") & " read · " & Coalesce(Sum(Filter(colAriQ, St = "done"), Pages), 0) & If(Coalesce(Sum(Filter(colAriQ, St = "done"), Pages), 0) = 1, " page", " pages"), varAriPost, "Files read · now " & Lower(Left(varAriBusy, 1)) & Mid(varAriBusy, 2), "File " & varAriQ & " of " & varAriQn & If(cf.Pages > 0, " · page " & cf.Page & " of " & cf.Pages, "")) & "</td><td style='text-align:right'>" & If(done, "took ", "") & RoundDown(tot / 60, 0) & ":" & Text(Mod(tot, 60), "00") & "</td></tr></table>" &
                     If(done, "",
@@ -5457,7 +5672,7 @@ Screens:
                       " · " & el & " s" & If(Mod(el, 3) = 0, " ·", Mod(el, 3) = 1, " · ·", " · · ·") & "</span></div>") &
                     "<table style='width:100%;margin-top:12px;border-collapse:collapse;font-size:13px'>" &
                     Concat(colAriQ, "<tr style='border-top:1px solid #eef1f5'><td style='width:22px;padding:6px 0;font-weight:700;color:" & Switch(St, "done", "#2e7d32", "failed", "#b26a00", "rejected", "#b26a00", "run", "#2b6cb0", "#9aa7b6") & "'>" & Switch(St, "done", "✓", "failed", "!", "rejected", "!", "skipped", "–", "run", "●", "○") & "</td><td style='padding:6px 6px;" & If(St = "run", "font-weight:600;", "") & "'>" & Substitute(Substitute(Substitute(Left(Name, 46), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td><td style='padding:6px 0;text-align:right;white-space:nowrap;color:" & If(St in ["failed", "rejected"] || Bad > 0, "#b26a00", "#5b6b7f") & "'>" &
-                      Switch(St, "done", Pages & If(Pages = 1, " page", " pages") & If(Recs > Pages, " · " & Recs & " receipts", "") & " · " & Switch(Coalesce(Kind, ""), "Sheet", "activity sheet", "Invoice", "invoice", "Receipt", "receipt", "", "read", Lower(Kind)) & If(Bad > 0, " · " & Bad & " unreadable", ""), "failed", "could not be read · kept as unread", "skipped", "not kept: the FMC loads the invoice", "rejected", Switch(Kind, "box1", "not read: an activity sheet or invoice goes in box 2", "box2", "not read: receipts and stat decs go in box 1", "scan", "not used: a scan of the activity sheet", "not read: " & Pages & " pages (20 at most)"), "run", If(Pages > 0, "page " & Page & " of " & Pages & If(Pts > 0, " · receipt " & Pt & " of " & Pts, ""), "reading"), "waiting") & "</td></tr>") &
+                      Switch(St, "done", Pages & If(Pages = 1, " page", " pages") & If(Recs > Pages, " · " & Recs & " receipts", "") & " · " & Switch(Coalesce(Kind, ""), "Sheet", "activity sheet", "Invoice", "invoice", "Receipt", "receipt", "", "read", Lower(Kind)) & If(Bad > 0, " · " & Bad & " unreadable", ""), "failed", "could not be read · kept as unread", "skipped", "not kept: the FMC loads the invoice", "rejected", Switch(Kind, "fmc", "not read: the FMC uploads activity sheets and invoices", "box1", "not read: an activity sheet or invoice goes in box 2", "box2", "not read: receipts and stat decs go in box 1", "scan", "not used: a scan of the activity sheet", "not read: " & Pages & " pages (20 at most)"), "run", If(Pages > 0, "page " & Page & " of " & Pages & If(Pts > 0, " · receipt " & Pt & " of " & Pts, ""), "reading"), "waiting") & "</td></tr>") &
                     "<tr style='border-top:1px solid #eef1f5'><td style='width:22px;padding:6px 0;font-weight:700;color:" & If(done, "#2e7d32", varAriPost, "#2b6cb0", "#9aa7b6") & "'>" & If(done, "✓", varAriPost, "●", "○") & "</td><td style='padding:6px 6px'>" & If(LookUp(colAriBills, ID = varAriBill).Status = "Open", "Match the receipts to the month", "Keep the receipts for the month") & "</td><td style='padding:6px 0;text-align:right;color:#5b6b7f'>" & If(done, If(LookUp(colAriBills, ID = varAriBill).Status = "Open", "done", "kept until the activity sheet is in"), varAriPost, "working", "after the files") & "</td></tr></table>" &
                     If(!IsEmpty(Filter(colAriQ, St = "rejected" && Kind = "too-long")), "<div style='margin-top:10px;font-size:12px;color:#8a5300'>A file over 20 pages is not read. Split it into files of 20 pages or fewer.</div>", "") &
                     If(!IsEmpty(colAriScan), "<div style='margin-top:10px;font-size:12px;color:#8a5300'>The scanned activity sheet was not used. Upload its PDF from the card system.</div>", "") &
