@@ -348,4 +348,107 @@ describe('G4xG8FastNativeV3 — PDF decryption & 8 document type pipelines', () 
     expect((res.ml as { kind?: string } | undefined)?.kind).toBe('dnd645');
     expect(JSON.stringify(res)).not.toContain('剅');
   });
+
+  describe('6. Milestone 4 — Unified V3~auto~ dispatch & ARI-R~ ML fallback', () => {
+    it('auto-dispatches ARI/Holman invoice, ARI activity sheet, and gas receipt under V3~auto~ without ARI-*~ prefix', async () => {
+      const holmanPdf = buildTestPdf({
+        pages: [
+          [
+            'HOLMAN FLEET MANAGEMENT',
+            'INVOICE',
+            'INVOICE NO: M88120411',
+            'CLIENT CODE: 4S23',
+            'INVOICE DATE: 11/01/2026',
+            'INVOICE DUE DATE: 11/30/2026',
+            'TOTAL FOR 01-3171',
+            '# OF VEHICLES: 4',
+            'TOTAL AMOUNT PRIOR TO TAXES: 412.50',
+            'TAXES/TAXES 53.63',
+            'INVOICE TOTAL DUE: 466.13',
+          ],
+        ],
+      });
+      const invAuto = await runNative(holmanPdf, {
+        fileName: 'V3~{"profile":"auto","returnCrops":true}~holman-nov.pdf',
+        mode: 'auto',
+      });
+      expect(invAuto.ok).toBe(true);
+      expect(invAuto.kind).toBe('ari_invoice');
+      expect(invAuto.docNo).toBe('M88120411');
+      expect(invAuto.total).toBe(466.13);
+      expect(invAuto.tax).toBe(53.63);
+      expect(invAuto.docDate).toBe('2026-11-01');
+      expect(invAuto.dueDate).toBe('2026-11-30');
+      expect((invAuto.ariInvoice as Record<string, unknown>)?.invoiceNo).toBe('M88120411');
+      expect((invAuto.debugLayout as { spans?: unknown[] })?.spans?.length).toBeGreaterThan(0);
+
+      const gasPdf = buildTestPdf({
+        pages: [
+          [
+            'PETRO-CANADA #4821',
+            '2026-11-19  14:05',
+            'PUMP 02  REGULAR UNLEADED',
+            '50.000 L @ $1.559/L',
+            'HST: $8.97',
+            'TOTAL PAID $77.95',
+            'CARD ENDING 9144',
+          ],
+        ],
+      });
+      const gasAuto = await runNative(gasPdf, {
+        fileName: 'V3~auto~fuel-upload.pdf',
+        mode: 'auto',
+      });
+      expect(gasAuto.ok).toBe(true);
+      expect(gasAuto.kind).toBe('gas_receipt');
+      expect(gasAuto.total).toBe(77.95);
+      const fr = gasAuto.fuelReceipt as Record<string, unknown>;
+      expect(fr).toBeTruthy();
+      expect(fr.litres).toBe(50);
+      expect(fr.price).toBe(1.559);
+      expect(fr.total).toBe(77.95);
+      expect(String(fr.station)).toMatch(/PETRO-CANADA/i);
+    });
+
+    it('flags a bank statement uploaded into ARI-R~ with mlKind and mlWarning', async () => {
+      const stmtPdf = buildTestPdf({
+        pages: [
+          [
+            'RBC ROYAL BANK',
+            'BUSINESS ACCOUNT STATEMENT',
+            'Statement Period: 2026-10-01 to 2026-10-31',
+            'Opening Balance: $12,450.00',
+            'Deposits & Credits: $3,200.00',
+            'Withdrawals & Debits: $1,840.25',
+            'Closing Balance: $13,809.75',
+            'Account Number: 00123-4567890',
+          ],
+        ],
+      });
+      const res = await runNative(stmtPdf, {
+        fileName: 'ARI-R~wrong-upload-statement.pdf',
+        mode: '1*',
+      });
+      expect(res.ok).toBe(true);
+      const row = (res.read as Record<string, unknown>[])[0];
+      expect(row.mlKind).toBe('statement');
+      expect(row.mlWarning).toBe('looks_like_statement');
+    });
+
+    it('keeps production JSON compact by omitting debugLayout unless returnCrops is enabled', async () => {
+      const pdf = buildTestPdf({
+        pages: [['INVOICE', 'Northstar Supply Inc.', 'Invoice No: INV-42', 'Total: $100.00']],
+      });
+      const prod = await runNative(pdf, { fileName: 'V3~auto~inv.pdf', mode: 'auto' });
+      expect(prod.debugLayout).toBeUndefined();
+      const debug = await runNative(pdf, {
+        fileName: 'V3~{"profile":"auto","returnCrops":true}~inv.pdf',
+        mode: 'auto',
+      });
+      const dl = debug.debugLayout as { fieldBoxes: { field: string }[]; spans: unknown[] };
+      expect(dl).toBeTruthy();
+      expect(dl.spans.length).toBeGreaterThan(0);
+      expect(dl.fieldBoxes.some((b) => b.field === 'total')).toBe(true);
+    });
+  });
 });

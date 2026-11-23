@@ -5,10 +5,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(__dirname, '..');
 const srcPath = resolve(pkgRoot, 'src/G4xG8FastNativeV3.ts');
+const scanAddonPath = resolve(pkgRoot, 'src/G4xG8ScanOcrAddon.ts');
 const modelPath = resolve(pkgRoot, 'src/ml-model.json');
 const fieldRankerPath = resolve(pkgRoot, 'src/ml-field-ranker.json');
-const metaPath = resolve(pkgRoot, 'src/osts-envelope.json');
-const outPath = resolve(pkgRoot, 'dist/G4xG8FastNativeV3.osts');
+const nativeMetaPath = resolve(pkgRoot, 'src/osts-envelope.json');
+const scanMetaPath = resolve(pkgRoot, 'src/osts-scan-envelope.json');
+const nativeOutPath = resolve(pkgRoot, 'dist/G4xG8FastNativeV3.osts');
+const scanOutTsPath = resolve(pkgRoot, 'dist/G4xG8ScanOcrV3.ts');
+const scanOutOstsPath = resolve(pkgRoot, 'dist/G4xG8ScanOcrV3.osts');
 
 function injectJsonBlock(body, startMarker, endMarker, declPrefix, jsonPath) {
   if (!existsSync(jsonPath)) return body;
@@ -23,25 +27,46 @@ function injectJsonBlock(body, startMarker, endMarker, declPrefix, jsonPath) {
   );
 }
 
-let body = readFileSync(srcPath, 'utf8');
-body = injectJsonBlock(
-  body,
+let nativeBody = readFileSync(srcPath, 'utf8');
+nativeBody = injectJsonBlock(
+  nativeBody,
   '// @ML_MODEL_START',
   '// @ML_MODEL_END',
   'const ML_DOC_MODEL: CompactMlDocModel = ',
   modelPath,
 );
-body = injectJsonBlock(
-  body,
+nativeBody = injectJsonBlock(
+  nativeBody,
   '// @ML_FIELD_RANKER_START',
   '// @ML_FIELD_RANKER_END',
   'const ML_FIELD_RANKER: CompactMlFieldRankerModel | null = ',
   fieldRankerPath,
 );
 
-const envelope = JSON.parse(readFileSync(metaPath, 'utf8'));
-envelope.body = body;
+mkdirSync(dirname(nativeOutPath), { recursive: true });
 
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, JSON.stringify(envelope), 'utf8');
-console.log(`Built ${outPath} (${body.length} chars)`);
+// 1. Emit dist/G4xG8FastNativeV3.osts
+const nativeEnvelope = JSON.parse(readFileSync(nativeMetaPath, 'utf8'));
+nativeEnvelope.body = nativeBody;
+writeFileSync(nativeOutPath, JSON.stringify(nativeEnvelope), 'utf8');
+console.log(`Built ${nativeOutPath} (${nativeBody.length} chars)`);
+
+// 2. Emit dist/G4xG8ScanOcrV3.ts + dist/G4xG8ScanOcrV3.osts from the EXACT same shared core
+if (existsSync(scanAddonPath) && existsSync(scanMetaPath)) {
+  const mStart = '// @NATIVE_MAIN_START';
+  const mEnd = '// @NATIVE_MAIN_END';
+  const sIdx = nativeBody.indexOf(mStart);
+  const eIdx = nativeBody.indexOf(mEnd);
+  if (sIdx < 0 || eIdx < 0 || eIdx <= sIdx) {
+    throw new Error('Missing // @NATIVE_MAIN_START .. // @NATIVE_MAIN_END markers in G4xG8FastNativeV3.ts');
+  }
+  const sharedCore = nativeBody.slice(0, sIdx) + nativeBody.slice(eIdx + mEnd.length);
+  const addon = readFileSync(scanAddonPath, 'utf8');
+  const scanBody = `${sharedCore.trimEnd()}\n\n${addon.trimStart()}`;
+  writeFileSync(scanOutTsPath, scanBody, 'utf8');
+
+  const scanEnvelope = JSON.parse(readFileSync(scanMetaPath, 'utf8'));
+  scanEnvelope.body = scanBody;
+  writeFileSync(scanOutOstsPath, JSON.stringify(scanEnvelope), 'utf8');
+  console.log(`Built ${scanOutOstsPath} (${scanBody.length} chars)`);
+}

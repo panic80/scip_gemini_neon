@@ -5792,9 +5792,29 @@ function buildEnvelope(
     const read: Record<string, unknown>[] = items.map(
       (item: AriReceiptPartMeta): Record<string, unknown> => {
         const txt: string = item.text.replace(/[ \t]+\n/g, "\n").trim();
-        const kind = ariKindOf(txt);
+        let kind = ariKindOf(txt);
         const words = ariWordScore(txt);
         const isOcr = /ocr/i.test(item.method);
+        const subGraph: LayoutGraph = {
+          pages: graph.pages.filter((p) => p.page === item.page),
+          lines: graph.lines.filter((l) => l.page === item.page),
+          pageLines: new Map([
+            [item.page, graph.pageLines.get(item.page) || []],
+          ]),
+          pageText: new Map([[item.page, txt]]),
+          fullText: txt,
+        };
+        const mlPart = predictDocumentMl(subGraph);
+        let mlWarning = "";
+        if (mlPart && mlPart.prob >= 0.65) {
+          if (kind === "Receipt" && mlPart.kind === "declaration" && mlPart.prob >= 0.7) {
+            kind = "Declaration";
+          } else if (kind === "Receipt" && mlPart.kind === "statement") {
+            mlWarning = "looks_like_statement";
+          } else if (kind === "Receipt" && mlPart.kind === "ari_invoice" && mlPart.prob >= 0.75) {
+            mlWarning = "looks_like_ari_invoice";
+          }
+        }
         const entry: Record<string, unknown> = {
           page: item.page,
           method: item.method,
@@ -5807,6 +5827,11 @@ function buildEnvelope(
           q: words,
           retry: "",
         };
+        if (mlPart) {
+          entry.mlKind = mlPart.kind;
+          entry.mlProb = mlPart.prob;
+          if (mlWarning) entry.mlWarning = mlWarning;
+        }
         if (item.part !== undefined) {
           entry.part = item.part;
           entry.parts = item.parts;
@@ -5815,26 +5840,58 @@ function buildEnvelope(
         }
         if (kind === "Receipt" || kind === "Declaration") {
           const vals = extractAriReceiptValues(txt, kind, !isOcr);
+          // Milestone 2 fallback for messy OCR picture receipts when regex misses key fields
+          const fr = ML_FIELD_RANKER as CompactMlFieldRankerModel | null;
+          const mlRescued: string[] = [];
+          if (fr && (vals.total === null || !vals.date || vals.hst === null || !vals.station)) {
+            const pKind = kind === "Declaration" ? "declaration" : "gas_receipt";
+            if (vals.total === null || vals.hst === null) {
+              const mCands = extractMoneyCandidates(subGraph, pKind, 0);
+              if (vals.total === null) {
+                const tr = scoreFieldCandidatesMl(fr.total, mCands, true);
+                if (tr.best && tr.prob >= 0.45) {
+                  vals.total = tr.best.value;
+                  mlRescued.push("total");
+                }
+              }
+              if (vals.hst === null) {
+                const tx = scoreFieldCandidatesMl(fr.tax, mCands, true);
+                if (tx.best && tx.prob >= 0.5 && (vals.total === null || tx.best.value < vals.total)) {
+                  vals.hst = tx.best.value;
+                  mlRescued.push("hst");
+                }
+              }
+            }
+            if (!vals.date) {
+              const dr = scoreFieldCandidatesMl(fr.docDate, extractDocDateCandidates(subGraph, pKind), true);
+              if (dr.best && dr.prob >= 0.45) {
+                vals.date = dr.best.value.iso;
+                mlRescued.push("date");
+              }
+            }
+            if (!vals.station) {
+              const vr = scoreFieldCandidatesMl(fr.vendor, extractVendorCandidates(subGraph, pKind), true);
+              if (vr.best && vr.prob >= 0.5) {
+                vals.station = vr.best.value;
+                mlRescued.push("station");
+              }
+            }
+          }
+          if (mlRescued.length > 0) {
+            vals.missing = vals.missing.filter((k) => !mlRescued.includes(k));
+          }
           entry.vdate = vals.date;
           entry.vstation = vals.station;
           entry.vcard = vals.card4;
           entry.vtrans = vals.trans;
           entry.vsure = vals.sure.join(",");
           entry.vmissing = vals.missing.join(",");
+          if (mlRescued.length > 0) entry.vmlRescued = mlRescued.join(",");
           if (vals.total !== null) entry.vtotal = vals.total;
           if (vals.litres !== null) entry.vlit = vals.litres;
           if (vals.price !== null) entry.vprice = vals.price;
           if (vals.hst !== null) entry.vhst = vals.hst;
         } else if (kind === "Sheet") {
-          const subGraph: LayoutGraph = {
-            pages: graph.pages.filter((p) => p.page === item.page),
-            lines: graph.lines.filter((l) => l.page === item.page),
-            pageLines: new Map([
-              [item.page, graph.pageLines.get(item.page) || []],
-            ]),
-            pageText: new Map([[item.page, txt]]),
-            fullText: txt,
-          };
           const partSheet = extractAriSheet(subGraph);
           entry.sheet = JSON.stringify(partSheet);
           entry.sheetRows = Array.isArray(partSheet.rows)
@@ -5961,6 +6018,147 @@ function buildEnvelope(
     formOut = f942.form;
     for (const c of f942.checks) allChecks.push(c);
   }
+  let ariSheetOut: Record<string, unknown> | null = null;
+  let ariInvoiceOut: Record<string, unknown> | null = null;
+  let fuelReceiptOut: AriReceiptValues | null = null;
+  if (effectiveKind === "ari_sheet") {
+    ariSheetOut = extractAriSheet(graph);
+    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
+      comm.doc.vendor = "ARI / Holman Fleet";
+      comm.doc.vendorConf = "high";
+    }
+    const gTot = Number(ariSheetOut.billed || ariSheetOut.totalGross || ariSheetOut.gross || 0);
+    if (gTot > 0 && comm.doc.total <= 0) {
+      comm.doc.total = gTot;
+      comm.doc.totalConf = "high";
+    }
+    const gTax = Number(ariSheetOut.hst || 0);
+    if (gTax > 0 && comm.doc.tax <= 0) {
+      comm.doc.tax = gTax;
+    }
+    if (!comm.doc.docDate && typeof ariSheetOut.runDate === "string" && ariSheetOut.runDate) {
+      comm.doc.docDate = ariSheetOut.runDate;
+      comm.doc.dateConf = "high";
+    }
+    if (!comm.doc.dueDate && typeof ariSheetOut.dueDate === "string" && ariSheetOut.dueDate) {
+      comm.doc.dueDate = ariSheetOut.dueDate;
+    }
+  } else if (effectiveKind === "ari_invoice") {
+    ariInvoiceOut = extractAriInvoice(graph);
+    if (!comm.doc.docNo && typeof ariInvoiceOut.invoiceNo === "string" && ariInvoiceOut.invoiceNo) {
+      comm.doc.docNo = ariInvoiceOut.invoiceNo;
+    }
+    if (typeof ariInvoiceOut.beforeTax === "number" && ariInvoiceOut.beforeTax > 0 && comm.doc.subtotal <= 0) {
+      comm.doc.subtotal = ariInvoiceOut.beforeTax;
+    }
+    if (typeof ariInvoiceOut.taxes === "number" && ariInvoiceOut.taxes > 0 && comm.doc.tax <= 0) {
+      comm.doc.tax = ariInvoiceOut.taxes;
+    }
+    if (typeof ariInvoiceOut.total === "number" && ariInvoiceOut.total > 0 && comm.doc.total <= 0) {
+      comm.doc.total = ariInvoiceOut.total;
+      comm.doc.totalConf = "high";
+    }
+    if (!comm.doc.docDate && typeof ariInvoiceOut.invoiceDate === "string" && ariInvoiceOut.invoiceDate) {
+      comm.doc.docDate = ariInvoiceOut.invoiceDate;
+      comm.doc.dateConf = "high";
+    }
+    if (!comm.doc.dueDate && typeof ariInvoiceOut.dueDate === "string" && ariInvoiceOut.dueDate) {
+      comm.doc.dueDate = ariInvoiceOut.dueDate;
+    }
+    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
+      comm.doc.vendor = /holman/i.test(graph.fullText) ? "Holman Fleet Services" : "ARI Financial Services Inc.";
+      comm.doc.vendorConf = "high";
+    }
+  } else if (effectiveKind === "gas_receipt" || effectiveKind === "declaration") {
+    const anyOcrDoc = graph.pages.some((p) => p.method === "ocr");
+    fuelReceiptOut = extractAriReceiptValues(
+      graph.fullText,
+      effectiveKind === "declaration" ? "Declaration" : "Receipt",
+      !anyOcrDoc,
+    );
+    if (fuelReceiptOut.station && (!comm.doc.vendor || VENDOR_TITLE_TRAP_RE.test(comm.doc.vendor))) {
+      comm.doc.vendor = fuelReceiptOut.station;
+      comm.doc.vendorConf = "medium";
+    }
+    if (fuelReceiptOut.total !== null && comm.doc.total <= 0) {
+      comm.doc.total = fuelReceiptOut.total;
+      comm.doc.totalConf = "medium";
+    }
+    if (fuelReceiptOut.hst !== null && comm.doc.tax <= 0) {
+      comm.doc.tax = fuelReceiptOut.hst;
+    }
+    if (fuelReceiptOut.date && !comm.doc.docDate) {
+      comm.doc.docDate = fuelReceiptOut.date;
+      comm.doc.dateConf = "medium";
+    }
+  }
+  let debugLayout: Record<string, unknown> | undefined;
+  if (opts.returnCrops) {
+    const p1 = graph.pages[0];
+    const pw = Math.max(1, p1?.width || 612);
+    const ph = Math.max(1, p1?.height || 792);
+    const r3 = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 1000) / 1000));
+    const p1Spans = (p1?.spans || []).slice(0, 500).map((sp) => ({
+      x: r3(sp.x / pw),
+      y: r3(sp.y / ph),
+      w: r3(sp.w / pw),
+      h: r3(sp.h / ph),
+      text: sp.text,
+      conf: Math.round(sp.conf),
+      source: sp.source,
+    }));
+    const p1Segs = buildPageSegments(graph).get(1) || [];
+    const fieldBoxes: { field: string; value: string; x0: number; y0: number; x1: number; y1: number }[] = [];
+    const addBox = (field: string, value: string, seg: SpatialSegment | undefined): void => {
+      if (!seg) return;
+      const hPt = Math.max(10, seg.fontSize * 1.25);
+      fieldBoxes.push({
+        field,
+        value,
+        x0: r3(seg.x0 / pw),
+        y0: r3(Math.max(0, seg.y - hPt * 0.2) / ph),
+        x1: r3(seg.x1 / pw),
+        y1: r3((seg.y + hPt) / ph),
+      });
+    };
+    if (comm.doc.vendor) {
+      const vLow = comm.doc.vendor.toLowerCase();
+      const vSeg =
+        p1Segs.find((s) => s.text.toLowerCase().includes(vLow)) ||
+        p1Segs.find((s) => vLow.includes(s.text.trim().toLowerCase()) && s.text.trim().length >= 5);
+      addBox("vendor", comm.doc.vendor, vSeg);
+    }
+    if (comm.doc.docNo) {
+      const dLow = comm.doc.docNo.toLowerCase();
+      addBox("docNo", comm.doc.docNo, p1Segs.find((s) => s.text.toLowerCase().includes(dLow)));
+    }
+    if (comm.doc.docDate) {
+      addBox(
+        "docDate",
+        comm.doc.docDate,
+        p1Segs.find((s) => findDates(normKernedLabel(s.text)).some((d) => d.iso === comm.doc.docDate)),
+      );
+    }
+    if (comm.doc.total > 0) {
+      const totMatches = p1Segs.filter((s) => findMoney(s.text).some((m) => nearMoney(m.v, comm.doc.total, 0.01)));
+      addBox("total", comm.doc.total.toFixed(2), totMatches[totMatches.length - 1]);
+    }
+    if (comm.doc.tax > 0) {
+      const taxMatches = p1Segs.filter((s) => findMoney(s.text).some((m) => nearMoney(m.v, comm.doc.tax, 0.01)));
+      addBox("tax", comm.doc.tax.toFixed(2), taxMatches[taxMatches.length - 1]);
+    }
+    debugLayout = {
+      pages: graph.pages.map((p) => ({
+        page: p.page,
+        width: Math.round(p.width),
+        height: Math.round(p.height),
+        method: p.method,
+        conf: Math.round(p.conf),
+      })),
+      spans: p1Spans,
+      fieldBoxes,
+    };
+  }
   const chars = graph.fullText.replace(/\s+/g, "").length;
   const ok =
     chars >= 20 ||
@@ -5968,7 +6166,7 @@ function buildEnvelope(
     (contractOut !== null &&
       !!(contractOut.soaNumber || contractOut.contractNumber));
   const compatKind = is645 ? "form" : comm.doc.kind;
-  return {
+  const envOut: Record<string, unknown> = {
     schemaVersion: "3.0",
     engine: "v3-clean-sheet",
     ok,
@@ -5995,12 +6193,17 @@ function buildEnvelope(
         : "native",
     form: formOut,
     contract: contractOut,
+    ariSheet: ariSheetOut,
+    ariInvoice: ariInvoiceOut,
+    fuelReceipt: fuelReceiptOut,
     checks: allChecks,
     email: null,
     slip: null,
     ms: msObj,
     telemetry,
   };
+  if (debugLayout) envOut.debugLayout = debugLayout;
+  return envOut;
 }
 class PdfName {
   readonly v: string;
@@ -8861,6 +9064,7 @@ function decodeBase64Input(b64: string): Uint8Array {
   }
   return bytes;
 }
+// @NATIVE_MAIN_START
 async function main(
   workbook: ExcelScript.Workbook,
   mode: string,
@@ -8946,3 +9150,4 @@ async function main(
     });
   }
 }
+// @NATIVE_MAIN_END
