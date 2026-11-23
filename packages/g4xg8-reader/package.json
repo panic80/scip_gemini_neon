@@ -1,0 +1,16 @@
+{
+  "name": "g4xg8-reader",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "description": "G4xG8 Power Apps PDF/document reader Office Script (G4xG8FastNativeV3), embedded ML classifier trainer, and regression test suite",
+  "scripts": {
+    "build": "node scripts/build-osts.mjs",
+    "train": "node scripts/train.mjs",
+    "audit:sp": "node scripts/pull-sharepoint-corpus.mjs --audit-only",
+    "pull:sp": "node scripts/pull-sharepoint-corpus.mjs",
+    "deploy:sp": "node scripts/deploy-osts.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.osts.json",
+    "test": "vitest run"
+  }
+}
