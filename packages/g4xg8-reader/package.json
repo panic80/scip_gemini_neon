@@ -7,6 +7,8 @@
   "scripts": {
     "build": "node scripts/build-osts.mjs",
     "train": "node scripts/train.mjs",
+    "train:fields": "node scripts/train-fields.mjs",
+    "train:all": "npm run train && npm run train:fields",
     "audit:sp": "node scripts/pull-sharepoint-corpus.mjs --audit-only",
     "pull:sp": "node scripts/pull-sharepoint-corpus.mjs",
     "deploy:sp": "node scripts/deploy-osts.mjs",

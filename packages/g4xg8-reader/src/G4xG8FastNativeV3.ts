@@ -718,6 +718,15 @@ interface CommercialExtraction {
   itemsConf: ConfLevel;
   warnings: string[];
   docs: DocSummary[];
+  mlFields?: {
+    modelVersion: string;
+    vendorProb: number;
+    totalProb: number;
+    taxProb: number;
+    docNoProb: number;
+    docDateProb: number;
+    overrides: string[];
+  } | null;
 }
 interface AriSheetRow {
   n: number;
@@ -3510,6 +3519,103 @@ function extractCommercial(
   const ids = extractHeaderIds(lines);
   const tots = solveTotals(lines);
   const li = extractLineItems(lines, tots.subtotal, tots.total);
+
+  // Milestone 2: Embedded 2D-Spatial ML Candidate Field Ranker (hybrid rescue)
+  let mlFieldsOut: CommercialExtraction["mlFields"] = null;
+  const fr = ML_FIELD_RANKER as CompactMlFieldRankerModel | null;
+  if (fr) {
+    const overrides: string[] = [];
+    const vendCands = extractVendorCandidates(graph, detectedKind);
+    const vendRank = scoreFieldCandidatesMl(fr.vendor, vendCands, true);
+    const vendorIsTrap =
+      !vend.vendor ||
+      GOV_MASTHEAD_RE.test(vend.vendor) ||
+      VENDOR_TITLE_TRAP_RE.test(normKernedLabel(vend.vendor)) ||
+      BUYER_EXT_RE.test(vend.vendor) ||
+      findDates(vend.vendor).length > 0;
+    if (
+      vendRank.best &&
+      vendRank.prob >= 0.45 &&
+      (vendorIsTrap ||
+        vend.conf === "none" ||
+        vend.conf === "low" ||
+        (vend.conf === "medium" && vendRank.prob >= 0.65 && vendRank.best.value !== vend.vendor))
+    ) {
+      vend.vendor = vendRank.best.value;
+      vend.conf = vendRank.prob >= 0.78 ? "high" : "medium";
+      overrides.push("vendor");
+    } else if (vend.vendor && findDates(vend.vendor).length > 0) {
+      const cleanedV = cleanVendorCandidate(vend.vendor);
+      if (cleanedV.length >= 3) {
+        vend.vendor = cleanedV;
+        overrides.push("vendor_cleaned");
+      }
+    }
+
+    const moneyCands = extractMoneyCandidates(graph, detectedKind, li.sum);
+    const taxRank = scoreFieldCandidatesMl(fr.tax, moneyCands, true);
+    const totalRank = scoreFieldCandidatesMl(fr.total, moneyCands, true);
+
+    const taxLooksWrong =
+      (tots.total > 0 && tots.tax >= tots.total - 0.01) ||
+      (tots.total === 0 && tots.tax > 0);
+    if (taxLooksWrong) {
+      if (taxRank.best && taxRank.prob >= 0.5 && (!totalRank.best || taxRank.best.value < totalRank.best.value)) {
+        tots.tax = taxRank.best.value;
+        overrides.push("tax");
+      } else if (!taxRank.best || taxRank.noneProb >= 0.5) {
+        tots.tax = 0;
+        overrides.push("tax_cleared");
+      }
+    } else if (tots.tax === 0 && taxRank.best && taxRank.prob >= 0.55) {
+      tots.tax = taxRank.best.value;
+      overrides.push("tax");
+    }
+
+    const totalNeedsRescue =
+      tots.total <= 0 ||
+      tots.totalConf === "none" ||
+      tots.totalConf === "low" ||
+      (tots.totalConf === "medium" && totalRank.prob >= 0.72);
+    if (totalRank.best && totalRank.prob >= 0.45 && totalNeedsRescue) {
+      tots.total = totalRank.best.value;
+      tots.totalConf = totalRank.prob >= 0.78 ? "high" : "medium";
+      tots.amountsFrom = tots.amountsFrom ? `${tots.amountsFrom}+ml` : "ml_ranker";
+      if (tots.balanceDue === 0) tots.balanceDue = round2(Math.max(0, tots.total - tots.amountPaid));
+      overrides.push("total");
+    }
+
+    const docNoCands = extractDocNoCandidates(graph, detectedKind);
+    const docNoRank = scoreFieldCandidatesMl(fr.docNo, docNoCands, true);
+    if (!ids.docNo && docNoRank.best && docNoRank.prob >= 0.45) {
+      ids.docNo = docNoRank.best.value;
+      overrides.push("docNo");
+    }
+
+    const dateCands = extractDocDateCandidates(graph, detectedKind);
+    const dateRank = scoreFieldCandidatesMl(fr.docDate, dateCands, true);
+    const dateYear = ids.docDate ? parseInt(ids.docDate.slice(0, 4), 10) : 0;
+    if (
+      dateRank.best &&
+      dateRank.prob >= 0.45 &&
+      (!ids.docDate || dateYear < 2018 || (ids.dateConf === "low" && dateRank.prob >= 0.65))
+    ) {
+      ids.docDate = dateRank.best.value.iso;
+      ids.dateAmbiguous = dateRank.best.value.ambiguous;
+      ids.dateConf = dateRank.prob >= 0.75 && dateRank.best.value.sure ? "high" : "medium";
+      overrides.push("docDate");
+    }
+
+    mlFieldsOut = {
+      modelVersion: fr.version,
+      vendorProb: vendRank.prob,
+      totalProb: totalRank.prob,
+      taxProb: taxRank.prob,
+      docNoProb: docNoRank.prob,
+      docDateProb: dateRank.prob,
+      overrides,
+    };
+  }
   const anyOcr = graph.pages.some((p) => p.method === "ocr");
   const lang = detectLang(lines);
   const currency = detectCurrency(lines);
@@ -3619,6 +3725,7 @@ function extractCommercial(
     itemsSum: li.sum,
     itemsConf: downConf(li.conf),
     warnings,
+    mlFields: mlFieldsOut,
     docs: [
       {
         n: 1,
@@ -4755,6 +4862,844 @@ function predictDocumentMl(
     probs,
     modelVersion: m.version,
   };
+}
+// =============================================================================
+// MILESTONE 2: Embedded 2D-Spatial ML Candidate Field Ranker (zero PII/vocab)
+// =============================================================================
+interface MlFieldRankerHead {
+  featureNames: string[];
+  mean: number[];
+  std: number[];
+  weights: number[];
+  bias: number;
+}
+interface CompactMlFieldRankerModel {
+  version: string;
+  vendor: MlFieldRankerHead;
+  total: MlFieldRankerHead;
+  tax: MlFieldRankerHead;
+  docNo: MlFieldRankerHead;
+  docDate: MlFieldRankerHead;
+  meta?: {
+    trainedAt: string;
+    docCount: number;
+    top1Acc: Record<string, number>;
+  };
+}
+// @ML_FIELD_RANKER_START
+const ML_FIELD_RANKER: CompactMlFieldRankerModel | null = {"version":"ml-fields-v1.0-n24-r0","vendor":{"featureNames":["yNorm","isTopBand","isFooterBand","xLeftNorm","fontSizeRatio","hasCorpSuffix","hasExplicitVendorLabel","aboveAddressOrPhone","isGovMasthead","isBuyerOrBillTo","isDocTitleOrFieldLabel","isPersonNameShape","isAllCapsShort","wordCountNorm","digitRatio","isUnderBuyerHeader","isUnderVendorHeader","isGovForm"],"mean":[0.264,0.56,0.13,0.31,1.006,0.118,0.02,0.155,0.061,0.027,0.405,0.103,0.125,0.265,0.103,0.057,0.02,0.462],"std":[0.214,0.496,0.337,0.252,0.176,0.323,0.139,0.362,0.24,0.162,0.491,0.304,0.331,0.157,0.222,0.231,0.139,0.499],"weights":[-0.401,1.036,0.719,-0.844,0.782,1.054,-0.012,1.544,-1.078,-0.37,-1.095,0.843,0.005,0.883,-0.64,-0.366,1.204,-0.01],"bias":-0.112},"total":{"featureNames":["yNorm","isLastPage","xRightNorm","fontSizeRatio","hasStrongTotal","hasGenericTotal","hasTotalInclTax","hasSubLabel","hasTaxOnly","hasLineItemContext","hasAuxLabel","matchesSubPlusTax","matchesItemsOrSub","isMaxOnPage","taxRatioInRange","labelIsAbove"],"mean":[0.48,1,0.614,1.032,0.177,0.229,0,0.198,0.156,0.323,0,0.177,0.656,0.396,0.229,0.042],"std":[0.196,1,0.247,0.112,0.382,0.42,1,0.398,0.363,0.468,1,0.382,0.475,0.489,0.42,0.2],"weights":[0.345,0,0.625,0.733,0.772,0.915,0,-0.649,-0.296,-0.485,0,0.722,0.342,0.58,-0.362,0.511],"bias":-1.018},"tax":{"featureNames":["yNorm","isLastPage","xRightNorm","fontSizeRatio","hasStrongTotal","hasGenericTotal","hasTotalInclTax","hasSubLabel","hasTaxOnly","hasLineItemContext","hasAuxLabel","matchesSubPlusTax","matchesItemsOrSub","isMaxOnPage","taxRatioInRange","labelIsAbove"],"mean":[0.48,1,0.614,1.032,0.177,0.229,0,0.198,0.156,0.323,0,0.177,0.656,0.396,0.229,0.042],"std":[0.196,1,0.247,0.112,0.382,0.42,1,0.398,0.363,0.468,1,0.382,0.475,0.489,0.42,0.2],"weights":[0.148,0,0.947,-0.13,-0.006,-0.761,0,-0.653,1.164,-1.406,0,0.428,-0.87,-1.4,1.644,-0.288],"bias":2.667},"docNo":{"featureNames":["yNorm","xRightNorm","hasPrimaryLeft","hasPrimaryAbove","hasPoOrAcct","isTaxOrPhone","isFormNo","hasAlphaPrefix","hasHyphenOrUnder","isPure4to8Digits","isStandaloneCode","isStarredCode","isDateNearby","isQuoteOrInvDoc"],"mean":[0.199,0.517,0.2,0.165,0.235,0.094,0,0.224,0.518,0.424,0.329,0.012,0.294,0.988],"std":[0.128,0.283,0.4,0.371,0.424,0.292,1,0.417,0.5,0.494,0.47,0.108,0.456,0.108],"weights":[-0.364,1.63,0.769,1.493,-0.592,-0.312,0,1.287,0.24,-0.956,1.294,0.143,-1.247,0.252],"bias":0.076},"docDate":{"featureNames":["yNorm","isTopHeader","hasPrimaryLeft","hasPrimaryAbove","hasExpiry","hasEvent","hasFormEdition","yearRecent","isInTableRow","isFirstHeader","isSure","xRightNorm"],"mean":[0.187,0.905,0.238,0.357,0.262,0.071,0,1,0.095,0.571,1,0.649],"std":[0.095,0.294,0.426,0.479,0.44,0.258,1,1,0.294,0.495,1,0.233],"weights":[-0.559,0.566,0.648,0.351,-1.289,-0.586,0,0,-0.566,1.432,0,0.061],"bias":-3.086},"meta":{"trainedAt":"2026-11-23T21:42:12.036Z","docCount":24,"top1Acc":{"vendor":1,"total":1,"tax":1,"docNo":0.958,"docDate":1}}};
+// @ML_FIELD_RANKER_END
+interface SpatialSegment {
+  page: number;
+  lineIndex: number;
+  y: number;
+  x0: number;
+  x1: number;
+  fontSize: number;
+  text: string;
+}
+interface FieldCandidate<T> {
+  value: T;
+  label: string;
+  page: number;
+  y: number;
+  features: number[];
+}
+function normKernedLabel(s: string): string {
+  return (s || "")
+    .replace(/\bsubt\s*ot\s*al\b/gi, "subtotal")
+    .replace(/\bda\s*te\b/gi, "date")
+    .replace(/\bto\s*tal\b/gi, "total")
+    .replace(/\bin\s*voi\s*ce\b/gi, "invoice")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function splitLineSegments(line: TextLine): SpatialSegment[] {
+  const out: SpatialSegment[] = [];
+  const pushSplitSpaces = (
+    text: string,
+    x0: number,
+    x1: number,
+    fontSize: number,
+  ): void => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const parts = trimmed.split(/\s{2,}/);
+    if (parts.length <= 1) {
+      out.push({
+        page: line.page,
+        lineIndex: line.lineIndex,
+        y: line.y,
+        x0,
+        x1: Math.max(x0 + 8, x1),
+        fontSize,
+        text: trimmed,
+      });
+      return;
+    }
+    const spanW = Math.max(10, x1 - x0);
+    const totalLen = Math.max(1, trimmed.length);
+    let cursor = 0;
+    for (const p of parts) {
+      const clean = p.trim();
+      if (!clean) continue;
+      const idx = trimmed.indexOf(clean, cursor);
+      const start = idx >= 0 ? idx : cursor;
+      const end = start + clean.length;
+      cursor = end;
+      const sx0 = x0 + (start / totalLen) * spanW;
+      const sx1 = x0 + (end / totalLen) * spanW;
+      out.push({
+        page: line.page,
+        lineIndex: line.lineIndex,
+        y: line.y,
+        x0: sx0,
+        x1: Math.max(sx0 + 6, sx1),
+        fontSize,
+        text: clean,
+      });
+    }
+  };
+  if (line.spans && line.spans.length > 0) {
+    const sorted = [...line.spans].sort((a, b) => a.x - b.x);
+    const gapThr = Math.max(18, line.fontSize * 1.9);
+    let curText = "";
+    let curX0 = 0;
+    let curX1 = 0;
+    let curFs = line.fontSize;
+    for (const sp of sorted) {
+      const st = sp.text;
+      if (!st.trim()) continue;
+      const spX0 = sp.x;
+      const spX1 = sp.x + Math.max(sp.w, st.length * sp.fontSize * 0.45);
+      if (!curText) {
+        curText = st;
+        curX0 = spX0;
+        curX1 = spX1;
+        curFs = sp.fontSize || line.fontSize;
+      } else if (spX0 - curX1 > gapThr) {
+        pushSplitSpaces(curText, curX0, curX1, curFs);
+        curText = st;
+        curX0 = spX0;
+        curX1 = spX1;
+        curFs = sp.fontSize || line.fontSize;
+      } else {
+        const needSp =
+          spX0 - curX1 > Math.max(1.8, curFs * 0.18) &&
+          !curText.endsWith(" ") &&
+          !st.startsWith(" ");
+        curText += (needSp ? " " : "") + st;
+        curX1 = Math.max(curX1, spX1);
+        curFs = Math.max(curFs, sp.fontSize || line.fontSize);
+      }
+    }
+    if (curText) pushSplitSpaces(curText, curX0, curX1, curFs);
+  } else {
+    pushSplitSpaces(line.text, line.x0 || 0, line.x1 || 560, line.fontSize || 10);
+  }
+  return out;
+}
+function buildPageSegments(graph: LayoutGraph): Map<number, SpatialSegment[]> {
+  const byPage = new Map<number, SpatialSegment[]>();
+  for (const l of graph.lines) {
+    let arr = byPage.get(l.page);
+    if (!arr) {
+      arr = [];
+      byPage.set(l.page, arr);
+    }
+    for (const seg of splitLineSegments(l)) arr.push(seg);
+  }
+  return byPage;
+}
+function findColumnHeaderAbove(
+  pageSegs: SpatialSegment[],
+  x0: number,
+  x1: number,
+  y: number,
+  maxDy = 46,
+  skipMoneyOnly = true,
+): string {
+  const midX = (x0 + x1) * 0.5;
+  const segW = Math.max(20, x1 - x0);
+  let bestText = "";
+  let bestScore = Infinity;
+  for (const prev of pageSegs) {
+    const dy = y - prev.y;
+    if (dy < 4 || dy > maxDy) continue;
+    const t = normKernedLabel(prev.text);
+    if (!t || t.length < 2) continue;
+    if (skipMoneyOnly && /^[\s$CADUSD0-9.,%-]+$/i.test(t)) continue;
+    if (skipMoneyOnly && /^(?:deposit|dep\.?)\s*#?\s*\d+$/i.test(t)) continue;
+    const pMid = (prev.x0 + prev.x1) * 0.5;
+    const pW = Math.max(20, prev.x1 - prev.x0);
+    const overlap = Math.min(x1, prev.x1) - Math.max(x0, prev.x0);
+    const centerDist = Math.abs(pMid - midX);
+    if (overlap < -28 && centerDist > Math.max(58, (segW + pW) * 0.6)) continue;
+    // Prefer closest vertical line above, then tightest horizontal alignment
+    const sc = dy * 1.4 + centerDist * 0.7 - (overlap > 0 ? 18 : 0);
+    if (sc < bestScore) {
+      bestScore = sc;
+      bestText = t;
+    }
+  }
+  return bestText;
+}
+function findAlignedBelowTexts(
+  pageSegs: SpatialSegment[],
+  seg: SpatialSegment,
+  maxDy = 60,
+): string[] {
+  const res: SpatialSegment[] = [];
+  for (const nxt of pageSegs) {
+    const dy = nxt.y - seg.y;
+    if (dy < 4 || dy > maxDy) continue;
+    const overlap = Math.min(seg.x1, nxt.x1) - Math.max(seg.x0, nxt.x0);
+    if (overlap >= -24 || Math.abs(nxt.x0 - seg.x0) <= 36) {
+      res.push(nxt);
+    }
+  }
+  res.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+  return res.slice(0, 4).map((r) => r.text);
+}
+function findLeftSameLineText(
+  pageSegs: SpatialSegment[],
+  seg: SpatialSegment,
+): string {
+  const lefts = pageSegs
+    .filter(
+      (s) =>
+        s !== seg &&
+        Math.abs(s.y - seg.y) <= 4.5 &&
+        s.x1 <= seg.x0 + 8 &&
+        seg.x0 - s.x1 <= 480,
+    )
+    .sort((a, b) => a.x0 - b.x0);
+  return normKernedLabel(lefts.map((s) => s.text).join(" "));
+}
+function medianFontSizeOf(graph: LayoutGraph): number {
+  const sizes = graph.lines
+    .map((l) => l.fontSize)
+    .filter((fs) => fs > 0)
+    .sort((a, b) => a - b);
+  return sizes.length > 0 ? sizes[Math.floor(sizes.length / 2)] : 10;
+}
+const GOV_MASTHEAD_RE =
+  /^(?:government|gouvernement|of\s+canada|du\s+canada|public\s+works|travaux\s+publics|department\s+of\s+national\s+defence|minist[eè]re\s+de\s+la\s+d[eé]fense|canadian\s+armed\s+forces|national\s+defence|d[eé]fense\s+nationale|i[.+*i]\s*of\s*canada)\b|\b(?:of\s*canada\s+du\s*canada|government\s+of\s+canada|gouvernement\s+du\s+canada|public\s+works\s+and\s+government)\b/i;
+const VENDOR_TITLE_TRAP_RE =
+  /^(?:\*{1,3}\s*authorized|authorized\s+expenses|invoice|facture|tax\s+invoice|commercial\s+invoice|receipt|re[cç]u|sales\s+receipt|quotation|quote|estimate|soumission|devis|purchase\s+order|commande\s+d['’]achat|call[- ]?up|statement|statutory\s+declaration|da\s*te|date|name|address|adresse|bill\s*to|ship\s*to|sold\s*to|send\s+\d+|attention|attn|timesheet|expense\s+register|account\s+manager|sales\s+rep|event\s+name|event\s+quote|event\s+location|type\s+of\s+function|nmso\b|to\s*:\s*-?\s*[aà]|originator|standing\s+offer|order\s+no|financial\s+codes|page\s+\d|currency|subtotal|total|gst|hst|qst|pst|thank\s+you|please\s+supply|issued\s+by|important|item\s+no|are\s+required|is\s+required|only\s+goods|the\s+contractor|this\s+number)\b/i;
+const BUYER_EXT_RE =
+  /\b(department\s+of\s+national\s+defence|minist[eè]re\s+de\s+la\s+d[eé]fense|32\s*cbg|32\s*gbc|32\s+canadian\s+brigade|7th\s+toronto|moss\s+park|denison\s+armour|yukon\s+l(?:ane|n)|garrison\s+officers['’]?\s+ball|canadian\s+armed\s+forces|forces\s+arm[eé]es|receiver\s+general|pwgsc|pspc|regional\s+payment|dnd\b|caf\b|4\s*cdsg)\b/i;
+const ADDRESS_HINT_RE =
+  /\b(?:\d{1,5}\s+[a-z0-9.\-]+\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|ln|lane|way|cres|crescent|ct|court|pl|place|pkwy|rue|boul)\b|[A-Z]\d[A-Z]\s*\d[A-Z]\d|tel(?:ephone)?\.?\s*[:#]|phone\s*[:#]|fax\s*[:#]|gst\s*#|hst\s*#|qst\s*#|www\.|@)\b/i;
+const VENDOR_HEADER_RE =
+  /\b(?:to\s*:\s*-?\s*[aà]|^to\s*-\s*[aà]$|vendor(?:\s+name)?|supplier(?:\s+name)?|fournisseur|offeror|sold\s+by|vendu\s+par|contractor)\b/i;
+const BUYER_HEADER_RE =
+  /\b(?:bill\s*to|ship\s*to|sold\s*to|consignee|originator|initiateur|attention|attn|facturer\s*[àa]|exp[eé]dier\s*[àa]|destinataire|prepared\s+for|contact|personne-ressource|customer|client|invoicing\s+address|send\s+\d+\s+copies)\b/i;
+
+function cleanVendorCandidate(raw: string): string {
+  let s = raw
+    .replace(/^(?:vendor|supplier|fournisseur|from|sold\s+by|vendu\s+par|name)\s*[:#]\s*/i, "")
+    .trim();
+  // Strip trailing dates (e.g. "Jordan Avery Monday, September 28, 2026" or "Alex Rivera 30-Jun-26")
+  const ds = findDates(s);
+  if (ds.length > 0 && ds[0].s >= 4) {
+    s = s
+      .slice(0, ds[0].s)
+      .replace(/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s*$/i, "")
+      .trim();
+  }
+  s = s.replace(/\s+(?:tel|phone|fax|gst|hst|invoice|quote)\b.*$/i, "").trim();
+  return s.replace(/^[:\-–—\s]+|[:\-–—\s]+$/g, "").trim();
+}
+function extractVendorCandidates(
+  graph: LayoutGraph,
+  detectedKind: string,
+): FieldCandidate<string>[] {
+  const p0 = graph.pages[0];
+  const pageH = p0?.height || 792;
+  const pageW = p0?.width || 612;
+  const medFs = medianFontSizeOf(graph);
+  const byPage = buildPageSegments(graph);
+  const p1Segs = byPage.get(1) || [];
+  const isGovForm =
+    detectedKind === "gc111" ||
+    detectedKind === "cf942" ||
+    detectedKind === "dnd645" ||
+    detectedKind === "soa" ||
+    detectedKind === "contract"
+      ? 1
+      : 0;
+
+  const seen = new Set<string>();
+  const cands: FieldCandidate<string>[] = [];
+
+  for (const seg of p1Segs) {
+    const yNorm = Math.max(0, Math.min(1, seg.y / pageH));
+    // Consider header/upper-half OR bottom footer letterhead (like Liberty Grand)
+    if (yNorm > 0.55 && yNorm < 0.62) continue;
+
+    const rawTrim = seg.text.trim();
+    const cleaned = cleanVendorCandidate(rawTrim);
+    if (cleaned.length < 3 || cleaned.length > 88) continue;
+    // Skip pure addresses, postal codes, phone numbers, pure digits/money, or single generic country/province words
+    if (/^\d{1,5}(?:\s*-\s*\d{1,5})?\s+[A-Za-z]/.test(cleaned)) continue;
+    if (/^[A-Z]\d[A-Z]\s*\d[A-Z]\d$/i.test(cleaned)) continue;
+    if (/^(?:canada|ontario|quebec|alberta|toronto|ottawa|mississauga|vaughan|scarborough|dartmouth|kanata)(?:,\s*(?:on|qc|ab|bc|ns|canada))?$/i.test(cleaned)) continue;
+    if (/^\$?[\d,.\s/%-]+$/.test(cleaned)) continue;
+    if (/^(?:tel|phone|fax|email|www\.|http|\(\d{3}\)|\d{3}[-\s]\d{3}[-\s]\d{4})/i.test(cleaned)) continue;
+    if (/@/.test(cleaned) && !/\s/.test(cleaned)) continue;
+
+    const dedupKey = `${cleaned.toLowerCase()}@${Math.round(seg.y / 12)}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    const leftLbl = findLeftSameLineText(p1Segs, seg);
+    const aboveLbl = findColumnHeaderAbove(p1Segs, seg.x0, seg.x1, seg.y, 44, true);
+    const belowLines = findAlignedBelowTexts(p1Segs, seg, 60);
+    const belowJoined = belowLines.join(" | ");
+
+    const hasExplicitVendorLabel =
+      /^(?:vendor|supplier|fournisseur|sold\s+by|vendu\s+par)\s*[:#]/i.test(rawTrim) ||
+      (VENDOR_HEADER_RE.test(leftLbl) && !BUYER_HEADER_RE.test(leftLbl))
+        ? 1
+        : 0;
+    const isUnderVendorHeader =
+      VENDOR_HEADER_RE.test(aboveLbl) && !BUYER_HEADER_RE.test(aboveLbl) ? 1 : 0;
+    const isUnderBuyerHeader =
+      BUYER_HEADER_RE.test(aboveLbl) ||
+      BUYER_HEADER_RE.test(leftLbl) ||
+      /^(?:bill\s*to|ship\s*to|sold\s*to|attention|attn|event\s+name|account\s+manager|sales\s+rep)\s*[:#]/i.test(rawTrim)
+        ? 1
+        : 0;
+    const isGovMasthead = GOV_MASTHEAD_RE.test(cleaned) ? 1 : 0;
+    const isBuyerOrBillTo = BUYER_EXT_RE.test(cleaned) ? 1 : 0;
+    const isDocTitleOrFieldLabel =
+      VENDOR_TITLE_TRAP_RE.test(normKernedLabel(cleaned)) ||
+      /^[a-z]/.test(cleaned) ||
+      /:\s*$/.test(rawTrim) ||
+      (/^[A-Z]{2,}\s*[:#]\s*\S+/.test(rawTrim) && !hasExplicitVendorLabel)
+        ? 1
+        : 0;
+    const hasCorpSuffix =
+      CORP_RE.test(cleaned) ||
+      /\b(?:enterprises|complex|entertainment|networks|hospitality|restaurant|motors|electric|mechanical|printing|security|logistics|communications)\b/i.test(
+        cleaned,
+      )
+        ? 1
+        : 0;
+    const aboveAddressOrPhone = ADDRESS_HINT_RE.test(belowJoined) ? 1 : 0;
+    const words = cleaned.split(/\s+/).filter((w) => /[A-Za-z]/.test(w));
+    const isPersonNameShape =
+      words.length >= 2 &&
+      words.length <= 3 &&
+      words.every((w) => /^[A-Z][a-z]{1,18}$/.test(w)) &&
+      !isDocTitleOrFieldLabel &&
+      !isGovMasthead &&
+      !isBuyerOrBillTo
+        ? 1
+        : 0;
+    const isAllCapsShort =
+      /[A-Z]{3}/.test(cleaned) &&
+      cleaned === cleaned.toUpperCase() &&
+      words.length >= 2 &&
+      words.length <= 6
+        ? 1
+        : 0;
+    const digits = (cleaned.match(/\d/g) || []).length;
+    const digitRatio = digits / Math.max(1, cleaned.length);
+    const xLeftNorm = Math.max(0, Math.min(1, seg.x0 / pageW));
+    const fontSizeRatio = Math.min(3, seg.fontSize / Math.max(6, medFs));
+
+    cands.push({
+      value: cleaned.slice(0, 90),
+      label: aboveLbl || leftLbl || "",
+      page: seg.page,
+      y: seg.y,
+      features: [
+        yNorm,
+        yNorm < 0.25 ? 1 : 0,
+        yNorm > 0.62 ? 1 : 0,
+        xLeftNorm,
+        fontSizeRatio,
+        hasCorpSuffix,
+        hasExplicitVendorLabel,
+        aboveAddressOrPhone,
+        isGovMasthead,
+        isBuyerOrBillTo,
+        isDocTitleOrFieldLabel,
+        isPersonNameShape,
+        isAllCapsShort,
+        Math.min(words.length, 8) / 8,
+        digitRatio,
+        isUnderBuyerHeader,
+        isUnderVendorHeader,
+        isGovForm,
+      ],
+    });
+  }
+  return cands;
+}
+
+const STRONG_TOTAL_LBL_RE =
+  /\b(?:grand\s+total|invoice\s+total|quote\s+total|total\s+due|balance\s+due|amount\s+due|montant\s+total|total\s+payable|total\s+[àa]\s+payer|total\s+cad|total\s+usd|estimated\s+total(?:\s+cost)?|prix\s+total\s+pr[eé]vu|amount\s*-\s*montant)\b/i;
+const TOTAL_INCL_TAX_RE =
+  /\b(?:total|montant|estimated\s+total|prix\s+total)\b.*\b(?:incl(?:uding|\.|uded)?|with|avec)\b.*\b(?:gst|hst|tps|tvh|tax)/i;
+const TAX_ONLY_LBL_RE =
+  /\b(?:hst|gst|pst|qst|tps|tvh|tvq|sales\s*tax|taxe?s?\s*(?:\(\d|@|\d+%)|hst\s+tax|gst\s+tax)\b/i;
+const SUBTOTAL_LBL_RE =
+  /\b(?:sub\s*-?\s*total|sous\s*-?\s*total|sales\s+subtotal|gross\s+price|net\s+amount|before\s+tax|avant\s+taxes?|merchandise\s+subtotal)\b/i;
+const ZERO_OR_AUX_LBL_RE =
+  /\b(?:discount|escompte|rabais|ehf|shipping|freight|handling|delivery|unit\s+price|prix\s+unitaire|rate|deposit\s+\d|previous\s+value|subject\s+to)\b/i;
+
+function extractMoneyCandidates(
+  graph: LayoutGraph,
+  detectedKind: string,
+  itemsSum: number,
+): FieldCandidate<number>[] {
+  const nPages = Math.max(1, graph.pages.length);
+  const medFs = medianFontSizeOf(graph);
+  const byPage = buildPageSegments(graph);
+
+  // Collect raw money occurrences across all pages (cap to last 3 + first 2 pages for huge docs)
+  interface RawMoneyCand {
+    val: number;
+    page: number;
+    y: number;
+    yNorm: number;
+    xRightNorm: number;
+    fontSizeRatio: number;
+    sameLabel: string;
+    aboveLabel: string;
+    fullRowText: string;
+    isSyntheticSum: boolean;
+  }
+  const raw: RawMoneyCand[] = [];
+  const pageMax = new Map<number, number>();
+  let bestSub = 0;
+  let bestTax = 0;
+  let grossSum = 0;
+  const grossSeenRows = new Set<string>();
+
+  for (const p of graph.pages) {
+    if (nPages > 6 && p.page > 2 && p.page < nPages - 2) continue;
+    const pageH = p.height || 792;
+    const pageW = p.width || 612;
+    const segs = byPage.get(p.page) || [];
+
+    for (const seg of segs) {
+      const ms = findMoney(seg.text);
+      if (ms.length === 0) continue;
+      const leftSegText = findLeftSameLineText(segs, seg);
+      const rowSegs = segs.filter((s) => Math.abs(s.y - seg.y) <= 4.5);
+      const fullRowText = normKernedLabel(rowSegs.map((s) => s.text).join(" "));
+
+      for (const m of ms) {
+        if (m.v <= 0 || m.v > 50_000_000) continue;
+        // Skip percentages masquerading near money (e.g. "13.000 %")
+        const afterStr = seg.text.slice(m.e, m.e + 4).trim();
+        if (afterStr.startsWith("%")) continue;
+
+        const segLen = Math.max(1, seg.text.length);
+        const segW = Math.max(12, seg.x1 - seg.x0);
+        const mx0 = seg.x0 + (m.s / segLen) * segW;
+        const mx1 = seg.x0 + (m.e / segLen) * segW;
+
+        const inlineLeft = normKernedLabel(
+          seg.text.slice(0, m.s).replace(/[:\-$(\s]+$/, ""),
+        );
+        const sameLabel = inlineLeft || leftSegText;
+        const aboveLabel = findColumnHeaderAbove(segs, mx0, mx1, seg.y, 56, true);
+        const combinedLbl = `${sameLabel} ${aboveLabel}`.trim();
+
+        const prevMax = pageMax.get(p.page) || 0;
+        if (m.v > prevMax) pageMax.set(p.page, m.v);
+
+        if (SUBTOTAL_LBL_RE.test(combinedLbl) && !STRONG_TOTAL_LBL_RE.test(combinedLbl)) {
+          if (m.v > bestSub) bestSub = m.v;
+          if (/^gross\s+price\b/i.test(sameLabel)) {
+            const rKey = `${p.page}:${Math.round(seg.y / 3)}`;
+            if (!grossSeenRows.has(rKey)) {
+              grossSeenRows.add(rKey);
+              // Take last money value on the Gross Price row (extended price)
+              const rowMs = findMoney(fullRowText);
+              grossSum = round2(grossSum + (rowMs.length > 0 ? rowMs[rowMs.length - 1].v : m.v));
+            }
+          }
+        }
+        if (
+          TAX_ONLY_LBL_RE.test(combinedLbl) &&
+          !TOTAL_INCL_TAX_RE.test(combinedLbl) &&
+          !STRONG_TOTAL_LBL_RE.test(combinedLbl) &&
+          !/subject\s+to/i.test(combinedLbl)
+        ) {
+          const refBase = Math.max(bestSub, grossSum);
+          if (m.v > bestTax && (refBase === 0 || m.v < refBase * 0.35)) {
+            bestTax = m.v;
+          }
+        }
+
+        raw.push({
+          val: m.v,
+          page: p.page,
+          y: seg.y,
+          yNorm: Math.max(0, Math.min(1, seg.y / pageH)),
+          xRightNorm: Math.max(0, Math.min(1, mx1 / pageW)),
+          fontSizeRatio: Math.min(3, seg.fontSize / Math.max(6, medFs)),
+          sameLabel,
+          aboveLabel,
+          fullRowText,
+          isSyntheticSum: false,
+        });
+      }
+    }
+  }
+
+  // If we found both subtotal (or summed Gross Prices on multi-line CF 942) and tax but no printed sum,
+  // add a synthetic computed subtotal+tax candidate so the Total ranker can pick it cleanly!
+  const effectiveSub =
+    grossSum > bestSub && bestTax > 0 && bestTax / grossSum >= 0.04 && bestTax / grossSum <= 0.17
+      ? grossSum
+      : bestSub;
+  if (effectiveSub > 0 && bestTax > 0) {
+    const comp = round2(effectiveSub + bestTax);
+    const hasExact = raw.some((r) => nearMoney(r.val, comp, 0.05));
+    if (!hasExact) {
+      raw.push({
+        val: comp,
+        page: nPages,
+        y: 620,
+        yNorm: 0.78,
+        xRightNorm: 0.9,
+        fontSizeRatio: 1.0,
+        sameLabel: "computed total",
+        aboveLabel: "grand total",
+        fullRowText: "computed subtotal plus tax",
+        isSyntheticSum: true,
+      });
+    }
+  }
+
+  const refSub = effectiveSub > 0 ? effectiveSub : itemsSum > 0 ? itemsSum : 0;
+  const globalMax = Math.max(1, ...Array.from(pageMax.values()));
+  const cands: FieldCandidate<number>[] = [];
+
+  for (const r of raw) {
+    const lbl = `${r.sameLabel} | ${r.aboveLabel}`.trim();
+    const hasTotalInclTax = TOTAL_INCL_TAX_RE.test(lbl) ? 1 : 0;
+    const hasStrongTotal =
+      (STRONG_TOTAL_LBL_RE.test(r.sameLabel) || STRONG_TOTAL_LBL_RE.test(r.aboveLabel)) &&
+      !SUBTOTAL_LBL_RE.test(r.sameLabel)
+        ? 1
+        : 0;
+    const hasSubLabel =
+      (SUBTOTAL_LBL_RE.test(r.sameLabel) ||
+        (!r.sameLabel && SUBTOTAL_LBL_RE.test(r.aboveLabel))) &&
+      !STRONG_TOTAL_LBL_RE.test(r.sameLabel) &&
+      !STRONG_TOTAL_LBL_RE.test(r.aboveLabel)
+        ? 1
+        : 0;
+    const hasTaxOnly =
+      (TAX_ONLY_LBL_RE.test(r.sameLabel) ||
+        (!r.sameLabel && TAX_ONLY_LBL_RE.test(r.aboveLabel))) &&
+      !hasTotalInclTax &&
+      !hasStrongTotal &&
+      !/subject\s+to/i.test(lbl)
+        ? 1
+        : 0;
+    const hasGenericTotal =
+      !hasSubLabel &&
+      !hasTaxOnly &&
+      !NOT_TOTAL_RE.test(lbl) &&
+      !ZERO_OR_AUX_LBL_RE.test(r.sameLabel || r.aboveLabel) &&
+      (/\btotal\b/i.test(r.sameLabel) ||
+        (/\btotal\b/i.test(r.aboveLabel) && !/\b(?:sub|discount|ehf|tax)\b/i.test(r.aboveLabel)))
+        ? 1
+        : 0;
+    const hasAuxLabel =
+      ZERO_OR_AUX_LBL_RE.test(r.sameLabel || r.aboveLabel) && !hasStrongTotal ? 1 : 0;
+    const hasLineItemContext =
+      !hasStrongTotal &&
+      !hasGenericTotal &&
+      !hasSubLabel &&
+      !hasTaxOnly &&
+      (/\b(?:ea|each|qty|hrs?|hours?|rehearsal|pack|unit|box)\b/i.test(r.fullRowText) ||
+        /^\s*\d{1,4}\s+[A-Za-z]/.test(r.fullRowText))
+        ? 1
+        : 0;
+    const matchesSubPlusTax =
+      effectiveSub > 0 && bestTax > 0 && nearMoney(r.val, round2(effectiveSub + bestTax), 0.05) ? 1 : 0;
+    const matchesItemsOrSub =
+      (refSub > 0 && nearMoney(r.val, refSub, 0.05)) ||
+      (refSub > 0 && nearMoney(r.val, round2(refSub * 1.13), 0.1))
+        ? 1
+        : 0;
+    const isMaxOnPage = nearMoney(r.val, pageMax.get(r.page) || globalMax, 0.02) ? 1 : 0;
+    const ratioToRef = refSub > 0 ? r.val / refSub : globalMax > 0 ? r.val / globalMax : 0;
+    const taxRatioInRange =
+      (refSub > 0 && ratioToRef >= 0.045 && ratioToRef <= 0.165) ||
+      (refSub === 0 && globalMax > r.val && r.val / globalMax >= 0.04 && r.val / globalMax <= 0.145)
+        ? 1
+        : 0;
+    const labelIsAbove = !r.sameLabel && !!r.aboveLabel ? 1 : 0;
+
+    cands.push({
+      value: r.val,
+      label: lbl,
+      page: r.page,
+      y: r.y,
+      features: [
+        r.yNorm,
+        r.page === nPages ? 1 : 0,
+        r.xRightNorm,
+        r.fontSizeRatio,
+        hasStrongTotal,
+        hasGenericTotal,
+        hasTotalInclTax,
+        hasSubLabel,
+        hasTaxOnly,
+        hasLineItemContext,
+        hasAuxLabel,
+        matchesSubPlusTax,
+        matchesItemsOrSub,
+        isMaxOnPage,
+        taxRatioInRange,
+        labelIsAbove,
+      ],
+    });
+  }
+  return cands;
+}
+
+const DOC_NO_PRIMARY_LBL_RE =
+  /\b(?:invoice\s*(?:no\.?|#|number|num[eé]ro)?|inv\.?\s*#|facture\s*(?:no\.?|#|num[eé]ro)?|quote\s*(?:no\.?|#|number)?|quotation\s*(?:no\.?|#|number)?|estimate\s*(?:no\.?|#)|soumission\s*(?:no\.?|#)|receipt\s*(?:no\.?|#|number)|order\s*(?:no\.?|#|number)|call[- ]?up\s*(?:no\.?|#)|document\s*(?:no\.?|#)|^number$)\b/i;
+const DOC_NO_PO_OR_ACCT_LBL_RE =
+  /\b(?:contract|lpo|standing\s+offer|soa|account|sold\s+to\s+account|vendor\s+no|customer\s+ref|requisition|gst|hst|qst|tps|tvq|tel|telephone|fax|phone|postal|item\s+no|catalogue|gl\b|fund|cost\s+centre|uic)\b/i;
+
+function extractDocNoCandidates(
+  graph: LayoutGraph,
+  detectedKind: string,
+): FieldCandidate<string>[] {
+  const p0 = graph.pages[0];
+  const pageH = p0?.height || 792;
+  const pageW = p0?.width || 612;
+  const byPage = buildPageSegments(graph);
+  const p1Segs = byPage.get(1) || [];
+  const seen = new Set<string>();
+  const cands: FieldCandidate<string>[] = [];
+
+  for (const seg of p1Segs) {
+    const yNorm = Math.max(0, Math.min(1, seg.y / pageH));
+    if (yNorm > 0.55) continue;
+
+    const cleanSeg = normKernedLabel(seg.text);
+    const leftSeg = findLeftSameLineText(p1Segs, seg);
+    const aboveSeg = findColumnHeaderAbove(p1Segs, seg.x0, seg.x1, seg.y, 40, false);
+
+    // Match compound order/invoice numbers like "W3658 - 4502733805", "Q-0178182-1", "041126-TGOB", "PC_030979", "SQO2158977", "1017", "CP-02-26"
+    const re =
+      /\b([A-Z]\d{3,5}\s*-\s*\d{6,12}|[A-Z]{1,4}[-_][A-Z0-9]{2,14}(?:[-_][A-Z0-9]{1,8})?|\d{4,8}-[A-Z0-9]{2,8}|[A-Z]{2,5}\d{4,10}|\d{4,10})\b/gi;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(cleanSeg)) !== null) {
+      const val = m[1].replace(/\s+/g, "").trim();
+      if (val.length < 3 || val.length > 26 || !/\d/.test(val)) continue;
+      if (seen.has(val)) continue;
+
+      const inlineBefore = cleanSeg.slice(0, m.index).trim();
+      const leftCtx = `${leftSeg} ${inlineBefore}`.trim();
+      const aboveCtx = aboveSeg;
+      const allCtx = `${leftCtx} ${aboveCtx} ${cleanSeg}`.trim();
+
+      // Skip obvious dates, month-year tokens, money, years, Canadian postal codes, phone numbers, page X of Y
+      if (/^(?:19|20)\d{2}$/.test(val)) continue;
+      if (/^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[-_/]\d{2,4}$/i.test(val)) continue;
+      if (/^\d{1,2}[-_/](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i.test(val)) continue;
+      if (/^\d{4}[-/.]\d{2}[-/.]\d{2}$/.test(val)) continue;
+      if (/^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/.test(val)) continue;
+      if (/^[A-Z]\d[A-Z]\d[A-Z]\d$/i.test(val)) continue;
+      if (/^\d{3}-\d{3}-\d{4}$/.test(val) || /^\d{3}-\d{4}$/.test(val)) continue;
+      if (/^\d{9}$/.test(val) && /\b(?:gst|hst|qst|tps|tvq)\b/i.test(allCtx)) continue;
+      if (cleanSeg[m.index - 1] === "$") continue;
+
+      seen.add(val);
+      const hasPrimaryLeft =
+        DOC_NO_PRIMARY_LBL_RE.test(leftCtx) && !DOC_NO_PO_OR_ACCT_LBL_RE.test(inlineBefore)
+          ? 1
+          : 0;
+      const hasPrimaryAbove =
+        !inlineBefore &&
+        DOC_NO_PRIMARY_LBL_RE.test(aboveCtx) &&
+        !DOC_NO_PO_OR_ACCT_LBL_RE.test(aboveCtx)
+          ? 1
+          : 0;
+      const hasPoOrAcct =
+        DOC_NO_PO_OR_ACCT_LBL_RE.test(inlineBefore || aboveCtx) ? 1 : 0;
+      const isTaxOrPhone =
+        /\b(?:gst|hst|qst|tps|tvq|tel|telephone|fax|phone|rt\d{4}|7540-21)\b/i.test(allCtx) ||
+        /\(\d{3}\)/.test(cleanSeg)
+          ? 1
+          : 0;
+      const isFormNo =
+        /^(?:645|111|942|2227|7540-21)/.test(val) || /\b(?:gc|dnd|cf|pwgsc)\s*$/i.test(inlineBefore)
+          ? 1
+          : 0;
+      const hasAlphaPrefix = /^[A-Z]{1,4}[-_0-9]/i.test(val) ? 1 : 0;
+      const hasHyphenOrUnder = /[-_/]/.test(val) ? 1 : 0;
+      const isPure4to8Digits = /^\d{4,8}$/.test(val) ? 1 : 0;
+      const isStandaloneCode = cleanSeg.replace(/\*/g, "").trim() === val ? 1 : 0;
+      const isStarredCode = seg.text.includes(`*${val}*`) ? 1 : 0;
+      const isDateNearby = findDates(cleanSeg).length > 0 ? 1 : 0;
+      const xRightNorm = Math.max(0, Math.min(1, seg.x1 / pageW));
+      const isQuoteOrInvDoc =
+        detectedKind === "invoice" ||
+        detectedKind === "quote" ||
+        detectedKind === "receipt" ||
+        detectedKind === "cf942" ||
+        detectedKind === "gc111"
+          ? 1
+          : 0;
+
+      cands.push({
+        value: val,
+        label: inlineBefore || aboveCtx || leftSeg,
+        page: seg.page,
+        y: seg.y,
+        features: [
+          yNorm,
+          xRightNorm,
+          hasPrimaryLeft,
+          hasPrimaryAbove,
+          hasPoOrAcct,
+          isTaxOrPhone,
+          isFormNo,
+          hasAlphaPrefix,
+          hasHyphenOrUnder,
+          isPure4to8Digits,
+          isStandaloneCode,
+          isStarredCode,
+          isDateNearby,
+          isQuoteOrInvDoc,
+        ],
+      });
+    }
+  }
+  return cands;
+}
+
+const DOC_DATE_PRIMARY_LBL_RE =
+  /\b(?:invoice\s*date|quote\s*date|receipt\s*date|order\s*date|date\s+of\s+issue|issue\s*date|date\s+de\s+(?:facture|soumission|commande|la\s+demande)|^date$|^date\s*[:#])\b/i;
+const DOC_DATE_EXPIRY_LBL_RE =
+  /\b(?:valid\s*(?:until|thru|to)|expir(?:es|y|ation)|deadline|due\s*date|payment\s*due|echeance|[eé]ch[eé]ance|required\s*(?:by|date)|delivery\s*date|requis\s+le|demand[eé]\s+pour)\b/i;
+const DOC_DATE_EVENT_LBL_RE =
+  /\b(?:event\s*date|date\s+of\s+function|date\s+rec['’]?d|period|from|to|rehearsal|amendment\s+date)\b/i;
+
+function extractDocDateCandidates(
+  graph: LayoutGraph,
+  _detectedKind: string,
+): FieldCandidate<{ iso: string; sure: boolean; ambiguous: boolean }>[] {
+  const p0 = graph.pages[0];
+  const pageH = p0?.height || 792;
+  const pageW = p0?.width || 612;
+  const byPage = buildPageSegments(graph);
+  const p1Segs = byPage.get(1) || [];
+  const cands: FieldCandidate<{ iso: string; sure: boolean; ambiguous: boolean }>[] = [];
+  let headerIdx = 0;
+
+  for (const seg of p1Segs) {
+    const cleanSeg = normKernedLabel(seg.text);
+    const ds = findDates(cleanSeg);
+    if (ds.length === 0) continue;
+    const yNorm = Math.max(0, Math.min(1, seg.y / pageH));
+    const leftSeg = findLeftSameLineText(p1Segs, seg);
+    const aboveSeg = findColumnHeaderAbove(p1Segs, seg.x0, seg.x1, seg.y, 44, false);
+    const rowSegs = p1Segs.filter((s) => Math.abs(s.y - seg.y) <= 4.5);
+    const fullRow = normKernedLabel(rowSegs.map((s) => s.text).join(" "));
+
+    for (const d of ds) {
+      const year = parseInt(d.iso.slice(0, 4), 10) || 0;
+      const inlineBefore = cleanSeg.slice(0, d.s).trim();
+      const leftCtx = `${leftSeg} ${inlineBefore}`.trim();
+      const hasPrimaryLeft =
+        DOC_DATE_PRIMARY_LBL_RE.test(inlineBefore || leftSeg) &&
+        !DOC_DATE_EXPIRY_LBL_RE.test(inlineBefore || leftSeg)
+          ? 1
+          : 0;
+      const hasPrimaryAbove =
+        DOC_DATE_PRIMARY_LBL_RE.test(aboveSeg) && !DOC_DATE_EXPIRY_LBL_RE.test(aboveSeg) ? 1 : 0;
+      const hasExpiry =
+        DOC_DATE_EXPIRY_LBL_RE.test(leftCtx) || DOC_DATE_EXPIRY_LBL_RE.test(aboveSeg) ? 1 : 0;
+      const hasEvent =
+        DOC_DATE_EVENT_LBL_RE.test(leftCtx) || DOC_DATE_EVENT_LBL_RE.test(aboveSeg) ? 1 : 0;
+      const hasFormEdition =
+        /\b(?:gc\s*111|dnd\s*645|version|edition|supersedes|copyright)\b/i.test(fullRow) ||
+        /\(\d{4}-\d{2}\)/.test(cleanSeg) ||
+        year < 2018
+          ? 1
+          : 0;
+      const isInTableRow =
+        yNorm > 0.3 && (findMoney(fullRow).length > 0 || /^\s*\d{1,3}\s+/.test(fullRow)) ? 1 : 0;
+      const yearRecent = year >= 2019 && year <= 2031 ? 1 : 0;
+      const isFirstHeader = headerIdx === 0 && yNorm < 0.45 && !hasExpiry && !hasFormEdition ? 1 : 0;
+      if (yNorm < 0.45 && !hasExpiry && !hasFormEdition) headerIdx++;
+      const xRightNorm = Math.max(0, Math.min(1, seg.x1 / pageW));
+
+      cands.push({
+        value: { iso: d.iso, sure: d.sure, ambiguous: d.ambiguous },
+        label: inlineBefore || aboveSeg || leftSeg,
+        page: seg.page,
+        y: seg.y,
+        features: [
+          yNorm,
+          yNorm < 0.35 ? 1 : 0,
+          hasPrimaryLeft,
+          hasPrimaryAbove,
+          hasExpiry,
+          hasEvent,
+          hasFormEdition,
+          yearRecent,
+          isInTableRow,
+          isFirstHeader,
+          d.sure ? 1 : 0,
+          xRightNorm,
+        ],
+      });
+    }
+  }
+  return cands;
+}
+
+function scoreFieldCandidatesMl<T>(
+  head: MlFieldRankerHead,
+  cands: FieldCandidate<T>[],
+  allowNone: boolean,
+): { best: FieldCandidate<T> | null; prob: number; noneProb: number } {
+  if (cands.length === 0) return { best: null, prob: 0, noneProb: 1 };
+  const logits: number[] = [];
+  let maxLogit = allowNone ? head.bias : -Infinity;
+  for (const c of cands) {
+    let s = 0;
+    for (let i = 0; i < head.weights.length; i++) {
+      const raw = i < c.features.length && Number.isFinite(c.features[i]) ? c.features[i] : 0;
+      const z = (raw - head.mean[i]) / (head.std[i] || 1);
+      const clipped = Math.max(-4, Math.min(4, z));
+      s += head.weights[i] * clipped;
+    }
+    logits.push(s);
+    if (s > maxLogit) maxLogit = s;
+  }
+  const exps = logits.map((v) => Math.exp(v - maxLogit));
+  const noneExp = allowNone ? Math.exp(head.bias - maxLogit) : 0;
+  let sum = noneExp;
+  for (const e of exps) sum += e;
+  let bestIdx = 0;
+  for (let i = 1; i < exps.length; i++) {
+    if (exps[i] > exps[bestIdx]) bestIdx = i;
+  }
+  const bestProb = Math.round((exps[bestIdx] / (sum || 1)) * 1000) / 1000;
+  const noneProb = Math.round((noneExp / (sum || 1)) * 1000) / 1000;
+  if (allowNone && noneProb >= bestProb) {
+    return { best: null, prob: bestProb, noneProb };
+  }
+  return { best: cands[bestIdx], prob: bestProb, noneProb };
 }
 function matchesRequestedProfile(profile: DocProfile, primaryKind: string): boolean {
   if (profile === "dnd645") return primaryKind === "dnd645";
