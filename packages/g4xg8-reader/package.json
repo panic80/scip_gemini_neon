@@ -10,6 +10,7 @@
     "train:fields": "node scripts/train-fields.mjs",
     "train:all": "npm run train && npm run train:fields",
     "pull:engine": "node scripts/pull-ocr-engine.mjs",
+    "lab": "node scripts/lab-server.mjs",
     "audit:sp": "node scripts/pull-sharepoint-corpus.mjs --audit-only",
     "pull:sp": "node scripts/pull-sharepoint-corpus.mjs",
     "deploy:sp": "node scripts/deploy-osts.mjs",

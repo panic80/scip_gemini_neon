@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>G4xG8 Unified Auto-Detect Upload Lab</title>
+<style>
+  :root {
+    --bg: #0c111b;
+    --panel: #131b2b;
+    --panel-2: #192338;
+    --border: #26344f;
+    --text: #e6edf7;
+    --muted: #8fa3c2;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 22px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+  .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+  .pill.info { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  main { max-width: 1480px; margin: 0 auto; padding: 18px 22px 48px; }
+
+  .upload-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 900px) {
+    .upload-bar { grid-template-columns: 1fr; }
+  }
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(56,189,248,0.06), rgba(129,140,248,0.04));
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .dropzone h2 { margin: 0 0 4px; font-size: 15px; }
+  .dropzone p { margin: 0; font-size: 13px; color: var(--muted); }
+  .controls-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 310px;
+  }
+  .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ctrl-row label { font-size: 12px; color: var(--muted); }
+  select, input[type="text"], input[type="number"], textarea {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button {
+    background: var(--accent);
+    color: #06131f;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  button.success {
+    background: var(--ok);
+    color: #042217;
+  }
+
+  .status-banner {
+    display: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .status-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .status-banner.err { border-color: rgba(248,113,113,0.45); color: var(--err); }
+  .status-banner.ok { border-color: rgba(52,211,153,0.45); color: var(--ok); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1060px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+    flex-wrap: wrap;
+  }
+  .card-head h3 { margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .card-body { padding: 14px; }
+
+  .toggle-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toggle-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2);
+  }
+  .toggle-chip input { margin: 0; }
+
+  .stage-wrap {
+    position: relative;
+    background: #070b12;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+  .canvas-box {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .canvas-box img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .overlay-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .box-field {
+    position: absolute;
+    border: 2px solid var(--accent);
+    background: rgba(56,189,248,0.14);
+    border-radius: 3px;
+    pointer-events: auto;
+  }
+  .box-field .tag {
+    position: absolute;
+    top: -18px;
+    left: -1px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #06131f;
+    background: var(--accent);
+    white-space: nowrap;
+  }
+  .box-field.f-vendor { border-color: #38bdf8; background: rgba(56,189,248,0.14); }
+  .box-field.f-vendor .tag { background: #38bdf8; }
+  .box-field.f-total { border-color: #34d399; background: rgba(52,211,153,0.16); }
+  .box-field.f-total .tag { background: #34d399; }
+  .box-field.f-tax { border-color: #fbbf24; background: rgba(251,191,36,0.16); }
+  .box-field.f-tax .tag { background: #fbbf24; }
+  .box-field.f-docNo { border-color: #c084fc; background: rgba(192,132,252,0.16); }
+  .box-field.f-docNo .tag { background: #c084fc; }
+  .box-field.f-docDate { border-color: #fb7185; background: rgba(251,113,133,0.16); }
+  .box-field.f-docDate .tag { background: #fb7185; }
+
+  .box-span {
+    position: absolute;
+    border: 1px solid rgba(52,211,153,0.5);
+    background: rgba(52,211,153,0.08);
+    pointer-events: auto;
+  }
+  .box-span.mid { border-color: rgba(251,191,36,0.7); background: rgba(251,191,36,0.12); }
+  .box-span.low { border-color: rgba(248,113,113,0.85); background: rgba(248,113,113,0.18); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 13px;
+  }
+
+  .timing-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .timing-bar strong { color: var(--text); }
+
+  .hero-class {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .hero-class .cls-name { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .hero-class .cls-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .prob-bars { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+  .prob-row { display: grid; grid-template-columns: 98px 1fr 48px; align-items: center; gap: 8px; font-size: 12px; }
+  .prob-track { height: 8px; background: #0c1320; border-radius: 999px; overflow: hidden; }
+  .prob-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+  .prob-row.top { font-weight: 600; color: var(--text); }
+  .prob-row:not(.top) { color: var(--muted); }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) { .field-grid { grid-template-columns: 1fr; } }
+  .field-item { display: flex; flex-direction: column; gap: 4px; }
+  .field-item.full { grid-column: 1 / -1; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .ml-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(129, 140, 248, 0.18);
+    color: #c7d2fe;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .ml-tag.rescued { background: rgba(52, 211, 153, 0.2); color: var(--ok); }
+
+  .kv-section {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .kv-section h4 { margin: 0 0 8px; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px 12px; font-size: 12px; }
+  .kv-k { color: var(--muted); font-size: 11px; }
+  .kv-v { color: var(--text); font-weight: 500; word-break: break-word; }
+
+  .crop-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .crop-card {
+    background: #0b101a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 8px;
+    padding: 8px;
+    max-width: 220px;
+  }
+  .crop-card img { max-width: 100%; background: #fff; border-radius: 4px; display: block; margin-bottom: 6px; }
+
+  .actions-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 14px; background: rgba(255,255,255,0.015); }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border-radius: 0;
+    padding: 9px 12px;
+    border-bottom: 2px solid transparent;
+    font-size: 12px;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-pane { display: none; padding: 14px; }
+  .tab-pane.active { display: block; }
+  pre {
+    margin: 0;
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    overflow: auto;
+    max-height: 360px;
+    color: #cbd5e1;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>G4xG8 Unified Auto-Detect Upload Lab</h1>
+  </div>
+  <div class="badge-row" id="healthBadges">
+    <span class="pill info"><span class="dot"></span>Connecting…</span>
+  </div>
+</header>
+
+<main>
+  <div class="upload-bar">
+    <div class="dropzone" id="dropzone" tabindex="0">
+      <div>
+        <h2>Drop any PDF, receipt photo (JPG/PNG), or photographed form here</h2>
+        <p>Auto-routes FastNativeV3 → ScanOcrV3 SIMD WASM → Milestone 1 Classifier → Milestone 2 Spatial Field Ranker</p>
+      </div>
+      <button type="button" id="pickBtn">Choose File</button>
+      <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden />
+    </div>
+
+    <div class="controls-card">
+      <div class="ctrl-row">
+        <label for="profileSel">Profile:</label>
+        <select id="profileSel">
+          <option value="auto" selected>auto (Unified 11-class)</option>
+          <option value="dnd645">dnd645</option>
+          <option value="gc111">gc111</option>
+          <option value="cf942">cf942</option>
+          <option value="invoice">invoice</option>
+          <option value="quote">quote</option>
+          <option value="receipt">receipt</option>
+          <option value="gas_receipt">gas_receipt</option>
+          <option value="ari_sheet">ari_sheet</option>
+          <option value="ari_invoice">ari_invoice</option>
+          <option value="declaration">declaration</option>
+          <option value="statement">statement</option>
+        </select>
+        <label for="langSel">Lang:</label>
+        <select id="langSel">
+          <option value="bilingual" selected>EN + FR</option>
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="forceOcrChk" /> Force OCR (simulate photo on digital PDF)
+        </label>
+      </div>
+      <div class="ctrl-row">
+        <select id="sampleSel" style="flex:1;min-width:150px;">
+          <option value="">Quick test: local corpus sample…</option>
+        </select>
+        <button type="button" class="secondary" id="runSampleBtn">Test Sample</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-banner" id="statusBanner"></div>
+
+  <div class="workspace">
+    <!-- LEFT: Visual Preview + Overlays -->
+    <div class="card">
+      <div class="card-head">
+        <h3 id="previewTitle">Document Preview &amp; Overlays</h3>
+        <div class="toggle-group">
+          <label class="toggle-chip"><input type="checkbox" id="showFieldsChk" checked /> Field Boxes</label>
+          <label class="toggle-chip"><input type="checkbox" id="showSpansChk" /> OCR Spans / Conf</label>
+        </div>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <div class="empty-state" id="emptyPreview">
+          Drop a PDF or photo above (or pick a corpus sample) to inspect auto-detection, OCR spans, and extracted fields.
+        </div>
+        <div class="canvas-box" id="canvasBox" style="display:none;">
+          <img id="previewImg" alt="Page 1 preview" />
+          <div class="overlay-layer" id="overlayLayer"></div>
+        </div>
+      </div>
+      <div class="timing-bar" id="timingBar">
+        <span>Pipeline idle.</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Classification, Structured Fields & Feedback -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-head">
+          <h3>Auto-Detected Class &amp; Structured Extraction</h3>
+          <span class="pill" id="sourcePill">Idle</span>
+        </div>
+        <div class="card-body">
+          <div class="hero-class">
+            <div>
+              <div class="cls-name" id="detectedClass">—</div>
+              <div class="cls-meta" id="detectedMeta">Upload a document to run the unified pipeline</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px;font-weight:700;" id="detectedProb">—</div>
+              <div style="font-size:11px;color:var(--muted);" id="detectedOverride">ML confidence</div>
+            </div>
+          </div>
+
+          <div class="prob-bars" id="probBars"></div>
+
+          <div class="field-grid">
+            <div class="field-item">
+              <div class="field-label"><span>Verified Class</span></div>
+              <select id="editClass"></select>
+            </div>
+            <div class="field-item">
+              <div class="field-label"><span>Doc / PO / Invoice #</span><span class="ml-tag" id="tagDocNo"></span></div>
+              <input type="text" id="editDocNo" placeholder="—" />
+            </div>
+            <div class="field-item full">
+              <div class="field-label"><span>Vendor / Station / Supplier</span><span class="ml-tag" id="tagVendor"></span></div>
+              <input type="text" id="editVendor" placeholder="—" />
+            </div>
+            <div class="field-item">
+              <div class="field-label"><span>Total ($)</span><span class="ml-tag" id="tagTotal"></span></div>
+              <input type="text" id="editTotal" placeholder="0.00" />
+            </div>
+            <div class="field-item">
+              <div class="field-label"><span>Tax / HST ($)</span><span class="ml-tag" id="tagTax"></span></div>
+              <input type="text" id="editTax" placeholder="0.00" />
+            </div>
+            <div class="field-item">
+              <div class="field-label"><span>Document Date</span><span class="ml-tag" id="tagDate"></span></div>
+              <input type="text" id="editDate" placeholder="YYYY-MM-DD" />
+            </div>
+            <div class="field-item">
+              <div class="field-label"><span>Correction Note (optional)</span></div>
+              <input type="text" id="editNotes" placeholder="e.g. handwritten pen date" />
+            </div>
+          </div>
+
+          <div id="specializedWrap"></div>
+
+          <div class="actions-footer">
+            <button type="button" class="success" id="saveCorrBtn" disabled>Save Correction to Local Training Set</button>
+            <button type="button" class="secondary" id="retrainBtn">Retrain Models &amp; Rebuild .osts</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="checks">Checks &amp; Line Items</button>
+          <button type="button" class="tab-btn" data-tab="text">Extracted Text</button>
+          <button type="button" class="tab-btn" data-tab="json">Raw JSON</button>
+        </div>
+        <div class="tab-pane active" id="tab-checks"><div class="empty-state">No results yet.</div></div>
+        <div class="tab-pane" id="tab-text"><pre id="textPre">No results yet.</pre></div>
+        <div class="tab-pane" id="tab-json"><pre id="jsonPre">{}</pre></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const state = {
+  fileName: '',
+  base64: '',
+  lastResponse: null,
+  allowedClasses: ['dnd645','gc111','cf942','invoice','quote','receipt','gas_receipt','ari_sheet','ari_invoice','declaration','statement'],
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showBanner(msg, type = '') {
+  const el = $('statusBanner');
+  el.textContent = msg;
+  el.className = 'status-banner show' + (type ? ' ' + type : '');
+}
+function hideBanner() {
+  $('statusBanner').className = 'status-banner';
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+async function loadHealth() {
+  try {
+    const r = await fetch('/api/health');
+    const h = await r.json();
+    if (Array.isArray(h.allowedClasses)) state.allowedClasses = h.allowedClasses;
+    const sel = $('editClass');
+    sel.innerHTML = state.allowedClasses.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    $('healthBadges').innerHTML = [
+      `<span class="pill ${h.hasNativeOsts ? 'ok' : 'warn'}"><span class="dot"></span>FastNativeV3</span>`,
+      `<span class="pill ${h.hasOcrEngine && h.hasScanOsts ? 'ok' : 'warn'}"><span class="dot"></span>ScanOcrV3 WASM</span>`,
+      `<span class="pill info">${esc(h.docModelVersion)}</span>`,
+      `<span class="pill">${h.corpus?.total ?? 0} local corpus docs</span>`,
+      `<span class="pill ok">100% Local · Zero Cloud</span>`,
+    ].join('');
+  } catch (e) {
+    $('healthBadges').innerHTML = `<span class="pill warn">Server offline</span>`;
+  }
+}
+
+async function loadSamples() {
+  try {
+    const r = await fetch('/api/corpus-samples');
+    const d = await r.json();
+    const sel = $('sampleSel');
+    sel.innerHTML = '<option value="">Quick test: local corpus sample…</option>' +
+      (d.samples || []).map((s) => `<option value="${esc(s.docClass)}|${esc(s.fileName)}">[${esc(s.docClass)}] ${esc(s.fileName)}</option>`).join('');
+  } catch { /* ignore */ }
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const res = String(fr.result || '');
+      resolve(res.includes(',') ? res.split(',').pop() : res);
+    };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+async function runAnalyzePayload(endpoint, payload, rawBase64IfLocal) {
+  showBanner('Running unified pipeline (FastNativeV3 → automatic ScanOcrV3 WASM if scanned/photo)…');
+  $('saveCorrBtn').disabled = true;
+  try {
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) {
+      showBanner('Error: ' + (data.error || r.statusText), 'err');
+      return;
+    }
+    state.fileName = data.fileName || payload.fileName || 'upload';
+    state.base64 = rawBase64IfLocal || '';
+    state.lastResponse = data;
+    hideBanner();
+    renderResult(data);
+    $('saveCorrBtn').disabled = !state.base64;
+  } catch (e) {
+    showBanner('Request failed: ' + e.message, 'err');
+  }
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  const b64 = await readFileAsBase64(file);
+  await runAnalyzePayload('/api/analyze', {
+    fileName: file.name,
+    base64: b64,
+    profile: $('profileSel').value,
+    lang: $('langSel').value,
+    forceOcr: $('forceOcrChk').checked,
+  }, b64);
+}
+
+function renderOverlays() {
+  const layer = $('overlayLayer');
+  layer.innerHTML = '';
+  const dl = state.lastResponse?.result?.debugLayout;
+  if (!dl) return;
+
+  if ($('showSpansChk').checked && Array.isArray(dl.spans)) {
+    for (const sp of dl.spans) {
+      const el = document.createElement('div');
+      const cls = sp.conf >= 85 ? '' : sp.conf >= 60 ? ' mid' : ' low';
+      el.className = 'box-span' + cls;
+      el.style.left = (sp.x * 100) + '%';
+      el.style.top = (sp.y * 100) + '%';
+      el.style.width = Math.max(0.6, sp.w * 100) + '%';
+      el.style.height = Math.max(0.8, sp.h * 100) + '%';
+      el.title = `${sp.text} (${sp.source}, conf ${sp.conf}%)`;
+      layer.appendChild(el);
+    }
+  }
+
+  if ($('showFieldsChk').checked && Array.isArray(dl.fieldBoxes)) {
+    for (const fb of dl.fieldBoxes) {
+      const el = document.createElement('div');
+      el.className = `box-field f-${fb.field}`;
+      el.style.left = (fb.x0 * 100) + '%';
+      el.style.top = (fb.y0 * 100) + '%';
+      el.style.width = Math.max(2, (fb.x1 - fb.x0) * 100) + '%';
+      el.style.height = Math.max(1.5, (fb.y1 - fb.y0) * 100) + '%';
+      el.title = `${fb.field}: ${fb.value}`;
+      el.innerHTML = `<span class="tag">${esc(fb.field)}</span>`;
+      layer.appendChild(el);
+    }
+  }
+}
+
+function setMlTag(id, prob, overridden) {
+  const el = $(id);
+  if (typeof prob !== 'number') { el.textContent = ''; el.className = 'ml-tag'; return; }
+  el.textContent = `${overridden ? 'ML rescued · ' : 'ML '}${Math.round(prob * 100)}%`;
+  el.className = 'ml-tag' + (overridden ? ' rescued' : '');
+}
+
+function renderResult(data) {
+  const res = data.result || {};
+  $('previewTitle').textContent = `${data.fileName} (${data.fileFormat.toUpperCase()}, ${(data.sizeBytes / 1024).toFixed(1)} KB)`;
+
+  if (data.previewDataUrl) {
+    $('emptyPreview').style.display = 'none';
+    $('canvasBox').style.display = 'inline-block';
+    $('previewImg').src = data.previewDataUrl;
+    $('previewImg').onload = renderOverlays;
+    renderOverlays();
+  } else {
+    $('emptyPreview').style.display = 'block';
+    $('emptyPreview').textContent = 'Preview unavailable (install poppler/pdftoppm to render PDF pages).';
+    $('canvasBox').style.display = 'none';
+  }
+
+  const ms = res.ms || {};
+  const stageDesc = data.stage === 'ocr'
+    ? `FastNativeV3 (${data.timings.nativeMs}ms → needs_ocr) → ScanOcrV3 WASM (${data.timings.ocrMs}ms · vision ${ms.vision ?? 0}ms · ocr ${ms.ocr ?? 0}ms)`
+    : `FastNativeV3 native (${data.timings.nativeMs}ms · zero OCR needed)`;
+  $('timingBar').innerHTML = `<span><strong>Path:</strong> ${esc(stageDesc)}</span><span><strong>Total:</strong> ${data.timings.totalMs}ms</span><span><strong>Chars:</strong> ${res.chars ?? 0}</span>`;
+
+  const ml = res.ml || null;
+  const effectiveClass = (res.kind === 'form' && res.form?.no && /645/.test(res.form.no))
+    ? 'dnd645'
+    : (res.kind || ml?.kind || 'unknown');
+
+  $('detectedClass').textContent = effectiveClass;
+  $('detectedMeta').textContent = `Source: ${res.source || data.stage} · Confidence: ${res.kindConf || '—'} · Pages: ${res.pages ?? 1}${res.form?.no ? ' · Form: ' + res.form.no : ''}`;
+  $('detectedProb').textContent = ml ? `${Math.round(ml.prob * 100)}%` : '—';
+  $('detectedOverride').textContent = ml?.override ? 'ML rescued class' : (ml ? `ML top: ${ml.kind}` : 'Rule-based');
+
+  const sp = $('sourcePill');
+  sp.textContent = data.stage === 'ocr' ? 'ScanOcrV3 WASM' : 'FastNativeV3';
+  sp.className = 'pill ' + (data.stage === 'ocr' ? 'info' : 'ok');
+
+  // Probability bars
+  const pb = $('probBars');
+  if (ml && ml.probs) {
+    const entries = Object.entries(ml.probs).sort((a, b) => b[1] - a[1]);
+    pb.innerHTML = entries.slice(0, 6).map(([cls, p], idx) => `
+      <div class="prob-row ${idx === 0 ? 'top' : ''}">
+        <span>${esc(cls)}</span>
+        <div class="prob-track"><div class="prob-fill" style="width:${Math.max(1, Math.round(p * 100))}%"></div></div>
+        <span style="text-align:right;">${(p * 100).toFixed(1)}%</span>
+      </div>
+    `).join('');
+  } else {
+    pb.innerHTML = '';
+  }
+
+  // Editable fields
+  if (state.allowedClasses.includes(effectiveClass)) $('editClass').value = effectiveClass;
+  else if (ml && state.allowedClasses.includes(ml.kind)) $('editClass').value = ml.kind;
+  $('editVendor').value = res.vendor || '';
+  $('editTotal').value = typeof res.total === 'number' && res.total > 0 ? res.total.toFixed(2) : '';
+  $('editTax').value = typeof res.tax === 'number' && res.tax > 0 ? res.tax.toFixed(2) : '';
+  $('editDocNo').value = res.docNo || res.form?.data?.poNumber || res.form?.data?.callUpNumber || '';
+  $('editDate').value = res.docDate || '';
+
+  const mf = res.mlFields || {};
+  const ov = new Set(Array.isArray(mf.overrides) ? mf.overrides : []);
+  setMlTag('tagVendor', mf.vendorProb, ov.has('vendor'));
+  setMlTag('tagTotal', mf.totalProb, ov.has('total'));
+  setMlTag('tagTax', mf.taxProb, ov.has('tax'));
+  setMlTag('tagDocNo', mf.docNoProb, ov.has('docNo'));
+  setMlTag('tagDate', mf.docDateProb, ov.has('docDate'));
+
+  // Specialized panels
+  const spec = [];
+  if (res.form && res.form.data) {
+    const entries = Object.entries(res.form.data).filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    if (entries.length > 0) {
+      spec.push(`<div class="kv-section"><h4>Form Extraction — ${esc(res.form.no || 'Form')}</h4><div class="kv-grid">${
+        entries.map(([k, v]) => `<div><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v)}</div></div>`).join('')
+      }</div></div>`);
+    }
+  }
+  if (res.fuelReceipt) {
+    const fr = res.fuelReceipt;
+    const pairs = [
+      ['Station', fr.station], ['Date', fr.date], ['Total', fr.total],
+      ['Litres', fr.litres], ['Price/L', fr.price], ['HST', fr.hst],
+      ['Card Last 4', fr.card4], ['Trans #', fr.trans],
+    ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    if (pairs.length > 0) {
+      spec.push(`<div class="kv-section"><h4>Fuel Receipt Details</h4><div class="kv-grid">${
+        pairs.map(([k, v]) => `<div><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v)}</div></div>`).join('')
+      }</div></div>`);
+    }
+  }
+  if (res.ariInvoice) {
+    const ai = res.ariInvoice;
+    const pairs = [
+      ['Invoice No', ai.invoiceNo], ['Month', ai.month], ['Client', ai.client], ['Subdiv', ai.subdiv],
+      ['Before Tax', ai.beforeTax], ['Taxes', ai.taxes], ['Total', ai.total], ['Vehicles', ai.vehicles],
+    ].filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    spec.push(`<div class="kv-section"><h4>ARI / Holman Invoice</h4><div class="kv-grid">${
+      pairs.map(([k, v]) => `<div><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v)}</div></div>`).join('')
+    }</div></div>`);
+  }
+  if (res.ariSheet) {
+    const sh = res.ariSheet;
+    spec.push(`<div class="kv-section"><h4>ARI Activity Sheet (${sh.count ?? 0} rows)</h4><div class="kv-grid">
+      <div><div class="kv-k">Month</div><div class="kv-v">${esc(sh.month || '—')}</div></div>
+      <div><div class="kv-k">Gross</div><div class="kv-v">${esc(sh.gross ?? '—')}</div></div>
+      <div><div class="kv-k">Billed</div><div class="kv-v">${esc(sh.billed ?? '—')}</div></div>
+      <div><div class="kv-k">Litres</div><div class="kv-v">${esc(sh.litres ?? '—')}</div></div>
+    </div></div>`);
+  }
+  if (Array.isArray(res.reviewCrops) && res.reviewCrops.length > 0) {
+    spec.push(`<div class="kv-section"><h4>Low-Confidence / Handwritten Cells Needing Review</h4><div class="crop-grid">${
+      res.reviewCrops.map((c) => `
+        <div class="crop-card">
+          ${c.cropPngB64 ? `<img src="data:image/png;base64,${esc(c.cropPngB64)}" alt="${esc(c.field)}" />` : ''}
+          <div class="kv-k">${esc(c.field)} (conf ${esc(c.conf)}%)</div>
+          <div class="kv-v">${esc(c.value || '(blank)')}</div>
+        </div>
+      `).join('')
+    }</div></div>`);
+  }
+  $('specializedWrap').innerHTML = spec.join('');
+
+  // Bottom tabs
+  const checksHtml = [];
+  if (Array.isArray(res.warnings) && res.warnings.length > 0) {
+    checksHtml.push(`<div style="margin-bottom:10px;"><strong>Warnings:</strong> ${res.warnings.map((w) => `<span class="pill warn" style="margin-left:4px;">${esc(w)}</span>`).join('')}</div>`);
+  }
+  if (Array.isArray(res.checks) && res.checks.length > 0) {
+    checksHtml.push(`<table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>${
+      res.checks.map((c) => `<tr><td>${esc(c.id)}</td><td><span class="pill ${c.ok ? 'ok' : 'warn'}">${c.ok ? 'OK' : c.severity}</span></td><td>${esc(c.message)}</td></tr>`).join('')
+    }</tbody></table>`);
+  }
+  if (Array.isArray(res.items) && res.items.length > 0) {
+    checksHtml.push(`<h4 style="margin:14px 0 6px;font-size:12px;color:var(--muted);">LINE ITEMS (${res.items.length})</h4><table><thead><tr><th>Qty</th><th>Description</th><th>Unit</th><th>Amount</th></tr></thead><tbody>${
+      res.items.map((it) => `<tr><td>${esc(it.qty ?? '')}</td><td>${esc(it.desc || it.description || '')}</td><td>${esc(it.unitPrice ?? '')}</td><td>${esc(it.amount ?? it.total ?? '')}</td></tr>`).join('')
+    }</tbody></table>`);
+  }
+  $('tab-checks').innerHTML = checksHtml.length > 0 ? checksHtml.join('') : '<div class="empty-state">No warnings or line items.</div>';
+
+  const spansText = (res.debugLayout?.spans || []).map((s) => s.text).join(' ');
+  $('textPre').textContent = res.text || res.preview || spansText || '(Text omitted in envelope)';
+  $('jsonPre').textContent = JSON.stringify(res, null, 2);
+}
+
+// Events
+$('pickBtn').onclick = (e) => { e.stopPropagation(); $('fileInput').click(); };
+$('dropzone').onclick = () => $('fileInput').click();
+$('fileInput').onchange = (e) => handleFile(e.target.files[0]);
+
+$('dropzone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
+$('dropzone').addEventListener('dragleave', () => $('dropzone').classList.remove('dragover'));
+$('dropzone').addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('dropzone').classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+$('showFieldsChk').onchange = renderOverlays;
+$('showSpansChk').onchange = renderOverlays;
+
+$('runSampleBtn').onclick = async () => {
+  const val = $('sampleSel').value;
+  if (!val) return;
+  const [docClass, fileName] = val.split('|');
+  await runAnalyzePayload('/api/analyze-sample', {
+    docClass,
+    fileName,
+    profile: $('profileSel').value,
+    lang: $('langSel').value,
+    forceOcr: $('forceOcrChk').checked,
+  }, '');
+};
+
+$('saveCorrBtn').onclick = async () => {
+  if (!state.base64) return;
+  $('saveCorrBtn').disabled = true;
+  showBanner('Saving verified document & ground-truth fields to local gitignored data/corpus/…');
+  try {
+    const r = await fetch('/api/save-correction', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fileName: state.fileName,
+        base64: state.base64,
+        docClass: $('editClass').value,
+        vendor: $('editVendor').value,
+        total: $('editTotal').value,
+        tax: $('editTax').value,
+        docNo: $('editDocNo').value,
+        docDate: $('editDate').value,
+        notes: $('editNotes').value,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || r.statusText);
+    showBanner(`Saved to ${d.savedRelPath} (${d.deduplicated ? 'updated existing SHA-256' : 'added new sample'}). Total corpus: ${d.corpus.total} docs.`, 'ok');
+    loadHealth();
+    loadSamples();
+  } catch (e) {
+    showBanner('Save failed: ' + e.message, 'err');
+  } finally {
+    $('saveCorrBtn').disabled = false;
+  }
+};
+
+$('retrainBtn').onclick = async () => {
+  $('retrainBtn').disabled = true;
+  showBanner('Retraining Milestone 1 + Milestone 2 models and rebuilding both .osts scripts…');
+  try {
+    const r = await fetch('/api/retrain', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || r.statusText);
+    showBanner(`Retrained & rebuilt both .osts in ${(d.durationMs / 1000).toFixed(1)}s (${d.models?.docModelVersion}). Next upload uses the new weights!`, 'ok');
+    loadHealth();
+  } catch (e) {
+    showBanner('Retrain failed: ' + e.message, 'err');
+  } finally {
+    $('retrainBtn').disabled = false;
+  }
+};
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+loadHealth();
+loadSamples();
+</script>
+</body>
+</html>
