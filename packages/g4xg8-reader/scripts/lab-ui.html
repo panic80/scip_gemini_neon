@@ -563,7 +563,8 @@ async function loadHealth() {
     const h = await r.json();
     if (Array.isArray(h.allowedClasses)) state.allowedClasses = h.allowedClasses;
     const sel = $('editClass');
-    sel.innerHTML = state.allowedClasses.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    sel.innerHTML = '<option value="">— select class —</option>' +
+      state.allowedClasses.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     $('healthBadges').innerHTML = [
       `<span class="pill ${h.hasNativeOsts ? 'ok' : 'warn'}"><span class="dot"></span>FastNativeV3</span>`,
       `<span class="pill ${h.hasOcrEngine && h.hasScanOsts ? 'ok' : 'warn'}"><span class="dot"></span>ScanOcrV3 WASM</span>`,
@@ -694,8 +695,9 @@ function renderResult(data) {
   }
 
   const ms = res.ms || {};
+  const rotDeg = res.debugLayout?.pages?.[0]?.rotate || 0;
   const stageDesc = data.stage === 'ocr'
-    ? `FastNativeV3 (${data.timings.nativeMs}ms → needs_ocr) → ScanOcrV3 WASM (${data.timings.ocrMs}ms · vision ${ms.vision ?? 0}ms · ocr ${ms.ocr ?? 0}ms)`
+    ? `FastNativeV3 (${data.timings.nativeMs}ms → needs_ocr) → ScanOcrV3 WASM (${data.timings.ocrMs}ms · vision ${ms.vision ?? 0}ms · ocr ${ms.ocr ?? 0}ms${rotDeg ? ` · auto-rot ${rotDeg}°` : ''})`
     : `FastNativeV3 native (${data.timings.nativeMs}ms · zero OCR needed)`;
   $('timingBar').innerHTML = `<span><strong>Path:</strong> ${esc(stageDesc)}</span><span><strong>Total:</strong> ${data.timings.totalMs}ms</span><span><strong>Chars:</strong> ${res.chars ?? 0}</span>`;
 
@@ -731,6 +733,7 @@ function renderResult(data) {
   // Editable fields
   if (state.allowedClasses.includes(effectiveClass)) $('editClass').value = effectiveClass;
   else if (ml && state.allowedClasses.includes(ml.kind)) $('editClass').value = ml.kind;
+  else $('editClass').value = '';
   $('editVendor').value = res.vendor || '';
   $('editTotal').value = typeof res.total === 'number' && res.total > 0 ? res.total.toFixed(2) : '';
   $('editTax').value = typeof res.tax === 'number' && res.tax > 0 ? res.tax.toFixed(2) : '';

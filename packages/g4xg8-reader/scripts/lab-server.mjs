@@ -291,6 +291,9 @@ async function analyzeBuffer(buf, opts) {
     finalResult = JSON.parse(rawOcr);
   }
 
+  console.log(
+    `[analyze] ${fileName} fmt=${fileFormat} stage=${stage} kind=${finalResult?.kind ?? 'n/a'} ml=${finalResult?.ml?.kind ?? 'n/a'}(${finalResult?.ml?.prob ?? 0}) chars=${finalResult?.chars ?? 0} total=${finalResult?.total ?? 0} ms=${Date.now() - t0}`,
+  );
   return {
     ok: Boolean(finalResult?.ok),
     stage,

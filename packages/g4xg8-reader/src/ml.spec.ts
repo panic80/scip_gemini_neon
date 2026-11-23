@@ -114,4 +114,36 @@ describe('Embedded ML Document Classifier (Option 2)', () => {
     expect(ml.kind).toBe('gas_receipt');
     expect(ml.prob).toBeGreaterThan(0.55);
   });
+
+  it('never admits bare form numbers (645/111/942) into vocab and does not misclassify an invoice containing 645 as dnd645', async () => {
+    expect(isDomainSafeTerm('645')).toBe(false);
+    expect(isDomainSafeTerm('111')).toBe(false);
+    expect(isDomainSafeTerm('942')).toBe(false);
+    expect(isDomainSafeTerm('dnd_645')).toBe(true);
+    expect(isDomainSafeTerm('gc_111')).toBe(true);
+    expect(isDomainSafeTerm('cf_942')).toBe(true);
+
+    const invWith645 = buildTestPdf({
+      pages: [
+        [
+          'ACME SUPPLY INC.',
+          '645 Main Street, Ottawa ON',
+          'Tel: (416) 645-8821',
+          'Bill To: Harbour Logistics',
+          'Item 1  Equipment Case   Qty 10   $44.25   $442.50',
+          'Subtotal: $442.50',
+          'HST (ON) @ 13%: $0.00',
+          'Total: $442.50',
+        ],
+      ],
+    });
+    const res = await runNative(invWith645, {
+      fileName: 'V3~auto~invoice-with-645-phone.pdf',
+      mode: 'auto',
+    });
+    expect(res.ok).toBe(true);
+    expect(res.kind).not.toBe('dnd645');
+    expect(res.kind).not.toBe('form');
+    expect((res.ml as { kind?: string })?.kind).not.toBe('dnd645');
+  });
 });

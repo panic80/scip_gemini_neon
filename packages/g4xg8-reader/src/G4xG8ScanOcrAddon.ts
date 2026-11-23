@@ -980,6 +980,126 @@ return { bit: null, gray: dec.gray, kind: p.filter || "raw-gray" };
 }
 return { bit: null, gray: null, kind: "" };
 }
+function normalizePhotoGray(gray: GrayImage, maxDim = 2000): GrayImage {
+const sw = gray.width;
+const sh = gray.height;
+const maxS = Math.max(sw, sh);
+if (maxS <= maxDim) {
+const estDpi = gray.dpi <= 100 && maxS >= 1200
+? Math.max(150, Math.min(300, Math.round(maxS / 11)))
+: gray.dpi;
+return estDpi === gray.dpi ? gray : { width: sw, height: sh, dpi: estDpi, data: gray.data };
+}
+const scale = maxDim / maxS;
+const dw = Math.max(1, Math.round(sw * scale));
+const dh = Math.max(1, Math.round(sh * scale));
+const out = new Uint8Array(dw * dh);
+const src = gray.data;
+for (let dy = 0; dy < dh; dy++) {
+const sy0 = Math.floor((dy * sh) / dh);
+const sy1 = Math.max(sy0 + 1, Math.floor(((dy + 1) * sh) / dh));
+const dRow = dy * dw;
+for (let dx = 0; dx < dw; dx++) {
+const sx0 = Math.floor((dx * sw) / dw);
+const sx1 = Math.max(sx0 + 1, Math.floor(((dx + 1) * sw) / dw));
+let sum = 0;
+let cnt = 0;
+for (let sy = sy0; sy < sy1; sy++) {
+const sRow = sy * sw;
+for (let sx = sx0; sx < sx1; sx++) { sum += src[sRow + sx]; cnt++; }
+}
+out[dRow + dx] = Math.round(sum / Math.max(1, cnt));
+}
+}
+const estDpi = Math.max(150, Math.min(300, Math.round(Math.max(dw, dh) / 11)));
+return { width: dw, height: dh, dpi: estDpi, data: out };
+}
+function suppressDarkPhotoBorder(gray: GrayImage, bit: BitImage): BitImage {
+const W = gray.width;
+const H = gray.height;
+if (W < 300 || H < 300) return bit;
+const g = gray.data;
+const hist = new Uint32Array(256);
+let sampleN = 0;
+for (let i = 0; i < g.length; i += 4) { hist[g[i]]++; sampleN++; }
+let acc = 0;
+let p85 = 200;
+for (let v = 0; v < 256; v++) {
+acc += hist[v];
+if (acc >= sampleN * 0.85) { p85 = v; break; }
+}
+const darkThr = Math.min(95, Math.round(p85 * 0.48));
+if (darkThr < 25) return bit;
+const sw = Math.max(1, W >> 2);
+const sh = Math.max(1, H >> 2);
+const bg = new Uint8Array(sw * sh);
+const q = new Int32Array(sw * sh);
+let qh = 0;
+let qt = 0;
+const push = (cx: number, cy: number): void => {
+const idx = cy * sw + cx;
+if (!bg[idx] && g[(cy << 2) * W + (cx << 2)] < darkThr) {
+bg[idx] = 1;
+q[qt++] = idx;
+}
+};
+for (let cx = 0; cx < sw; cx++) { push(cx, 0); push(cx, sh - 1); }
+for (let cy = 0; cy < sh; cy++) { push(0, cy); push(sw - 1, cy); }
+if (qt < (sw + sh) * 0.12) return bit;
+while (qh < qt) {
+const idx = q[qh++];
+const cx = idx % sw;
+const cy = (idx / sw) | 0;
+if (cx > 0) push(cx - 1, cy);
+if (cx + 1 < sw) push(cx + 1, cy);
+if (cy > 0) push(cx, cy - 1);
+if (cy + 1 < sh) push(cx, cy + 1);
+}
+if (qt > sw * sh * 0.72) return bit;
+const bg2 = new Uint8Array(bg);
+for (let cy = 0; cy < sh; cy++) {
+for (let cx = 0; cx < sw; cx++) {
+if (!bg[cy * sw + cx]) continue;
+for (let dy = -3; dy <= 3; dy++) {
+const ny = cy + dy;
+if (ny < 0 || ny >= sh) continue;
+for (let dx = -3; dx <= 3; dx++) {
+const nx = cx + dx;
+if (nx < 0 || nx >= sw) continue;
+bg2[ny * sw + nx] = 1;
+}
+}
+}
+}
+const out = new Uint8Array(bit.data);
+let x0 = W, y0 = H, x1 = 0, y1 = 0;
+for (let y = 0; y < H; y++) {
+const cy = Math.min(sh - 1, y >> 2);
+const row = y * W;
+for (let x = 0; x < W; x++) {
+const cx = Math.min(sw - 1, x >> 2);
+if (bg2[cy * sw + cx]) {
+out[row + x] = 0;
+} else {
+if (x < x0) x0 = x;
+if (x > x1) x1 = x;
+if (y < y0) y0 = y;
+if (y > y1) y1 = y;
+}
+}
+}
+const cleaned: BitImage = { width: W, height: H, dpi: bit.dpi, data: out };
+if (x1 - x0 > W * 0.35 && y1 - y0 > H * 0.35 && (x0 > 16 || y0 > 16 || x1 < W - 16 || y1 < H - 16)) {
+return cropBitImage(cleaned, x0, y0, x1 + 1, y1 + 1, 20);
+}
+return cleaned;
+}
+function docWordScore(text: string): number {
+const base = ariWordScore(text);
+const hits = (text.match(/\b(?:invoice|facture|quote|quotation|receipt|total|subtotal|balance|due|date|tax|hst|gst|tps|tvh|qst|amount|price|qty|quantity|description|item|bill|ship|sold|order|purchase|supplier|vendor|canada|dnd|gc|cf|payment|account|statement|tel|fax|phone|unit|road|ave|st)\b/gi) || []).length;
+const moneyHits = (text.match(/\$?\d{1,4}(?:,\d{3})*\.\d{2}\b/g) || []).length;
+return base + Math.min(18, hits) + Math.min(6, moneyHits);
+}
 function adaptiveThresholdBradleyRoth(gray: GrayImage): BitImage {
 const w = gray.width;
 const h = gray.height;
@@ -1508,15 +1628,21 @@ const pageNo = opts?.pageNo ?? 1;
 const allowRot = opts?.allowRotate !== false;
 const deadline = opts?.deadlineMs ?? (t0 + 60000);
 const sideHint = allowRot ? classifyOrientation90(img) : 0;
+const isLandscape = img.width > img.height * 1.15;
 const initDeg = sideHint === 90 ? 90 : 0;
-const firstImg = initDeg === 0 ? img : rotateBit(img, initDeg);
+const prepBit = (deg: number): BitImage => {
+const rot = deg === 0 ? img : rotateBit(img, deg);
+return allowRot ? deskewBitImage(rot, 8).bit : rot;
+};
+const firstImg = prepBit(initDeg);
 const first = this.runPass(firstImg, psm, pageNo);
 const qualityOf = (text: string, conf: number): number => {
 const ws = text.replace(/\s+/g, "");
 if (ws.length < 4) return -100;
-const domain = ariWordScore(text);
-const upsidePen = ariLooksUpsideDown(text) > 0 ? 40 : 0;
-return conf + domain * 4 - upsidePen;
+const domain = docWordScore(text);
+const charBonus = Math.min(35, Math.sqrt(ws.length) * 1.4);
+const upsidePen = ariLooksUpsideDown(text) > 0 ? 45 : 0;
+return conf + domain * 3 + charBonus - upsidePen;
 };
 let best = {
 text: first.text,
@@ -1528,18 +1654,21 @@ q: qualityOf(first.text, first.conf),
 };
 const needsRetry =
 allowRot &&
-(best.conf < 60 ||
+(best.conf < 68 ||
 ariLooksUpsideDown(best.text) > 0 ||
-best.text.replace(/\s+/g, "").length < 18 ||
-(best.conf < 82 && ariWordScore(best.text) === 0));
+best.text.replace(/\s+/g, "").length < 40 ||
+(best.conf < 85 && docWordScore(best.text) < 3) ||
+(isLandscape && initDeg === 0 && docWordScore(best.text) < 6));
 if (needsRetry) {
 const cands = sideHint === 90
-? [270, 180, 0]
-: (best.conf < 45 || ariLooksUpsideDown(best.text) === 0 ? [180, 90, 270] : [180]);
+? [270, 0, 180]
+: isLandscape
+? [90, 270, 180]
+: (best.conf < 50 || ariLooksUpsideDown(best.text) === 0 ? [90, 270, 180] : [180, 90, 270]);
 for (const deg of cands) {
 if (deg === initDeg) continue;
 if (deadline - Date.now() < Math.max(600, first.ms * 0.9)) break;
-const rotImg = deg === 0 ? img : rotateBit(img, deg);
+const rotImg = prepBit(deg);
 const r = this.runPass(rotImg, psm, pageNo);
 const rq = qualityOf(r.text, r.conf);
 if (rq > best.q + 6) {
@@ -1552,7 +1681,7 @@ orientedBit: r.padded,
 q: rq,
 };
 }
-if (best.conf >= 72 && ariWordScore(best.text) >= 4) break;
+if (best.conf >= 75 && docWordScore(best.text) >= 6 && best.text.replace(/\s+/g, "").length >= 120) break;
 }
 }
 const scale = 72 / Math.max(72, best.orientedBit.dpi);
@@ -1862,9 +1991,10 @@ if (!pModel) continue;
 const tv0 = Date.now();
 let bit: BitImage | null = null;
 if (fmt === "png" || fmt === "jpeg") {
-const gray: GrayImage = fmt === "png" ? decodePngToGray(raw) : decodeJpegToGray(raw);
+const rawGray: GrayImage = fmt === "png" ? decodePngToGray(raw) : decodeJpegToGray(raw);
+const gray = normalizePhotoGray(rawGray, 2000);
 pictureNote = fmt.toUpperCase();
-bit = adaptiveThresholdBradleyRoth(gray);
+bit = suppressDarkPhotoBorder(gray, adaptiveThresholdBradleyRoth(gray));
 } else {
 const ex = extractPdfScanPage(pModel);
 if (ex.bit) bit = ex.bit;
@@ -1923,7 +2053,7 @@ const tvDesk0 = Date.now();
 const targetBit = boxes.length === 1
 ? cropBitImage(bit, boxes[0].x0, boxes[0].y0, boxes[0].x1, boxes[0].y1, 18)
 : bit;
-const deskewed = deskewBitImage(targetBit, 8).bit;
+const deskewed = pm.manualRotDeg !== 0 ? deskewBitImage(targetBit, 8).bit : targetBit;
 visionMs += Date.now() - tvDesk0;
 const to0 = Date.now();
 const res = await backend.recognize(deskewed, {
@@ -1936,6 +2066,7 @@ ocrMs += Date.now() - to0;
 pModel.spans = res.spans;
 pModel.method = "ocr";
 pModel.conf = res.conf;
+pModel.rotate = res.turned;
 pModel.width = res.widthPt;
 pModel.height = res.heightPt;
 if (ari === "R") {

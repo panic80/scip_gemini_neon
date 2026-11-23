@@ -219,6 +219,11 @@ export function isDomainSafeTerm(term: string): boolean {
   if (term.startsWith('c:')) {
     return ML_DOMAIN_CHAR4.has(term);
   }
+  // Never admit bare numbers ("645", "111", "942", "2227") that match phone numbers,
+  // street addresses, or invoice numbers — allow only explicit compound bigrams like "dnd_645".
+  if (/^\d+$/.test(term)) {
+    return false;
+  }
   const parts = term.split('_');
   return parts.length >= 1 && parts.length <= 2 && parts.every((p) => ML_DOMAIN_LEXICON.has(p));
 }
