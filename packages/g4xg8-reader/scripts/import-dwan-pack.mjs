@@ -122,9 +122,14 @@ function importPackFile(inputPath) {
       }
       const cleanName = sanitizeName(d.fileName || 'doc.pdf');
       const sha = String(d.sha256 || '').toLowerCase();
+      const segKey = String(d.segmentKey || (d.pageRange ? `${sha}#p${d.pageRange}` : sha) || d.id || '');
+      const isPacketSeg = Boolean(d.isPacketSegment || d.pageRange);
       const relFile = `${cls}/${sha ? sha.slice(0, 12) + '-' : ''}${cleanName}`;
 
-      if (unpackDir && d.relFile) {
+      // Never unpack a raw multi-document mixed packet PDF into a single class folder
+      // (doing so would mix all pages' text under one class in train.mjs). Packet segments
+      // live cleanly in data/corpus/dwan-packs/*.json with their isolated per-segment text & features.
+      if (unpackDir && d.relFile && !isPacketSeg) {
         const srcFile = resolve(unpackDir, d.relFile);
         if (srcFile.startsWith(unpackDir + sep) && existsSync(srcFile) && statSync(srcFile).isFile()) {
           const destDir = resolve(CORPUS_DIR, cls);
@@ -143,6 +148,7 @@ function importPackFile(inputPath) {
 
       validDocs.push({
         ...d,
+        segmentKey: segKey,
         fileName: cleanName,
         verifiedClass: cls,
         relFile,
@@ -150,15 +156,19 @@ function importPackFile(inputPath) {
     }
 
     mkdirSync(PACKS_DIR, { recursive: true });
-    // Dedup against existing packs by sha256 so re-importing updated packs replaces older edits cleanly
-    const importedShas = new Set(validDocs.map((d) => d.sha256).filter(Boolean));
+    // Dedup against existing packs by segmentKey (sha256 for whole files, sha256#pRange for packet segments)
+    const keyOf = (d) => String(d.segmentKey || (d.pageRange && d.sha256 ? `${d.sha256}#p${d.pageRange}` : d.sha256) || d.id || '');
+    const importedKeys = new Set(validDocs.map(keyOf).filter(Boolean));
     for (const f of readdirSync(PACKS_DIR)) {
       if (!f.endsWith('.json')) continue;
       const p = join(PACKS_DIR, f);
       try {
         const oldPack = JSON.parse(readFileSync(p, 'utf8'));
         if (!Array.isArray(oldPack.documents)) continue;
-        const filtered = oldPack.documents.filter((d) => !d.sha256 || !importedShas.has(d.sha256));
+        const filtered = oldPack.documents.filter((d) => {
+          const k = keyOf(d);
+          return !k || !importedKeys.has(k);
+        });
         if (filtered.length !== oldPack.documents.length) {
           oldPack.documents = filtered;
           writeFileSync(p, JSON.stringify(oldPack, null, 2) + '\n', 'utf8');

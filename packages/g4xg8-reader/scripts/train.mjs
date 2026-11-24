@@ -254,13 +254,14 @@ if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
       for (const item of pack.documents || []) {
         const cls = String(item.verifiedClass || item.label || '').trim();
         if (!VALID_CLASSES.has(cls)) continue;
-        if (item.sha256 && seenShas.has(item.sha256)) continue;
+        const dedupKey = item.segmentKey || (item.pageRange && item.sha256 ? `${item.sha256}#p${item.pageRange}` : item.sha256);
+        if (dedupKey && seenShas.has(dedupKey)) continue;
         const text = String(item.text || '');
         if (text.replace(/\s+/g, '').length < 20) continue;
         const struct = Array.isArray(item.struct) && item.struct.length === 14
           ? item.struct
           : makeStructFromText(text, item.stage === 'ocr', 1, 0.77);
-        if (item.sha256) seenShas.add(item.sha256);
+        if (dedupKey) seenShas.add(dedupKey);
         realDocs.push({ id: item.id || `dwan:${cls}/${item.fileName}`, label: cls, text, struct });
         dwanPackDocs++;
       }

@@ -155,7 +155,7 @@ if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
     try {
       const pack = JSON.parse(readFileSync(join(dwanPacksDir, f), 'utf8'));
       for (const item of pack.documents || []) {
-        const id = item.sha256 || item.id;
+        const id = item.segmentKey || (item.pageRange && item.sha256 ? `${item.sha256}#p${item.pageRange}` : item.sha256) || item.id;
         if (id && seenRealIds.has(id)) continue;
         const se = item.spatialExamples;
         if (!se || typeof se !== 'object') continue;

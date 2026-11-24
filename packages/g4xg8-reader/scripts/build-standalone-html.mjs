@@ -70,22 +70,63 @@ function buildUnifiedEngineJs() {
     throw new Error('Could not locate `async function main(` in G4xG8ScanOcrV3.osts');
   }
 
-  // Capture the exact LayoutGraph built by either FastNativeV3 or ScanOcrV3 so
-  // the browser can precompute exact ML structural + spatial field-ranker feature
-  // matrices for DWAN Training Pack exports (zero source-file mutation).
+  // Capture the full multi-page LayoutGraph passed into buildEnvelope (not subGraph
+  // calls inside packet segmentation) so the browser can slice arbitrary page ranges
+  // for per-segment labeling, re-extraction, and isolated Training Pack exports.
   const beforeGraphHook = scanPatched;
   scanPatched = scanPatched.replace(
-    /\bfunction\s+buildLayoutGraph\s*\(/,
-    'let __lastLayoutGraph: LayoutGraph | null = null;\nfunction buildLayoutGraph(pages: PageModel[]): LayoutGraph { __lastLayoutGraph = __rawBuildLayoutGraph(pages); return __lastLayoutGraph; }\nfunction __rawBuildLayoutGraph(',
+    /\bfunction\s+buildEnvelope\s*\(\s*graph:\s*LayoutGraph/,
+    'let __lastLayoutGraph: LayoutGraph | null = null;\nfunction buildEnvelope(graph: LayoutGraph',
   );
   if (scanPatched === beforeGraphHook) {
-    throw new Error('Could not locate `function buildLayoutGraph(` in G4xG8ScanOcrV3.osts');
+    throw new Error('Could not locate `function buildEnvelope(graph: LayoutGraph` in G4xG8ScanOcrV3.osts');
   }
+  scanPatched = scanPatched.replace(
+    /const ari = ariOpOfFileName\(opts\.fileName\);/,
+    '__lastLayoutGraph = graph;\n  const ari = ariOpOfFileName(opts.fileName);',
+  );
 
   const combinedTs = `
 ${scanPatched}
 
 ${nativeMainBlock}
+
+function extractSegmentSlice(fullGraph: LayoutGraph, pageNums: number[], profile = "auto", lang: "en" | "fr" | "bilingual" = "bilingual") {
+  const segGraph = buildSubGraph(fullGraph.pages, pageNums);
+  const segOpts: V3Options = {
+    mode: "auto",
+    fileName: "segment.pdf",
+    rawBase64: "",
+    profile: profile as DocProfile,
+    lang,
+    returnCrops: false,
+  };
+  const b = extractDocumentSegment(segGraph, segOpts);
+  const segChars = segGraph.fullText.replace(/\\s+/g, "").length;
+  return {
+    pages: pageNums,
+    pageRange: formatPageRange(pageNums),
+    kind: b.is645 ? "dnd645" : b.effectiveKind,
+    kindConf: b.effectiveConf,
+    ml: b.mlPred ? { kind: b.mlPred.kind, prob: b.mlPred.prob, probs: b.mlPred.probs, override: b.mlOverride, modelVersion: b.mlPred.modelVersion } : null,
+    vendor: b.comm.doc.vendor,
+    docNo: b.comm.doc.docNo,
+    docDate: b.comm.doc.docDate,
+    subtotal: b.comm.doc.subtotal,
+    tax: b.comm.doc.tax,
+    total: b.comm.doc.total,
+    chars: segChars,
+    form: b.formOut,
+    contract: b.contractOut,
+    ariSheet: b.ariSheetOut,
+    ariInvoice: b.ariInvoiceOut,
+    fuelReceipt: b.fuelReceiptOut,
+    items: b.comm.doc.items,
+    itemsCount: b.comm.doc.items.length,
+    checks: b.allChecks,
+    text: segGraph.fullText,
+  };
+}
 
 (globalThis as unknown as Record<string, unknown>).__G4xG8_ENGINE__ = {
   runNativeMain,
@@ -94,6 +135,8 @@ ${nativeMainBlock}
   maybeGunzip,
   getLastGraph: () => __lastLayoutGraph,
   clearLastGraph: () => { __lastLayoutGraph = null; },
+  buildSubGraph,
+  extractSegmentSlice,
   extractMlStructFeatures,
   extractLineItems,
   extractVendorCandidates,
@@ -374,11 +417,129 @@ function buildHtml(engineJsCode, assets, meta) {
   .stage-wrap {
     position: relative;
     background: #070b12;
-    min-height: 460px;
+    height: 76vh;
+    min-height: 480px;
+    max-height: 920px;
+    overflow: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pages-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .page-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: #0d1422;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    max-width: 100%;
+  }
+  .page-frame.seg-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  .page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .page-bar strong { color: var(--text); }
+  .page-split-btn {
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 5px;
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .page-split-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .seg-bar {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .seg-bar.show { display: flex; }
+  .seg-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .seg-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .seg-pill {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .seg-pill.active {
+    background: var(--accent);
+    color: #06131f;
+    border-color: var(--accent);
+  }
+  .seg-pill.verified:not(.active) {
+    border-color: rgba(52, 211, 153, 0.55);
+    color: var(--ok);
+  }
+  .seg-pill.corrected:not(.active) {
+    border-color: rgba(251, 191, 36, 0.55);
+    color: var(--warn);
+  }
+  .page-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: auto;
+    min-height: 360px;
+    min-width: 280px;
+    color: var(--muted);
+    font-size: 12px;
+    background: #0b101b;
+  }
+  .zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .zoom-btn {
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1.3;
+    border-radius: 6px;
   }
   .canvas-box {
     position: relative;
@@ -387,7 +548,7 @@ function buildHtml(engineJsCode, assets, meta) {
   }
   .canvas-box img {
     display: block;
-    max-width: 100%;
+    width: 100%;
     height: auto;
   }
   .overlay-layer {
@@ -655,8 +816,17 @@ function buildHtml(engineJsCode, assets, meta) {
     <!-- LEFT: Visual Preview + Overlays -->
     <div class="card">
       <div class="card-head">
-        <h3 id="previewTitle">Document Preview &amp; Overlays</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 id="previewTitle">Document Preview &amp; Overlays</h3>
+          <span class="pill" id="pageCountPill" style="display:none;"></span>
+          <span class="pill warn" id="mixedPacketPill" style="display:none;"></span>
+        </div>
         <div class="toggle-group">
+          <div class="zoom-group">
+            <button type="button" class="secondary zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+            <button type="button" class="secondary zoom-btn" id="zoomFitBtn" title="Reset zoom">100%</button>
+            <button type="button" class="secondary zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
+          </div>
           <label class="toggle-chip"><input type="checkbox" id="showFieldsChk" checked /> Field Boxes</label>
           <label class="toggle-chip"><input type="checkbox" id="showSpansChk" /> OCR Spans / Conf</label>
         </div>
@@ -665,10 +835,7 @@ function buildHtml(engineJsCode, assets, meta) {
         <div class="empty-state" id="emptyPreview">
           Drop one or more PDFs/photos (or click <strong>Add Folder</strong>) to review categories and fields completely offline.
         </div>
-        <div class="canvas-box" id="canvasBox" style="display:none;">
-          <img id="previewImg" alt="Page 1 preview" />
-          <div class="overlay-layer" id="overlayLayer"></div>
-        </div>
+        <div class="pages-stack" id="pagesContainer" style="display:none;"></div>
       </div>
       <div class="timing-bar" id="timingBar">
         <span>Pipeline idle. Zero files leave this browser.</span>
@@ -686,6 +853,18 @@ function buildHtml(engineJsCode, assets, meta) {
           </div>
         </div>
         <div class="card-body">
+          <!-- Packet / Multi-Page Document Segments Strip -->
+          <div class="seg-bar" id="packetSegBar">
+            <div class="seg-bar-head">
+              <span id="packetSegTitle">Packet Segments</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="secondary zoom-btn" id="splitAllPagesBtn" title="Split every page into its own document">Split Every Page</button>
+                <button type="button" class="secondary zoom-btn" id="mergeAllPagesBtn" title="Merge all pages back into 1 document">Merge All</button>
+              </div>
+            </div>
+            <div class="seg-pills" id="packetSegPills"></div>
+          </div>
+
           <div class="hero-class">
             <div>
               <div class="cls-name" id="detectedClass">—</div>
@@ -1093,8 +1272,30 @@ function buildHtml(engineJsCode, assets, meta) {
     }
   }
 
+  async function renderPdfPageCanvas(pdf, pageNum, dpi, needJpeg) {
+    const page = await pdf.getPage(pageNum);
+    const scale = (dpi || 150) / 72;
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const dataUrl = canvas.toDataURL('image/png');
+    let jpegB64 = '';
+    if (needJpeg) {
+      const jpegUrl = canvas.toDataURL('image/jpeg', 0.92);
+      if (jpegUrl.startsWith('data:image/jpeg;base64,')) {
+        jpegB64 = jpegUrl.slice('data:image/jpeg;base64,'.length);
+      }
+    }
+    return { dataUrl, jpegB64, width: canvas.width, height: canvas.height };
+  }
+
   async function renderPdfPage1(pdfBytes, dpi, needForceOcrJpeg) {
-    if (!ensurePdfJsLoaded()) return { previewDataUrl: '', forceOcrJpegB64: '' };
+    if (!ensurePdfJsLoaded()) return { previewDataUrl: '', forceOcrJpegB64: '', numPages: 0 };
     try {
       const loadingTask = window.pdfjsLib.getDocument({
         data: pdfBytes.slice(),
@@ -1104,29 +1305,13 @@ function buildHtml(engineJsCode, assets, meta) {
         disableStream: true,
       });
       const pdf = await loadingTask.promise;
-      const page = await pdf.getPage(1);
-      const scale = (dpi || 150) / 72;
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(viewport.width));
-      canvas.height = Math.max(1, Math.round(viewport.height));
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const previewDataUrl = canvas.toDataURL('image/png');
-      let forceOcrJpegB64 = '';
-      if (needForceOcrJpeg) {
-        const jpegUrl = canvas.toDataURL('image/jpeg', 0.92);
-        if (jpegUrl.startsWith('data:image/jpeg;base64,')) {
-          forceOcrJpegB64 = jpegUrl.slice('data:image/jpeg;base64,'.length);
-        }
-      }
+      const numPages = pdf.numPages || 1;
+      const p1 = await renderPdfPageCanvas(pdf, 1, dpi || 150, needForceOcrJpeg);
       try { await pdf.destroy(); } catch { /* ignore */ }
-      return { previewDataUrl, forceOcrJpegB64 };
+      return { previewDataUrl: p1.dataUrl, forceOcrJpegB64: p1.jpegB64, numPages };
     } catch (e) {
       console.warn('PDF page-1 preview render failed:', e);
-      return { previewDataUrl: '', forceOcrJpegB64: '' };
+      return { previewDataUrl: '', forceOcrJpegB64: '', numPages: 0 };
     }
   }
 
@@ -1154,6 +1339,7 @@ function buildHtml(engineJsCode, assets, meta) {
 
     let previewDataUrl = '';
     let rasterizedJpegB64 = '';
+    let numPages = 1;
     if (fileFormat === 'png') {
       previewDataUrl = 'data:image/png;base64,' + b64;
     } else if (fileFormat === 'jpeg') {
@@ -1162,6 +1348,7 @@ function buildHtml(engineJsCode, assets, meta) {
       const rendered = await renderPdfPage1(buf, forceOcr ? 180 : 150, forceOcr);
       previewDataUrl = rendered.previewDataUrl;
       rasterizedJpegB64 = rendered.forceOcrJpegB64;
+      numPages = rendered.numPages || 1;
     }
 
     let stage = 'native';
@@ -1182,7 +1369,8 @@ function buildHtml(engineJsCode, assets, meta) {
     const needsOcr =
       forceOcr ||
       finalResult?.status === 'needs_ocr' ||
-      finalResult?.code === 'needs_ocr';
+      finalResult?.code === 'needs_ocr' ||
+      (Array.isArray(finalResult?.needsOcrPages) && finalResult.needsOcrPages.length > 0);
 
     if (needsOcr) {
       if (!META.hasOcrEngine) {
@@ -1210,7 +1398,7 @@ function buildHtml(engineJsCode, assets, meta) {
         ASSETS.engineWasm,
         ASSETS.langEng,
         ASSETS.langFra,
-        4,
+        12,
       );
       ocrMs = Date.now() - to0;
       finalResult = JSON.parse(rawOcr);
@@ -1227,6 +1415,7 @@ function buildHtml(engineJsCode, assets, meta) {
       sizeBytes: buf.length,
       sha256,
       previewDataUrl,
+      numPages,
       timings: {
         nativeMs,
         ocrMs,
@@ -1253,8 +1442,25 @@ function buildHtml(engineJsCode, assets, meta) {
     ].join('');
   }
 
+  function formatPageRangeLocal(pages) {
+    if (!Array.isArray(pages) || pages.length === 0) return '1';
+    if (pages.length === 1) return String(pages[0]);
+    let contig = true;
+    for (let i = 1; i < pages.length; i++) {
+      if (pages[i] !== pages[i - 1] + 1) { contig = false; break; }
+    }
+    return contig ? (pages[0] + '-' + pages[pages.length - 1]) : pages.join(',');
+  }
+
   function currentEntry() {
     return state.currentIdx >= 0 ? state.queue[state.currentIdx] : null;
+  }
+
+  function currentSegment(entry = currentEntry()) {
+    if (!entry || !Array.isArray(entry.segments) || entry.segments.length === 0) return null;
+    const idx = Math.max(0, Math.min(entry.activeSegIdx || 0, entry.segments.length - 1));
+    entry.activeSegIdx = idx;
+    return entry.segments[idx];
   }
 
   function effectiveDetectedClass(res) {
@@ -1263,10 +1469,10 @@ function buildHtml(engineJsCode, assets, meta) {
     return res.kind || res.ml?.kind || 'unknown';
   }
 
-  function isEntryModified(entry) {
-    if (!entry || !entry.analyzed || !entry.edits) return false;
-    const af = entry.autoFields || {};
-    const ed = entry.edits;
+  function isSegmentModified(seg) {
+    if (!seg || !seg.edits) return false;
+    const af = seg.autoFields || {};
+    const ed = seg.edits;
     return (
       ed.docClass !== af.docClass ||
       ed.vendor !== af.vendor ||
@@ -1277,15 +1483,36 @@ function buildHtml(engineJsCode, assets, meta) {
     );
   }
 
+  function isSegmentMiscategorized(seg) {
+    if (!seg || !seg.edits) return false;
+    return Boolean(seg.edits.docClass && seg.detectedClass && seg.edits.docClass !== seg.detectedClass);
+  }
+
+  function isEntryModified(entry) {
+    if (!entry || !entry.analyzed) return false;
+    if (Array.isArray(entry.segments) && entry.segments.length > 0) {
+      return entry.segments.some(isSegmentModified);
+    }
+    return false;
+  }
+
   function isEntryMiscategorized(entry) {
-    if (!entry || !entry.analyzed || !entry.edits) return false;
-    return Boolean(entry.edits.docClass && entry.detectedClass && entry.edits.docClass !== entry.detectedClass);
+    if (!entry || !entry.analyzed) return false;
+    if (Array.isArray(entry.segments) && entry.segments.length > 0) {
+      return entry.segments.some(isSegmentMiscategorized);
+    }
+    return false;
+  }
+
+  function isEntryFullyVerified(entry) {
+    if (!entry || !entry.analyzed || !Array.isArray(entry.segments) || entry.segments.length === 0) return false;
+    return entry.segments.every((s) => s.verified);
   }
 
   function updateFieldDiffIndicators() {
-    const entry = currentEntry();
-    if (!entry || !entry.analyzed) return;
-    const af = entry.autoFields || {};
+    const seg = currentSegment();
+    if (!seg) return;
+    const af = seg.autoFields || {};
     const check = (id, key) => {
       const el = $(id);
       const changed = el.value !== (af[key] ?? '');
@@ -1301,7 +1528,7 @@ function buildHtml(engineJsCode, assets, meta) {
 
     const tag = $('tagClassChange');
     if (classChanged && $('editClass').value) {
-      tag.textContent = 'Miscategorized (' + (entry.detectedClass || '?') + ' → ' + $('editClass').value + ')';
+      tag.textContent = 'Miscategorized (' + (seg.detectedClass || '?') + ' → ' + $('editClass').value + ')';
       tag.className = 'ml-tag warn';
     } else {
       tag.textContent = '';
@@ -1310,9 +1537,9 @@ function buildHtml(engineJsCode, assets, meta) {
   }
 
   function snapshotEditsToCurrent() {
-    const entry = currentEntry();
-    if (!entry || !entry.analyzed) return;
-    entry.edits = {
+    const seg = currentSegment();
+    if (!seg) return;
+    seg.edits = {
       docClass: $('editClass').value,
       vendor: $('editVendor').value,
       total: $('editTotal').value,
@@ -1326,8 +1553,20 @@ function buildHtml(engineJsCode, assets, meta) {
 
   function refreshQueueUi() {
     const n = state.queue.length;
-    const verifiedCount = state.queue.filter((e) => e.verified).length;
-    const miscatCount = state.queue.filter((e) => e.verified && isEntryMiscategorized(e)).length;
+    let verifiedDocs = 0;
+    let totalSegments = 0;
+    let miscatCount = 0;
+    for (const e of state.queue) {
+      if (e.analyzed && Array.isArray(e.segments)) {
+        totalSegments += e.segments.length;
+        for (const s of e.segments) {
+          if (s.verified) {
+            verifiedDocs++;
+            if (isSegmentMiscategorized(s)) miscatCount++;
+          }
+        }
+      }
+    }
     const pendingAnalyze = state.queue.filter((e) => !e.analyzed).length;
 
     const sel = $('historySel');
@@ -1335,8 +1574,12 @@ function buildHtml(engineJsCode, assets, meta) {
       sel.innerHTML = '<option value="">Review queue (0 files)…</option>';
     } else {
       sel.innerHTML = state.queue.map((e, i) => {
-        const icon = !e.analyzed ? '…' : e.verified ? (isEntryModified(e) ? '✎' : '✓') : '○';
-        const cls = e.edits?.docClass || e.detectedClass || (e.analyzed ? '?' : 'queued');
+        const fullyVer = isEntryFullyVerified(e);
+        const icon = !e.analyzed ? '…' : fullyVer ? (isEntryModified(e) ? '✎' : '✓') : '○';
+        const segCount = Array.isArray(e.segments) ? e.segments.length : 0;
+        const cls = segCount >= 2
+          ? ('packet:' + segCount + ' docs')
+          : (e.segments?.[0]?.edits?.docClass || e.segments?.[0]?.detectedClass || (e.analyzed ? '?' : 'queued'));
         return '<option value="' + i + '"' + (i === state.currentIdx ? ' selected' : '') + '>' +
           (i + 1) + '/' + n + ' ' + icon + ' [' + esc(cls) + '] ' + esc(e.fileName) +
         '</option>';
@@ -1344,7 +1587,7 @@ function buildHtml(engineJsCode, assets, meta) {
     }
 
     $('queueStats').innerHTML = [
-      '<span class="pill ' + (verifiedCount > 0 ? 'ok' : '') + '">' + verifiedCount + ' / ' + n + ' Verified</span>',
+      '<span class="pill ' + (verifiedDocs > 0 ? 'ok' : '') + '">' + verifiedDocs + ' / ' + Math.max(n, totalSegments) + ' Docs Verified</span>',
       '<span class="pill ' + (miscatCount > 0 ? 'warn' : '') + '">' + miscatCount + ' Miscategorized</span>',
       pendingAnalyze > 0 ? '<span class="pill info">' + pendingAnalyze + ' Queued</span>' : '',
     ].join('');
@@ -1356,36 +1599,73 @@ function buildHtml(engineJsCode, assets, meta) {
     $('analyzeAllBtn').disabled = pendingAnalyze === 0;
     $('analyzeAllBtn').textContent = pendingAnalyze > 0 ? 'Analyze All Pending (' + pendingAnalyze + ')' : 'All Analyzed';
 
-    $('exportPackJsonBtn').disabled = verifiedCount === 0;
-    $('exportPackJsonBtn').textContent = 'Export Training Pack (.json · ' + verifiedCount + ')';
-    $('exportPackZipBtn').disabled = verifiedCount === 0;
-    $('exportPackZipBtn').textContent = 'Export Full Pack (.zip · ' + verifiedCount + ')';
+    $('exportPackJsonBtn').disabled = verifiedDocs === 0;
+    $('exportPackJsonBtn').textContent = 'Export Training Pack (.json · ' + verifiedDocs + ')';
+    $('exportPackZipBtn').disabled = verifiedDocs === 0;
+    $('exportPackZipBtn').textContent = 'Export Full Pack (.zip · ' + verifiedDocs + ')';
     $('exportCsvBtn').disabled = state.queue.filter((e) => e.analyzed).length === 0;
     $('copyJsonBtn').disabled = !currentEntry()?.analyzed;
 
-    const cur = currentEntry();
+    const seg = currentSegment();
     const vp = $('verifyStatusPill');
-    if (!cur || !cur.analyzed) {
+    if (!seg) {
       vp.textContent = 'Pending';
       vp.className = 'pill';
-    } else if (cur.verified) {
-      vp.textContent = isEntryModified(cur) ? '✎ Verified (Corrected)' : '✓ Verified';
-      vp.className = 'pill ' + (isEntryModified(cur) ? 'warn' : 'ok');
+    } else if (seg.verified) {
+      vp.textContent = isSegmentModified(seg) ? '✎ Verified (Corrected)' : '✓ Verified';
+      vp.className = 'pill ' + (isSegmentModified(seg) ? 'warn' : 'ok');
     } else {
       vp.textContent = '○ Needs Review';
       vp.className = 'pill info';
     }
   }
 
-  function renderOverlays() {
-    const layer = $('overlayLayer');
+  let previewZoom = 100;
+  let activePdfDoc = null;
+  let activePreviewToken = 0;
+  let activePageObserver = null;
+
+  function applyPreviewZoom() {
+    $('zoomFitBtn').textContent = previewZoom + '%';
+    const frames = $('pagesContainer').querySelectorAll('.page-frame');
+    frames.forEach((frame) => {
+      if (previewZoom === 100) {
+        frame.style.width = '100%';
+        frame.style.maxWidth = '100%';
+      } else {
+        frame.style.width = previewZoom + '%';
+        frame.style.maxWidth = 'none';
+      }
+    });
+  }
+
+  function renderPageOverlays(pageNum, layer) {
+    if (!layer) return;
     layer.innerHTML = '';
     const entry = currentEntry();
-    const dl = entry?.response?.result?.debugLayout;
+    const res = entry?.response?.result;
+    const dl = res?.debugLayout;
     if (!dl) return;
 
-    if ($('showSpansChk').checked && Array.isArray(dl.spans)) {
-      for (const sp of dl.spans) {
+    if ($('showSpansChk').checked) {
+      let spans = [];
+      const graphPage = entry?.graph?.pages?.[pageNum - 1];
+      if (graphPage && Array.isArray(graphPage.spans) && graphPage.spans.length > 0) {
+        const pw = Math.max(1, graphPage.width || 612);
+        const ph = Math.max(1, graphPage.height || 792);
+        spans = graphPage.spans.slice(0, 500).map((sp) => ({
+          x: Math.max(0, Math.min(1, sp.x / pw)),
+          y: Math.max(0, Math.min(1, sp.y / ph)),
+          w: Math.max(0, Math.min(1, sp.w / pw)),
+          h: Math.max(0, Math.min(1, sp.h / ph)),
+          text: sp.text,
+          conf: Math.round(sp.conf),
+          source: sp.source,
+        }));
+      } else if (pageNum === 1 && Array.isArray(dl.spans)) {
+        spans = dl.spans;
+      }
+      for (const sp of spans) {
         const el = document.createElement('div');
         const cls = sp.conf >= 85 ? '' : sp.conf >= 60 ? ' mid' : ' low';
         el.className = 'box-span' + cls;
@@ -1398,17 +1678,374 @@ function buildHtml(engineJsCode, assets, meta) {
       }
     }
 
-    if ($('showFieldsChk').checked && Array.isArray(dl.fieldBoxes)) {
-      for (const fb of dl.fieldBoxes) {
-        const el = document.createElement('div');
-        el.className = 'box-field f-' + fb.field;
-        el.style.left = (fb.x0 * 100) + '%';
-        el.style.top = (fb.y0 * 100) + '%';
-        el.style.width = Math.max(2, (fb.x1 - fb.x0) * 100) + '%';
-        el.style.height = Math.max(1.5, (fb.y1 - fb.y0) * 100) + '%';
-        el.title = fb.field + ': ' + fb.value;
-        el.innerHTML = '<span class="tag">' + esc(fb.field) + '</span>';
-        layer.appendChild(el);
+    if ($('showFieldsChk').checked && pageNum === 1) {
+      if (Array.isArray(dl.fieldBoxes)) {
+        for (const fb of dl.fieldBoxes) {
+          const el = document.createElement('div');
+          el.className = 'box-field f-' + fb.field;
+          el.style.left = (fb.x0 * 100) + '%';
+          el.style.top = (fb.y0 * 100) + '%';
+          el.style.width = Math.max(2, (fb.x1 - fb.x0) * 100) + '%';
+          el.style.height = Math.max(1.5, (fb.y1 - fb.y0) * 100) + '%';
+          el.title = fb.field + ': ' + fb.value;
+          el.innerHTML = '<span class="tag">' + esc(fb.field) + '</span>';
+          layer.appendChild(el);
+        }
+      }
+      if (Array.isArray(res?.reviewCrops)) {
+        for (const rc of res.reviewCrops) {
+          if (!Array.isArray(rc.box) || rc.box.length < 4) continue;
+          const el = document.createElement('div');
+          el.className = 'box-field';
+          el.style.borderColor = '#fbbf24';
+          el.style.borderStyle = 'dashed';
+          el.style.background = 'rgba(251,191,36,0.16)';
+          el.style.left = (rc.box[0] * 100) + '%';
+          el.style.top = (rc.box[1] * 100) + '%';
+          el.style.width = Math.max(2, (rc.box[2] - rc.box[0]) * 100) + '%';
+          el.style.height = Math.max(1.5, (rc.box[3] - rc.box[1]) * 100) + '%';
+          el.title = 'Review ' + rc.field + ' (' + rc.conf + '% via ' + (rc.method || 'ocr') + '): ' + (rc.value || '(blank)');
+          el.innerHTML = '<span class="tag" style="background:#fbbf24;">review:' + esc(rc.field) + '</span>';
+          layer.appendChild(el);
+        }
+      }
+    }
+  }
+
+  function renderOverlays() {
+    const layers = $('pagesContainer').querySelectorAll('.overlay-layer');
+    layers.forEach((layer) => {
+      const p = Number(layer.dataset.page || 1);
+      renderPageOverlays(p, layer);
+    });
+  }
+
+  function clearActivePdfPreview() {
+    activePreviewToken++;
+    if (activePageObserver) {
+      activePageObserver.disconnect();
+      activePageObserver = null;
+    }
+    if (activePdfDoc) {
+      try { activePdfDoc.destroy(); } catch { /* ignore */ }
+      activePdfDoc = null;
+    }
+  }
+
+  function findSegmentIndexForPage(entry, pageNum) {
+    if (!entry || !Array.isArray(entry.segments)) return 0;
+    for (let i = 0; i < entry.segments.length; i++) {
+      if (entry.segments[i].pages.includes(pageNum)) return i;
+    }
+    return 0;
+  }
+
+  function buildSegmentObjFromDoc(docData, pages) {
+    const detCls = effectiveDetectedClass(docData);
+    const defaultClass = ALLOWED_CLASSES.includes(detCls)
+      ? detCls
+      : (docData.ml && ALLOWED_CLASSES.includes(docData.ml.kind) ? docData.ml.kind : '');
+    const autoFields = {
+      docClass: defaultClass,
+      vendor: docData.vendor || '',
+      total: typeof docData.total === 'number' && docData.total > 0 ? docData.total.toFixed(2) : '',
+      tax: typeof docData.tax === 'number' && docData.tax > 0 ? docData.tax.toFixed(2) : '',
+      docNo: docData.docNo || docData.form?.data?.poNumber || docData.form?.data?.callUpNumber || '',
+      docDate: docData.docDate || '',
+      notes: '',
+    };
+    return {
+      pages: pages.slice(),
+      pageRange: formatPageRangeLocal(pages),
+      detectedClass: detCls,
+      docData,
+      autoFields,
+      edits: { ...autoFields },
+      verified: false,
+      verifiedAt: null,
+    };
+  }
+
+  function rebuildEntrySegmentsFromPageGroups(entry, pageGroups, preserveEdits = true) {
+    const oldByStart = new Map();
+    if (preserveEdits && Array.isArray(entry.segments)) {
+      for (const s of entry.segments) {
+        if (s.pages.length > 0) oldByStart.set(s.pages[0], s);
+      }
+    }
+    const lang = $('langSel').value || 'bilingual';
+    const nextSegs = pageGroups.map((pages) => {
+      let docData;
+      if (entry.graph && entry.graph.pages && entry.graph.pages.length > 0) {
+        docData = ENGINE.extractSegmentSlice(entry.graph, pages, 'auto', lang);
+      } else {
+        docData = entry.response?.result || {};
+      }
+      const seg = buildSegmentObjFromDoc(docData, pages);
+      const old = oldByStart.get(pages[0]);
+      if (old && old.pageRange === seg.pageRange && old.verified) {
+        seg.edits = { ...old.edits };
+        seg.verified = old.verified;
+        seg.verifiedAt = old.verifiedAt;
+      }
+      return seg;
+    });
+    entry.segments = nextSegs;
+    entry.activeSegIdx = Math.max(0, Math.min(entry.activeSegIdx || 0, nextSegs.length - 1));
+    entry.verified = isEntryFullyVerified(entry);
+  }
+
+  function splitAtPage(pageNum) {
+    const entry = currentEntry();
+    if (!entry || !entry.analyzed || pageNum < 2) return;
+    snapshotEditsToCurrent();
+    const groups = [];
+    let newActiveIdx = entry.activeSegIdx || 0;
+    for (let i = 0; i < entry.segments.length; i++) {
+      const pages = entry.segments[i].pages;
+      const splitPos = pages.indexOf(pageNum);
+      if (splitPos > 0) {
+        groups.push(pages.slice(0, splitPos));
+        newActiveIdx = groups.length;
+        groups.push(pages.slice(splitPos));
+      } else {
+        groups.push(pages.slice());
+      }
+    }
+    rebuildEntrySegmentsFromPageGroups(entry, groups, true);
+    entry.activeSegIdx = newActiveIdx;
+    renderEntry(entry, false);
+    refreshQueueUi();
+    showBanner('Split document at Page ' + pageNum + ' — now ' + entry.segments.length + ' separate document segment(s).', 'ok');
+  }
+
+  function mergePageWithPrev(pageNum) {
+    const entry = currentEntry();
+    if (!entry || !entry.analyzed || pageNum < 2) return;
+    snapshotEditsToCurrent();
+    const segIdx = findSegmentIndexForPage(entry, pageNum);
+    if (segIdx <= 0) return;
+    const groups = [];
+    for (let i = 0; i < entry.segments.length; i++) {
+      if (i === segIdx) {
+        groups[groups.length - 1] = groups[groups.length - 1].concat(entry.segments[i].pages);
+      } else {
+        groups.push(entry.segments[i].pages.slice());
+      }
+    }
+    rebuildEntrySegmentsFromPageGroups(entry, groups, true);
+    entry.activeSegIdx = Math.max(0, segIdx - 1);
+    renderEntry(entry, false);
+    refreshQueueUi();
+    showBanner('Merged Page ' + pageNum + ' back into Document #' + (entry.activeSegIdx + 1) + '.', 'ok');
+  }
+
+  function splitEveryPage() {
+    const entry = currentEntry();
+    if (!entry || !entry.analyzed) return;
+    const totalPages = Math.max(1, entry.response?.numPages || (entry.response?.result?.pageKinds?.length || 1));
+    if (totalPages < 2) return;
+    snapshotEditsToCurrent();
+    const groups = [];
+    for (let p = 1; p <= totalPages; p++) groups.push([p]);
+    rebuildEntrySegmentsFromPageGroups(entry, groups, true);
+    entry.activeSegIdx = 0;
+    renderEntry(entry, false);
+    refreshQueueUi();
+    showBanner('Split all ' + totalPages + ' pages into individual documents.', 'ok');
+  }
+
+  function mergeAllPages() {
+    const entry = currentEntry();
+    if (!entry || !entry.analyzed) return;
+    const totalPages = Math.max(1, entry.response?.numPages || (entry.response?.result?.pageKinds?.length || 1));
+    snapshotEditsToCurrent();
+    const allPages = [];
+    for (let p = 1; p <= totalPages; p++) allPages.push(p);
+    rebuildEntrySegmentsFromPageGroups(entry, [allPages], false);
+    entry.activeSegIdx = 0;
+    renderEntry(entry, false);
+    refreshQueueUi();
+    showBanner('Merged all ' + totalPages + ' pages into 1 single document.', 'ok');
+  }
+
+  function selectSegment(segIdx, scrollPreview = true) {
+    const entry = currentEntry();
+    if (!entry || !Array.isArray(entry.segments) || segIdx < 0 || segIdx >= entry.segments.length) return;
+    snapshotEditsToCurrent();
+    entry.activeSegIdx = segIdx;
+    renderSegmentInspector(entry);
+    updatePageBarsAndHighlights(entry);
+    refreshQueueUi();
+    if (scrollPreview) {
+      const startPage = entry.segments[segIdx].pages[0] || 1;
+      const frame = $('pagesContainer').querySelector('.page-frame[data-page="' + startPage + '"]');
+      if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function updatePageBarsAndHighlights(entry) {
+    const container = $('pagesContainer');
+    const activeSeg = currentSegment(entry);
+    const activePages = new Set(activeSeg ? activeSeg.pages : [1]);
+    const totalPages = Math.max(1, entry.response?.numPages || (entry.response?.result?.pageKinds?.length || 1));
+
+    container.querySelectorAll('.page-frame').forEach((frame) => {
+      const pNum = Number(frame.dataset.page || 1);
+      frame.classList.toggle('seg-active', entry.segments.length >= 2 && activePages.has(pNum));
+      const segIdx = findSegmentIndexForPage(entry, pNum);
+      const seg = entry.segments[segIdx];
+      const isSegStart = seg && seg.pages[0] === pNum;
+      const bar = frame.querySelector('.page-bar');
+      if (!bar) return;
+
+      const labelClass = seg?.edits?.docClass || seg?.detectedClass || (entry.response?.result?.pageKinds?.[pNum - 1] || '');
+      const segPrefix = entry.segments.length >= 2 ? ('Doc #' + (segIdx + 1) + ' · ') : '';
+      const kindBadge = labelClass
+        ? '<span class="pill info" style="padding:1px 8px;font-size:10px;">' + esc(segPrefix + labelClass) + '</span>'
+        : '';
+      let actionBtn = '';
+      if (totalPages >= 2 && pNum >= 2) {
+        if (isSegStart) {
+          actionBtn = '<button type="button" class="page-split-btn" data-action="merge" data-page="' + pNum + '">⤴ Merge prev</button>';
+        } else {
+          actionBtn = '<button type="button" class="page-split-btn" data-action="split" data-page="' + pNum + '">✂ Split here</button>';
+        }
+      }
+      bar.innerHTML =
+        '<span><strong>Page ' + pNum + '</strong> of ' + totalPages + '</span>' +
+        '<span style="display:inline-flex;align-items:center;gap:6px;">' + kindBadge + actionBtn + '</span>';
+    });
+  }
+
+  function buildPageFrameEl(pageNum, totalPages, pageKind, imgDataUrl) {
+    const frame = document.createElement('div');
+    frame.className = 'page-frame';
+    frame.dataset.page = String(pageNum);
+    const kindBadge = pageKind ? '<span class="pill info" style="padding:1px 8px;font-size:10px;">' + esc(pageKind) + '</span>' : '';
+    frame.innerHTML =
+      '<div class="page-bar"><span><strong>Page ' + pageNum + '</strong> of ' + totalPages + '</span>' + kindBadge + '</div>' +
+      '<div class="canvas-box" style="width:100%;">' +
+        (imgDataUrl
+          ? '<img alt="Page ' + pageNum + ' preview" src="' + imgDataUrl + '" />'
+          : '<div class="page-placeholder">Rendering page ' + pageNum + '…</div>') +
+        '<div class="overlay-layer" data-page="' + pageNum + '"></div>' +
+      '</div>';
+    return frame;
+  }
+
+  async function renderScrollablePreview(entry) {
+    clearActivePdfPreview();
+    const token = activePreviewToken;
+    const data = entry.response;
+    const res = data.result || {};
+    const container = $('pagesContainer');
+    container.innerHTML = '';
+    $('stageWrap').scrollTop = 0;
+
+    const pageKinds = Array.isArray(res.pageKinds) ? res.pageKinds : [];
+    const segClasses = (entry.segments || []).map((s) => s.edits?.docClass || s.detectedClass).filter(Boolean);
+    const distinctKinds = Array.from(new Set((segClasses.length >= 2 ? segClasses : pageKinds).filter((k) => k && k !== 'unknown')));
+    const mixedPill = $('mixedPacketPill');
+    if ((entry.segments && entry.segments.length >= 2) || distinctKinds.length >= 2) {
+      mixedPill.textContent = 'Packet (' + (entry.segments?.length || distinctKinds.length) + ' docs): ' + distinctKinds.join(' + ');
+      mixedPill.style.display = 'inline-flex';
+    } else {
+      mixedPill.style.display = 'none';
+    }
+
+    if (!data.previewDataUrl) {
+      $('emptyPreview').style.display = 'block';
+      $('emptyPreview').textContent = 'Visual preview unavailable for this PDF (text & field extraction still succeeded).';
+      container.style.display = 'none';
+      $('pageCountPill').style.display = 'none';
+      return;
+    }
+
+    $('emptyPreview').style.display = 'none';
+    container.style.display = 'flex';
+
+    const totalPages = Math.max(1, data.numPages || (res.pageKinds?.length || 1));
+    const countPill = $('pageCountPill');
+    countPill.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages · scroll');
+    countPill.style.display = 'inline-flex';
+
+    if (!entry.renderedPages) entry.renderedPages = {};
+    entry.renderedPages[1] = data.previewDataUrl;
+
+    for (let p = 1; p <= totalPages; p++) {
+      const frame = buildPageFrameEl(p, totalPages, pageKinds[p - 1] || '', entry.renderedPages[p] || '');
+      container.appendChild(frame);
+    }
+    updatePageBarsAndHighlights(entry);
+    applyPreviewZoom();
+    renderOverlays();
+
+    if (data.fileFormat === 'pdf' && totalPages > 1 && ensurePdfJsLoaded()) {
+      try {
+        const loadingTask = window.pdfjsLib.getDocument({
+          data: entry.bytes.slice(),
+          isEvalSupported: false,
+          useSystemFonts: true,
+          disableAutoFetch: true,
+          disableStream: true,
+        });
+        const pdf = await loadingTask.promise;
+        if (token !== activePreviewToken) {
+          try { await pdf.destroy(); } catch { /* ignore */ }
+          return;
+        }
+        activePdfDoc = pdf;
+
+        const renderingSet = new Set();
+        const renderOnePage = async (pNum) => {
+          if (token !== activePreviewToken || entry.renderedPages[pNum] || renderingSet.has(pNum)) return;
+          renderingSet.add(pNum);
+          try {
+            const rendered = await renderPdfPageCanvas(pdf, pNum, 130, false);
+            if (token !== activePreviewToken) return;
+            entry.renderedPages[pNum] = rendered.dataUrl;
+            const frame = container.querySelector('.page-frame[data-page="' + pNum + '"]');
+            if (frame) {
+              const ph = frame.querySelector('.page-placeholder');
+              if (ph) {
+                const img = document.createElement('img');
+                img.alt = 'Page ' + pNum + ' preview';
+                img.src = rendered.dataUrl;
+                ph.replaceWith(img);
+              }
+              renderPageOverlays(pNum, frame.querySelector('.overlay-layer'));
+            }
+          } catch (err) {
+            console.warn('Render page ' + pNum + ' failed:', err);
+          } finally {
+            renderingSet.delete(pNum);
+          }
+        };
+
+        if (typeof IntersectionObserver === 'function') {
+          activePageObserver = new IntersectionObserver((items) => {
+            for (const it of items) {
+              if (!it.isIntersecting) continue;
+              const pNum = Number(it.target.dataset.page || 0);
+              if (pNum >= 2) renderOnePage(pNum);
+            }
+          }, { root: $('stageWrap'), rootMargin: '400px 0px' });
+          container.querySelectorAll('.page-frame').forEach((f) => {
+            if (Number(f.dataset.page) >= 2) activePageObserver.observe(f);
+          });
+        }
+
+        const eagerCap = Math.min(totalPages, 12);
+        for (let p = 2; p <= eagerCap; p++) {
+          if (token !== activePreviewToken) break;
+          if (!entry.renderedPages[p]) {
+            await renderOnePage(p);
+            await tick();
+          }
+        }
+      } catch (e) {
+        console.warn('Multi-page PDF scroll setup failed:', e);
       }
     }
   }
@@ -1420,34 +2057,47 @@ function buildHtml(engineJsCode, assets, meta) {
     el.className = 'ml-tag' + (overridden ? ' rescued' : '');
   }
 
-  function renderEntry(entry) {
+  function renderSegmentInspector(entry) {
     const data = entry.response;
-    const res = data.result || {};
-    $('previewTitle').textContent = data.fileName + ' (' + data.fileFormat.toUpperCase() + ', ' + (data.sizeBytes / 1024).toFixed(1) + ' KB)';
+    const wholeRes = data.result || {};
+    const seg = currentSegment(entry);
+    if (!seg) return;
+    const totalPages = Math.max(1, data.numPages || (wholeRes.pageKinds?.length || 1));
+    const isMultiPage = totalPages >= 2;
+    const isPacket = entry.segments.length >= 2;
+    const segDoc = seg.docData || wholeRes;
 
-    if (data.previewDataUrl) {
-      $('emptyPreview').style.display = 'none';
-      $('canvasBox').style.display = 'inline-block';
-      $('previewImg').src = data.previewDataUrl;
-      $('previewImg').onload = renderOverlays;
-      renderOverlays();
+    // Packet Segments Bar
+    const bar = $('packetSegBar');
+    if (isPacket || isMultiPage) {
+      bar.classList.add('show');
+      const segVerCount = entry.segments.filter((s) => s.verified).length;
+      $('packetSegTitle').textContent = isPacket
+        ? ('Multi-Document Packet · ' + entry.segments.length + ' segments (' + segVerCount + '/' + entry.segments.length + ' verified) — Editing Doc #' + ((entry.activeSegIdx || 0) + 1) + ' (p.' + seg.pageRange + ')')
+        : ('Multi-Page PDF (' + totalPages + ' pages) — Click "✂ Split here" on any page bar or "Split Every Page" if this file combines multiple documents');
+      $('mergeAllPagesBtn').style.display = isPacket ? 'inline-block' : 'none';
+      $('packetSegPills').innerHTML = entry.segments.map((s, idx) => {
+        const icon = s.verified ? (isSegmentModified(s) ? '✎ ' : '✓ ') : '';
+        const cls = s.edits?.docClass || s.detectedClass || '?';
+        const stateCls = idx === (entry.activeSegIdx || 0)
+          ? ' active'
+          : (s.verified ? (isSegmentModified(s) ? ' corrected' : ' verified') : '');
+        return '<button type="button" class="seg-pill' + stateCls + '" data-seg="' + idx + '">' +
+          icon + (idx + 1) + '. p.' + esc(s.pageRange) + ' · ' + esc(cls) +
+        '</button>';
+      }).join('');
     } else {
-      $('emptyPreview').style.display = 'block';
-      $('emptyPreview').textContent = 'Visual preview unavailable for this PDF (text & field extraction still succeeded).';
-      $('canvasBox').style.display = 'none';
+      bar.classList.remove('show');
     }
 
-    const ms = res.ms || {};
-    const rotDeg = res.debugLayout?.pages?.[0]?.rotate || 0;
-    const stageDesc = data.stage === 'ocr'
-      ? 'FastNativeV3 (' + data.timings.nativeMs + 'ms → needs_ocr) → ScanOcrV3 WASM (' + data.timings.ocrMs + 'ms · vision ' + (ms.vision ?? 0) + 'ms · ocr ' + (ms.ocr ?? 0) + 'ms' + (rotDeg ? ' · auto-rot ' + rotDeg + '°' : '') + ')'
-      : 'FastNativeV3 native (' + data.timings.nativeMs + 'ms · zero OCR needed)';
-    $('timingBar').innerHTML = '<span><strong>Path:</strong> ' + esc(stageDesc) + '</span><span><strong>Total:</strong> ' + data.timings.totalMs + 'ms</span><span><strong>Chars:</strong> ' + (res.chars ?? 0) + '</span>';
-
-    const ml = res.ml || null;
-    const detCls = entry.detectedClass;
-    $('detectedClass').textContent = detCls;
-    $('detectedMeta').textContent = 'Source: ' + (res.source || data.stage) + ' · Confidence: ' + (res.kindConf || '—') + ' · Pages: ' + (res.pages ?? 1) + (res.form?.no ? ' · Form: ' + res.form.no : '');
+    const ml = segDoc.ml || (!isPacket ? wholeRes.ml : null) || null;
+    const detCls = seg.detectedClass;
+    $('detectedClass').textContent = isPacket ? (detCls + '  (p.' + seg.pageRange + ')') : detCls;
+    $('detectedMeta').textContent =
+      'Source: ' + (wholeRes.source || data.stage) +
+      ' · Confidence: ' + (segDoc.kindConf || wholeRes.kindConf || '—') +
+      ' · Pages: ' + (isPacket ? ('p.' + seg.pageRange + ' of ' + totalPages) : totalPages) +
+      (segDoc.form?.no ? ' · Form: ' + segDoc.form.no : '');
     $('detectedProb').textContent = ml ? Math.round(ml.prob * 100) + '%' : '—';
     $('detectedOverride').textContent = ml?.override ? 'ML rescued class' : (ml ? 'ML top: ' + ml.kind : 'Rule-based');
 
@@ -1469,7 +2119,7 @@ function buildHtml(engineJsCode, assets, meta) {
       pb.innerHTML = '';
     }
 
-    const ed = entry.edits || entry.autoFields;
+    const ed = seg.edits || seg.autoFields;
     $('editClass').value = ed.docClass || '';
     $('editVendor').value = ed.vendor || '';
     $('editTotal').value = ed.total || '';
@@ -1479,7 +2129,7 @@ function buildHtml(engineJsCode, assets, meta) {
     $('editNotes').value = ed.notes || '';
     updateFieldDiffIndicators();
 
-    const mf = res.mlFields || {};
+    const mf = (!isPacket ? wholeRes.mlFields : null) || {};
     const ov = new Set(Array.isArray(mf.overrides) ? mf.overrides : []);
     setMlTag('tagVendor', mf.vendorProb, ov.has('vendor'));
     setMlTag('tagTotal', mf.totalProb, ov.has('total'));
@@ -1488,16 +2138,16 @@ function buildHtml(engineJsCode, assets, meta) {
     setMlTag('tagDate', mf.docDateProb, ov.has('docDate'));
 
     const spec = [];
-    if (res.form && res.form.data) {
-      const entries = Object.entries(res.form.data).filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    if (segDoc.form && segDoc.form.data) {
+      const entries = Object.entries(segDoc.form.data).filter(([, v]) => v !== '' && v !== null && v !== undefined);
       if (entries.length > 0) {
-        spec.push('<div class="kv-section"><h4>Form Extraction — ' + esc(res.form.no || 'Form') + '</h4><div class="kv-grid">' +
+        spec.push('<div class="kv-section"><h4>Form Extraction — ' + esc(segDoc.form.no || 'Form') + '</h4><div class="kv-grid">' +
           entries.map(([k, v]) => '<div><div class="kv-k">' + esc(k) + '</div><div class="kv-v">' + esc(v) + '</div></div>').join('') +
         '</div></div>');
       }
     }
-    if (res.fuelReceipt) {
-      const fr = res.fuelReceipt;
+    if (segDoc.fuelReceipt) {
+      const fr = segDoc.fuelReceipt;
       const pairs = [
         ['Station', fr.station], ['Date', fr.date], ['Total', fr.total],
         ['Litres', fr.litres], ['Price/L', fr.price], ['HST', fr.hst],
@@ -1509,8 +2159,8 @@ function buildHtml(engineJsCode, assets, meta) {
         '</div></div>');
       }
     }
-    if (res.ariInvoice) {
-      const ai = res.ariInvoice;
+    if (segDoc.ariInvoice) {
+      const ai = segDoc.ariInvoice;
       const pairs = [
         ['Invoice No', ai.invoiceNo], ['Month', ai.month], ['Client', ai.client], ['Subdiv', ai.subdiv],
         ['Before Tax', ai.beforeTax], ['Taxes', ai.taxes], ['Total', ai.total], ['Vehicles', ai.vehicles],
@@ -1519,8 +2169,8 @@ function buildHtml(engineJsCode, assets, meta) {
         pairs.map(([k, v]) => '<div><div class="kv-k">' + esc(k) + '</div><div class="kv-v">' + esc(v) + '</div></div>').join('') +
       '</div></div>');
     }
-    if (res.ariSheet) {
-      const sh = res.ariSheet;
+    if (segDoc.ariSheet) {
+      const sh = segDoc.ariSheet;
       spec.push('<div class="kv-section"><h4>ARI Activity Sheet (' + (sh.count ?? 0) + ' rows)</h4><div class="kv-grid">' +
         '<div><div class="kv-k">Month</div><div class="kv-v">' + esc(sh.month || '—') + '</div></div>' +
         '<div><div class="kv-k">Gross</div><div class="kv-v">' + esc(sh.gross ?? '—') + '</div></div>' +
@@ -1528,9 +2178,9 @@ function buildHtml(engineJsCode, assets, meta) {
         '<div><div class="kv-k">Litres</div><div class="kv-v">' + esc(sh.litres ?? '—') + '</div></div>' +
       '</div></div>');
     }
-    if (Array.isArray(res.reviewCrops) && res.reviewCrops.length > 0) {
+    if (!isPacket && Array.isArray(wholeRes.reviewCrops) && wholeRes.reviewCrops.length > 0) {
       spec.push('<div class="kv-section"><h4>Low-Confidence / Handwritten Cells Needing Review</h4><div class="crop-grid">' +
-        res.reviewCrops.map((c) =>
+        wholeRes.reviewCrops.map((c) =>
           '<div class="crop-card">' +
             (c.cropPngB64 ? '<img src="data:image/png;base64,' + esc(c.cropPngB64) + '" alt="' + esc(c.field) + '" />' : '') +
             '<div class="kv-k">' + esc(c.field) + ' (conf ' + esc(c.conf) + '%)</div>' +
@@ -1542,24 +2192,62 @@ function buildHtml(engineJsCode, assets, meta) {
     $('specializedWrap').innerHTML = spec.join('');
 
     const checksHtml = [];
-    if (Array.isArray(res.warnings) && res.warnings.length > 0) {
-      checksHtml.push('<div style="margin-bottom:10px;"><strong>Warnings:</strong> ' + res.warnings.map((w) => '<span class="pill warn" style="margin-left:4px;">' + esc(w) + '</span>').join('') + '</div>');
+    const warns = wholeRes.warnings;
+    if (!isPacket && Array.isArray(warns) && warns.length > 0) {
+      checksHtml.push('<div style="margin-bottom:10px;"><strong>Warnings:</strong> ' + warns.map((w) => '<span class="pill warn" style="margin-left:4px;">' + esc(w) + '</span>').join('') + '</div>');
     }
-    if (Array.isArray(res.checks) && res.checks.length > 0) {
+    const checks = Array.isArray(segDoc.checks) ? segDoc.checks : wholeRes.checks;
+    if (Array.isArray(checks) && checks.length > 0) {
       checksHtml.push('<table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>' +
-        res.checks.map((c) => '<tr><td>' + esc(c.id) + '</td><td><span class="pill ' + (c.ok ? 'ok' : 'warn') + '">' + (c.ok ? 'OK' : esc(c.severity)) + '</span></td><td>' + esc(c.message) + '</td></tr>').join('') +
+        checks.map((c) => '<tr><td>' + esc(c.id) + '</td><td><span class="pill ' + (c.ok ? 'ok' : 'warn') + '">' + (c.ok ? 'OK' : esc(c.severity)) + '</span></td><td>' + esc(c.message) + '</td></tr>').join('') +
       '</tbody></table>');
     }
-    if (Array.isArray(res.items) && res.items.length > 0) {
-      checksHtml.push('<h4 style="margin:14px 0 6px;font-size:12px;color:var(--muted);">LINE ITEMS (' + res.items.length + ')</h4><table><thead><tr><th>Qty</th><th>Description</th><th>Unit</th><th>Amount</th></tr></thead><tbody>' +
-        res.items.map((it) => '<tr><td>' + esc(it.qty ?? '') + '</td><td>' + esc(it.desc || it.description || '') + '</td><td>' + esc(it.unitPrice ?? '') + '</td><td>' + esc(it.amount ?? it.total ?? '') + '</td></tr>').join('') +
+    const items = Array.isArray(segDoc.items) ? segDoc.items : (!isPacket ? wholeRes.items : []);
+    if (Array.isArray(items) && items.length > 0) {
+      checksHtml.push('<h4 style="margin:14px 0 6px;font-size:12px;color:var(--muted);">LINE ITEMS (' + items.length + ')</h4><table><thead><tr><th>Qty</th><th>Description</th><th>Unit</th><th>Amount</th></tr></thead><tbody>' +
+        items.map((it) => '<tr><td>' + esc(it.qty ?? '') + '</td><td>' + esc(it.desc || it.description || '') + '</td><td>' + esc(it.unitPrice ?? '') + '</td><td>' + esc(it.amount ?? it.total ?? '') + '</td></tr>').join('') +
       '</tbody></table>');
     }
     $('tab-checks').innerHTML = checksHtml.length > 0 ? checksHtml.join('') : '<div class="empty-state">No warnings or line items.</div>';
 
-    const spansText = (res.debugLayout?.spans || []).map((s) => s.text).join(' ');
-    $('textPre').textContent = res.text || res.preview || spansText || '(Text omitted in envelope)';
-    $('jsonPre').textContent = JSON.stringify(res, null, 2);
+    const segGraph = entry.graph && seg.pages?.length ? ENGINE.buildSubGraph(entry.graph.pages, seg.pages) : null;
+    const spansText = (wholeRes.debugLayout?.spans || []).map((s) => s.text).join(' ');
+    $('textPre').textContent = (segGraph && segGraph.fullText) || segDoc.text || wholeRes.text || wholeRes.preview || spansText || '(Text omitted in envelope)';
+    $('jsonPre').textContent = JSON.stringify(isPacket ? segDoc : wholeRes, null, 2);
+  }
+
+  function renderEntry(entry, rebuildPreview = true) {
+    const data = entry.response;
+    const res = data.result || {};
+    $('previewTitle').textContent = data.fileName + ' (' + data.fileFormat.toUpperCase() + ', ' + (data.sizeBytes / 1024).toFixed(1) + ' KB)';
+
+    if (rebuildPreview) {
+      renderScrollablePreview(entry);
+    } else {
+      updatePageBarsAndHighlights(entry);
+      const segClasses = (entry.segments || []).map((s) => s.edits?.docClass || s.detectedClass).filter(Boolean);
+      const distinctKinds = Array.from(new Set(segClasses.filter((k) => k && k !== 'unknown')));
+      const mixedPill = $('mixedPacketPill');
+      if (entry.segments.length >= 2) {
+        mixedPill.textContent = 'Packet (' + entry.segments.length + ' docs): ' + distinctKinds.join(' + ');
+        mixedPill.style.display = 'inline-flex';
+      } else {
+        mixedPill.style.display = 'none';
+      }
+    }
+
+    const ms = res.ms || {};
+    const vis = res.vision || null;
+    const visSummary = vis
+      ? ' · grid -' + ((vis.removedHLines || 0) + (vis.removedVLines || 0)) + (vis.colorInkPx ? ' · pen ' + vis.colorInkPx + 'px' : '') + (vis.reocrCells ? ' · re-OCR ' + vis.reocrCells : '') + (vis.digitMlpCells ? ' · digitMLP ' + vis.digitMlpCells : '')
+      : '';
+    const rotDeg = res.debugLayout?.pages?.[0]?.rotate || 0;
+    const stageDesc = data.stage === 'ocr'
+      ? 'FastNativeV3 (' + data.timings.nativeMs + 'ms → needs_ocr) → ScanOcrV3 WASM (' + data.timings.ocrMs + 'ms · vision ' + (ms.vision ?? 0) + 'ms · ocr ' + (ms.ocr ?? 0) + 'ms' + (rotDeg ? ' · auto-rot ' + rotDeg + '°' : '') + visSummary + ')'
+      : 'FastNativeV3 native (' + data.timings.nativeMs + 'ms · zero OCR needed)';
+    $('timingBar').innerHTML = '<span><strong>Path:</strong> ' + esc(stageDesc) + '</span><span><strong>Total:</strong> ' + data.timings.totalMs + 'ms</span><span><strong>Chars:</strong> ' + (res.chars ?? 0) + '</span>';
+
+    renderSegmentInspector(entry);
   }
 
   async function analyzeQueueEntry(idx, forceRerun = false) {
@@ -1585,45 +2273,61 @@ function buildHtml(engineJsCode, assets, meta) {
         return;
       }
       const res = data.result || {};
-      const detCls = effectiveDetectedClass(res);
-      const defaultClass = ALLOWED_CLASSES.includes(detCls)
-        ? detCls
-        : (res.ml && ALLOWED_CLASSES.includes(res.ml.kind) ? res.ml.kind : '');
-
+      const totalPages = Math.max(1, data.numPages || (res.pageKinds?.length || 1));
       entry.response = data;
       entry.graph = data.graph || null;
       entry.analyzed = true;
-      entry.detectedClass = detCls;
-      entry.autoFields = {
-        docClass: defaultClass,
-        vendor: res.vendor || '',
-        total: typeof res.total === 'number' && res.total > 0 ? res.total.toFixed(2) : '',
-        tax: typeof res.tax === 'number' && res.tax > 0 ? res.tax.toFixed(2) : '',
-        docNo: res.docNo || res.form?.data?.poNumber || res.form?.data?.callUpNumber || '',
-        docDate: res.docDate || '',
-        notes: '',
-      };
+      entry.activeSegIdx = 0;
 
-      // Restore any previously verified label for this exact file SHA-256
-      const saved = state.savedBySha[entry.sha256];
-      if (saved && !entry.edits) {
-        entry.edits = {
-          docClass: saved.docClass || defaultClass,
-          vendor: saved.vendor ?? entry.autoFields.vendor,
-          total: saved.total !== null && saved.total !== undefined ? String(saved.total) : entry.autoFields.total,
-          tax: saved.tax !== null && saved.tax !== undefined ? String(saved.tax) : entry.autoFields.tax,
-          docNo: saved.docNo ?? entry.autoFields.docNo,
-          docDate: saved.docDate ?? entry.autoFields.docDate,
-          notes: saved.notes || '',
-        };
-        entry.verified = true;
-        entry.verifiedAt = saved.savedAt || new Date().toISOString();
-      } else if (!entry.edits) {
-        entry.edits = { ...entry.autoFields };
+      // Initialize segments from engine packet segmentation (if mixed/multi-doc PDF) or 1 full-file segment
+      if (res.isPacket && Array.isArray(res.documents) && res.documents.length >= 2) {
+        entry.segments = res.documents.map((doc) => buildSegmentObjFromDoc(doc, doc.pages || [1]));
+      } else {
+        const allPages = [];
+        for (let p = 1; p <= totalPages; p++) allPages.push(p);
+        entry.segments = [buildSegmentObjFromDoc(res, allPages)];
       }
 
+      // Restore any previously verified labels/splits for this exact file SHA-256
+      const saved = state.savedBySha[entry.sha256];
+      if (saved) {
+        if (Array.isArray(saved.segments) && saved.segments.length > 0) {
+          const groups = saved.segments.map((s) => Array.isArray(s.pages) && s.pages.length ? s.pages : [1]);
+          rebuildEntrySegmentsFromPageGroups(entry, groups, false);
+          for (let i = 0; i < Math.min(entry.segments.length, saved.segments.length); i++) {
+            const ss = saved.segments[i];
+            const seg = entry.segments[i];
+            seg.edits = {
+              docClass: ss.docClass || seg.autoFields.docClass,
+              vendor: ss.vendor ?? seg.autoFields.vendor,
+              total: ss.total !== null && ss.total !== undefined ? String(ss.total) : seg.autoFields.total,
+              tax: ss.tax !== null && ss.tax !== undefined ? String(ss.tax) : seg.autoFields.tax,
+              docNo: ss.docNo ?? seg.autoFields.docNo,
+              docDate: ss.docDate ?? seg.autoFields.docDate,
+              notes: ss.notes || '',
+            };
+            seg.verified = Boolean(ss.verified);
+            seg.verifiedAt = ss.savedAt || new Date().toISOString();
+          }
+        } else if (saved.docClass && entry.segments.length === 1) {
+          const seg = entry.segments[0];
+          seg.edits = {
+            docClass: saved.docClass || seg.autoFields.docClass,
+            vendor: saved.vendor ?? seg.autoFields.vendor,
+            total: saved.total !== null && saved.total !== undefined ? String(saved.total) : seg.autoFields.total,
+            tax: saved.tax !== null && saved.tax !== undefined ? String(saved.tax) : seg.autoFields.tax,
+            docNo: saved.docNo ?? seg.autoFields.docNo,
+            docDate: saved.docDate ?? seg.autoFields.docDate,
+            notes: saved.notes || '',
+          };
+          seg.verified = true;
+          seg.verifiedAt = saved.savedAt || new Date().toISOString();
+        }
+      }
+      entry.verified = isEntryFullyVerified(entry);
+
       hideBanner();
-      if (state.currentIdx === idx) renderEntry(entry);
+      if (state.currentIdx === idx) renderEntry(entry, true);
       refreshQueueUi();
     } catch (e) {
       showBanner('Analysis failed: ' + (e && e.message ? e.message : String(e)), 'err');
@@ -1710,42 +2414,71 @@ function buildHtml(engineJsCode, assets, meta) {
 
   async function confirmCurrentAndNext() {
     const entry = currentEntry();
-    if (!entry || !entry.analyzed) return;
+    const seg = currentSegment(entry);
+    if (!entry || !entry.analyzed || !seg) return;
     snapshotEditsToCurrent();
-    const docClass = String(entry.edits?.docClass || '').trim();
+    const docClass = String(seg.edits?.docClass || '').trim();
     if (!ALLOWED_CLASSES.includes(docClass)) {
       showBanner('Please select a valid Verified Category before confirming.', 'err');
       $('editClass').focus();
       return;
     }
-    entry.verified = true;
-    entry.verifiedAt = new Date().toISOString();
+    seg.verified = true;
+    seg.verifiedAt = new Date().toISOString();
+    entry.verified = isEntryFullyVerified(entry);
+    entry.verifiedAt = seg.verifiedAt;
+
     persistSavedLabel(entry.sha256, {
-      docClass,
-      vendor: entry.edits.vendor,
-      total: entry.edits.total === '' ? null : Number(entry.edits.total),
-      tax: entry.edits.tax === '' ? null : Number(entry.edits.tax),
-      docNo: entry.edits.docNo,
-      docDate: entry.edits.docDate,
-      notes: entry.edits.notes,
-      savedAt: entry.verifiedAt,
+      segments: entry.segments.map((s) => ({
+        pages: s.pages,
+        docClass: s.edits?.docClass || '',
+        vendor: s.edits?.vendor || '',
+        total: s.edits?.total === '' || s.edits?.total === undefined ? null : Number(s.edits.total),
+        tax: s.edits?.tax === '' || s.edits?.tax === undefined ? null : Number(s.edits.tax),
+        docNo: s.edits?.docNo || '',
+        docDate: s.edits?.docDate || '',
+        notes: s.edits?.notes || '',
+        verified: Boolean(s.verified),
+        savedAt: s.verifiedAt || null,
+      })),
+      savedAt: seg.verifiedAt,
     });
+
+    // If this PDF has another unverified segment, jump to it next
+    if (entry.segments.length >= 2) {
+      let nextSeg = -1;
+      for (let i = (entry.activeSegIdx || 0) + 1; i < entry.segments.length; i++) {
+        if (!entry.segments[i].verified) { nextSeg = i; break; }
+      }
+      if (nextSeg < 0) {
+        for (let i = 0; i < (entry.activeSegIdx || 0); i++) {
+          if (!entry.segments[i].verified) { nextSeg = i; break; }
+        }
+      }
+      if (nextSeg >= 0) {
+        selectSegment(nextSeg, true);
+        return;
+      }
+    }
+
+    renderSegmentInspector(entry);
+    updatePageBarsAndHighlights(entry);
     refreshQueueUi();
 
-    // Jump to next unverified doc after current, else any remaining unverified doc
+    // Otherwise jump to next unverified file in the queue
     let nextIdx = -1;
     for (let i = state.currentIdx + 1; i < state.queue.length; i++) {
-      if (!state.queue[i].verified) { nextIdx = i; break; }
+      if (!isEntryFullyVerified(state.queue[i])) { nextIdx = i; break; }
     }
     if (nextIdx < 0) {
       for (let i = 0; i < state.currentIdx; i++) {
-        if (!state.queue[i].verified) { nextIdx = i; break; }
+        if (!isEntryFullyVerified(state.queue[i])) { nextIdx = i; break; }
       }
     }
     if (nextIdx >= 0) {
       await selectQueueIndex(nextIdx);
     } else {
-      const vc = state.queue.filter((e) => e.verified).length;
+      const vc = state.queue.reduce((acc, e) => acc + (e.segments ? e.segments.filter((s) => s.verified).length : 0), 0);
       showBanner('All ' + vc + ' document(s) in the queue are verified! Click "Export Training Pack (.json)" or "Export Full Pack (.zip)" to save for retraining.', 'ok');
     }
   }
@@ -1758,16 +2491,17 @@ function buildHtml(engineJsCode, assets, meta) {
       await analyzeQueueEntry(i, false);
     }
     if (state.currentIdx >= 0 && state.queue[state.currentIdx]?.analyzed) {
-      renderEntry(state.queue[state.currentIdx]);
+      renderEntry(state.queue[state.currentIdx], true);
     }
     refreshQueueUi();
     showBanner('Finished analyzing all ' + total + ' queued file(s). Ready to verify & export.', 'ok');
   }
 
-  function buildVerifiedDocRecord(entry, redactPii) {
-    const ed = entry.edits || entry.autoFields || {};
+  function buildVerifiedSegmentRecord(entry, seg, redactPii) {
+    const ed = seg.edits || seg.autoFields || {};
     const d = entry.response;
     const res = d?.result || {};
+    const isPacketSeg = entry.segments.length >= 2;
     const verifiedClass = String(ed.docClass || '').trim();
     const gold = {
       vendor: String(ed.vendor || '').trim() || null,
@@ -1776,36 +2510,58 @@ function buildHtml(engineJsCode, assets, meta) {
       docNo: String(ed.docNo || '').trim() || null,
       docDate: String(ed.docDate || '').trim() || null,
     };
-    const rawText = entry.graph?.fullText || res.text || res.preview || (res.debugLayout?.spans || []).map((s) => s.text).join(' ');
+
+    const segGraph = entry.graph && seg.pages?.length
+      ? ENGINE.buildSubGraph(entry.graph.pages, seg.pages)
+      : entry.graph;
+    const segStruct = segGraph
+      ? ENGINE.extractMlStructFeatures(segGraph).map((v) => Math.round(v * 10000) / 10000)
+      : (d.struct || null);
+    const rawText = (segGraph && segGraph.fullText) || seg.docData?.text || res.text || res.preview || (res.debugLayout?.spans || []).map((s) => s.text).join(' ');
     const text = redactPii ? redactObviousPii(rawText) : rawText;
-    const docId = 'dwan-' + verifiedClass + '-' + entry.sha256.slice(0, 12);
-    const spatialExamples = computeSpatialExamples(entry.graph, verifiedClass, gold, docId);
-    const relFile = verifiedClass + '/' + entry.sha256.slice(0, 12) + '-' + entry.fileName;
+
+    const pTag = isPacketSeg ? ('-p' + seg.pageRange) : '';
+    const docId = 'dwan-' + verifiedClass + '-' + entry.sha256.slice(0, 12) + pTag;
+    const segmentKey = isPacketSeg ? (entry.sha256 + '#p' + seg.pageRange) : entry.sha256;
+    const spatialExamples = computeSpatialExamples(segGraph, verifiedClass, gold, docId);
+    const relFile = isPacketSeg
+      ? ('packets/' + entry.sha256.slice(0, 12) + '-' + entry.fileName)
+      : (verifiedClass + '/' + entry.sha256.slice(0, 12) + '-' + entry.fileName);
 
     return {
       id: docId,
       sha256: entry.sha256,
+      segmentKey,
+      isPacketSegment: isPacketSeg,
+      pages: seg.pages,
+      pageRange: isPacketSeg ? seg.pageRange : '',
       fileName: entry.fileName,
       relFile,
       fileFormat: d.fileFormat,
       stage: d.stage,
-      detectedClass: entry.detectedClass,
+      detectedClass: seg.detectedClass,
       verifiedClass,
-      wasMiscategorized: Boolean(entry.detectedClass && verifiedClass !== entry.detectedClass),
+      wasMiscategorized: Boolean(seg.detectedClass && verifiedClass !== seg.detectedClass),
       gold,
       notes: String(ed.notes || '').trim(),
-      struct: d.struct || null,
+      struct: segStruct,
       text,
       spatialExamples,
-      verifiedAt: entry.verifiedAt || new Date().toISOString(),
+      verifiedAt: seg.verifiedAt || new Date().toISOString(),
     };
   }
 
   function buildTrainingPackPayload() {
     snapshotEditsToCurrent();
     const redactPii = $('redactPiiChk').checked;
-    const verifiedEntries = state.queue.filter((e) => e.verified && e.analyzed);
-    const docs = verifiedEntries.map((e) => buildVerifiedDocRecord(e, redactPii));
+    const docs = [];
+    for (const e of state.queue) {
+      if (!e.analyzed || !Array.isArray(e.segments)) continue;
+      for (const s of e.segments) {
+        if (!s.verified) continue;
+        docs.push(buildVerifiedSegmentRecord(e, s, redactPii));
+      }
+    }
     const byClass = {};
     let miscategorizedCount = 0;
     for (const d of docs) {
@@ -1850,7 +2606,7 @@ function buildHtml(engineJsCode, assets, meta) {
     const name = 'g4xg8-dwan-training-pack-' + stamp + '.json';
     const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json;charset=utf-8' });
     triggerDownload(blob, name);
-    showBanner('Exported ' + name + ' (' + pack.documents.length + ' verified docs, ' + pack.summary.miscategorizedCount + ' miscategorized, zero raw PDFs).', 'ok');
+    showBanner('Exported ' + name + ' (' + pack.documents.length + ' verified doc/segment(s), ' + pack.summary.miscategorizedCount + ' miscategorized, zero raw PDFs).', 'ok');
   }
 
   function exportTrainingPackZip() {
@@ -1859,13 +2615,15 @@ function buildHtml(engineJsCode, assets, meta) {
       showBanner('Confirm at least one document (✓ Confirm & Next) before exporting.', 'err');
       return;
     }
-    const verifiedBySha = new Map(state.queue.filter((e) => e.verified && e.analyzed).map((e) => [e.sha256, e]));
+    const entryBySha = new Map(state.queue.filter((e) => e.analyzed).map((e) => [e.sha256, e]));
     const fieldLabels = {
       documents: pack.documents.map((d) => ({
         id: d.id,
         file: d.relFile,
         kind: d.verifiedClass,
         sha256: d.sha256,
+        segmentKey: d.segmentKey,
+        pageRange: d.pageRange,
         gold: d.gold,
         notes: d.notes,
         verifiedAt: d.verifiedAt,
@@ -1875,9 +2633,11 @@ function buildHtml(engineJsCode, assets, meta) {
       { name: 'dwan-training-pack.json', bytes: JSON.stringify(pack, null, 2) },
       { name: 'field-labels.json', bytes: JSON.stringify(fieldLabels, null, 2) },
     ];
+    const addedRelFiles = new Set();
     for (const d of pack.documents) {
-      const entry = verifiedBySha.get(d.sha256);
-      if (entry && entry.bytes) {
+      const entry = entryBySha.get(d.sha256);
+      if (entry && entry.bytes && !addedRelFiles.has(d.relFile)) {
+        addedRelFiles.add(d.relFile);
         zipEntries.push({ name: d.relFile, bytes: entry.bytes });
       }
     }
@@ -1885,15 +2645,16 @@ function buildHtml(engineJsCode, assets, meta) {
     const name = 'g4xg8-dwan-full-pack-' + stamp + '.zip';
     const zipBlob = buildZipBlob(zipEntries);
     triggerDownload(zipBlob, name);
-    showBanner('Exported ' + name + ' (' + pack.documents.length + ' sorted docs + labels + spatial features).', 'ok');
+    showBanner('Exported ' + name + ' (' + pack.documents.length + ' verified doc/segment(s) + labels + spatial features).', 'ok');
   }
 
   async function copyCurrentJson() {
     const entry = currentEntry();
-    if (!entry || !entry.analyzed) return;
+    const seg = currentSegment(entry);
+    if (!entry || !entry.analyzed || !seg) return;
     snapshotEditsToCurrent();
-    const rec = buildVerifiedDocRecord(entry, $('redactPiiChk').checked);
-    const text = JSON.stringify({ verified: rec, extraction: entry.response.result }, null, 2);
+    const rec = buildVerifiedSegmentRecord(entry, seg, $('redactPiiChk').checked);
+    const text = JSON.stringify({ verified: rec, extraction: entry.segments.length >= 2 ? seg.docData : entry.response.result }, null, 2);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -1923,35 +2684,39 @@ function buildHtml(engineJsCode, assets, meta) {
     const analyzed = state.queue.filter((e) => e.analyzed);
     if (analyzed.length === 0) return;
     const headers = [
-      'fileName', 'verified', 'miscategorized', 'stage', 'detectedClass', 'verifiedClass',
+      'fileName', 'pageRange', 'verified', 'miscategorized', 'stage', 'detectedClass', 'verifiedClass',
       'mlConfidence', 'vendor', 'docNo', 'docDate', 'total', 'tax', 'formNo', 'notes', 'sha256',
     ];
     const rows = [headers.map(csvCell).join(',')];
     for (const h of analyzed) {
-      const res = h.response?.result || {};
-      const ed = h.edits || h.autoFields || {};
-      rows.push([
-        h.fileName,
-        h.verified ? 'YES' : 'NO',
-        isEntryMiscategorized(h) ? 'YES' : 'NO',
-        h.response?.stage || '',
-        h.detectedClass || '',
-        ed.docClass || '',
-        res.ml?.prob != null ? (res.ml.prob * 100).toFixed(1) + '%' : '',
-        ed.vendor ?? '',
-        ed.docNo ?? '',
-        ed.docDate ?? '',
-        ed.total ?? '',
-        ed.tax ?? '',
-        res.form?.no || '',
-        ed.notes || '',
-        h.sha256 || '',
-      ].map(csvCell).join(','));
+      const segs = Array.isArray(h.segments) && h.segments.length > 0 ? h.segments : [];
+      for (const s of segs) {
+        const res = s.docData || h.response?.result || {};
+        const ed = s.edits || s.autoFields || {};
+        rows.push([
+          h.fileName,
+          s.pageRange || '1',
+          s.verified ? 'YES' : 'NO',
+          isSegmentMiscategorized(s) ? 'YES' : 'NO',
+          h.response?.stage || '',
+          s.detectedClass || '',
+          ed.docClass || '',
+          res.ml?.prob != null ? (res.ml.prob * 100).toFixed(1) + '%' : '',
+          ed.vendor ?? '',
+          ed.docNo ?? '',
+          ed.docDate ?? '',
+          ed.total ?? '',
+          ed.tax ?? '',
+          res.form?.no || '',
+          ed.notes || '',
+          h.sha256 || '',
+        ].map(csvCell).join(','));
+      }
     }
     const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     triggerDownload(blob, 'g4xg8-reviewed-' + stamp + '.csv');
-    showBanner('Exported ' + analyzed.length + ' document(s) to CSV (UTF-8 Excel-ready).', 'ok');
+    showBanner('Exported ' + (rows.length - 1) + ' document/segment row(s) to CSV (UTF-8 Excel-ready).', 'ok');
   }
 
   // Expose helper hook for automated testing / scripting
@@ -1959,12 +2724,19 @@ function buildHtml(engineJsCode, assets, meta) {
     analyzeFileBytes,
     processSingleBuffer,
     confirmCurrentAndNext,
+    selectSegment,
+    splitAtPage,
+    mergePageWithPrev,
+    splitEveryPage,
+    mergeAllPages,
     buildTrainingPackPayload,
     buildZipBlob,
     getState: () => ({
       currentIdx: state.currentIdx,
       count: state.queue.length,
-      verifiedCount: state.queue.filter((e) => e.verified).length,
+      activeSegIdx: currentEntry()?.activeSegIdx || 0,
+      segmentCount: currentEntry()?.segments?.length || 0,
+      verifiedCount: state.queue.reduce((acc, e) => acc + (e.segments ? e.segments.filter((s) => s.verified).length : 0), 0),
       current: currentEntry()?.response || null,
     }),
   };
@@ -1986,6 +2758,9 @@ function buildHtml(engineJsCode, assets, meta) {
 
   $('showFieldsChk').onchange = renderOverlays;
   $('showSpansChk').onchange = renderOverlays;
+  $('zoomOutBtn').onclick = () => { previewZoom = Math.max(50, previewZoom - 25); applyPreviewZoom(); };
+  $('zoomFitBtn').onclick = () => { previewZoom = 100; applyPreviewZoom(); };
+  $('zoomInBtn').onclick = () => { previewZoom = Math.min(250, previewZoom + 25); applyPreviewZoom(); };
 
   ['editClass', 'editVendor', 'editTotal', 'editTax', 'editDocNo', 'editDate', 'editNotes'].forEach((id) => {
     $(id).addEventListener('input', () => {
@@ -2016,6 +2791,22 @@ function buildHtml(engineJsCode, assets, meta) {
   $('exportPackZipBtn').onclick = exportTrainingPackZip;
   $('exportCsvBtn').onclick = exportSessionCsv;
   $('copyJsonBtn').onclick = copyCurrentJson;
+  $('splitAllPagesBtn').onclick = splitEveryPage;
+  $('mergeAllPagesBtn').onclick = mergeAllPages;
+
+  $('packetSegPills').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-seg]');
+    if (!btn) return;
+    selectSegment(Number(btn.dataset.seg), true);
+  });
+
+  $('pagesContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const pNum = Number(btn.dataset.page || 0);
+    if (btn.dataset.action === 'split') splitAtPage(pNum);
+    else if (btn.dataset.action === 'merge') mergePageWithPrev(pNum);
+  });
 
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('confirmNextBtn').disabled) {

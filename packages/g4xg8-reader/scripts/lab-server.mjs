@@ -104,21 +104,27 @@ function detectFormat(buf) {
   return 'unknown';
 }
 
-function renderPdfFirstPagePng(pdfBytes, dpi = 150) {
+function renderPdfPagesPng(pdfBytes, dpi = 135, maxPages = 25) {
   const workDir = join(tmpdir(), `g4xg8-lab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   mkdirSync(workDir, { recursive: true });
   try {
     const pdfPath = join(workDir, 'doc.pdf');
-    const outPrefix = join(workDir, 'page1');
+    const outPrefix = join(workDir, 'page');
     writeFileSync(pdfPath, pdfBytes);
-    execFileSync('pdftoppm', ['-png', '-r', String(dpi), '-f', '1', '-l', '1', '-singlefile', pdfPath, outPrefix], {
+    execFileSync('pdftoppm', ['-png', '-r', String(dpi), '-f', '1', '-l', String(maxPages), pdfPath, outPrefix], {
       stdio: 'ignore',
-      timeout: 20000,
+      timeout: 30000,
     });
-    const pngPath = `${outPrefix}.png`;
-    return existsSync(pngPath) ? readFileSync(pngPath) : null;
+    const pageNumOf = (f) => {
+      const m = /-(\d+)\.png$/i.exec(f);
+      return m ? Number(m[1]) : 0;
+    };
+    const files = readdirSync(workDir)
+      .filter((f) => /^page-\d+\.png$/i.test(f))
+      .sort((a, b) => pageNumOf(a) - pageNumOf(b));
+    return files.map((f) => readFileSync(join(workDir, f)));
   } catch {
-    return null;
+    return [];
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
@@ -231,18 +237,22 @@ async function analyzeBuffer(buf, opts) {
   const v3Name = `V3~${v3Spec}~${fileName}`;
   const b64 = buf.toString('base64');
 
-  // Generate page-1 preview image
+  // Generate scrollable multi-page preview images (up to 25 pages)
   let previewDataUrl = '';
+  let previewPages = [];
   let rasterizedForForceOcr = null;
   if (fileFormat === 'png') {
     previewDataUrl = `data:image/png;base64,${b64}`;
+    previewPages = [previewDataUrl];
   } else if (fileFormat === 'jpeg') {
     previewDataUrl = `data:image/jpeg;base64,${b64}`;
+    previewPages = [previewDataUrl];
   } else if (fileFormat === 'pdf') {
-    const pngBuf = renderPdfFirstPagePng(buf, forceOcr ? 180 : 150);
-    if (pngBuf) {
-      previewDataUrl = `data:image/png;base64,${pngBuf.toString('base64')}`;
-      if (forceOcr) rasterizedForForceOcr = pngBuf;
+    const pageBufs = renderPdfPagesPng(buf, forceOcr ? 180 : 135, 25);
+    if (pageBufs.length > 0) {
+      previewPages = pageBufs.map((p) => `data:image/png;base64,${p.toString('base64')}`);
+      previewDataUrl = previewPages[0];
+      if (forceOcr) rasterizedForForceOcr = pageBufs[0];
     }
   }
 
@@ -264,7 +274,8 @@ async function analyzeBuffer(buf, opts) {
   const needsOcr =
     forceOcr ||
     finalResult?.status === 'needs_ocr' ||
-    finalResult?.code === 'needs_ocr';
+    finalResult?.code === 'needs_ocr' ||
+    (Array.isArray(finalResult?.needsOcrPages) && finalResult.needsOcrPages.length > 0);
 
   if (needsOcr) {
     stage = 'ocr';
@@ -285,7 +296,7 @@ async function analyzeBuffer(buf, opts) {
       assets.engineWasm,
       assets.langEng,
       assets.langFra,
-      4,
+      12,
     );
     ocrMs = Date.now() - to0;
     finalResult = JSON.parse(rawOcr);
@@ -302,6 +313,7 @@ async function analyzeBuffer(buf, opts) {
     sizeBytes: buf.length,
     sha256,
     previewDataUrl,
+    previewPages,
     timings: {
       nativeMs,
       ocrMs,
