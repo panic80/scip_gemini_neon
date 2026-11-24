@@ -85,6 +85,20 @@ export interface ScanOcrInternals {
     cellBit: { width: number; height: number; dpi: number; data: Uint8Array },
     numericKind: 'money' | 'date' | 'digits' | 'alnum',
   ) => { text: string; conf: number; digits: number; ms: number };
+  classifyOrientation90: (bit: { width: number; height: number; dpi: number; data: Uint8Array }) => 0 | 90;
+  rotateBit: (bit: { width: number; height: number; dpi: number; data: Uint8Array }, deg: number) => {
+    width: number;
+    height: number;
+    dpi: number;
+    data: Uint8Array;
+  };
+  parseV3Options: (
+    mode: string,
+    fileName: string,
+    pdfBase64: string,
+    maxOcrPages?: number,
+    docType?: string,
+  ) => { timeBudgetMs?: number; fileName: string; profile: string };
 }
 
 export function loadScanOcrInternals(): ScanOcrInternals {
@@ -97,7 +111,7 @@ export function loadScanOcrInternals(): ScanOcrInternals {
     },
   });
   const factory = new Function(
-    `${transpiled.outputText}\nreturn { decodePngToGray, decodeJpegToGray, adaptiveThresholdBradleyRoth, extractColorInkMask, removeFormGridLinesDetailed, recognizeHandwrittenDigitsMlp };`,
+    `${transpiled.outputText}\nreturn { decodePngToGray, decodeJpegToGray, adaptiveThresholdBradleyRoth, extractColorInkMask, removeFormGridLinesDetailed, recognizeHandwrittenDigitsMlp, classifyOrientation90, rotateBit, parseV3Options };`,
   );
   return factory() as ScanOcrInternals;
 }

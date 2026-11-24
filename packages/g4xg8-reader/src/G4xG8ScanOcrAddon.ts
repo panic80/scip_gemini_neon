@@ -2052,7 +2052,9 @@ let hEnergy = 0;
 let vEnergy = 0;
 for (let y = 1; y < H; y++) { const t = rowSums[y] - rowSums[y - 1]; hEnergy += t * t; }
 for (let x = 1; x < W; x++) { const t = colSums[x] - colSums[x - 1]; vEnergy += t * t; }
-return vEnergy > hEnergy * 1.45 ? 90 : 0;
+const hNorm = H > 1 && W > 0 ? hEnergy / ((H - 1) * W * W) : 0;
+const vNorm = W > 1 && H > 0 ? vEnergy / ((W - 1) * H * H) : 0;
+return vNorm > hNorm * 1.45 ? 90 : 0;
 }
 interface OcrAssets {
 engineJsB64: string;
@@ -2066,6 +2068,8 @@ psm?: number;
 pageNo?: number;
 allowRotate?: boolean;
 deadlineMs?: number;
+preferredDeg?: number;
+skipGridRemoval?: boolean;
 }
 interface OcrResult {
 text: string;
@@ -2288,14 +2292,23 @@ const t0 = Date.now();
 const psm = opts?.psm ?? 3;
 const pageNo = opts?.pageNo ?? 1;
 const allowRot = opts?.allowRotate !== false;
+const skipGrid = opts?.skipGridRemoval === true;
 const deadline = opts?.deadlineMs ?? (t0 + 60000);
+const hasPref =
+allowRot &&
+(opts?.preferredDeg === 0 ||
+opts?.preferredDeg === 90 ||
+opts?.preferredDeg === 180 ||
+opts?.preferredDeg === 270);
 const sideHint = allowRot ? classifyOrientation90(img) : 0;
 const isLandscape = img.width > img.height * 1.15;
-const initDeg = sideHint === 90 ? 90 : 0;
+const initDeg = hasPref ? (opts!.preferredDeg as number) : (sideHint === 90 ? 90 : 0);
 const prepBit = (deg: number): GridRemovalResult => {
 const rot = deg === 0 ? img : rotateBit(img, deg);
 const desk = allowRot ? deskewBitImage(rot, 8).bit : rot;
-return removeFormGridLinesDetailed(desk);
+return skipGrid
+? { bit: desk, removedH: 0, removedV: 0, hLines: [], vLines: [] }
+: removeFormGridLinesDetailed(desk);
 };
 const shiftGrid = (g: GridRemovalResult, px: number, py: number): { removedH: number; removedV: number; hLines: GridLineH[]; vLines: GridLineV[] } => ({
 removedH: g.removedH,
@@ -2322,19 +2335,25 @@ orientedBit: first.padded,
 gridInfo: shiftGrid(firstPrep, first.padX, first.padY),
 q: qualityOf(first.text, first.conf),
 };
+const bestChars = best.text.replace(/\s+/g, "").length;
+const bestDocScore = docWordScore(best.text);
+const bestUpside = ariLooksUpsideDown(best.text);
 const needsRetry =
 allowRot &&
-(best.conf < 68 ||
-ariLooksUpsideDown(best.text) > 0 ||
-best.text.replace(/\s+/g, "").length < 40 ||
-(best.conf < 85 && docWordScore(best.text) < 3) ||
-(isLandscape && initDeg === 0 && docWordScore(best.text) < 6));
+(bestUpside > 0 ||
+bestChars < 40 ||
+best.conf < 55 ||
+(best.conf < 68 && (bestDocScore < 5 || bestChars < 100)) ||
+(best.conf < 85 && bestDocScore < 3) ||
+(isLandscape && initDeg === 0 && bestDocScore < 6));
 if (needsRetry) {
-const cands = sideHint === 90
+const cands = hasPref
+? [(initDeg + 180) % 360, (initDeg + 90) % 360, (initDeg + 270) % 360]
+: sideHint === 90
 ? [270, 0, 180]
 : isLandscape
 ? [90, 270, 180]
-: (best.conf < 50 || ariLooksUpsideDown(best.text) === 0 ? [90, 270, 180] : [180, 90, 270]);
+: (best.conf < 50 || bestUpside === 0 ? [90, 270, 180] : [180, 90, 270]);
 for (const deg of cands) {
 if (deg === initDeg) continue;
 if (deadline - Date.now() < Math.max(600, first.ms * 0.9)) break;
@@ -2352,7 +2371,13 @@ gridInfo: shiftGrid(rotPrep, r.padX, r.padY),
 q: rq,
 };
 }
-if (best.conf >= 75 && docWordScore(best.text) >= 6 && best.text.replace(/\s+/g, "").length >= 120) break;
+const bChars = best.text.replace(/\s+/g, "").length;
+const bScore = docWordScore(best.text);
+if (
+ariLooksUpsideDown(best.text) === 0 &&
+((best.conf >= 75 && bScore >= 6 && bChars >= 120) ||
+(skipGrid && best.conf >= 62 && bScore >= 6 && bChars >= 180))
+) break;
 }
 }
 const scale = 72 / Math.max(72, best.orientedBit.dpi);
@@ -3470,7 +3495,7 @@ pages: 1,
 } else {
 return JSON.stringify({ schemaVersion: "3.0", ok: false, code: "not_pdf_or_image", message: "Unsupported binary format." });
 }
-const deadlineMs = t0 + (opts.timeBudgetMs || 75000);
+const deadlineMs = t0 + (opts.timeBudgetMs || (ari === "R" ? 45000 : 55000));
 const backend = new TesseractSimdBackend();
 const tOcrInit0 = Date.now();
 await backend.init({
@@ -3501,8 +3526,9 @@ const targetPageNos = pm.pageNum > 0
 ? [pm.pageNum]
 : (opts.maxOcrPages && opts.maxOcrPages > 0 ? needsOcrPages.slice(0, opts.maxOcrPages) : needsOcrPages);
 try {
-for (const pNo of targetPageNos) {
-if (deadlineMs - Date.now() < 1500) break;
+for (let pIdx = 0; pIdx < targetPageNos.length; pIdx++) {
+if (pIdx > 0 && deadlineMs - Date.now() < 1500) break;
+const pNo = targetPageNos[pIdx];
 const pModel = pages[pNo - 1];
 if (!pModel) continue;
 const tv0 = Date.now();
@@ -3537,24 +3563,30 @@ splitCount = boxes.length;
 const allSpans: Span[] = [];
 const startIdx = pm.part > 0 ? pm.part - 1 : Math.max(0, pm.from - 1);
 const endIdx = pm.part > 0 ? Math.min(boxes.length, pm.part) : boxes.length;
+let pageRotHint: number | undefined;
 for (let i = startIdx; i < endIdx; i++) {
-if (i > startIdx && deadlineMs - Date.now() < 2000) {
+if (i > startIdx && deadlineMs - Date.now() < 5000) {
 nextPending = i + 1;
 break;
 }
 const b = boxes[i];
 const tvCrop0 = Date.now();
 const cropped = cropBitImageMasked(bit, b, 18);
-const deskewed = deskewBitImage(cropped, 8).bit;
+const inputBit = pm.manualRotDeg !== 0 ? deskewBitImage(cropped, 8).bit : cropped;
 visionMs += Date.now() - tvCrop0;
 const to0 = Date.now();
-const res = await backend.recognize(deskewed, {
+const res = await backend.recognize(inputBit, {
 psm: 4,
 pageNo: pNo,
 allowRotate: pm.manualRotDeg === 0,
 deadlineMs,
+preferredDeg: pageRotHint,
+skipGridRemoval: true,
 });
 ocrMs += Date.now() - to0;
+if (pm.manualRotDeg === 0 && res.conf >= 55 && docWordScore(res.text) >= 2) {
+pageRotHint = res.turned;
+}
 visionStats.removedHLines += res.gridInfo.removedH;
 visionStats.removedVLines += res.gridInfo.removedV;
 const k = ariKindOf(res.text);
@@ -3598,21 +3630,27 @@ valid: boolean;
 }
 const cands: AutoCropCand[] = [];
 let validCount = 0;
+let autoRotHint: number | undefined;
 for (let i = 0; i < boxes.length; i++) {
-if (i > 0 && deadlineMs - Date.now() < 2500) break;
+if (i > 0 && deadlineMs - Date.now() < 4000) break;
 const b = boxes[i];
 const tvCrop0 = Date.now();
 const cropped = cropBitImageMasked(bit, b, 18);
-const deskewed = deskewBitImage(cropped, 8).bit;
+const inputBit = pm.manualRotDeg !== 0 ? deskewBitImage(cropped, 8).bit : cropped;
 visionMs += Date.now() - tvCrop0;
 const to0 = Date.now();
-const res = await backend.recognize(deskewed, {
+const res = await backend.recognize(inputBit, {
 psm: 4,
 pageNo: pNo,
 allowRotate: pm.manualRotDeg === 0,
 deadlineMs,
+preferredDeg: autoRotHint,
+skipGridRemoval: true,
 });
 ocrMs += Date.now() - to0;
+if (pm.manualRotDeg === 0 && res.conf >= 55 && docWordScore(res.text) >= 2) {
+autoRotHint = res.turned;
+}
 visionStats.removedHLines += res.gridInfo.removedH;
 visionStats.removedVLines += res.gridInfo.removedV;
 const txt = fillBlankRunsWithFields(res.text, pModel.fields);

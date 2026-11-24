@@ -690,4 +690,78 @@ describe('Milestone 5 (Tasks 7–8): Grid-Line Removal, Blue Pen Separation, Cel
     },
     45000,
   );
+
+  it('normalizes classifyOrientation90 across aspect ratios and sets safe ARI-R/auto time budgets with nextPending chunking', async () => {
+    const internals = loadScanOcrInternals();
+
+    // Narrow upright receipt (480x1200) with horizontal text-like rows -> must return 0
+    const W = 480;
+    const H = 1200;
+    const uprightData = new Uint8Array(W * H);
+    for (let line = 0; line < 22; line++) {
+      const y0 = 80 + line * 48;
+      for (let y = y0; y < y0 + 16; y++) {
+        for (let x = 48; x < W - 48; x++) {
+          if ((x >> 3) % 5 !== 0) uprightData[y * W + x] = 1;
+        }
+      }
+    }
+    const upright = { width: W, height: H, dpi: 200, data: uprightData };
+    expect(internals.classifyOrientation90(upright)).toBe(0);
+
+    // Exact 90-degree sideways rotation (1200x480) -> must return 90 (previously biased to 0 by W/H ratio)
+    const sideways = internals.rotateBit(upright, 90);
+    expect(sideways.width).toBe(H);
+    expect(sideways.height).toBe(W);
+    expect(internals.classifyOrientation90(sideways)).toBe(90);
+
+    // Safe default time budgets keep single Office Scripts runs under Power Apps' 120s timeout
+    expect(internals.parseV3Options('1*', 'ARI-R~receipts.pdf', '').timeBudgetMs).toBe(45000);
+    expect(internals.parseV3Options('auto', 'V3~{"profile":"auto"}~receipts.pdf', '').timeBudgetMs).toBe(55000);
+    expect(
+      internals.parseV3Options('1*', 'ARI-R~receipts.pdf', '', 0, '{"timeBudgetMs":12000}').timeBudgetMs,
+    ).toBe(12000);
+
+    // Tight budget on a 2-receipt ARI-R scan must yield next=2 so Power Apps continuation picks up part 2
+    const twoPdf = buildTestPdf({
+      pages: [
+        [
+          L(36, 70, 'PETRO-CANADA #4412', 13),
+          L(36, 102, '1040 BAY STREET NORTH', 11),
+          L(36, 134, 'DATE: 2026-10-14', 11),
+          L(36, 166, 'PUMP 02 REGULAR', 11),
+          L(36, 198, '38.200 L @ 1.530/L', 11),
+          L(36, 230, 'SUBTOTAL $51.73', 11),
+          L(36, 262, 'HST 13% $6.72', 11),
+          L(36, 296, 'TOTAL PAID $58.45', 13),
+          L(36, 330, 'CARD 1122 APPROVED', 11),
+          L(340, 70, 'SHELL STATION #109', 13),
+          L(340, 102, '2200 YONGE STREET', 11),
+          L(340, 134, 'DATE: 2026-10-15', 11),
+          L(340, 166, 'PUMP 04 DIESEL', 11),
+          L(340, 198, '41.100 L @ 1.749/L', 11),
+          L(340, 230, 'SUBTOTAL $63.63', 11),
+          L(340, 262, 'HST 13% $8.27', 11),
+          L(340, 296, 'TOTAL PAID $71.90', 13),
+          L(340, 330, 'CARD 4418 APPROVED', 11),
+        ],
+      ],
+    });
+    const scanWorkDir = mkdtempSync(join(tmpdir(), 'g4xg8-budget-test-'));
+    try {
+      const scanPng = pdfToImage(twoPdf, scanWorkDir, 'two-receipts', 'png');
+      const chunked = await runScanOcr(scanPng, {
+        fileName: 'ARI-R~two-receipts.png',
+        mode: '1*',
+        docType: '{"timeBudgetMs":1}',
+        fresh: true,
+      });
+      expect(chunked.split).toBe(2);
+      expect(chunked.next).toBe(2);
+      expect(Array.isArray(chunked.read)).toBe(true);
+      expect((chunked.read as unknown[]).length).toBe(1);
+    } finally {
+      rmSync(scanWorkDir, { recursive: true, force: true });
+    }
+  }, 30000);
 });

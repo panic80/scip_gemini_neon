@@ -9746,6 +9746,7 @@ function parseV3Options(
   let expectedSoaNo: string | undefined;
   let referenceDate: string | undefined;
   let returnCrops = false;
+  let timeBudgetMs: number | undefined;
   let cleanFileName = fileName || "";
   const applyJsonOpts = (rawJson: string): void => {
     try {
@@ -9770,6 +9771,8 @@ function parseV3Options(
         referenceDate = parsed.referenceDate;
       if (typeof parsed.returnCrops === "boolean")
         returnCrops = parsed.returnCrops;
+      if (typeof parsed.timeBudgetMs === "number" && parsed.timeBudgetMs > 0)
+        timeBudgetMs = parsed.timeBudgetMs;
     } catch {
       /* ignore */
     }
@@ -9786,6 +9789,7 @@ function parseV3Options(
     if (spec.startsWith("{")) applyJsonOpts(spec);
     else if (spec) profile = spec.toLowerCase() as DocProfile;
   }
+  const defaultBudgetMs = ariOpOfFileName(cleanFileName) === "R" ? 45000 : 55000;
   return {
     mode: mode || "auto",
     fileName: cleanFileName,
@@ -9799,7 +9803,7 @@ function parseV3Options(
     returnCrops,
     maxOcrPages:
       typeof maxOcrPages === "number" && maxOcrPages > 0 ? maxOcrPages : 0,
-    timeBudgetMs: 75000,
+    timeBudgetMs: timeBudgetMs ?? defaultBudgetMs,
   };
 }
 function tryQuickAriJsonOp(fileName: string, t0: number): string | null {
