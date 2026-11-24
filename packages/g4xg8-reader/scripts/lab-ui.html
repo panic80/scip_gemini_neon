@@ -669,6 +669,25 @@ function renderOverlays() {
       layer.appendChild(el);
     }
   }
+
+  const rCrops = state.lastResponse?.result?.reviewCrops;
+  if ($('showFieldsChk').checked && Array.isArray(rCrops)) {
+    for (const rc of rCrops) {
+      if (!Array.isArray(rc.box) || rc.box.length < 4) continue;
+      const el = document.createElement('div');
+      el.className = 'box-field';
+      el.style.borderColor = '#fbbf24';
+      el.style.borderStyle = 'dashed';
+      el.style.background = 'rgba(251,191,36,0.16)';
+      el.style.left = (rc.box[0] * 100) + '%';
+      el.style.top = (rc.box[1] * 100) + '%';
+      el.style.width = Math.max(2, (rc.box[2] - rc.box[0]) * 100) + '%';
+      el.style.height = Math.max(1.5, (rc.box[3] - rc.box[1]) * 100) + '%';
+      el.title = `Review ${rc.field} (${rc.conf}% via ${rc.method || 'ocr'}): ${rc.value || '(blank)'}`;
+      el.innerHTML = `<span class="tag" style="background:#fbbf24;">review:${esc(rc.field)}</span>`;
+      layer.appendChild(el);
+    }
+  }
 }
 
 function setMlTag(id, prob, overridden) {
@@ -695,9 +714,13 @@ function renderResult(data) {
   }
 
   const ms = res.ms || {};
+  const vis = res.vision || null;
+  const visSummary = vis
+    ? ` · grid -${(vis.removedHLines || 0) + (vis.removedVLines || 0)}${vis.colorInkPx ? ` · pen ${vis.colorInkPx}px` : ''}${vis.reocrCells ? ` · re-OCR ${vis.reocrCells}` : ''}${vis.digitMlpCells ? ` · digitMLP ${vis.digitMlpCells}` : ''}`
+    : '';
   const rotDeg = res.debugLayout?.pages?.[0]?.rotate || 0;
   const stageDesc = data.stage === 'ocr'
-    ? `FastNativeV3 (${data.timings.nativeMs}ms → needs_ocr) → ScanOcrV3 WASM (${data.timings.ocrMs}ms · vision ${ms.vision ?? 0}ms · ocr ${ms.ocr ?? 0}ms${rotDeg ? ` · auto-rot ${rotDeg}°` : ''})`
+    ? `FastNativeV3 (${data.timings.nativeMs}ms → needs_ocr) → ScanOcrV3 WASM (${data.timings.ocrMs}ms · vision ${ms.vision ?? 0}ms · ocr ${ms.ocr ?? 0}ms${rotDeg ? ` · auto-rot ${rotDeg}°` : ''}${visSummary})`
     : `FastNativeV3 native (${data.timings.nativeMs}ms · zero OCR needed)`;
   $('timingBar').innerHTML = `<span><strong>Path:</strong> ${esc(stageDesc)}</span><span><strong>Total:</strong> ${data.timings.totalMs}ms</span><span><strong>Chars:</strong> ${res.chars ?? 0}</span>`;
 

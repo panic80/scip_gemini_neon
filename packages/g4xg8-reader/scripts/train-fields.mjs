@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -103,18 +103,35 @@ function matchTargetIndex(field, cands, goldVal) {
 const specs = trainer.buildSpatialFieldTrainingDocs();
 
 // Optionally merge real human-confirmed field labels from gitignored data/corpus/field-labels.json
+// (supports both `{ documents: [...] }` and SHA-keyed map format written by lab-server.mjs)
 const realLabelsPath = resolve(pkgRoot, 'data/corpus/field-labels.json');
+const seenRealIds = new Set();
 let realCount = 0;
 if (existsSync(realLabelsPath)) {
   const payload = JSON.parse(readFileSync(realLabelsPath, 'utf8'));
-  for (const item of payload.documents || []) {
-    const absPath = resolve(dirname(realLabelsPath), item.file);
+  const items = Array.isArray(payload.documents)
+    ? payload.documents
+    : Object.values(payload || {}).filter((v) => v && typeof v === 'object' && (v.relFile || v.file));
+  for (const item of items) {
+    const rel = item.file || item.relFile;
+    if (!rel || !/\.pdf$/i.test(rel)) continue;
+    const absPath = resolve(dirname(realLabelsPath), rel);
     if (!existsSync(absPath)) continue;
+    const id = item.sha256 || item.id || rel;
+    if (seenRealIds.has(id)) continue;
+    seenRealIds.add(id);
+    const gold = item.gold || {
+      vendor: item.vendor || null,
+      total: item.total ?? null,
+      tax: item.tax ?? null,
+      docNo: item.docNo || null,
+      docDate: item.docDate || null,
+    };
     specs.push({
-      id: item.id || item.file,
-      kind: item.kind || 'invoice',
+      id,
+      kind: item.kind || item.docClass || 'invoice',
       pdf: readFileSync(absPath),
-      gold: item.gold,
+      gold,
     });
     realCount++;
   }
@@ -127,6 +144,47 @@ const byField = {
   docNo: [],
   docDate: [],
 };
+
+// Also merge precomputed zero-PII spatial feature examples from imported DWAN Training Packs
+// (works for BOTH digital PDFs AND scanned/OCR photos, even without raw PDFs on disk).
+const dwanPacksDir = resolve(pkgRoot, 'data/corpus/dwan-packs');
+let dwanPackFieldDocs = 0;
+if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
+  for (const f of readdirSync(dwanPacksDir).sort()) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const pack = JSON.parse(readFileSync(join(dwanPacksDir, f), 'utf8'));
+      for (const item of pack.documents || []) {
+        const id = item.sha256 || item.id;
+        if (id && seenRealIds.has(id)) continue;
+        const se = item.spatialExamples;
+        if (!se || typeof se !== 'object') continue;
+        let used = false;
+        for (const field of Object.keys(byField)) {
+          const ex = se[field];
+          if (ex && Array.isArray(ex.candidates) && ex.candidates.length > 0 && typeof ex.targetIndex === 'number') {
+            byField[field].push({
+              docId: ex.docId || id || 'dwan',
+              candidates: ex.candidates,
+              targetIndex: ex.targetIndex,
+            });
+            used = true;
+          }
+        }
+        if (used) {
+          if (id) seenRealIds.add(id);
+          dwanPackFieldDocs++;
+          realCount++;
+        }
+      }
+    } catch (err) {
+      console.warn(`Failed reading DWAN pack ${f}:`, String(err));
+    }
+  }
+}
+if (dwanPackFieldDocs > 0) {
+  console.log(`Loaded spatial field-ranker examples from ${dwanPackFieldDocs} DWAN Training Pack doc(s)`);
+}
 
 for (const sp of specs) {
   const { graph } = native.extractNativePdfPages(new Uint8Array(sp.pdf));
@@ -176,8 +234,9 @@ const taxRes = trainer.trainAndEvalFieldHead(byField.tax, trainer.MONEY_FEATURE_
 const noRes = trainer.trainAndEvalFieldHead(byField.docNo, trainer.DOC_NO_FEATURE_NAMES, 4);
 const dtRes = trainer.trainAndEvalFieldHead(byField.docDate, trainer.DOC_DATE_FEATURE_NAMES, 4);
 
+const totalDocCount = specs.length + dwanPackFieldDocs;
 const model = {
-  version: `ml-fields-v1.0-n${specs.length}-r${realCount}`,
+  version: `ml-fields-v1.0-n${totalDocCount}-r${realCount}`,
   vendor: vRes.head,
   total: totRes.head,
   tax: taxRes.head,
@@ -185,7 +244,7 @@ const model = {
   docDate: dtRes.head,
   meta: {
     trainedAt: new Date().toISOString(),
-    docCount: specs.length,
+    docCount: totalDocCount,
     top1Acc: {
       vendor: vRes.cvTop1Acc,
       total: totRes.cvTop1Acc,
@@ -213,7 +272,7 @@ const compactJson = JSON.stringify(model);
 const replacement = `${startMarker}\nconst ML_FIELD_RANKER: CompactMlFieldRankerModel | null = ${compactJson};\n${endMarker}`;
 writeFileSync(scriptPath, scriptSrc.slice(0, sIdx) + replacement + scriptSrc.slice(eIdx + endMarker.length), 'utf8');
 
-console.log(`Trained ${model.version} on ${specs.length} spatial docs (${realCount} real, ${specs.length - realCount} spatial fixtures)`);
+console.log(`Trained ${model.version} on ${totalDocCount} spatial docs (${realCount} real, ${totalDocCount - realCount} spatial fixtures)`);
 console.log(`Compact field ranker JSON: ${compactJson.length} bytes (zero vocabulary / zero PII)`);
 console.log('4-fold Document-Level CV Top-1 Accuracy:');
 for (const [k, acc] of Object.entries(model.meta.top1Acc)) {

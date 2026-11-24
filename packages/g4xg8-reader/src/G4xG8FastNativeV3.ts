@@ -3266,6 +3266,190 @@ function parseLeadingNum(s: string): number | null {
   const v = parseFloat(m[0]);
   return Number.isFinite(v) ? v : null;
 }
+interface CompactMlRowModel {
+  version: string;
+  classes: string[];
+  featureNames: string[];
+  mean: number[];
+  std: number[];
+  weights: number[][];
+  bias: number[];
+  meta?: {
+    trainedAt: string;
+    docCount: number;
+    rowCount: number;
+    cvMacroF1: number;
+    perClassF1: Record<string, number>;
+  };
+}
+// @ML_ROW_MODEL_START
+const ML_ROW_MODEL: CompactMlRowModel | null = {"version":"ml-rows-v1.0-d30-n411","classes":["table_header","line_item","totals_block","footer_noise"],"featureNames":["yNorm","x0Norm","x1Norm","colCountNorm","moneyCountNorm","hasTrailingMoney","hasQtyOrUnitCue","hasItemCodeCue","alignPrevX0","alignNextX0","alignAdjMoneyX1","gapAboveNorm","gapBelowNorm","hasTableHeaderCue","hasTotalsCue","hasFooterNoiseCue","isBelowHeader","hasTotalsAbove","alphaRatio","digitRatio"],"mean":[0.307,0.214,0.742,0.442,0.182,0.54,0.336,0.109,0.781,0.781,0.613,0.388,0.384,0.066,0.27,0.307,0.679,0.394,0.665,0.236],"std":[0.148,0.237,0.192,0.256,0.166,0.498,0.472,0.312,0.414,0.414,0.487,0.305,0.308,0.248,0.444,0.461,0.467,0.489,0.198,0.14],"weights":[[-0.001,-0.028,0.047,0.236,-0.177,-0.171,-0.115,-0.02,0.162,0.046,0.135,0.262,0.061,0.637,0.047,-0.028,-0.1,-0.024,0.192,-0.194],[-0.096,-0.375,0.189,0.377,0.395,0.399,0.505,0.163,0.229,-0.045,0.294,-0.188,-0.067,-0.241,-0.391,-0.227,0.167,-0.343,-0.033,0.078],[0.132,0.65,0.182,-0.229,0.206,0.219,-0.257,-0.102,-0.163,-0.008,0.184,0.051,0.089,-0.091,0.546,-0.156,0.114,0.225,-0.257,0.186],[-0.034,-0.247,-0.419,-0.384,-0.424,-0.447,-0.133,-0.042,-0.228,0.007,-0.614,-0.125,-0.082,-0.304,-0.203,0.411,-0.18,0.143,0.098,-0.069]],"bias":[-0.527,0.178,-0.066,0.415],"meta":{"trainedAt":"2026-11-24T14:59:43.684Z","docCount":30,"rowCount":411,"cvMacroF1":1,"perClassF1":{"table_header":1,"line_item":1,"totals_block":1,"footer_noise":1}}};
+// @ML_ROW_MODEL_END
+const ROW_HEADER_CUE_RE =
+  /\b(?:qty|quantity|quantit[eé]|qt[eé]|description|item|part\s*(?:#|no\.?)?|sku|code|unit\s*price|price|prix|rate|taux|amount|montant|ext(?:ended)?|total|uom|unit|article)\b/gi;
+const ROW_QTY_UNIT_RE =
+  /^\s*\d{1,4}(?:\.\d{1,2})?\s+(?:[A-Za-z]|ea\b|each\b|pcs?\b|box(?:es)?\b|bx\b|pkg\b|hrs?\b|hours?\b|days?\b|sets?\b|kits?\b|units?\b|litres?\b|l\b|kg\b|rolls?\b|cases?\b|pairs?\b|lots?\b)|\b\d{1,4}(?:\.\d{1,2})?\s*(?:ea|each|pcs?|box|bx|pkg|hrs?|hours?|days?|sets?|kits?|units?|litres?|kg|rolls?|cases?|pairs?|x|@)\b/i;
+const ROW_CODE_CUE_RE =
+  /^\s*(?:\d{1,2}[.)]\s+)?(?:[A-Z]{2,5}[-_]\d{2,}|[A-Z]{1,3}\d{3,}|\d{4,6}\s+[A-Za-z])/;
+const ROW_TOTALS_CUE_RE =
+  /\b(?:sub\s*-?\s*total|sous\s*-?\s*total|grand\s+total|total\s+(?:due|paid|payable|cad|usd|amount|invoice|quote|estimate|charges?|taxes?|ttc|before|after)|balance\s+(?:due|forward|owing)|amount\s+(?:due|paid|owing|payable)|net\s+(?:total|amount|payable)|taxable\s+amount|gst\b|hst\b|pst\b|qst\b|tps\b|tvh\b|sales\s+tax|shipping\s*(?:&|and)?\s*handling|freight\s+total|discount\s+total)\b/i;
+const ROW_FOOTER_NOISE_RE =
+  /\b(?:remit(?:\s+payment)?\s+to|make\s+che?ques?\s+payable|payable\s+to|wire\s+transfer|direct\s+deposit|eft\s+(?:payment|details)|transit\s*(?:#|no\.?)?|institution\s*(?:#|no\.?)?|account\s*(?:#|no\.?)|routing|swift|iban|net\s+\d+\s+days|due\s+upon\s+receipt|overdue|late\s+(?:fee|charge|payment|interest)|interest\s+of\s+\d|minimum\s+order|restocking\s+fee|handling\s+charge|thank\s+you|merci|terms\s*(?:&|and)\s*conditions|valid\s+(?:for|until)|quote\s+valid|please\s+(?:remit|quote|reference|note|include)|all\s+prices|subject\s+to|warranty|page\s+\d+\s+of\s+\d+|gst\/hst\s*(?:#|no\.?|reg)|hst\s*(?:#|no\.?|reg)|business\s+number|\bbn\s*[:#]|p\.?o\.?\s+box|tel\s*[:.]?|phone\s*[:.]?|fax\s*[:.]?|e-?mail\s*[:.]?|questions\s+regarding|customer\s+service|bill\s+to|ship\s+to|sold\s+to|invoice\s+(?:to|address))\b|\b\d{1,5}\s+[A-Za-z0-9.'-]{2,20}(?:\s+[A-Za-z0-9.'-]{1,18}){0,2}\s+(?:street|st\.?|ave\.?|avenue|road|rd\.?|blvd\.?|boulevard|drive|dr\.?|lane|ln\.?|way|pkwy)\b|[A-Z]\d[A-Z]\s?\d[A-Z]\d|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|https?:\/\/|www\.|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}/i;
+function countLineVisualCols(ln: TextLine): number {
+  if (ln.spans.length <= 1) {
+    return ln.text.trim().split(/\s{2,}/).filter(Boolean).length;
+  }
+  const sorted = [...ln.spans].sort((a, b) => a.x - b.x);
+  const gapThr = Math.max(14, ln.fontSize * 1.15);
+  let cols = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    const prevEnd = sorted[i - 1].x + sorted[i - 1].w;
+    if (sorted[i].x - prevEnd > gapThr) cols++;
+  }
+  return cols;
+}
+function extractLineRowFeatures(
+  lines: TextLine[],
+  idx: number,
+  headerIdx: number,
+): number[] {
+  const ln = lines[idx];
+  const txt = ln.text.trim();
+  const pageLines = lines.filter((l) => l.page === ln.page);
+  const maxY = Math.max(792, ...pageLines.map((l) => l.y1));
+  const yNorm = Math.max(0, Math.min(1, ln.y / maxY));
+  const x0Norm = Math.max(0, Math.min(1, ln.x0 / 612));
+  const x1Norm = Math.max(0, Math.min(1, ln.x1 / 612));
+  const cols = countLineVisualCols(ln);
+  const colCountNorm = Math.min(1, cols / 6);
+  const ms = findMoney(txt);
+  const moneyCountNorm = Math.min(1, ms.length / 3);
+  const tailTrim = txt.replace(/\s*(?:CAD|USD|\$)\s*$/i, "");
+  const hasTrailingMoney =
+    ms.length > 0 && ms[ms.length - 1].e >= tailTrim.length - 4 ? 1 : 0;
+  const hasQtyOrUnitCue = ROW_QTY_UNIT_RE.test(txt) ? 1 : 0;
+  const hasItemCodeCue = ROW_CODE_CUE_RE.test(txt) ? 1 : 0;
+
+  const prev = idx > 0 && lines[idx - 1].page === ln.page ? lines[idx - 1] : null;
+  const next =
+    idx + 1 < lines.length && lines[idx + 1].page === ln.page
+      ? lines[idx + 1]
+      : null;
+  const alignPrevX0 = prev && Math.abs(ln.x0 - prev.x0) <= 18 ? 1 : 0;
+  const alignNextX0 = next && Math.abs(ln.x0 - next.x0) <= 18 ? 1 : 0;
+  const prevHasMoney = prev ? findMoney(prev.text).length > 0 : false;
+  const nextHasMoney = next ? findMoney(next.text).length > 0 : false;
+  const alignAdjMoneyX1 =
+    (prev && prevHasMoney && Math.abs(ln.x1 - prev.x1) <= 24) ||
+    (next && nextHasMoney && Math.abs(ln.x1 - next.x1) <= 24)
+      ? 1
+      : 0;
+  const fs = Math.max(8, ln.fontSize || 10);
+  const gapAboveNorm = prev
+    ? Math.max(0, Math.min(4, (ln.y0 - prev.y1) / fs)) / 4
+    : 0.5;
+  const gapBelowNorm = next
+    ? Math.max(0, Math.min(4, (next.y0 - ln.y1) / fs)) / 4
+    : 0.5;
+
+  const hdrHits = (txt.match(ROW_HEADER_CUE_RE) || []).length;
+  const hasTableHeaderCue =
+    ms.length === 0 && hdrHits >= 2 && txt.length <= 120 ? 1 : 0;
+  const hasTotalsCue =
+    ROW_TOTALS_CUE_RE.test(txt) ||
+    SUB_RE.test(txt) ||
+    TAX_RE.test(txt) ||
+    TOTAL_RE.test(txt)
+      ? 1
+      : 0;
+  const hasFooterNoiseCue = ROW_FOOTER_NOISE_RE.test(txt) ? 1 : 0;
+  const isBelowHeader = headerIdx >= 0 && idx > headerIdx ? 1 : 0;
+
+  let hasTotalsAbove = 0;
+  const scanStart = Math.max(headerIdx >= 0 ? headerIdx + 1 : 0, idx - 12);
+  for (let k = scanStart; k < idx; k++) {
+    if (lines[k].page !== ln.page) continue;
+    const kt = lines[k].text.trim();
+    if (
+      (ROW_TOTALS_CUE_RE.test(kt) || SUB_RE.test(kt) || TOTAL_RE.test(kt)) &&
+      findMoney(kt).length > 0
+    ) {
+      hasTotalsAbove = 1;
+      break;
+    }
+  }
+
+  const nonWs = txt.replace(/\s+/g, "");
+  const nLen = Math.max(1, nonWs.length);
+  const alphaRatio = (nonWs.match(/[A-Za-z]/g) || []).length / nLen;
+  const digitRatio = (nonWs.match(/\d/g) || []).length / nLen;
+
+  return [
+    yNorm,
+    x0Norm,
+    x1Norm,
+    colCountNorm,
+    moneyCountNorm,
+    hasTrailingMoney,
+    hasQtyOrUnitCue,
+    hasItemCodeCue,
+    alignPrevX0,
+    alignNextX0,
+    alignAdjMoneyX1,
+    gapAboveNorm,
+    gapBelowNorm,
+    hasTableHeaderCue,
+    hasTotalsCue,
+    hasFooterNoiseCue,
+    isBelowHeader,
+    hasTotalsAbove,
+    alphaRatio,
+    digitRatio,
+  ];
+}
+function predictRowClassMl(
+  lines: TextLine[],
+  idx: number,
+  headerIdx: number,
+): { cls: string; prob: number; probs: Record<string, number> } | null {
+  const m = ML_ROW_MODEL as CompactMlRowModel | null;
+  if (!m || !m.classes || m.classes.length === 0) return null;
+  const raw = extractLineRowFeatures(lines, idx, headerIdx);
+  const D = m.mean.length;
+  const x = new Array<number>(D);
+  for (let i = 0; i < D; i++) {
+    const sd = m.std[i] > 1e-6 ? m.std[i] : 1;
+    x[i] = ((raw[i] ?? 0) - m.mean[i]) / sd;
+  }
+  const C = m.classes.length;
+  const logits = new Array<number>(C);
+  let maxL = -1e9;
+  for (let c = 0; c < C; c++) {
+    let s = m.bias[c] || 0;
+    const w = m.weights[c];
+    for (let i = 0; i < D; i++) s += (w[i] || 0) * x[i];
+    logits[c] = s;
+    if (s > maxL) maxL = s;
+  }
+  let sumE = 0;
+  const exps = new Array<number>(C);
+  for (let c = 0; c < C; c++) {
+    exps[c] = Math.exp(logits[c] - maxL);
+    sumE += exps[c];
+  }
+  const probs: Record<string, number> = {};
+  let bestC = 0;
+  let bestP = -1;
+  for (let c = 0; c < C; c++) {
+    const p = exps[c] / (sumE || 1);
+    probs[m.classes[c]] = Math.round(p * 1000) / 1000;
+    if (p > bestP) {
+      bestP = p;
+      bestC = c;
+    }
+  }
+  return { cls: m.classes[bestC], prob: Math.round(bestP * 1000) / 1000, probs };
+}
 function extractLineItems(
   lines: TextLine[],
   subtotal: number,
@@ -3285,11 +3469,24 @@ function extractLineItems(
       /^(?:sub\s*-?\s*total|sous\s*-?\s*total|gst\b|hst\b|pst\b|qst\b|tps\b|tvh\b|grand\s+total|total\s+due|notes?:|terms\s*(?:&|and)\s*conditions|page\s+\d+\s+of)/i;
     for (let i = table.headerIdx + 1; i < lines.length; i++) {
       const ln = lines[i];
-      if (stopRe.test(ln.text.trim())) {
+      const trimmed = ln.text.trim();
+      if (stopRe.test(trimmed)) {
         if (items.length > 0) break;
         continue;
       }
-      if (/^[-=_]{4,}$/.test(ln.text.trim())) continue;
+      if (/^[-=_]{4,}$/.test(trimmed)) continue;
+      const rowMl = predictRowClassMl(lines, i, table.headerIdx);
+      if (rowMl) {
+        if (rowMl.cls === "totals_block" && rowMl.prob >= 0.62) {
+          if (items.length > 0) break;
+          continue;
+        }
+        if (rowMl.cls === "table_header" && rowMl.prob >= 0.72) continue;
+        if (rowMl.cls === "footer_noise" && rowMl.prob >= 0.62) {
+          if (items.length > 0 && ROW_FOOTER_NOISE_RE.test(trimmed)) continue;
+          if (findMoney(trimmed).length === 0 || ROW_FOOTER_NOISE_RE.test(trimmed)) continue;
+        }
+      }
       const cells = assignCellsToColumns(ln.spans, table.cols);
       const amtMs = findMoney(cells.amount || "");
       const priceMs = findMoney(cells.unitPrice || "");
@@ -3303,6 +3500,9 @@ function extractLineItems(
           desc.length >= 3 &&
           !cells.code &&
           !qty &&
+          !ROW_FOOTER_NOISE_RE.test(trimmed) &&
+          !ROW_TOTALS_CUE_RE.test(trimmed) &&
+          (!rowMl || (rowMl.cls !== "footer_noise" && rowMl.cls !== "totals_block")) &&
           items[items.length - 1].desc.length < 240
         ) {
           items[items.length - 1].desc += " " + desc;
@@ -3343,14 +3543,25 @@ function extractLineItems(
     }
   }
   if (items.length === 0) {
-    for (const ln of lines) {
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
       const t = ln.text.trim();
       if (
         SUB_RE.test(t) ||
         TAX_RE.test(t) ||
         TOTAL_RE.test(t) ||
         CHARGE_RE.test(t) ||
-        DISC_RE.test(t)
+        DISC_RE.test(t) ||
+        ROW_TOTALS_CUE_RE.test(t) ||
+        ROW_FOOTER_NOISE_RE.test(t)
+      )
+        continue;
+      const rowMl = predictRowClassMl(lines, i, -1);
+      if (
+        rowMl &&
+        rowMl.cls !== "line_item" &&
+        rowMl.prob >= 0.58 &&
+        (rowMl.probs.line_item ?? 0) < 0.35
       )
         continue;
       const ms = findMoney(t);
@@ -4669,6 +4880,29 @@ interface AriReceiptPartMeta {
   text: string;
   pic?: string;
 }
+interface ReviewCrop {
+  field: string;
+  page: number;
+  box: [number, number, number, number];
+  value: string;
+  conf: number;
+  method: string;
+  cropPngB64: string;
+  needsReview: boolean;
+}
+interface CellRescueEntry {
+  value: string;
+  conf: number;
+  method: string;
+}
+interface ScanVisionStats {
+  removedHLines: number;
+  removedVLines: number;
+  colorInkPx: number;
+  reocrCells: number;
+  digitMlpCells: number;
+  reviewCrops: number;
+}
 function ariOpOfFileName(fileName: string): "" | "S" | "I" | "R" | "M" | "J" {
   const m = /^ARI-([SIRMJ])~/i.exec(fileName || "");
   return m ? (m[1].toUpperCase() as "S" | "I" | "R" | "M" | "J") : "";
@@ -5747,6 +5981,9 @@ function buildEnvelope(
     stitchedNote?: string;
     pictureNote?: string;
     flags?: string;
+    reviewCrops?: ReviewCrop[];
+    cellRescues?: Record<string, CellRescueEntry>;
+    visionStats?: ScanVisionStats;
   },
 ): Record<string, unknown> {
   const ari = ariOpOfFileName(opts.fileName);
@@ -6107,6 +6344,72 @@ function buildEnvelope(
       comm.doc.dateConf = "medium";
     }
   }
+  // Backfill any still-missing fields from Task 8/9 anchor cell-crop re-OCR & Digit MLP rescues
+  if (extra?.cellRescues) {
+    const cr = extra.cellRescues;
+    const pickRescue = (k: string): string => {
+      const e = cr[k];
+      return e && e.conf >= 55 && e.value ? e.value.trim() : "";
+    };
+    const rTotal = pickRescue("total") || pickRescue("eiaAmount");
+    if (rTotal && comm.doc.total <= 0) {
+      const m = findMoney(rTotal)[0];
+      if (m && m.v > 0) {
+        comm.doc.total = m.v;
+        comm.doc.totalConf = (cr.total?.conf ?? cr.eiaAmount?.conf ?? 0) >= 75 ? "high" : "medium";
+      }
+    }
+    const rSub = pickRescue("subtotal");
+    if (rSub && comm.doc.subtotal <= 0) {
+      const m = findMoney(rSub)[0];
+      if (m && m.v > 0) comm.doc.subtotal = m.v;
+    }
+    const rDate = pickRescue("docDate");
+    if (rDate && !comm.doc.docDate) {
+      const nd = normDate(rDate) || findDates(rDate)[0]?.iso || "";
+      if (nd) {
+        comm.doc.docDate = nd;
+        comm.doc.dateConf = (cr.docDate?.conf ?? 0) >= 75 ? "high" : "medium";
+      }
+    }
+    const rPo = pickRescue("poNumber");
+    if (rPo && !comm.doc.docNo) {
+      comm.doc.docNo = rPo.replace(/[^A-Z0-9\-\/]/gi, "");
+    }
+    if (formOut && formOut.data) {
+      const fd = formOut.data;
+      const fillForm = (key: string, val: string): void => {
+        if (val && !fd[key]) fd[key] = val;
+      };
+      fillForm("fundCentre", pickRescue("fundCentre").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("costCentre", pickRescue("costCentre").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("fund", pickRescue("fund").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("uic", pickRescue("uic").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("gl", pickRescue("gl").replace(/[^0-9]/g, ""));
+      fillForm("poNumber", rPo.replace(/[^A-Z0-9\-\/]/gi, ""));
+      fillForm("requisitionNo", pickRescue("requisitionNo").replace(/[^A-Z0-9\-\/]/gi, ""));
+      if (rDate) fillForm("issueDate", normDate(rDate) || findDates(rDate)[0]?.iso || "");
+      const rEia = pickRescue("eiaAmount") || pickRescue("total");
+      if (rEia && !fd.eiaAmount) {
+        const m = findMoney(rEia)[0];
+        if (m && m.v > 0) fd.eiaAmount = m.v.toFixed(2);
+      }
+      if (comm.doc.total > 0 && fd.total !== undefined && !fd.total) {
+        fd.total = comm.doc.total.toFixed(2);
+      }
+      const fcParts = [fd.fundCentre, fd.costCentre, fd.fund, fd.gl, fd.fundsReservation, fd.line, fd.io].filter(Boolean);
+      if (fcParts.length > 0 && !fd.finCode) fd.finCode = fcParts.join(" · ");
+    }
+    if (fuelReceiptOut) {
+      const rLit = pickRescue("litres");
+      if (rLit && fuelReceiptOut.litres === null) {
+        const n = parseFloat(rLit.replace(/[^0-9.]/g, ""));
+        if (Number.isFinite(n) && n > 0 && n < 1000) fuelReceiptOut.litres = n;
+      }
+      if (comm.doc.total > 0 && fuelReceiptOut.total === null) fuelReceiptOut.total = comm.doc.total;
+      if (comm.doc.docDate && !fuelReceiptOut.date) fuelReceiptOut.date = comm.doc.docDate;
+    }
+  }
   let debugLayout: Record<string, unknown> | undefined;
   if (opts.returnCrops) {
     const p1 = graph.pages[0];
@@ -6219,6 +6522,13 @@ function buildEnvelope(
     telemetry,
   };
   if (debugLayout) envOut.debugLayout = debugLayout;
+  if (extra?.reviewCrops && extra.reviewCrops.length > 0) {
+    envOut.reviewCrops = extra.reviewCrops;
+    envOut.needsReview = true;
+  }
+  if (extra?.visionStats) {
+    envOut.vision = extra.visionStats;
+  }
   return envOut;
 }
 class PdfName {

@@ -8,6 +8,8 @@ const srcPath = resolve(pkgRoot, 'src/G4xG8FastNativeV3.ts');
 const scanAddonPath = resolve(pkgRoot, 'src/G4xG8ScanOcrAddon.ts');
 const modelPath = resolve(pkgRoot, 'src/ml-model.json');
 const fieldRankerPath = resolve(pkgRoot, 'src/ml-field-ranker.json');
+const rowModelPath = resolve(pkgRoot, 'src/ml-row-model.json');
+const digitModelPath = resolve(pkgRoot, 'src/ml-digit-model.json');
 const nativeMetaPath = resolve(pkgRoot, 'src/osts-envelope.json');
 const scanMetaPath = resolve(pkgRoot, 'src/osts-scan-envelope.json');
 const nativeOutPath = resolve(pkgRoot, 'dist/G4xG8FastNativeV3.osts');
@@ -42,6 +44,13 @@ nativeBody = injectJsonBlock(
   'const ML_FIELD_RANKER: CompactMlFieldRankerModel | null = ',
   fieldRankerPath,
 );
+nativeBody = injectJsonBlock(
+  nativeBody,
+  '// @ML_ROW_MODEL_START',
+  '// @ML_ROW_MODEL_END',
+  'const ML_ROW_MODEL: CompactMlRowModel | null = ',
+  rowModelPath,
+);
 
 mkdirSync(dirname(nativeOutPath), { recursive: true });
 
@@ -61,7 +70,14 @@ if (existsSync(scanAddonPath) && existsSync(scanMetaPath)) {
     throw new Error('Missing // @NATIVE_MAIN_START .. // @NATIVE_MAIN_END markers in G4xG8FastNativeV3.ts');
   }
   const sharedCore = nativeBody.slice(0, sIdx) + nativeBody.slice(eIdx + mEnd.length);
-  const addon = readFileSync(scanAddonPath, 'utf8');
+  let addon = readFileSync(scanAddonPath, 'utf8');
+  addon = injectJsonBlock(
+    addon,
+    '// @ML_DIGIT_MODEL_START',
+    '// @ML_DIGIT_MODEL_END',
+    'const ML_DIGIT_MODEL: CompactMlDigitModel | null = ',
+    digitModelPath,
+  );
   const scanBody = `${sharedCore.trimEnd()}\n\n${addon.trimStart()}`;
   writeFileSync(scanOutTsPath, scanBody, 'utf8');
 

@@ -66,6 +66,42 @@ export function loadScanOcrReader(fresh = false): NativeMainFn {
   return cachedScanMain;
 }
 
+export interface ScanOcrInternals {
+  decodePngToGray: (src: Uint8Array) => { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array };
+  decodeJpegToGray: (src: Uint8Array) => { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array };
+  adaptiveThresholdBradleyRoth: (gray: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array }) => { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array };
+  extractColorInkMask: (
+    gray: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array },
+    bit: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array },
+  ) => { bit: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array }; colorInkPx: number };
+  removeFormGridLinesDetailed: (bit: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array }) => {
+    bit: { width: number; height: number; dpi: number; data: Uint8Array; colorInk?: Uint8Array };
+    removedH: number;
+    removedV: number;
+    hLines: { y: number; x0: number; x1: number }[];
+    vLines: { x: number; y0: number; y1: number }[];
+  };
+  recognizeHandwrittenDigitsMlp: (
+    cellBit: { width: number; height: number; dpi: number; data: Uint8Array },
+    numericKind: 'money' | 'date' | 'digits' | 'alnum',
+  ) => { text: string; conf: number; digits: number; ms: number };
+}
+
+export function loadScanOcrInternals(): ScanOcrInternals {
+  const ostsPath = resolve(PKG_ROOT, 'dist/G4xG8ScanOcrV3.osts');
+  const env = JSON.parse(readFileSync(ostsPath, 'utf8')) as { body: string };
+  const transpiled = ts.transpileModule(env.body, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2020,
+      module: ts.ModuleKind.None,
+    },
+  });
+  const factory = new Function(
+    `${transpiled.outputText}\nreturn { decodePngToGray, decodeJpegToGray, adaptiveThresholdBradleyRoth, extractColorInkMask, removeFormGridLinesDetailed, recognizeHandwrittenDigitsMlp };`,
+  );
+  return factory() as ScanOcrInternals;
+}
+
 export function hasLocalOcrEngine(): boolean {
   return (
     existsSync(resolve(ENGINE_DIR, 'tesseract-core-simd-lstm.js.gz')) &&

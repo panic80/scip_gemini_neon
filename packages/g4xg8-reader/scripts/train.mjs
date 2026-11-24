@@ -187,6 +187,7 @@ if (existsSync(corpusDir) && statSync(corpusDir).isDirectory()) {
 }
 
 const realDocs = [];
+const seenShas = new Set();
 let ocrUsed = 0;
 let skippedEmpty = 0;
 
@@ -195,14 +196,18 @@ if (entries.length > 0) {
   for (const item of entries) {
     const ext = extname(item.absPath).toLowerCase();
     try {
+      const fileBuf = readFileSync(item.absPath);
+      const fileSha = createHash('sha256').update(fileBuf).digest('hex');
+      seenShas.add(fileSha);
+
       let text = item.textHint || '';
       let struct = null;
 
       if (ext === '.txt') {
-        text = text || readFileSync(item.absPath, 'utf8');
+        text = text || fileBuf.toString('utf8');
         struct = makeStructFromText(text, false, 1, 0.77);
       } else if (ext === '.pdf') {
-        const bytes = new Uint8Array(readFileSync(item.absPath));
+        const bytes = new Uint8Array(fileBuf);
         const { graph } = extractNativePdfPages(bytes);
         text = text || graph.fullText || '';
         struct = extractMlStructFeatures(graph);
@@ -235,6 +240,37 @@ if (entries.length > 0) {
       console.warn(`Failed to extract ${item.id}:`, String(err));
     }
   }
+}
+
+// Also merge imported DWAN Offline Training Packs (data/corpus/dwan-packs/*.json),
+// allowing retraining even when only lightweight JSON packs (no raw PDFs) are brought back.
+const dwanPacksDir = join(corpusDir, 'dwan-packs');
+let dwanPackDocs = 0;
+if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
+  for (const f of readdirSync(dwanPacksDir).sort()) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const pack = JSON.parse(readFileSync(join(dwanPacksDir, f), 'utf8'));
+      for (const item of pack.documents || []) {
+        const cls = String(item.verifiedClass || item.label || '').trim();
+        if (!VALID_CLASSES.has(cls)) continue;
+        if (item.sha256 && seenShas.has(item.sha256)) continue;
+        const text = String(item.text || '');
+        if (text.replace(/\s+/g, '').length < 20) continue;
+        const struct = Array.isArray(item.struct) && item.struct.length === 14
+          ? item.struct
+          : makeStructFromText(text, item.stage === 'ocr', 1, 0.77);
+        if (item.sha256) seenShas.add(item.sha256);
+        realDocs.push({ id: item.id || `dwan:${cls}/${item.fileName}`, label: cls, text, struct });
+        dwanPackDocs++;
+      }
+    } catch (err) {
+      console.warn(`Failed reading DWAN pack ${f}:`, String(err));
+    }
+  }
+}
+if (dwanPackDocs > 0) {
+  console.log(`Loaded ${dwanPackDocs} verified document(s) from DWAN Training Packs (${dwanPacksDir})`);
 }
 
 // Merge real docs with synthetic seed docs:
