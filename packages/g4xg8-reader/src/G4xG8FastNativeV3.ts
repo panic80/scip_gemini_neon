@@ -1607,6 +1607,7 @@ function extractAriSheet(graph: LayoutGraph): Record<string, unknown> {
     warnings.push("rows_dont_add_up");
   }
   const p0 = graph.pages[0];
+  const rawSubdiv = div ? div.split("/")[1] || "" : "";
   return {
     ok: isSheet && rows.length > 0,
     version: "G4xG8 v3",
@@ -1615,7 +1616,7 @@ function extractAriSheet(graph: LayoutGraph): Record<string, unknown> {
     month: dueDate ? dueDate.slice(0, 7) : "",
     client,
     divSubdiv: div,
-    subdiv: div ? div.split("/")[1] || "" : "",
+    subdiv: normalizeAriSubdiv(rawSubdiv),
     unitName,
     runDate,
     dueDate,
@@ -1639,6 +1640,13 @@ function extractAriSheet(graph: LayoutGraph): Record<string, unknown> {
     warnings,
   };
 }
+const ARI_SUBDIV_UIC_ALIAS: Record<string, string> = {
+  "6716": "6705",
+};
+function normalizeAriSubdiv(raw: string): string {
+  const clean = (raw || "").trim();
+  return ARI_SUBDIV_UIC_ALIAS[clean] || clean;
+}
 function extractAriInvoice(graph: LayoutGraph): Record<string, unknown> {
   const t = graph.fullText.replace(/\t/g, " ");
   const g = (re: RegExp): string => {
@@ -1660,7 +1668,7 @@ function extractAriInvoice(graph: LayoutGraph): Record<string, unknown> {
     invoiceNo,
     month: dueDate.slice(0, 7),
     client: g(/CLIENT CODE[^:]*:\s*([0-9A-Z]{3,6})/i),
-    subdiv: g(/TOTAL FOR \d+-(\d+)/i),
+    subdiv: normalizeAriSubdiv(g(/TOTAL FOR \d+-(\d+)/i)),
     invoiceDate: dt(g(/INVOICE DATE[^:]*:\s*(\S+)/i)),
     dueDate,
     beforeTax: totalStr
@@ -1904,7 +1912,7 @@ function joinAriSheets(jsonText: string): Record<string, unknown> {
     const joinedPage: number = pi + 1;
     pagesMap.push({ p: joinedPage, name: p.name, pg: p.pg, turn: p.turn });
     if (!month && typeof p.s.month === "string") month = p.s.month;
-    if (!subdiv && typeof p.s.subdiv === "string") subdiv = p.s.subdiv;
+    if (!subdiv && typeof p.s.subdiv === "string") subdiv = normalizeAriSubdiv(p.s.subdiv);
     if (!runDate && typeof p.s.runDate === "string") runDate = p.s.runDate;
     if (!dueDate && typeof p.s.dueDate === "string") dueDate = p.s.dueDate;
     if (!client && typeof p.s.client === "string") client = p.s.client;

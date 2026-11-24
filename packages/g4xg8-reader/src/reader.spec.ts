@@ -450,5 +450,43 @@ describe('G4xG8FastNativeV3 — PDF decryption & 8 document type pipelines', () 
       expect(dl.spans.length).toBeGreaterThan(0);
       expect(dl.fieldBoxes.some((b) => b.field === 'total')).toBe(true);
     });
+
+    it('maps secondary ARI subdivision UIC 6716 to 32 Sig Regt primary UIC 6705 on both sheets and invoices', async () => {
+      const sheetPdf = buildTestPdf({
+        pages: [
+          [
+            'SERVICE CARD ACTIVITY DETAILS',
+            'CLIENT CODE: 4S23   DIV/SUBDIV: 01/6716   DUE DATE: 11/15/2026',
+            'SUPPLIER  LOCATION  PRODUCT DESC  LITRES  GROSS AMOUNT  BILLED AMOUNT',
+          ],
+        ],
+      });
+      const sheetRes = await runNative(sheetPdf, {
+        fileName: 'ARI-S~sheet-6716.pdf',
+        mode: '1*',
+      });
+      expect(sheetRes.divSubdiv).toBe('01/6716');
+      expect(sheetRes.subdiv).toBe('6705');
+
+      const invPdf = buildTestPdf({
+        pages: [
+          [
+            'ARI FINANCIAL SERVICES INC.',
+            'INVOICE NO: M78113637',
+            'CLIENT CODE: 4S23',
+            'INVOICE DUE DATE: 11/15/2026',
+            'TOTAL FOR 01-6716',
+            'TOTAL AMOUNT PRIOR TO TAXES: 241.80',
+            'INVOICE TOTAL DUE: 241.80',
+          ],
+        ],
+      });
+      const invRes = await runNative(invPdf, {
+        fileName: 'ARI-I~inv-6716.pdf',
+        mode: 'auto',
+      });
+      expect(invRes.ok).toBe(true);
+      expect(invRes.subdiv).toBe('6705');
+    });
   });
 });
