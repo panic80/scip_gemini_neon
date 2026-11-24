@@ -977,6 +977,7 @@ App:
       // highlighted when ThisItem.K = navCur. Add a menu item here once, not on each screen.
       navAriOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Ari").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
       navRepoOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Repository").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
+      navUploadLabOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
       navItems = Filter(
           Table(
               {K: "overview", T: AtlasLabels.Overview, Show: true},
@@ -991,7 +992,8 @@ App:
               {K: "whocan", T: WcLabels.Nav, Show: true},
               {K: "admin", T: AdmLabels.Nav & If(admOpenCount > 0, "  (" & Text(admOpenCount) & ")", ""), Show: accCanAdmin},
               {K: "repo", T: If(varDOALanguage = "FR", "Dépôt de documents", "Repository"), Show: navRepoOn},
-              {K: "ari", T: If(varDOALanguage = "FR", "Reçus ARI", "ARI receipts"), Show: navAriOn}
+              {K: "ari", T: If(varDOALanguage = "FR", "Reçus ARI", "ARI receipts"), Show: navAriOn},
+              {K: "uploadlab", T: If(varDOALanguage = "FR", "Labo téléversement", "Upload lab"), Show: navUploadLabOn}
           ),
           Show
       );
@@ -1005,6 +1007,7 @@ App:
           "scrAdmin", "admin",
           "scrAri", "ari",
                 "scrAriB", "ari",
+          "scrUploadLab", "uploadlab",
           ""
       );
       // Loads the document repository (colRPDocs, colRPNodes). Used by the menu and by the repository's Refresh button.
@@ -1032,6 +1035,7 @@ App:
               "admin", Set(varAdmPanel, Blank()); Navigate(scrAdmin, ScreenTransition.None),
               "repo", Set(varRPOpen, true); RepoLoad(); Navigate(scrFinRequests, ScreenTransition.None),
               "ari", Navigate(If(Coalesce(varAriB, false), scrAriB, scrAri), ScreenTransition.None),
+              "uploadlab", Navigate(scrUploadLab, ScreenTransition.None),
               Set(varFRTab, k); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
           )
       };
@@ -1042,7 +1046,7 @@ App:
           "scrOverview", "Overview", "scrIODetail", "IO detail", "scrFinRequests", "FIN requests",
           "scrDOAHolders", "DOA holders", "scrViewDOAs", "View DOAs", "scrWhoCanSign", "Who can sign",
           "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code",
-          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)",
+          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)", "scrUploadLab", "Upload lab",
           App.ActiveScreen.Name
       );
       TstChangeRole(): Void = { Set(varTstFb, false); Navigate(scrTestIntro, ScreenTransition.None) };

@@ -1,0 +1,1245 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrUploadLab:
+    Properties:
+      Fill: =G4xG8Theme.Page
+      OnVisible: |-
+        =Set(varNavOpen, false);
+        If(IsBlank(varULProfile), Set(varULProfile, "auto"));
+        If(IsBlank(varULLang), Set(varULLang, "bilingual"))
+    Children:
+      - hxULRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxULRail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900 || Coalesce(varNavOpen, false)
+                  Width: =If(App.Width>=1200, 216, 192)
+                Children:
+                  - hxULBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxULNav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxULNavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxULMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200, 24, 16)
+                  PaddingRight: =If(App.Width>=1200, 24, 16)
+                  PaddingTop: =16
+                Children:
+                  - hxULHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700, 96, 52)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                      Children:
+                        - hxULMenu:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNavOpen, !Coalesce(varNavOpen, false))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Menu
+                              Visible: =App.Width<900
+                              Width: =72
+                        - hxULTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(varDOALanguage = "FR", "Labo de téléversement unifié", "Unified Upload Lab") & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(varDOALanguage = "FR", "Auto-détection V3 (PDF numérique, numérisé, photo & écriture manuscrite) · 100 % interne", "V3 auto-detect pipeline (digital PDF, scan, photo & pen handwriting) · 100% inside") & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(App.Width<700, App.Width - 160, 0)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxULLangBar:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxULEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage, "EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxULFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    OnSelect: =Set(varDOALanguage, "FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxULNoAccess:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =160
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;padding:44px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & If(varDOALanguage = "FR", "Accès administrateur requis", "Admin access required") & "</div><div style='font-size:13px;margin-top:6px'>" & If(varDOALanguage = "FR", "Le Labo de téléversement est réservé aux administrateurs G8 (paramètre UploadLab).", "The Unified Upload Lab is restricted to G8 Admins (UploadLab setting).") & "</div></div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: |-
+                          =!With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin))
+                  - hxULBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =ColorValue("#F3F5F8")
+                        FillPortions: =1
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =24
+                        PaddingTop: =2
+                        Visible: |-
+                          =With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin))
+                      Children:
+                        - hxULUploadCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =0
+                              Height: =If(Parent.Width < 900, 340, 290)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =10
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =14
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                              PaddingTop: =14
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =Min(Parent.Width - 8, 1080)
+                            Children:
+                              - hxULUploadIntro:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =40
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & If(varDOALanguage = "FR", "Déposez un document PDF, JPG ou PNG", "Drop any PDF, JPG, or PNG document") & "</div><div style='font-size:12px;color:#55657A;margin-top:2px'>" & If(varDOALanguage = "FR", "Test en direct via le flux G4xG8 Read Quote (V3~auto~) sans modifier aucune demande ou dossier ARI.", "Tests live G4xG8 Read Quote (V3~auto~) extraction without modifying any Request or ARI record.") & "</div></div>"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxULCtrlRow:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =If(Parent.Width < 900, 82, 38)
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =8
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutWrap: =Parent.Width < 900
+                                  Children:
+                                    - hxULProfile:
+                                        Control: ModernDropdown@1.0.3
+                                        Properties:
+                                          AccessibleLabel: =If(varDOALanguage = "FR", "Profil de détection", "Detection profile")
+                                          Appearance: =Appearance.Outline
+                                          BorderColor: =ColorValue("#B8C2CF")
+                                          Color: =ColorValue("#14253B")
+                                          Default: |-
+                                            =With({k: Coalesce(varULProfile, "auto")}, {Key: k, Label: Switch(k, "auto", If(varDOALanguage = "FR", "Auto-détection (11 types)", "Auto-detect (all 11 types)"), "dnd645", "DND 645 (MSE Requisition)", "gc111", "GC 111 (Purchase Order)", "cf942", "CF 942 / PWGSC 942 (Call-Up)", "invoice", If(varDOALanguage = "FR", "Facture commerciale", "Commercial Invoice"), "quote", If(varDOALanguage = "FR", "Soumission / Devis", "Quote / Estimate"), "receipt", If(varDOALanguage = "FR", "Reçu commercial", "Receipt"), "gas_receipt", If(varDOALanguage = "FR", "Reçu de carburant", "Fuel / Gas Receipt"), "ari_sheet", If(varDOALanguage = "FR", "Feuille d'activités ARI", "ARI Activity Sheet"), "ari_invoice", If(varDOALanguage = "FR", "Facture ARI / Holman", "ARI / Holman Invoice"), "declaration", If(varDOALanguage = "FR", "Déclaration de reçu perdu", "Lost Receipt Declaration"), If(varDOALanguage = "FR", "Relevé / Autre", "Statement / Other"))})
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          ItemDisplayText: =ThisItem.Label
+                                          Items: |-
+                                            =Table({Key: "auto", Label: If(varDOALanguage = "FR", "Auto-détection (11 types)", "Auto-detect (all 11 types)")}, {Key: "dnd645", Label: "DND 645 (MSE Requisition)"}, {Key: "gc111", Label: "GC 111 (Purchase Order)"}, {Key: "cf942", Label: "CF 942 / PWGSC 942 (Call-Up)"}, {Key: "invoice", Label: If(varDOALanguage = "FR", "Facture commerciale", "Commercial Invoice")}, {Key: "quote", Label: If(varDOALanguage = "FR", "Soumission / Devis", "Quote / Estimate")}, {Key: "receipt", Label: If(varDOALanguage = "FR", "Reçu commercial", "Receipt")}, {Key: "gas_receipt", Label: If(varDOALanguage = "FR", "Reçu de carburant", "Fuel / Gas Receipt")}, {Key: "ari_sheet", Label: If(varDOALanguage = "FR", "Feuille d'activités ARI", "ARI Activity Sheet")}, {Key: "ari_invoice", Label: If(varDOALanguage = "FR", "Facture ARI / Holman", "ARI / Holman Invoice")}, {Key: "declaration", Label: If(varDOALanguage = "FR", "Déclaration de reçu perdu", "Lost Receipt Declaration")}, {Key: "statement", Label: If(varDOALanguage = "FR", "Relevé / Autre", "Statement / Other")})
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnChange: =Set(varULProfile, Coalesce(Self.Selected.Key, "auto"))
+                                          Width: =240
+                                    - hxULLangSel:
+                                        Control: ModernDropdown@1.0.3
+                                        Properties:
+                                          AccessibleLabel: =If(varDOALanguage = "FR", "Langue ROC", "OCR language")
+                                          Appearance: =Appearance.Outline
+                                          BorderColor: =ColorValue("#B8C2CF")
+                                          Color: =ColorValue("#14253B")
+                                          Default: |-
+                                            =With({k: Coalesce(varULLang, "bilingual")}, {Key: k, Label: Switch(k, "en", "English", "fr", "Français", If(varDOALanguage = "FR", "Bilingue (EN + FR)", "Bilingual (EN + FR)"))})
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          ItemDisplayText: =ThisItem.Label
+                                          Items: |-
+                                            =Table({Key: "bilingual", Label: If(varDOALanguage = "FR", "Bilingue (EN + FR)", "Bilingual (EN + FR)")}, {Key: "en", Label: "English"}, {Key: "fr", Label: "Français"})
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnChange: =Set(varULLang, Coalesce(Self.Selected.Key, "bilingual"))
+                                          Width: =170
+                                    - hxULRun:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#10283F")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#FFFFFF")
+                                          DisabledBorderColor: =ColorValue("#CBD3DE")
+                                          DisabledColor: =ColorValue("#8392A6")
+                                          DisabledFill: =ColorValue("#E2E7EE")
+                                          DisplayMode: =If(!Coalesce(varULBusy, false) && hxULFile.AttachmentsCount = 1, DisplayMode.Edit, DisplayMode.Disabled)
+                                          Fill: =ColorValue("#10283F")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =36
+                                          HoverColor: =ColorValue("#FFFFFF")
+                                          HoverFill: =ColorValue("#1B3C5E")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: |-
+                                            =With({f: First(hxULFile.Attachments), v3p: "V3~" & JSON({profile: Coalesce(varULProfile, "auto"), lang: Coalesce(varULLang, "bilingual"), returnCrops: true}, JSONFormat.Compact) & "~"},
+                                                If(!IsBlank(f.Value),
+                                                    If(EndsWith(Lower(f.DisplayName), ".pdf") && IsBlank(varULPrev), Set(varULPrev, With({s: JSON(f.Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))));
+                                                    Set(varULBusy, true); Set(varULRead, Blank()); Clear(colULProbs); Clear(colULLines); Clear(colULChecks); Clear(colULCrops);
+                                                    With({raw: IfError(G4xG8ReadQuote.Run({file: {contentBytes: f.Value, name: v3p & f.DisplayName}}).result, "{""ok"":false}")},
+                                                        With({j: IfError(ParseJSON(raw), ParseJSON("{}"))},
+                                                            Set(varULRead, {
+                                                                File: f.DisplayName,
+                                                                Raw: Left(raw, 100000),
+                                                                RawLen: Len(raw),
+                                                                Ok: IfError(Coalesce(Boolean(j.ok), false), false),
+                                                                Kind: IfError(Coalesce(Text(j.kind), ""), ""),
+                                                                DocType: IfError(Coalesce(Text(j.docType), ""), ""),
+                                                                Profile: IfError(Coalesce(Text(j.profile), Coalesce(varULProfile, "auto")), "auto"),
+                                                                Source: IfError(Coalesce(Text(j.source), ""), ""),
+                                                                Version: IfError(Coalesce(Text(j.version), ""), ""),
+                                                                Chars: IfError(Coalesce(Value(j.chars), 0), 0),
+                                                                Pages: IfError(Coalesce(Text(j.pages), ""), ""),
+                                                                NeedsReview: IfError(Coalesce(Boolean(j.needsReview), false), false),
+                                                                MsTotal: IfError(Coalesce(Value(j.ms.total), 0), 0),
+                                                                MsNative: IfError(Coalesce(Value(j.ms.native), 0), 0),
+                                                                MsVision: IfError(Coalesce(Value(j.ms.vision), 0), 0),
+                                                                MsOcr: IfError(Coalesce(Value(j.ms.ocr), 0), 0),
+                                                                MlKind: IfError(Coalesce(Text(j.ml.kind), ""), ""),
+                                                                MlProb: IfError(Coalesce(Value(j.ml.prob), 0), 0),
+                                                                MlOverride: IfError(Coalesce(Boolean(j.ml.override), false), false),
+                                                                MlVersion: IfError(Coalesce(Text(j.ml.modelVersion), ""), ""),
+                                                                Vendor: IfError(Coalesce(Text(j.vendor), ""), ""),
+                                                                VendorConf: IfError(Coalesce(Text(j.vendorConf), "none"), "none"),
+                                                                DocNo: IfError(Coalesce(Text(j.docNo), ""), ""),
+                                                                DocDate: IfError(Coalesce(Text(j.docDate), ""), ""),
+                                                                DateConf: IfError(Coalesce(Text(j.dateConf), "none"), "none"),
+                                                                DateAmb: IfError(Coalesce(Boolean(j.dateAmbiguous), false), false),
+                                                                DueDate: IfError(Coalesce(Text(j.dueDate), ""), ""),
+                                                                PoNo: IfError(Coalesce(Text(j.poNumber), ""), ""),
+                                                                Subtotal: IfError(Coalesce(Value(j.subtotal), 0), 0),
+                                                                Tax: IfError(Coalesce(Value(j.tax), 0), 0),
+                                                                Total: IfError(Coalesce(Value(j.total), 0), 0),
+                                                                TotalConf: IfError(Coalesce(Text(j.totalConf), "none"), "none"),
+                                                                Currency: IfError(Coalesce(Text(j.currency), "CAD"), "CAD"),
+                                                                MlVendorProb: IfError(Coalesce(Value(j.mlFields.vendorProb), 0), 0),
+                                                                MlTotalProb: IfError(Coalesce(Value(j.mlFields.totalProb), 0), 0),
+                                                                MlTaxProb: IfError(Coalesce(Value(j.mlFields.taxProb), 0), 0),
+                                                                MlDocNoProb: IfError(Coalesce(Value(j.mlFields.docNoProb), 0), 0),
+                                                                MlDocDateProb: IfError(Coalesce(Value(j.mlFields.docDateProb), 0), 0),
+                                                                MlFieldOverrides: IfError(Concat(Table(j.mlFields.overrides), Text(ThisRecord.Value), ", "), ""),
+                                                                ItemsN: IfError(CountRows(Table(j.items)), 0),
+                                                                ItemsSum: IfError(Coalesce(Value(j.itemsSum), 0), 0),
+                                                                ItemsConf: IfError(Coalesce(Text(j.itemsConf), "none"), "none"),
+                                                                FormNo: IfError(Coalesce(Text(j.form.no), ""), ""),
+                                                                FormEd: IfError(Coalesce(Text(j.form.edition), ""), ""),
+                                                                FormTitle: IfError(Coalesce(Text(j.form.title), ""), ""),
+                                                                FormKnown: IfError(Coalesce(Boolean(j.form.known), false), false),
+                                                                FormFields: IfError(Coalesce(Value(j.form.fields), 0), 0),
+                                                                FormFinCode: IfError(Coalesce(Text(j.form.data.finCode), ""), ""),
+                                                                FormPO: IfError(Coalesce(Text(j.form.data.poNumber), ""), ""),
+                                                                FormSOA: IfError(Coalesce(Text(j.form.data.soaNumber), ""), ""),
+                                                                FormCallUp: IfError(Coalesce(Text(j.form.data.callUpNumber), ""), ""),
+                                                                FormUnit: IfError(Coalesce(Text(j.form.data.unit), ""), ""),
+                                                                FormUIC: IfError(Coalesce(Text(j.form.data.uic), ""), ""),
+                                                                FormEIA: IfError(Coalesce(Text(j.form.data.eiaAmount), ""), ""),
+                                                                FormS32: IfError(Coalesce(Text(j.form.data.s32Signed), ""), ""),
+                                                                FormName: IfError(Trim(Coalesce(Text(j.form.data.rank), "") & " " & Coalesce(Text(j.form.data.name), "")), ""),
+                                                                FuelStation: IfError(Coalesce(Text(j.fuelReceipt.station), ""), ""),
+                                                                FuelDate: IfError(Coalesce(Text(j.fuelReceipt.date), ""), ""),
+                                                                FuelTotal: IfError(Coalesce(Value(j.fuelReceipt.total), 0), 0),
+                                                                FuelLitres: IfError(Coalesce(Value(j.fuelReceipt.litres), 0), 0),
+                                                                FuelPrice: IfError(Coalesce(Value(j.fuelReceipt.price), 0), 0),
+                                                                FuelHST: IfError(Coalesce(Value(j.fuelReceipt.hst), 0), 0),
+                                                                FuelCard: IfError(Coalesce(Text(j.fuelReceipt.card4), ""), ""),
+                                                                FuelTrans: IfError(Coalesce(Text(j.fuelReceipt.trans), ""), ""),
+                                                                FuelMissing: IfError(Concat(Table(j.fuelReceipt.missing), Text(ThisRecord.Value), ", "), ""),
+                                                                AriInvNo: IfError(Coalesce(Text(j.ariInvoice.invoiceNo), ""), ""),
+                                                                AriInvMonth: IfError(Coalesce(Text(j.ariInvoice.month), ""), ""),
+                                                                AriInvClient: IfError(Coalesce(Text(j.ariInvoice.client), ""), ""),
+                                                                AriInvBeforeTax: IfError(Coalesce(Value(j.ariInvoice.beforeTax), 0), 0),
+                                                                AriInvTaxes: IfError(Coalesce(Value(j.ariInvoice.taxes), 0), 0),
+                                                                AriInvTotal: IfError(Coalesce(Value(j.ariInvoice.total), 0), 0),
+                                                                AriInvVehicles: IfError(Coalesce(Value(j.ariInvoice.vehicles), 0), 0),
+                                                                AriSheetMonth: IfError(Coalesce(Text(j.ariSheet.month), ""), ""),
+                                                                AriSheetCount: IfError(Coalesce(Value(j.ariSheet.count), 0), 0),
+                                                                AriSheetGross: IfError(Coalesce(Value(j.ariSheet.gross), 0), 0),
+                                                                AriSheetBilled: IfError(Coalesce(Value(j.ariSheet.billed), 0), 0),
+                                                                AriSheetHST: IfError(Coalesce(Value(j.ariSheet.hst), 0), 0),
+                                                                AriSheetLitres: IfError(Coalesce(Value(j.ariSheet.litres), 0), 0),
+                                                                AriSheetUnit: IfError(Coalesce(Text(j.ariSheet.unitName), ""), ""),
+                                                                SoaNo: IfError(Coalesce(Text(j.contract.soaNumber), Text(j.contract.contractNumber), ""), ""),
+                                                                CallUpNo: IfError(Coalesce(Text(j.contract.callUpNumber), ""), ""),
+                                                                SoaExpiry: IfError(Coalesce(Text(j.contract.expiryDate), ""), ""),
+                                                                SoaCeiling: IfError(Coalesce(Value(j.contract.ceilingAmount), 0), 0),
+                                                                VisHLines: IfError(Coalesce(Value(j.vision.removedHLines), 0), 0),
+                                                                VisVLines: IfError(Coalesce(Value(j.vision.removedVLines), 0), 0),
+                                                                VisColorPx: IfError(Coalesce(Value(j.vision.colorInkPx), 0), 0),
+                                                                VisReocr: IfError(Coalesce(Value(j.vision.reocrCells), 0), 0),
+                                                                VisDigitMlp: IfError(Coalesce(Value(j.vision.digitMlpCells), 0), 0),
+                                                                VisCrops: IfError(Coalesce(Value(j.vision.reviewCrops), 0), 0),
+                                                                Warnings: IfError(Concat(Table(j.warnings), Text(ThisRecord.Value), ", "), "")
+                                                            });
+                                                            ClearCollect(colULProbs,
+                                                                Table(
+                                                                    {Cls: "dnd645", Label: "DND 645", Prob: IfError(Coalesce(Value(j.ml.probs.dnd645), 0), 0)},
+                                                                    {Cls: "gc111", Label: "GC 111", Prob: IfError(Coalesce(Value(j.ml.probs.gc111), 0), 0)},
+                                                                    {Cls: "cf942", Label: "CF 942", Prob: IfError(Coalesce(Value(j.ml.probs.cf942), 0), 0)},
+                                                                    {Cls: "invoice", Label: "Invoice", Prob: IfError(Coalesce(Value(j.ml.probs.invoice), 0), 0)},
+                                                                    {Cls: "quote", Label: "Quote", Prob: IfError(Coalesce(Value(j.ml.probs.quote), 0), 0)},
+                                                                    {Cls: "receipt", Label: "Receipt", Prob: IfError(Coalesce(Value(j.ml.probs.receipt), 0), 0)},
+                                                                    {Cls: "gas_receipt", Label: "Fuel Receipt", Prob: IfError(Coalesce(Value(j.ml.probs.gas_receipt), 0), 0)},
+                                                                    {Cls: "ari_sheet", Label: "ARI Sheet", Prob: IfError(Coalesce(Value(j.ml.probs.ari_sheet), 0), 0)},
+                                                                    {Cls: "ari_invoice", Label: "ARI Invoice", Prob: IfError(Coalesce(Value(j.ml.probs.ari_invoice), 0), 0)},
+                                                                    {Cls: "declaration", Label: "Declaration", Prob: IfError(Coalesce(Value(j.ml.probs.declaration), 0), 0)},
+                                                                    {Cls: "statement", Label: "Statement", Prob: IfError(Coalesce(Value(j.ml.probs.statement), 0), 0)}
+                                                                )
+                                                            );
+                                                            ClearCollect(colULLines,
+                                                                With({tb: IfError(Table(j.items), Table(ParseJSON("[]")))},
+                                                                    ForAll(Sequence(Min(CountRows(tb), 200)) As s,
+                                                                        With({v: Index(tb, s.Value).Value},
+                                                                            {
+                                                                                K: s.Value,
+                                                                                Code: IfError(Coalesce(Text(v.code), ""), ""),
+                                                                                Desc: IfError(Coalesce(Text(v.desc), ""), ""),
+                                                                                Qty: IfError(Coalesce(Value(v.qty), 0), 0),
+                                                                                Unit: IfError(Coalesce(Text(v.uom), ""), ""),
+                                                                                UnitPrice: IfError(Coalesce(Value(v.unitPrice), 0), 0),
+                                                                                Amount: IfError(Coalesce(Value(v.amount), 0), 0),
+                                                                                LineTax: IfError(Coalesce(Value(v.tax), 0), 0)
+                                                                            }
+                                                                        )
+                                                                    )
+                                                                )
+                                                            );
+                                                            ClearCollect(colULChecks,
+                                                                With({tb: IfError(Table(j.checks), Table(ParseJSON("[]")))},
+                                                                    ForAll(Sequence(Min(CountRows(tb), 60)) As s,
+                                                                        With({v: Index(tb, s.Value).Value},
+                                                                            {
+                                                                                K: s.Value,
+                                                                                Id: IfError(Coalesce(Text(v.id), ""), ""),
+                                                                                Ok: IfError(Coalesce(Boolean(v.ok), true), true),
+                                                                                Severity: IfError(Coalesce(Text(v.severity), "info"), "info"),
+                                                                                Message: IfError(Coalesce(Text(v.message), ""), "")
+                                                                            }
+                                                                        )
+                                                                    )
+                                                                )
+                                                            );
+                                                            ClearCollect(colULCrops,
+                                                                With({tb: IfError(Table(j.reviewCrops), Table(ParseJSON("[]")))},
+                                                                    ForAll(Sequence(Min(CountRows(tb), 24)) As s,
+                                                                        With({v: Index(tb, s.Value).Value},
+                                                                            {
+                                                                                K: s.Value,
+                                                                                Field: IfError(Coalesce(Text(v.field), "field"), "field"),
+                                                                                Page: IfError(Coalesce(Value(v.page), 1), 1),
+                                                                                Value: IfError(Coalesce(Text(v.value), ""), ""),
+                                                                                Conf: IfError(Coalesce(Value(v.conf), 0), 0),
+                                                                                Method: IfError(Coalesce(Text(v.method), ""), ""),
+                                                                                CropB64: IfError(Coalesce(Text(v.cropPngB64), ""), ""),
+                                                                                NeedsReview: IfError(Coalesce(Boolean(v.needsReview), true), true)
+                                                                            }
+                                                                        )
+                                                                    )
+                                                                )
+                                                            )
+                                                        )
+                                                    );
+                                                    Set(varULBusy, false)
+                                                )
+                                            )
+                                          PaddingBottom: =0
+                                          PaddingLeft: =14
+                                          PaddingRight: =14
+                                          PaddingTop: =0
+                                          PressedColor: =ColorValue("#FFFFFF")
+                                          PressedFill: =ColorValue("#0B1B2B")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10.5
+                                          Text: =If(Coalesce(varULBusy, false), If(varDOALanguage = "FR", "Analyse en cours…", "Analyzing…"), If(varDOALanguage = "FR", "Analyser le document", "Analyze document"))
+                                          Width: =175
+                                    - hxULClear:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#CBD3DE")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#33465E")
+                                          DisabledBorderColor: =ColorValue("#E2E7EE")
+                                          DisabledColor: =ColorValue("#A6B0BE")
+                                          DisabledFill: =ColorValue("#F3F5F8")
+                                          DisplayMode: =If(!Coalesce(varULBusy, false) && (hxULFile.AttachmentsCount > 0 || !IsBlank(varULRead)), DisplayMode.Edit, DisplayMode.Disabled)
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Reset(hxULFile); Set(varULRead, Blank()); Set(varULPrev, Blank()); Set(varULPrevOpen, true); Clear(colULProbs); Clear(colULLines); Clear(colULChecks); Clear(colULCrops); Set(varULShowRaw, false)
+                                          PaddingBottom: =0
+                                          PaddingTop: =0
+                                          PressedColor: =ColorValue("#14253B")
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10.5
+                                          Text: =If(varDOALanguage = "FR", "Effacer", "Clear")
+                                          Width: =86
+                                    - hxULPrevBtn:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(Coalesce(varULPrevOpen, true), ColorValue("#1F5FBF"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(Coalesce(varULPrevOpen, true), ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                                          Fill: =If(Coalesce(varULPrevOpen, true), ColorValue("#EEF4FF"), ColorValue("#FFFFFF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varULPrevOpen, !Coalesce(varULPrevOpen, true))
+                                          PaddingBottom: =0
+                                          PaddingTop: =0
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10
+                                          Text: =If(Coalesce(varULPrevOpen, true), If(varDOALanguage = "FR", "Masquer aperçu", "Hide preview"), If(varDOALanguage = "FR", "Aperçu", "Preview"))
+                                          Visible: =hxULFile.AttachmentsCount = 1 && App.Width >= 960
+                                          Width: =122
+                                    - hxULRawBtn:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(Coalesce(varULShowRaw, false), ColorValue("#1F5FBF"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(Coalesce(varULShowRaw, false), ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                                          Fill: =If(Coalesce(varULShowRaw, false), ColorValue("#EEF4FF"), ColorValue("#FFFFFF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =36
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varULShowRaw, !Coalesce(varULShowRaw, false))
+                                          PaddingBottom: =0
+                                          PaddingTop: =0
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10
+                                          Text: =If(Coalesce(varULShowRaw, false), If(varDOALanguage = "FR", "Masquer JSON", "Hide JSON"), "JSON")
+                                          Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead)
+                                          Width: =110
+                              - hxULFile:
+                                  Control: ModernAttachments@1.4.0
+                                  Properties:
+                                    AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Téléverser un fichier PDF, JPG ou PNG", "Upload PDF, JPG, or PNG file")
+                                    BorderColor: =ColorValue("#B8C2CF")
+                                    Height: =126
+                                    Items: =Defaults('G4xG8 Fin Code Requests').Attachments
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    MaxAttachments: =1
+                                    MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois (PDF, JPG, PNG)", "One file at a time (PDF, JPG, PNG)")
+                                    OnAddFile: |-
+                                      =Set(varULRead, Blank()); Clear(colULProbs); Clear(colULLines); Clear(colULChecks); Clear(colULCrops); Set(varULShowRaw, false); Set(varULPrevOpen, true); Set(varULPrev, If(EndsWith(Lower(First(Self.Attachments).DisplayName), ".pdf"), With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1)), "")); Select(hxULRun)
+                                    OnRemoveFile: =Set(varULRead, Blank()); Set(varULPrev, Blank()); Set(varULPrevOpen, true); Clear(colULProbs); Clear(colULLines); Clear(colULChecks); Clear(colULCrops); Set(varULShowRaw, false)
+                              - hxULStatus:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =34
+                                    HtmlText: |-
+                                      =With({m: varULRead, fr: varDOALanguage = "FR"},
+                                          "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;line-height:1.4;color:#55657A'>" &
+                                          If(Coalesce(varULBusy, false),
+                                              "<b style='color:#1F5FBF'>" & If(fr, "Téléversement et lecture en cours (FastNativeV3 / ScanOcrV3 WASM)…", "Uploading & analyzing (FastNativeV3 / ScanOcrV3 WASM)…") & "</b>",
+                                              IsBlank(m),
+                                              If(fr, "Prêt. Joignez n'importe quel fichier ci-dessus : l'aperçu et l'analyse démarrent automatiquement.", "Ready. Attach any file above — preview and analysis start automatically."),
+                                              !m.Ok,
+                                              "<b style='color:#B42318'>" & If(fr, "Échec de lecture ou texte insuffisant", "Read failed or insufficient readable text") & "</b> · " & Substitute(Substitute(Substitute(m.File, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " (" & Text(m.Chars) & " chars)",
+                                              "<b style='color:#1E7B4F'>&#10003; " & Substitute(Substitute(Substitute(m.File, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b> · " & Text(m.MsTotal) & " ms · " & If(m.Source = "ocr", "ScanOcrV3 (OCR)", m.Source = "form+native", "FastNativeV3 (AcroForm)", "FastNativeV3 (Native)") & If(m.NeedsReview, " · <b style='color:#8A5300'>&#9888; " & If(fr, "Vérification manuelle requise", "Needs human review") & "</b>", "")
+                                          ) & "</div>"
+                                      )
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                        - hxULBusyCard:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({fn: Coalesce(First(hxULFile.Attachments).DisplayName, ""), fr: varDOALanguage = "FR"},
+                                    "<div style='font-family:Segoe UI,sans-serif;background:#EEF4FF;border:1px solid #C7DBFF;border-radius:8px;padding:16px;color:#14253B'>" &
+                                    "<div style='font-size:14px;font-weight:600;color:#1F5FBF'>" & If(fr, "Téléversement et analyse du document en cours…", "Uploading & analyzing document…") & "</div>" &
+                                    "<div style='font-size:12.5px;color:#33465E;margin-top:4px'>" & Substitute(Substitute(Substitute(fn, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>" &
+                                    "<div style='font-size:12px;color:#55657A;margin-top:6px;line-height:1.45'>" & If(fr, "Exécution du pipeline interne V3 : lecture PDF native (FastNativeV3) → ROC Tesseract WASM + vision manuscrite (ScanOcrV3) → classification ML (11 classes) et extraction de champs.", "Running 100%-inside V3 pipeline: native PDF decode (FastNativeV3) → Tesseract WASM OCR + handwriting vision (ScanOcrV3) → 11-class ML classification & field extraction.") & "</div>" &
+                                    "</div>"
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =Coalesce(varULBusy, false)
+                              Width: =Min(Parent.Width - 8, 1080)
+                        - hxULMobPrevCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =0
+                              Height: =340
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =12
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =10
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Visible: =hxULFile.AttachmentsCount = 1 && App.Width < 960 && !EndsWith(Lower(First(hxULFile.Attachments).DisplayName), ".pdf")
+                              Width: =Min(Parent.Width - 8, 1080)
+                            Children:
+                              - hxULMobPrevLbl:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =24
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A'>" & If(varDOALanguage = "FR", "Aperçu du fichier", "File Preview") & " · " & Substitute(Substitute(Substitute(Coalesce(First(hxULFile.Attachments).DisplayName, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxULMobImg:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    AccessibleLabel: ="Uploaded file preview"
+                                    Fill: =ColorValue("#F8FAFC")
+                                    FillPortions: =1
+                                    Image: =First(hxULFile.Attachments).Value
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                        - hxULOverviewHtml:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varULRead, fr: varDOALanguage = "FR", topProbs: Filter(Sort(colULProbs, Prob, SortOrder.Descending), Prob >= 0.005)},
+                                    If(IsBlank(m), "",
+                                        "<div style='font-family:Segoe UI,sans-serif;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:16px;color:#14253B'>" &
+                                        "<div style='display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #E2E7EE'>" &
+                                        "<span style='background:#10283F;color:#FFFFFF;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px'>" &
+                                        Switch(Coalesce(If(IsBlank(m.MlKind), m.Kind, If(m.Kind = "form" && !IsBlank(m.FormNo), m.FormNo, m.Kind)), "unknown"),
+                                            "dnd645", "DND 645 · MSE Requisition",
+                                            "gc111", "GC 111 · Purchase Order",
+                                            "cf942", "CF 942 · Standing Offer Call-Up",
+                                            "invoice", If(fr, "Facture commerciale", "Commercial Invoice"),
+                                            "quote", If(fr, "Soumission / Devis", "Quote / Estimate"),
+                                            "receipt", If(fr, "Reçu commercial", "Commercial Receipt"),
+                                            "gas_receipt", If(fr, "Reçu de carburant", "Fuel / Gas Receipt"),
+                                            "ari_sheet", If(fr, "Feuille d'activités ARI", "ARI Activity Sheet"),
+                                            "ari_invoice", If(fr, "Facture ARI / Holman", "ARI / Holman Invoice"),
+                                            "declaration", If(fr, "Déclaration de reçu perdu", "Lost Receipt Declaration"),
+                                            "statement", If(fr, "Relevé / Autre", "Statement / Other"),
+                                            Substitute(Substitute(Substitute(Coalesce(m.Kind, "unknown"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+                                        ) & "</span>" &
+                                        If(m.MlProb > 0, "<span style='background:" & If(m.MlProb >= 0.8, "#E6F4EA;color:#1E7B4F", m.MlProb >= 0.55, "#FFF4DB;color:#8A5300", "#FDECEB;color:#B42318") & ";font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px'>ML " & Text(Round(m.MlProb * 100, 1), "0.0") & "%" & If(m.MlOverride, " · override", "") & "</span>", "") &
+                                        "<span style='background:#EEF4FF;color:#1F5FBF;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px'>" & If(m.Source = "ocr", "OCR", m.Source = "form+native", "AcroForm + Native", "Native PDF") & "</span>" &
+                                        If(m.NeedsReview, "<span style='background:#FFF4DB;color:#8A5300;border:1px solid #E3C27A;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px'>&#9888; " & If(fr, "Cases manuscrites à vérifier", "Handwriting review needed") & " (" & Text(CountRows(colULCrops)) & ")</span>", "") &
+                                        "<span style='margin-left:auto;font-size:12px;color:#55657A'>" & Text(m.Chars) & " chars · " & Text(m.MsTotal) & " ms" & If(m.MsOcr > 0, " (vision " & Text(m.MsVision) & " ms · ocr " & Text(m.MsOcr) & " ms)", "") & "</span>" &
+                                        "</div>" &
+                                        If(m.VisHLines > 0 || m.VisVLines > 0 || m.VisColorPx > 0 || m.VisReocr > 0 || m.VisDigitMlp > 0,
+                                            "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:11.5px;color:#33465E'>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'><b>" & If(fr, "Vision M5 :", "M5 Vision:") & "</b></span>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'>Grid H/V: " & Text(m.VisHLines) & "/" & Text(m.VisVLines) & "</span>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'>Color pen px: " & Text(m.VisColorPx) & "</span>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'>Cell re-OCR: " & Text(m.VisReocr) & "</span>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'>Digit MLP: " & Text(m.VisDigitMlp) & "</span>" &
+                                            "<span style='background:#F3F5F8;padding:3px 8px;border-radius:4px'>Review crops: " & Text(m.VisCrops) & "</span>" &
+                                            "</div>", ""
+                                        ) &
+                                        "<div style='display:flex;flex-wrap:wrap;gap:20px;margin-top:14px'>" &
+                                        "<div style='flex:1.25;min-width:280px'>" &
+                                        "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#55657A;margin-bottom:6px'>" & If(fr, "Champs extraits (M2)", "Extracted Fields (M2)") & "</div>" &
+                                        "<table style='width:100%;border-collapse:collapse;font-size:12.5px'>" &
+                                        "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A;width:110px'>" & If(fr, "Fournisseur", "Vendor") & "</td><td style='padding:5px 0;font-weight:600'>" & If(IsBlank(m.Vendor), "<span style='color:#8392A6'>–</span>", Substitute(Substitute(Substitute(m.Vendor, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</td><td style='padding:5px 0;text-align:right;font-size:11px;color:#55657A'>" & m.VendorConf & If(m.MlVendorProb > 0, " · " & Text(Round(m.MlVendorProb * 100, 0)) & "%", "") & "</td></tr>" &
+                                        "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A'>" & If(fr, "N° document", "Document #") & "</td><td style='padding:5px 0;font-weight:600'>" & If(IsBlank(m.DocNo), "<span style='color:#8392A6'>–</span>", Substitute(Substitute(Substitute(m.DocNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</td><td style='padding:5px 0;text-align:right;font-size:11px;color:#55657A'>" & If(m.MlDocNoProb > 0, Text(Round(m.MlDocNoProb * 100, 0)) & "%", "") & "</td></tr>" &
+                                        "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A'>Date</td><td style='padding:5px 0;font-weight:600'>" & If(IsBlank(m.DocDate), "<span style='color:#8392A6'>–</span>", m.DocDate) & If(m.DateAmb, " <span style='color:#8A5300;font-size:11px'>(ambiguous)</span>", "") & "</td><td style='padding:5px 0;text-align:right;font-size:11px;color:#55657A'>" & m.DateConf & If(m.MlDocDateProb > 0, " · " & Text(Round(m.MlDocDateProb * 100, 0)) & "%", "") & "</td></tr>" &
+                                        If(!IsBlank(m.DueDate) || !IsBlank(m.PoNo), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A'>" & If(fr, "Échéance / BC", "Due / PO #") & "</td><td colspan='2' style='padding:5px 0'>" & Substitute(Substitute(Substitute(Trim(If(IsBlank(m.DueDate), "", m.DueDate) & If(!IsBlank(m.DueDate) && !IsBlank(m.PoNo), " · ", "") & If(IsBlank(m.PoNo), "", "PO " & m.PoNo)), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>", "") &
+                                        "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A'>" & If(fr, "Sous-total", "Subtotal") & "</td><td colspan='2' style='padding:5px 0'>" & If(m.Subtotal > 0, "$" & Text(m.Subtotal, "#,##0.00", "en-US") & " " & m.Currency, "<span style='color:#8392A6'>–</span>") & "</td></tr>" &
+                                        "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:5px 10px 5px 0;color:#55657A'>" & If(fr, "Taxes", "Tax") & "</td><td style='padding:5px 0'>" & If(m.Tax > 0, "$" & Text(m.Tax, "#,##0.00", "en-US"), "<span style='color:#8392A6'>–</span>") & "</td><td style='padding:5px 0;text-align:right;font-size:11px;color:#55657A'>" & If(m.MlTaxProb > 0, Text(Round(m.MlTaxProb * 100, 0)) & "%", "") & "</td></tr>" &
+                                        "<tr><td style='padding:6px 10px 2px 0;color:#14253B;font-weight:700'>Total</td><td style='padding:6px 0 2px 0;font-weight:700;font-size:14px;color:#10283F'>" & If(m.Total > 0, "$" & Text(m.Total, "#,##0.00", "en-US") & " " & m.Currency, "<span style='color:#8392A6'>–</span>") & "</td><td style='padding:6px 0 2px 0;text-align:right;font-size:11px;color:#55657A'>" & m.TotalConf & If(m.MlTotalProb > 0, " · " & Text(Round(m.MlTotalProb * 100, 0)) & "%", "") & "</td></tr>" &
+                                        "</table>" &
+                                        If(!IsBlank(m.MlFieldOverrides), "<div style='margin-top:8px;font-size:11.5px;color:#1F5FBF;background:#EEF4FF;padding:5px 8px;border-radius:5px'><b>M2 ML rescued:</b> " & Substitute(Substitute(Substitute(m.MlFieldOverrides, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>", "") &
+                                        "</div>" &
+                                        "<div style='flex:1;min-width:260px;border-left:1px solid #EEF1F5;padding-left:16px'>" &
+                                        "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#55657A;margin-bottom:8px'>" & If(fr, "Probabilités ML (11 classes)", "ML Class Probabilities (M1)") & "</div>" &
+                                        If(CountRows(topProbs) = 0,
+                                            "<div style='font-size:12px;color:#8392A6'>" & If(fr, "Aucune probabilité ML retournée.", "No ML probabilities returned.") & "</div>",
+                                            Concat(topProbs,
+                                                "<div style='margin-bottom:6px'><div style='display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px'><span style='font-weight:" & If(ThisRecord.Cls = m.MlKind, "700;color:#10283F", "400;color:#33465E") & "'>" & ThisRecord.Label & "</span><span style='color:#55657A'>" & Text(Round(ThisRecord.Prob * 100, 1), "0.0") & "%</span></div><div style='height:6px;background:#EEF1F5;border-radius:3px;overflow:hidden'><div style='height:6px;width:" & Text(Min(100, Max(2, Round(ThisRecord.Prob * 100, 0)))) & "%;background:" & If(ThisRecord.Cls = m.MlKind, "#1F5FBF", "#94A3B8") & ";border-radius:3px'></div></div></div>",
+                                                ""
+                                            )
+                                        ) &
+                                        "</div></div></div>"
+                                    )
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead)
+                              Width: =Min(Parent.Width - 8, 1080)
+                        - hxULSpecHtml:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varULRead, fr: varDOALanguage = "FR"},
+                                    If(IsBlank(m), "",
+                                        "<div style='font-family:Segoe UI,sans-serif;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:14px 16px;color:#14253B'>" &
+                                        "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#55657A;margin-bottom:8px'>" & If(fr, "Détails spécialisés du document", "Specialized Extractor Details") & "</div>" &
+                                        "<table style='width:100%;border-collapse:collapse;font-size:12.5px'>" &
+                                        If(!IsBlank(m.FormNo),
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A;width:160px'>" & If(fr, "Formulaire", "Government Form") & "</td><td style='padding:4px 0;font-weight:600'>" & Substitute(Substitute(Substitute(m.FormNo & If(IsBlank(m.FormEd), "", " (" & m.FormEd & ")") & If(IsBlank(m.FormTitle), "", " · " & m.FormTitle), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>" &
+                                            If(!IsBlank(m.FormName) || !IsBlank(m.FormUnit) || !IsBlank(m.FormUIC), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>" & If(fr, "Demandeur / Unité", "Requestor / Unit") & "</td><td style='padding:4px 0'>" & Substitute(Substitute(Substitute(Trim(m.FormName & If(!IsBlank(m.FormUIC), " · UIC " & m.FormUIC, "") & If(!IsBlank(m.FormUnit), " · " & m.FormUnit, "")), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>", "") &
+                                            If(!IsBlank(m.FormPO) || !IsBlank(m.FormSOA) || !IsBlank(m.FormCallUp), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>PO / SOA / Call-Up</td><td style='padding:4px 0'>" & Substitute(Substitute(Substitute(Trim(If(!IsBlank(m.FormPO), "PO: " & m.FormPO & "  ", "") & If(!IsBlank(m.FormSOA), "SOA: " & m.FormSOA & "  ", "") & If(!IsBlank(m.FormCallUp), "Call-Up: " & m.FormCallUp, "")), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>", "") &
+                                            If(!IsBlank(m.FormFinCode), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>" & If(fr, "Bloc FIN", "Fin Code Block") & "</td><td style='padding:4px 0;font-weight:600'>" & Substitute(Substitute(Substitute(m.FormFinCode, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td></tr>", "") &
+                                            If(!IsBlank(m.FormEIA) || !IsBlank(m.FormS32), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>EIA / S32</td><td style='padding:4px 0'>" & If(!IsBlank(m.FormEIA), "EIA $" & m.FormEIA, "") & If(!IsBlank(m.FormS32), " · S32: " & m.FormS32, "") & " · AcroFields: " & Text(m.FormFields) & "</td></tr>", ""),
+                                            ""
+                                        ) &
+                                        If(!IsBlank(m.FuelStation) || m.FuelTotal > 0 || m.FuelLitres > 0,
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A;width:160px'>" & If(fr, "Station / Date", "Fuel Station / Date") & "</td><td style='padding:4px 0;font-weight:600'>" & Substitute(Substitute(Substitute(Coalesce(m.FuelStation, "–"), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & If(!IsBlank(m.FuelDate), " · " & m.FuelDate, "") & "</td></tr>" &
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>" & If(fr, "Volume / Prix / Total", "Volume / Price / Total") & "</td><td style='padding:4px 0'>" & If(m.FuelLitres > 0, Text(m.FuelLitres, "0.00") & " L", "–") & If(m.FuelPrice > 0, " @ $" & Text(m.FuelPrice, "0.000") & "/L", "") & If(m.FuelTotal > 0, " · Total $" & Text(m.FuelTotal, "#,##0.00", "en-US"), "") & If(m.FuelHST > 0, " (HST $" & Text(m.FuelHST, "#,##0.00", "en-US") & ")", "") & "</td></tr>" &
+                                            If(!IsBlank(m.FuelCard) || !IsBlank(m.FuelTrans) || !IsBlank(m.FuelMissing), "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>" & If(fr, "Carte / Trans.", "Card / Trans") & "</td><td style='padding:4px 0'>" & If(!IsBlank(m.FuelCard), "Card ****" & m.FuelCard, "") & If(!IsBlank(m.FuelTrans), " · Trans " & Substitute(Substitute(Substitute(m.FuelTrans, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "") & If(!IsBlank(m.FuelMissing), " · <span style='color:#8A5300'>Missing: " & m.FuelMissing & "</span>", "") & "</td></tr>", ""),
+                                            ""
+                                        ) &
+                                        If(!IsBlank(m.AriInvNo),
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A;width:160px'>ARI Invoice</td><td style='padding:4px 0;font-weight:600'>" & Substitute(Substitute(Substitute(m.AriInvNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & If(!IsBlank(m.AriInvMonth), " · " & m.AriInvMonth, "") & If(!IsBlank(m.AriInvClient), " · Client " & m.AriInvClient, "") & If(m.AriInvVehicles > 0, " · " & Text(m.AriInvVehicles) & " vehicles", "") & "</td></tr>" &
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>ARI Totals</td><td style='padding:4px 0'>Pre-tax $" & Text(m.AriInvBeforeTax, "#,##0.00", "en-US") & " · Tax $" & Text(m.AriInvTaxes, "#,##0.00", "en-US") & " · <b>Total $" & Text(m.AriInvTotal, "#,##0.00", "en-US") & "</b></td></tr>",
+                                            ""
+                                        ) &
+                                        If(m.AriSheetCount > 0,
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A;width:160px'>ARI Activity Sheet</td><td style='padding:4px 0;font-weight:600'>" & Text(m.AriSheetCount) & " rows" & If(!IsBlank(m.AriSheetMonth), " · " & m.AriSheetMonth, "") & If(!IsBlank(m.AriSheetUnit), " · " & Substitute(Substitute(Substitute(m.AriSheetUnit, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "") & "</td></tr>" &
+                                            "<tr style='border-bottom:1px solid #EEF1F5'><td style='padding:4px 12px 4px 0;color:#55657A'>Sheet Totals</td><td style='padding:4px 0'>Gross $" & Text(m.AriSheetGross, "#,##0.00", "en-US") & " · Billed $" & Text(m.AriSheetBilled, "#,##0.00", "en-US") & " · HST $" & Text(m.AriSheetHST, "#,##0.00", "en-US") & " · " & Text(m.AriSheetLitres, "0.0") & " L</td></tr>",
+                                            ""
+                                        ) &
+                                        If(!IsBlank(m.SoaNo),
+                                            "<tr><td style='padding:4px 12px 4px 0;color:#55657A;width:160px'>SOA / Contract</td><td style='padding:4px 0'><b>" & Substitute(Substitute(Substitute(m.SoaNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>" & If(!IsBlank(m.CallUpNo), " · Call-Up " & Substitute(Substitute(Substitute(m.CallUpNo, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), "") & If(!IsBlank(m.SoaExpiry), " · Exp " & m.SoaExpiry, "") & If(m.SoaCeiling > 0, " · Ceiling $" & Text(m.SoaCeiling, "#,##0.00", "en-US"), "") & "</td></tr>",
+                                            ""
+                                        ) &
+                                        "</table></div>"
+                                    )
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead) && (!IsBlank(varULRead.FormNo) || !IsBlank(varULRead.FuelStation) || varULRead.FuelTotal > 0 || varULRead.FuelLitres > 0 || !IsBlank(varULRead.AriInvNo) || varULRead.AriSheetCount > 0 || !IsBlank(varULRead.SoaNo))
+                              Width: =Min(Parent.Width - 8, 1080)
+                        - hxULCropsCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E3C27A")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFBF0")
+                              FillPortions: =0
+                              Height: =54 + Min(Max(CountRows(colULCrops), 1), 6) * 86 + 16
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =12
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                              PaddingTop: =12
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Visible: =!Coalesce(varULBusy, false) && CountRows(colULCrops) > 0
+                              Width: =Min(Parent.Width - 8, 1080)
+                            Children:
+                              - hxULCropsHead:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =34
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;color:#7A4B00'><div style='font-size:13px;font-weight:700'>&#9888; " & If(varDOALanguage = "FR", "Cases manuscrites ou faible confiance à vérifier", "Low-Confidence / Handwritten Cells to Review") & " (" & Text(CountRows(colULCrops)) & ")</div><div style='font-size:11.5px;color:#8A5300'>" & If(varDOALanguage = "FR", "Découpes PNG exactes extraites par ScanOcrV3 (Milestone 5) pour confirmation humaine rapide.", "Exact PNG box crops captured by ScanOcrV3 (Milestone 5) for instant human verification.") & "</div></div>"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxULCropsGal:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    AccessibleLabel: ="Review crops"
+                                    FillPortions: =1
+                                    Items: =colULCrops
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    TemplatePadding: =4
+                                    TemplateSize: =82
+                                  Children:
+                                    - hxULCropRow:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          BorderColor: =ColorValue("#EAD7A7")
+                                          BorderThickness: =1
+                                          DropShadow: =DropShadow.None
+                                          Fill: =ColorValue("#FFFFFF")
+                                          Height: =74
+                                          LayoutAlignItems: =LayoutAlignItems.Center
+                                          LayoutDirection: =LayoutDirection.Horizontal
+                                          LayoutGap: =12
+                                          PaddingBottom: =6
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =6
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Width: =Parent.TemplateWidth - 8
+                                        Children:
+                                          - hxULCropImg:
+                                              Control: Image@2.2.3
+                                              Properties:
+                                                AccessibleLabel: =ThisItem.Field
+                                                BorderColor: =ColorValue("#CBD3DE")
+                                                BorderThickness: =1
+                                                Fill: =ColorValue("#F8FAFC")
+                                                Height: =60
+                                                Image: =If(!IsBlank(ThisItem.CropB64), "data:image/png;base64," & ThisItem.CropB64, "")
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Width: =220
+                                          - hxULCropMeta:
+                                              Control: HtmlViewer@2.1.0
+                                              Properties:
+                                                FillPortions: =1
+                                                Height: =60
+                                                HtmlText: |-
+                                                  ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#14253B;line-height:1.45'><div style='display:flex;align-items:center;gap:8px'><b>" & Substitute(Substitute(Substitute(ThisItem.Field, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b><span style='font-size:11px;color:#55657A'>p." & Text(ThisItem.Page) & "</span><span style='font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;background:" & If(ThisItem.Conf >= 65, "#E6F4EA;color:#1E7B4F", ThisItem.Conf >= 40, "#FFF4DB;color:#8A5300", "#FDECEB;color:#B42318") & "'>" & Text(Round(ThisItem.Conf, 0)) & "%</span><span style='font-size:11px;color:#55657A'>" & Substitute(Substitute(Substitute(ThisItem.Method, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span></div><div style='margin-top:4px;font-size:13px;color:" & If(IsBlank(ThisItem.Value), "#8392A6", "#10283F") & "'>" & If(IsBlank(ThisItem.Value), "(unreadable — verify image)", Substitute(Substitute(Substitute(ThisItem.Value, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & "</div></div>"
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                        - hxULLinesHtml:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varULRead, fr: varDOALanguage = "FR"},
+                                    If(IsBlank(m) || CountRows(colULLines) = 0, "",
+                                        "<div style='font-family:Segoe UI,sans-serif;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:14px 16px;color:#14253B'>" &
+                                        "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'><span style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#55657A'>" & If(fr, "Lignes extraites (M3)", "Extracted Line Items (M3)") & " (" & Text(CountRows(colULLines)) & ")</span><span style='font-size:12px;color:#55657A'>" & If(m.ItemsSum > 0, "Sum $" & Text(m.ItemsSum, "#,##0.00", "en-US") & " · ", "") & m.ItemsConf & "</span></div>" &
+                                        "<table style='width:100%;border-collapse:collapse;font-size:12px'>" &
+                                        "<tr style='background:#F3F5F8;color:#55657A;text-align:left'><th style='padding:6px 8px;width:32px'>#</th><th style='padding:6px 8px;width:90px'>Code</th><th style='padding:6px 8px'>" & If(fr, "Description", "Description") & "</th><th style='padding:6px 8px;text-align:right;width:64px'>" & If(fr, "Qté", "Qty") & "</th><th style='padding:6px 8px;text-align:right;width:90px'>" & If(fr, "Prix unit.", "Unit Price") & "</th><th style='padding:6px 8px;text-align:right;width:95px'>" & If(fr, "Montant", "Amount") & "</th></tr>" &
+                                        Concat(FirstN(colULLines, 60),
+                                            "<tr style='border-top:1px solid #EEF1F5'><td style='padding:5px 8px;color:#55657A'>" & Text(ThisRecord.K) & "</td><td style='padding:5px 8px;color:#55657A'>" & Substitute(Substitute(Substitute(ThisRecord.Code, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td><td style='padding:5px 8px'>" & Substitute(Substitute(Substitute(Left(ThisRecord.Desc, 160), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td><td style='padding:5px 8px;text-align:right'>" & If(ThisRecord.Qty > 0, Text(ThisRecord.Qty, "0.##") & If(!IsBlank(ThisRecord.Unit), " " & Substitute(Substitute(Substitute(ThisRecord.Unit, "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), ""), "–") & "</td><td style='padding:5px 8px;text-align:right'>" & If(ThisRecord.UnitPrice > 0, "$" & Text(ThisRecord.UnitPrice, "#,##0.00", "en-US"), "–") & "</td><td style='padding:5px 8px;text-align:right;font-weight:600'>" & If(ThisRecord.Amount > 0, "$" & Text(ThisRecord.Amount, "#,##0.00", "en-US"), "–") & "</td></tr>",
+                                            ""
+                                        ) &
+                                        "</table></div>"
+                                    )
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Coalesce(varULBusy, false) && CountRows(colULLines) > 0
+                              Width: =Min(Parent.Width - 8, 1080)
+                        - hxULChecksHtml:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varULRead, fr: varDOALanguage = "FR"},
+                                    If(IsBlank(m), "",
+                                        "<div style='font-family:Segoe UI,sans-serif;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:14px 16px;color:#14253B'>" &
+                                        "<div style='font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#55657A;margin-bottom:8px'>" & If(fr, "Vérifications et avertissements", "Checks & Warnings") & "</div>" &
+                                        If(!IsBlank(m.Warnings), "<div style='margin-bottom:8px;padding:6px 10px;background:#FFF4DB;border:1px solid #E3C27A;border-radius:6px;font-size:12px;color:#7A4B00'><b>" & If(fr, "Avertissements :", "Warnings:") & "</b> " & Substitute(Substitute(Substitute(m.Warnings, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>", "") &
+                                        Concat(colULChecks,
+                                            "<div style='font-size:12px;padding:3px 0;color:" & If(ThisRecord.Ok, "#1E7B4F", ThisRecord.Severity = "error", "#B42318", "#8A5300") & "'>" & If(ThisRecord.Ok, "&#10003; ", "&#9888; ") & Substitute(Substitute(Substitute(Coalesce(ThisRecord.Message, ThisRecord.Id), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div>",
+                                            ""
+                                        ) &
+                                        "</div>"
+                                    )
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead) && (CountRows(colULChecks) > 0 || !IsBlank(varULRead.Warnings))
+                              Width: =Min(Parent.Width - 8, 1080)
+                        - hxULRawHtml:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({m: varULRead},
+                                    If(IsBlank(m), "",
+                                        "<div style='font-family:Segoe UI,sans-serif;background:#0F172A;color:#E2E8F0;border-radius:8px;padding:14px 16px'>" &
+                                        "<div style='font-size:11.5px;color:#94A3B8;margin-bottom:8px'>Raw V3 JSON (" & Text(m.RawLen) & " chars" & If(m.RawLen > 25000, ", showing first 25,000", "") & ")</div>" &
+                                        "<pre style='margin:0;font-family:Consolas,monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;line-height:1.45'>" & Substitute(Substitute(Substitute(Left(m.Raw, 25000), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</pre>" &
+                                        "</div>"
+                                    )
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead) && Coalesce(varULShowRaw, false)
+                              Width: =Min(Parent.Width - 8, 1080)
+            - hxULPrevPane:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =ColorValue("#E2E7EE")
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: |-
+                    =hxULFile.AttachmentsCount = 1 && App.Width >= 960 && Coalesce(varULPrevOpen, true) && With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin))
+                  Width: =Max(380, Min(560, Round(Parent.Width * 0.36, 0)))
+                Children:
+                  - hxULPrevHead:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =44
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - hxULPrevTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =44
+                              HtmlText: |-
+                                =With({fn: Coalesce(First(hxULFile.Attachments).DisplayName, ""), fr: varDOALanguage = "FR"},
+                                    "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='display:flex;align-items:center;gap:6px'><span style='font-size:13px;font-weight:600'>" & If(fr, "Aperçu du fichier", "File Preview") & "</span>" &
+                                    If(Coalesce(varULBusy, false),
+                                        "<span style='background:#EEF4FF;color:#1F5FBF;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px'>" & If(fr, "Téléversement…", "Uploading…") & "</span>",
+                                        "<span style='background:#E6F4EA;color:#1E7B4F;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px'>" & If(fr, "Prêt", "Loaded") & "</span>"
+                                    ) &
+                                    "</div><div style='font-size:11.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & Substitute(Substitute(Substitute(fn, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</div></div>"
+                                )
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxULPrevHide:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#33465E")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =30
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varULPrevOpen, false)
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =9.5
+                              Text: =If(varDOALanguage = "FR", "Masquer", "Hide")
+                              Width: =68
+                  - hxULPrevStage:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        FillPortions: =1
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;height:100%;box-sizing:border-box;background:#F8FAFC;border:1px dashed #CBD3DE;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#8392A6;font-size:12px'>" & If(varDOALanguage = "FR", "Chargement de l'aperçu…", "Loading preview…") & "</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+      - hxULPdf:
+          Control: PDFViewer@2.5.0
+          Properties:
+            Document: =If(EndsWith(Lower(First(hxULFile.Attachments).DisplayName), ".pdf"), Coalesce(varULPrev, ""), "")
+            Height: =Max(200, Parent.Height - 78)
+            Visible: =hxULPrevPane.Visible && EndsWith(Lower(First(hxULFile.Attachments).DisplayName), ".pdf") && !IsBlank(varULPrev)
+            Width: =Max(120, hxULPrevPane.Width - 24)
+            X: =Parent.Width - hxULPrevPane.Width + 12
+            Y: =66
+      - hxULImg:
+          Control: Image@2.2.3
+          Properties:
+            BorderColor: =ColorValue("#E2E7EE")
+            BorderThickness: =1
+            Fill: =Color.White
+            Height: =hxULPdf.Height
+            Image: =First(hxULFile.Attachments).Value
+            Visible: =hxULPrevPane.Visible && !EndsWith(Lower(First(hxULFile.Attachments).DisplayName), ".pdf")
+            Width: =hxULPdf.Width
+            X: =hxULPdf.X
+            Y: =hxULPdf.Y
+      - hxULTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn
+            Width: =If(App.Width>=1200, 192, 168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxULTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxULTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxULTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxULTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback
