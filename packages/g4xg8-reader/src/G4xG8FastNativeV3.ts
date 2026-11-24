@@ -5969,6 +5969,456 @@ function matchesRequestedProfile(profile: DocProfile, primaryKind: string): bool
   if (profile === "ari_invoice") return primaryKind === "ari_invoice";
   return true;
 }
+interface PacketPageEval {
+  page: number;
+  kind: string;
+  conf: ConfLevel;
+  titled: boolean;
+  formNo: string;
+  chars: number;
+  startsPageOne: boolean;
+  isContPageNo: boolean;
+  ml: { kind: string; prob: number; probs: Record<string, number>; modelVersion: string } | null;
+}
+interface PacketSegment {
+  pages: number[];
+  kind: string;
+  conf: ConfLevel;
+}
+interface PacketDocument {
+  index: number;
+  pages: number[];
+  pageRange: string;
+  kind: string;
+  kindConf: ConfLevel;
+  ml: { kind: string; prob: number; probs: Record<string, number>; override: boolean; modelVersion: string } | null;
+  vendor: string;
+  docNo: string;
+  docDate: string;
+  subtotal: number;
+  tax: number;
+  total: number;
+  chars: number;
+  form: Dnd645Extraction | null;
+  contract: ContractExtraction | null;
+  ariSheet: Record<string, unknown> | null;
+  ariInvoice: Record<string, unknown> | null;
+  fuelReceipt: AriReceiptValues | null;
+  itemsCount: number;
+  text: string;
+}
+function formatPageRange(pages: number[]): string {
+  if (pages.length === 0) return "";
+  if (pages.length === 1) return String(pages[0]);
+  let contiguous = true;
+  for (let i = 1; i < pages.length; i++) {
+    if (pages[i] !== pages[i - 1] + 1) {
+      contiguous = false;
+      break;
+    }
+  }
+  return contiguous ? `${pages[0]}-${pages[pages.length - 1]}` : pages.join(",");
+}
+function isSinglePagePacketItem(kind: string): boolean {
+  return kind === "gas_receipt" || kind === "receipt" || kind === "declaration";
+}
+function segmentPacketPages(graph: LayoutGraph): {
+  pageEvals: PacketPageEval[];
+  pageKinds: string[];
+  segments: PacketSegment[];
+} {
+  const pageEvals: PacketPageEval[] = [];
+  for (let i = 0; i < graph.pages.length; i++) {
+    const p = graph.pages[i];
+    const pLines = graph.pageLines.get(p.page) || [];
+    const pText = graph.pageText.get(p.page) || "";
+    const pChars = pText.replace(/\s+/g, "").length;
+    const rc = classifyPage(pLines, p.fields);
+    const subGraph: LayoutGraph = {
+      pages: [p],
+      lines: pLines,
+      pageLines: new Map([[p.page, pLines]]),
+      pageText: new Map([[p.page, pText]]),
+      fullText: pText,
+    };
+    const ml = pChars >= 25 ? predictDocumentMl(subGraph) : null;
+    let kind = rc.kind;
+    let conf: ConfLevel = rc.conf;
+    let titled = rc.titled;
+    if (ml && ml.prob >= 0.62) {
+      const mlIsGovForm =
+        ml.kind === "dnd645" || ml.kind === "gc111" || ml.kind === "cf942";
+      const hasCommercialInvCue =
+        /\b(?:invoice|facture|subtotal|balance\s+due|bill\s+to|amount\s+due|payment\s+method)\b/i.test(pText);
+      const hasDnd645Cue =
+        /\b(?:dnd\s*[- ]?\s*645|mdn\s*[- ]?\s*645|mobile\s+support|materiel\s+mobile|detail\s+number|requesting\s+unit|uic\b|mse\b|requisition\s+for\s+mobile)\b/i.test(pText);
+      const govFormBlocked =
+        mlIsGovForm &&
+        ((ml.kind === "dnd645" && (ml.prob < 0.65 || (hasCommercialInvCue && !hasDnd645Cue))) ||
+          (kind === "invoice" && conf !== "low"));
+      const canRescue =
+        !govFormBlocked &&
+        (conf === "low" ||
+          !titled ||
+          (kind === "form" && mlIsGovForm) ||
+          (kind === "purchase_order" && ml.kind === "gc111") ||
+          (kind === "soa" && ml.kind === "cf942") ||
+          (kind === "receipt" && ml.kind === "gas_receipt"));
+      if (canRescue && ml.kind !== kind) {
+        kind = ml.kind;
+        conf = ml.prob >= 0.8 ? "high" : "medium";
+        if (ml.prob >= 0.78) titled = true;
+      }
+    }
+    const startsPageOne = /\bpage\s+1\s*(?:of|\/|de)\s*\d+\b/i.test(pText);
+    const isContPageNo = /\bpage\s+(?:[2-9]|\d{2,})\s*(?:of|\/|de)\s*\d+\b/i.test(pText);
+    pageEvals.push({
+      page: p.page,
+      kind,
+      conf,
+      titled,
+      formNo: rc.formNo,
+      chars: pChars,
+      startsPageOne,
+      isContPageNo,
+      ml,
+    });
+  }
+
+  const segments: PacketSegment[] = [];
+  for (let i = 0; i < pageEvals.length; i++) {
+    const ev = pageEvals[i];
+    if (segments.length === 0) {
+      segments.push({ pages: [ev.page], kind: ev.kind, conf: ev.conf });
+      continue;
+    }
+    const cur = segments[segments.length - 1];
+    const prevPageObj = graph.pages[i - 1];
+    const curPageObj = graph.pages[i];
+    const isBlankOrNoise =
+      (ev.chars < 30 && (!curPageObj || curPageObj.fields.length === 0)) ||
+      (!ev.titled && ev.conf === "low");
+    const isAriInvCont =
+      cur.kind === "ari_invoice" &&
+      ev.kind === "invoice" &&
+      !ev.startsPageOne &&
+      (!ev.ml || ev.ml.kind === "ari_invoice");
+    const isContOfMultiPage =
+      ev.isContPageNo &&
+      !isSinglePagePacketItem(ev.kind) &&
+      (ev.kind === cur.kind || !ev.titled || ev.conf !== "high");
+
+    let startNew = false;
+    if (isBlankOrNoise || isAriInvCont || isContOfMultiPage) {
+      startNew = false;
+    } else if (isSinglePagePacketItem(ev.kind) || isSinglePagePacketItem(cur.kind)) {
+      startNew = true;
+    } else if (ev.kind !== cur.kind) {
+      startNew = ev.titled || ev.conf !== "low";
+    } else if (ev.startsPageOne && cur.pages.length >= 1) {
+      // Explicit "Page 1 of N" restarts a new same-kind document back-to-back
+      const prevChars = (graph.pageText.get(prevPageObj?.page || 0) || "").replace(/\s+/g, "").length;
+      if (prevChars >= 40) startNew = true;
+    }
+
+    if (startNew) {
+      segments.push({ pages: [ev.page], kind: ev.kind, conf: ev.conf });
+    } else {
+      cur.pages.push(ev.page);
+      if (cur.conf === "low" && ev.conf !== "low") {
+        cur.kind = ev.kind;
+        cur.conf = ev.conf;
+      }
+    }
+  }
+
+  // Propagate resolved segment kind onto continuation pages so UI page badges stay clean
+  const pageKindMap = new Map<number, string>();
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    for (let j = 0; j < seg.pages.length; j++) {
+      pageKindMap.set(seg.pages[j], seg.kind);
+    }
+  }
+  const pageKinds = pageEvals.map((ev) => pageKindMap.get(ev.page) || ev.kind);
+  return { pageEvals, pageKinds, segments };
+}
+interface SegmentExtractionBundle {
+  effectiveKind: string;
+  compatKind: string;
+  effectiveConf: ConfLevel;
+  requestedKindMatch: boolean;
+  is645: boolean;
+  mlPred: { kind: string; prob: number; probs: Record<string, number>; modelVersion: string } | null;
+  mlOverride: boolean;
+  comm: { doc: CommercialExtraction; checks: CheckResult[] };
+  formOut: Dnd645Extraction | null;
+  contractOut: ContractExtraction | null;
+  ariSheetOut: Record<string, unknown> | null;
+  ariInvoiceOut: Record<string, unknown> | null;
+  fuelReceiptOut: AriReceiptValues | null;
+  allChecks: CheckResult[];
+}
+function extractDocumentSegment(
+  graph: LayoutGraph,
+  opts: V3Options,
+  extra?: {
+    cellRescues?: Record<string, CellRescueEntry>;
+  },
+  overridePageKinds?: string[],
+): SegmentExtractionBundle {
+  const cls = classifyDocument(graph, opts.profile);
+  const mlPred = predictDocumentMl(graph);
+  const firstPageClass = cls.pageClasses[0];
+  let effectiveKind = cls.primaryKind;
+  let effectiveConf = cls.primaryConf;
+  let mlOverride = false;
+  if (mlPred && mlPred.prob >= 0.55) {
+    const mlIsGovForm =
+      mlPred.kind === "dnd645" ||
+      mlPred.kind === "gc111" ||
+      mlPred.kind === "cf942";
+    const hasCommercialInvCue =
+      /\b(?:invoice|facture|subtotal|balance\s+due|bill\s+to|amount\s+due|payment\s+method)\b/i.test(
+        graph.fullText,
+      );
+    const hasDnd645Cue =
+      /\b(?:dnd\s*[- ]?\s*645|mdn\s*[- ]?\s*645|mobile\s+support|materiel\s+mobile|detail\s+number|requesting\s+unit|uic\b|mse\b|requisition\s+for\s+mobile)\b/i.test(
+        graph.fullText,
+      );
+    const govFormBlocked =
+      mlIsGovForm &&
+      ((mlPred.kind === "dnd645" &&
+        (mlPred.prob < 0.65 || (hasCommercialInvCue && !hasDnd645Cue))) ||
+        (effectiveKind === "invoice" && effectiveConf !== "low"));
+    const canRescue =
+      !govFormBlocked &&
+      (effectiveConf === "low" ||
+        (firstPageClass && !firstPageClass.titled) ||
+        (effectiveKind === "form" && mlIsGovForm) ||
+        (effectiveKind === "purchase_order" && mlPred.kind === "gc111") ||
+        (effectiveKind === "soa" && mlPred.kind === "cf942") ||
+        (effectiveKind === "receipt" && mlPred.kind === "gas_receipt"));
+    if (canRescue && mlPred.kind !== effectiveKind) {
+      effectiveKind = mlPred.kind;
+      effectiveConf = mlPred.prob >= 0.8 ? "high" : "medium";
+      mlOverride = true;
+    }
+  }
+  const requestedKindMatch = mlOverride
+    ? matchesRequestedProfile(opts.profile, effectiveKind)
+    : cls.requestedKindMatch;
+  const allFields: FormField[] = graph.pages.reduce<FormField[]>(
+    (acc, p) => acc.concat(p.fields),
+    [],
+  );
+  const formMeta = detectFormNumber(graph.fullText, allFields);
+  const is645 = effectiveKind === "dnd645" || /645/.test(formMeta.no);
+  const isGc111 = effectiveKind === "gc111" || formMeta.no === "GC 111";
+  const isCf942 =
+    effectiveKind === "cf942" ||
+    formMeta.no === "PWGSC-TPSGC 942" ||
+    formMeta.no === "CF 942";
+  const wantContract =
+    opts.profile === "soa" ||
+    opts.profile === "contract" ||
+    opts.profile === "cf942" ||
+    effectiveKind === "soa" ||
+    effectiveKind === "contract" ||
+    isCf942 ||
+    /\b(standing\s+offer|soa\s*(?:#|no)|call[- ]?up|limitation\s+of\s+expenditure|(?:pwgsc[-\s]?tpsgc|cf|fc)\s*942)\b/i.test(
+      graph.fullText,
+    );
+  const comm = extractCommercial(
+    graph,
+    effectiveKind,
+    effectiveConf,
+    overridePageKinds || cls.pageClasses.map((c) => c.kind),
+    { expectedVendor: opts.expectedVendor, expectedTotal: opts.expectedTotal },
+  );
+  let formOut: Dnd645Extraction | null = null;
+  const allChecks: CheckResult[] = [...comm.checks];
+  let contractOut: ContractExtraction | null = null;
+  if (wantContract) {
+    const cs = extractContractOrSoa(graph, {
+      total: comm.doc.total,
+      expectedSoaNo: opts.expectedSoaNo,
+      referenceDate: opts.referenceDate,
+      fallbackVendor: comm.doc.vendor,
+    });
+    contractOut = cs.contract;
+    for (const c of cs.checks) allChecks.push(c);
+  }
+  if (is645 || effectiveKind === "form") {
+    const f645 = extractDnd645(graph, formMeta);
+    formOut = f645.form;
+    for (const c of f645.checks) allChecks.push(c);
+  } else if (isGc111 || opts.profile === "gc111") {
+    const f111 = extractGc111(graph, formMeta, comm);
+    formOut = f111.form;
+    for (const c of f111.checks) allChecks.push(c);
+  } else if (isCf942 || opts.profile === "cf942") {
+    const f942 = extractCf942(graph, formMeta, comm, contractOut);
+    formOut = f942.form;
+    for (const c of f942.checks) allChecks.push(c);
+  }
+  let ariSheetOut: Record<string, unknown> | null = null;
+  let ariInvoiceOut: Record<string, unknown> | null = null;
+  let fuelReceiptOut: AriReceiptValues | null = null;
+  if (effectiveKind === "ari_sheet") {
+    ariSheetOut = extractAriSheet(graph);
+    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
+      comm.doc.vendor = "ARI / Holman Fleet";
+      comm.doc.vendorConf = "high";
+    }
+    const gTot = Number(ariSheetOut.billed || ariSheetOut.totalGross || ariSheetOut.gross || 0);
+    if (gTot > 0 && comm.doc.total <= 0) {
+      comm.doc.total = gTot;
+      comm.doc.totalConf = "high";
+    }
+    const gTax = Number(ariSheetOut.hst || 0);
+    if (gTax > 0 && comm.doc.tax <= 0) {
+      comm.doc.tax = gTax;
+    }
+    if (!comm.doc.docDate && typeof ariSheetOut.runDate === "string" && ariSheetOut.runDate) {
+      comm.doc.docDate = ariSheetOut.runDate;
+      comm.doc.dateConf = "high";
+    }
+    if (!comm.doc.dueDate && typeof ariSheetOut.dueDate === "string" && ariSheetOut.dueDate) {
+      comm.doc.dueDate = ariSheetOut.dueDate;
+    }
+  } else if (effectiveKind === "ari_invoice") {
+    ariInvoiceOut = extractAriInvoice(graph);
+    if (!comm.doc.docNo && typeof ariInvoiceOut.invoiceNo === "string" && ariInvoiceOut.invoiceNo) {
+      comm.doc.docNo = ariInvoiceOut.invoiceNo;
+    }
+    if (typeof ariInvoiceOut.beforeTax === "number" && ariInvoiceOut.beforeTax > 0 && comm.doc.subtotal <= 0) {
+      comm.doc.subtotal = ariInvoiceOut.beforeTax;
+    }
+    if (typeof ariInvoiceOut.taxes === "number" && ariInvoiceOut.taxes > 0 && comm.doc.tax <= 0) {
+      comm.doc.tax = ariInvoiceOut.taxes;
+    }
+    if (typeof ariInvoiceOut.total === "number" && ariInvoiceOut.total > 0 && comm.doc.total <= 0) {
+      comm.doc.total = ariInvoiceOut.total;
+      comm.doc.totalConf = "high";
+    }
+    if (!comm.doc.docDate && typeof ariInvoiceOut.invoiceDate === "string" && ariInvoiceOut.invoiceDate) {
+      comm.doc.docDate = ariInvoiceOut.invoiceDate;
+      comm.doc.dateConf = "high";
+    }
+    if (!comm.doc.dueDate && typeof ariInvoiceOut.dueDate === "string" && ariInvoiceOut.dueDate) {
+      comm.doc.dueDate = ariInvoiceOut.dueDate;
+    }
+    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
+      comm.doc.vendor = /holman/i.test(graph.fullText) ? "Holman Fleet Services" : "ARI Financial Services Inc.";
+      comm.doc.vendorConf = "high";
+    }
+  } else if (effectiveKind === "gas_receipt" || effectiveKind === "declaration") {
+    const anyOcrDoc = graph.pages.some((p) => p.method === "ocr");
+    fuelReceiptOut = extractAriReceiptValues(
+      graph.fullText,
+      effectiveKind === "declaration" ? "Declaration" : "Receipt",
+      !anyOcrDoc,
+    );
+    if (fuelReceiptOut.station && (!comm.doc.vendor || VENDOR_TITLE_TRAP_RE.test(comm.doc.vendor))) {
+      comm.doc.vendor = fuelReceiptOut.station;
+      comm.doc.vendorConf = "medium";
+    }
+    if (fuelReceiptOut.total !== null && comm.doc.total <= 0) {
+      comm.doc.total = fuelReceiptOut.total;
+      comm.doc.totalConf = "medium";
+    }
+    if (fuelReceiptOut.hst !== null && comm.doc.tax <= 0) {
+      comm.doc.tax = fuelReceiptOut.hst;
+    }
+    if (fuelReceiptOut.date && !comm.doc.docDate) {
+      comm.doc.docDate = fuelReceiptOut.date;
+      comm.doc.dateConf = "medium";
+    }
+  }
+  if (extra?.cellRescues) {
+    const cr = extra.cellRescues;
+    const pickRescue = (k: string): string => {
+      const e = cr[k];
+      return e && e.conf >= 55 && e.value ? e.value.trim() : "";
+    };
+    const rTotal = pickRescue("total") || pickRescue("eiaAmount");
+    if (rTotal && comm.doc.total <= 0) {
+      const m = findMoney(rTotal)[0];
+      if (m && m.v > 0) {
+        comm.doc.total = m.v;
+        comm.doc.totalConf = (cr.total?.conf ?? cr.eiaAmount?.conf ?? 0) >= 75 ? "high" : "medium";
+      }
+    }
+    const rSub = pickRescue("subtotal");
+    if (rSub && comm.doc.subtotal <= 0) {
+      const m = findMoney(rSub)[0];
+      if (m && m.v > 0) comm.doc.subtotal = m.v;
+    }
+    const rDate = pickRescue("docDate");
+    if (rDate && !comm.doc.docDate) {
+      const nd = normDate(rDate) || findDates(rDate)[0]?.iso || "";
+      if (nd) {
+        comm.doc.docDate = nd;
+        comm.doc.dateConf = (cr.docDate?.conf ?? 0) >= 75 ? "high" : "medium";
+      }
+    }
+    const rPo = pickRescue("poNumber");
+    if (rPo && !comm.doc.docNo) {
+      comm.doc.docNo = rPo.replace(/[^A-Z0-9\-\/]/gi, "");
+    }
+    if (formOut && formOut.data) {
+      const fd = formOut.data;
+      const fillForm = (key: string, val: string): void => {
+        if (val && !fd[key]) fd[key] = val;
+      };
+      fillForm("fundCentre", pickRescue("fundCentre").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("costCentre", pickRescue("costCentre").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("fund", pickRescue("fund").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("uic", pickRescue("uic").replace(/[^A-Z0-9]/gi, ""));
+      fillForm("gl", pickRescue("gl").replace(/[^0-9]/g, ""));
+      fillForm("poNumber", rPo.replace(/[^A-Z0-9\-\/]/gi, ""));
+      fillForm("requisitionNo", pickRescue("requisitionNo").replace(/[^A-Z0-9\-\/]/gi, ""));
+      if (rDate) fillForm("issueDate", normDate(rDate) || findDates(rDate)[0]?.iso || "");
+      const rEia = pickRescue("eiaAmount") || pickRescue("total");
+      if (rEia && !fd.eiaAmount) {
+        const m = findMoney(rEia)[0];
+        if (m && m.v > 0) fd.eiaAmount = m.v.toFixed(2);
+      }
+      if (comm.doc.total > 0 && fd.total !== undefined && !fd.total) {
+        fd.total = comm.doc.total.toFixed(2);
+      }
+      const fcParts = [fd.fundCentre, fd.costCentre, fd.fund, fd.gl, fd.fundsReservation, fd.line, fd.io].filter(Boolean);
+      if (fcParts.length > 0 && !fd.finCode) fd.finCode = fcParts.join(" · ");
+    }
+    if (fuelReceiptOut) {
+      const rLit = pickRescue("litres");
+      if (rLit && fuelReceiptOut.litres === null) {
+        const n = parseFloat(rLit.replace(/[^0-9.]/g, ""));
+        if (Number.isFinite(n) && n > 0 && n < 1000) fuelReceiptOut.litres = n;
+      }
+      if (comm.doc.total > 0 && fuelReceiptOut.total === null) fuelReceiptOut.total = comm.doc.total;
+      if (comm.doc.docDate && !fuelReceiptOut.date) fuelReceiptOut.date = comm.doc.docDate;
+    }
+  }
+  const compatKind = is645 ? "form" : comm.doc.kind;
+  return {
+    effectiveKind,
+    compatKind,
+    effectiveConf,
+    requestedKindMatch,
+    is645,
+    mlPred,
+    mlOverride,
+    comm,
+    formOut,
+    contractOut,
+    ariSheetOut,
+    ariInvoiceOut,
+    fuelReceiptOut,
+    allChecks,
+  };
+}
 function buildEnvelope(
   graph: LayoutGraph,
   opts: V3Options,
@@ -5984,6 +6434,7 @@ function buildEnvelope(
     reviewCrops?: ReviewCrop[];
     cellRescues?: Record<string, CellRescueEntry>;
     visionStats?: ScanVisionStats;
+    needsOcrPages?: number[];
   },
 ): Record<string, unknown> {
   const ari = ariOpOfFileName(opts.fileName);
@@ -6175,240 +6626,81 @@ function buildEnvelope(
     }
     return out;
   }
-  const cls = classifyDocument(graph, opts.profile);
-  const mlPred = predictDocumentMl(graph);
-  const firstPageClass = cls.pageClasses[0];
-  let effectiveKind = cls.primaryKind;
-  let effectiveConf = cls.primaryConf;
-  let mlOverride = false;
-  if (mlPred && mlPred.prob >= 0.55) {
-    const mlIsGovForm =
-      mlPred.kind === "dnd645" ||
-      mlPred.kind === "gc111" ||
-      mlPred.kind === "cf942";
-    const hasCommercialInvCue =
-      /\b(?:invoice|facture|subtotal|balance\s+due|bill\s+to|amount\s+due|payment\s+method)\b/i.test(
-        graph.fullText,
-      );
-    const hasDnd645Cue =
-      /\b(?:dnd\s*[- ]?\s*645|mdn\s*[- ]?\s*645|mobile\s+support|materiel\s+mobile|detail\s+number|requesting\s+unit|uic\b|mse\b|requisition\s+for\s+mobile)\b/i.test(
-        graph.fullText,
-      );
-    const govFormBlocked =
-      mlIsGovForm &&
-      ((mlPred.kind === "dnd645" &&
-        (mlPred.prob < 0.65 || (hasCommercialInvCue && !hasDnd645Cue))) ||
-        (effectiveKind === "invoice" && effectiveConf !== "low"));
-    const canRescue =
-      !govFormBlocked &&
-      (effectiveConf === "low" ||
-        (firstPageClass && !firstPageClass.titled) ||
-        (effectiveKind === "form" && mlIsGovForm) ||
-        (effectiveKind === "purchase_order" && mlPred.kind === "gc111") ||
-        (effectiveKind === "soa" && mlPred.kind === "cf942") ||
-        (effectiveKind === "receipt" && mlPred.kind === "gas_receipt"));
-    if (canRescue && mlPred.kind !== effectiveKind) {
-      effectiveKind = mlPred.kind;
-      effectiveConf = mlPred.prob >= 0.8 ? "high" : "medium";
-      mlOverride = true;
+  let packetDocs: PacketDocument[] | undefined;
+  let packetPageKinds: string[] | undefined;
+  let primary: SegmentExtractionBundle;
+
+  if (graph.pages.length >= 2 && opts.profile === "auto") {
+    const packet = segmentPacketPages(graph);
+    packetPageKinds = packet.pageKinds;
+    if (packet.segments.length >= 2) {
+      const segResults: SegmentExtractionBundle[] = [];
+      packetDocs = [];
+      for (let i = 0; i < packet.segments.length; i++) {
+        const seg = packet.segments[i];
+        const segGraph = buildSubGraph(graph.pages, seg.pages);
+        const segBundle = extractDocumentSegment(
+          segGraph,
+          opts,
+          i === 0 ? extra : undefined,
+        );
+        segResults.push(segBundle);
+        const segChars = segGraph.fullText.replace(/\s+/g, "").length;
+        packetDocs.push({
+          index: i + 1,
+          pages: seg.pages,
+          pageRange: formatPageRange(seg.pages),
+          kind: segBundle.is645 ? "dnd645" : segBundle.effectiveKind,
+          kindConf: segBundle.effectiveConf,
+          ml: segBundle.mlPred
+            ? {
+                kind: segBundle.mlPred.kind,
+                prob: segBundle.mlPred.prob,
+                probs: segBundle.mlPred.probs,
+                override: segBundle.mlOverride,
+                modelVersion: segBundle.mlPred.modelVersion,
+              }
+            : null,
+          vendor: segBundle.comm.doc.vendor,
+          docNo: segBundle.comm.doc.docNo,
+          docDate: segBundle.comm.doc.docDate,
+          subtotal: segBundle.comm.doc.subtotal,
+          tax: segBundle.comm.doc.tax,
+          total: segBundle.comm.doc.total,
+          chars: segChars,
+          form: segBundle.formOut,
+          contract: segBundle.contractOut,
+          ariSheet: segBundle.ariSheetOut,
+          ariInvoice: segBundle.ariInvoiceOut,
+          fuelReceipt: segBundle.fuelReceiptOut,
+          itemsCount: segBundle.comm.doc.items.length,
+          text: segGraph.fullText.slice(0, 12000),
+        });
+      }
+      primary = segResults[0];
+    } else {
+      primary = extractDocumentSegment(graph, opts, extra, packetPageKinds);
     }
+  } else {
+    primary = extractDocumentSegment(graph, opts, extra);
   }
-  const requestedKindMatch = mlOverride
-    ? matchesRequestedProfile(opts.profile, effectiveKind)
-    : cls.requestedKindMatch;
-  const allFields: FormField[] = graph.pages.reduce<FormField[]>(
-    (acc, p) => acc.concat(p.fields),
-    [],
-  );
-  const formMeta = detectFormNumber(graph.fullText, allFields);
-  const is645 = effectiveKind === "dnd645" || /645/.test(formMeta.no);
-  const isGc111 = effectiveKind === "gc111" || formMeta.no === "GC 111";
-  const isCf942 =
-    effectiveKind === "cf942" ||
-    formMeta.no === "PWGSC-TPSGC 942" ||
-    formMeta.no === "CF 942";
-  const wantContract =
-    opts.profile === "soa" ||
-    opts.profile === "contract" ||
-    opts.profile === "cf942" ||
-    effectiveKind === "soa" ||
-    effectiveKind === "contract" ||
-    isCf942 ||
-    /\b(standing\s+offer|soa\s*(?:#|no)|call[- ]?up|limitation\s+of\s+expenditure|(?:pwgsc[-\s]?tpsgc|cf|fc)\s*942)\b/i.test(
-      graph.fullText,
-    );
-  const comm = extractCommercial(
-    graph,
-    effectiveKind,
-    effectiveConf,
-    cls.pageClasses.map((c) => c.kind),
-    { expectedVendor: opts.expectedVendor, expectedTotal: opts.expectedTotal },
-  );
-  let formOut: Dnd645Extraction | null = null;
-  const allChecks: CheckResult[] = [...comm.checks];
-  let contractOut: ContractExtraction | null = null;
-  if (wantContract) {
-    const cs = extractContractOrSoa(graph, {
-      total: comm.doc.total,
-      expectedSoaNo: opts.expectedSoaNo,
-      referenceDate: opts.referenceDate,
-      fallbackVendor: comm.doc.vendor,
-    });
-    contractOut = cs.contract;
-    for (const c of cs.checks) allChecks.push(c);
-  }
-  if (is645 || effectiveKind === "form") {
-    const f645 = extractDnd645(graph, formMeta);
-    formOut = f645.form;
-    for (const c of f645.checks) allChecks.push(c);
-  } else if (isGc111 || opts.profile === "gc111") {
-    const f111 = extractGc111(graph, formMeta, comm);
-    formOut = f111.form;
-    for (const c of f111.checks) allChecks.push(c);
-  } else if (isCf942 || opts.profile === "cf942") {
-    const f942 = extractCf942(graph, formMeta, comm, contractOut);
-    formOut = f942.form;
-    for (const c of f942.checks) allChecks.push(c);
-  }
-  let ariSheetOut: Record<string, unknown> | null = null;
-  let ariInvoiceOut: Record<string, unknown> | null = null;
-  let fuelReceiptOut: AriReceiptValues | null = null;
-  if (effectiveKind === "ari_sheet") {
-    ariSheetOut = extractAriSheet(graph);
-    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
-      comm.doc.vendor = "ARI / Holman Fleet";
-      comm.doc.vendorConf = "high";
-    }
-    const gTot = Number(ariSheetOut.billed || ariSheetOut.totalGross || ariSheetOut.gross || 0);
-    if (gTot > 0 && comm.doc.total <= 0) {
-      comm.doc.total = gTot;
-      comm.doc.totalConf = "high";
-    }
-    const gTax = Number(ariSheetOut.hst || 0);
-    if (gTax > 0 && comm.doc.tax <= 0) {
-      comm.doc.tax = gTax;
-    }
-    if (!comm.doc.docDate && typeof ariSheetOut.runDate === "string" && ariSheetOut.runDate) {
-      comm.doc.docDate = ariSheetOut.runDate;
-      comm.doc.dateConf = "high";
-    }
-    if (!comm.doc.dueDate && typeof ariSheetOut.dueDate === "string" && ariSheetOut.dueDate) {
-      comm.doc.dueDate = ariSheetOut.dueDate;
-    }
-  } else if (effectiveKind === "ari_invoice") {
-    ariInvoiceOut = extractAriInvoice(graph);
-    if (!comm.doc.docNo && typeof ariInvoiceOut.invoiceNo === "string" && ariInvoiceOut.invoiceNo) {
-      comm.doc.docNo = ariInvoiceOut.invoiceNo;
-    }
-    if (typeof ariInvoiceOut.beforeTax === "number" && ariInvoiceOut.beforeTax > 0 && comm.doc.subtotal <= 0) {
-      comm.doc.subtotal = ariInvoiceOut.beforeTax;
-    }
-    if (typeof ariInvoiceOut.taxes === "number" && ariInvoiceOut.taxes > 0 && comm.doc.tax <= 0) {
-      comm.doc.tax = ariInvoiceOut.taxes;
-    }
-    if (typeof ariInvoiceOut.total === "number" && ariInvoiceOut.total > 0 && comm.doc.total <= 0) {
-      comm.doc.total = ariInvoiceOut.total;
-      comm.doc.totalConf = "high";
-    }
-    if (!comm.doc.docDate && typeof ariInvoiceOut.invoiceDate === "string" && ariInvoiceOut.invoiceDate) {
-      comm.doc.docDate = ariInvoiceOut.invoiceDate;
-      comm.doc.dateConf = "high";
-    }
-    if (!comm.doc.dueDate && typeof ariInvoiceOut.dueDate === "string" && ariInvoiceOut.dueDate) {
-      comm.doc.dueDate = ariInvoiceOut.dueDate;
-    }
-    if (!comm.doc.vendor || GOV_MASTHEAD_RE.test(comm.doc.vendor)) {
-      comm.doc.vendor = /holman/i.test(graph.fullText) ? "Holman Fleet Services" : "ARI Financial Services Inc.";
-      comm.doc.vendorConf = "high";
-    }
-  } else if (effectiveKind === "gas_receipt" || effectiveKind === "declaration") {
-    const anyOcrDoc = graph.pages.some((p) => p.method === "ocr");
-    fuelReceiptOut = extractAriReceiptValues(
-      graph.fullText,
-      effectiveKind === "declaration" ? "Declaration" : "Receipt",
-      !anyOcrDoc,
-    );
-    if (fuelReceiptOut.station && (!comm.doc.vendor || VENDOR_TITLE_TRAP_RE.test(comm.doc.vendor))) {
-      comm.doc.vendor = fuelReceiptOut.station;
-      comm.doc.vendorConf = "medium";
-    }
-    if (fuelReceiptOut.total !== null && comm.doc.total <= 0) {
-      comm.doc.total = fuelReceiptOut.total;
-      comm.doc.totalConf = "medium";
-    }
-    if (fuelReceiptOut.hst !== null && comm.doc.tax <= 0) {
-      comm.doc.tax = fuelReceiptOut.hst;
-    }
-    if (fuelReceiptOut.date && !comm.doc.docDate) {
-      comm.doc.docDate = fuelReceiptOut.date;
-      comm.doc.dateConf = "medium";
-    }
-  }
-  // Backfill any still-missing fields from Task 8/9 anchor cell-crop re-OCR & Digit MLP rescues
-  if (extra?.cellRescues) {
-    const cr = extra.cellRescues;
-    const pickRescue = (k: string): string => {
-      const e = cr[k];
-      return e && e.conf >= 55 && e.value ? e.value.trim() : "";
-    };
-    const rTotal = pickRescue("total") || pickRescue("eiaAmount");
-    if (rTotal && comm.doc.total <= 0) {
-      const m = findMoney(rTotal)[0];
-      if (m && m.v > 0) {
-        comm.doc.total = m.v;
-        comm.doc.totalConf = (cr.total?.conf ?? cr.eiaAmount?.conf ?? 0) >= 75 ? "high" : "medium";
-      }
-    }
-    const rSub = pickRescue("subtotal");
-    if (rSub && comm.doc.subtotal <= 0) {
-      const m = findMoney(rSub)[0];
-      if (m && m.v > 0) comm.doc.subtotal = m.v;
-    }
-    const rDate = pickRescue("docDate");
-    if (rDate && !comm.doc.docDate) {
-      const nd = normDate(rDate) || findDates(rDate)[0]?.iso || "";
-      if (nd) {
-        comm.doc.docDate = nd;
-        comm.doc.dateConf = (cr.docDate?.conf ?? 0) >= 75 ? "high" : "medium";
-      }
-    }
-    const rPo = pickRescue("poNumber");
-    if (rPo && !comm.doc.docNo) {
-      comm.doc.docNo = rPo.replace(/[^A-Z0-9\-\/]/gi, "");
-    }
-    if (formOut && formOut.data) {
-      const fd = formOut.data;
-      const fillForm = (key: string, val: string): void => {
-        if (val && !fd[key]) fd[key] = val;
-      };
-      fillForm("fundCentre", pickRescue("fundCentre").replace(/[^A-Z0-9]/gi, ""));
-      fillForm("costCentre", pickRescue("costCentre").replace(/[^A-Z0-9]/gi, ""));
-      fillForm("fund", pickRescue("fund").replace(/[^A-Z0-9]/gi, ""));
-      fillForm("uic", pickRescue("uic").replace(/[^A-Z0-9]/gi, ""));
-      fillForm("gl", pickRescue("gl").replace(/[^0-9]/g, ""));
-      fillForm("poNumber", rPo.replace(/[^A-Z0-9\-\/]/gi, ""));
-      fillForm("requisitionNo", pickRescue("requisitionNo").replace(/[^A-Z0-9\-\/]/gi, ""));
-      if (rDate) fillForm("issueDate", normDate(rDate) || findDates(rDate)[0]?.iso || "");
-      const rEia = pickRescue("eiaAmount") || pickRescue("total");
-      if (rEia && !fd.eiaAmount) {
-        const m = findMoney(rEia)[0];
-        if (m && m.v > 0) fd.eiaAmount = m.v.toFixed(2);
-      }
-      if (comm.doc.total > 0 && fd.total !== undefined && !fd.total) {
-        fd.total = comm.doc.total.toFixed(2);
-      }
-      const fcParts = [fd.fundCentre, fd.costCentre, fd.fund, fd.gl, fd.fundsReservation, fd.line, fd.io].filter(Boolean);
-      if (fcParts.length > 0 && !fd.finCode) fd.finCode = fcParts.join(" · ");
-    }
-    if (fuelReceiptOut) {
-      const rLit = pickRescue("litres");
-      if (rLit && fuelReceiptOut.litres === null) {
-        const n = parseFloat(rLit.replace(/[^0-9.]/g, ""));
-        if (Number.isFinite(n) && n > 0 && n < 1000) fuelReceiptOut.litres = n;
-      }
-      if (comm.doc.total > 0 && fuelReceiptOut.total === null) fuelReceiptOut.total = comm.doc.total;
-      if (comm.doc.docDate && !fuelReceiptOut.date) fuelReceiptOut.date = comm.doc.docDate;
-    }
+
+  const {
+    compatKind,
+    requestedKindMatch,
+    mlPred,
+    mlOverride,
+    comm,
+    formOut,
+    contractOut,
+    ariSheetOut,
+    ariInvoiceOut,
+    fuelReceiptOut,
+    allChecks,
+  } = primary;
+  if (packetPageKinds && packetPageKinds.length === graph.pages.length) {
+    comm.doc.pageKinds = packetPageKinds;
+    comm.doc.pages = formatPageRange(graph.pages.map((p) => p.page));
   }
   let debugLayout: Record<string, unknown> | undefined;
   if (opts.returnCrops) {
@@ -6484,7 +6776,6 @@ function buildEnvelope(
     (formOut !== null && formOut.known) ||
     (contractOut !== null &&
       !!(contractOut.soaNumber || contractOut.contractNumber));
-  const compatKind = is645 ? "form" : comm.doc.kind;
   const envOut: Record<string, unknown> = {
     schemaVersion: "3.0",
     engine: "v3-clean-sheet",
@@ -6522,6 +6813,14 @@ function buildEnvelope(
     telemetry,
   };
   if (debugLayout) envOut.debugLayout = debugLayout;
+  if (packetDocs && packetDocs.length >= 2) {
+    envOut.isPacket = true;
+    envOut.packetDocCount = packetDocs.length;
+    envOut.documents = packetDocs;
+  }
+  if (extra?.needsOcrPages && extra.needsOcrPages.length > 0) {
+    envOut.needsOcrPages = extra.needsOcrPages;
+  }
   if (extra?.reviewCrops && extra.reviewCrops.length > 0) {
     envOut.reviewCrops = extra.reviewCrops;
     envOut.needsReview = true;
@@ -9371,6 +9670,7 @@ function buildFastNativeResult(
     {
       ariParts,
       totalPageCount: pages.length,
+      needsOcrPages: needsOcrPages.length > 0 ? needsOcrPages : undefined,
     },
   );
   return JSON.stringify(env);
