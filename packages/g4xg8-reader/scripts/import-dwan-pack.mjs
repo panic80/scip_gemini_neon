@@ -61,6 +61,7 @@ function mergeFieldLabels(docs) {
   }
 
   for (const d of docs) {
+    if (d.isPacketSegment || d.pageRange) continue;
     const key = d.sha256 || d.id;
     existing[key] = {
       sha256: d.sha256,

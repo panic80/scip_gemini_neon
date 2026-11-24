@@ -1,8 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildTestPdf } from './pdf-fixture-builder';
+import { buildTestPdf, type TextLineSpec } from './pdf-fixture-builder';
 import { runNative } from './runner';
+
+const L = (x: number, topY: number, text: string, size = 11): TextLineSpec => ({
+  x,
+  y: Math.max(24, 792 - topY),
+  text,
+  size,
+});
 
 const REPO_ROOT = resolve(__dirname, '../../..');
 const NOTIONAL_RECEIPTS_PDF = resolve(
@@ -14,6 +21,9 @@ interface PacketDoc {
   index: number;
   pages: number[];
   pageRange: string;
+  part?: number;
+  parts?: number;
+  box?: number[];
   kind: string;
   vendor: string;
   docNo: string;
@@ -210,6 +220,84 @@ describe('Multi-Document Packet Segmentation (ARI Sheet + Invoice + Receipts in 
     expect(docs[0].total).toBeCloseTo(113, 2);
     expect(docs[1].docNo).toBe('INV-2002');
     expect(docs[1].total).toBeCloseTo(339, 2);
+  });
+
+  it('splits multiple digital receipts placed side-by-side on one PDF page without falsely splitting a 2-column commercial invoice', async () => {
+    const twoReceiptsOnePage = buildTestPdf({
+      pages: [
+        [
+          // Left receipt (Petro-Canada $68.00)
+          L(36, 70, 'PETRO-CANADA #412', 13),
+          L(36, 95, '2026-11-03  08:14'),
+          L(36, 120, 'PUMP 02  REGULAR UNLEADED'),
+          L(36, 145, '42.500 L @ $1.600/L'),
+          L(36, 170, 'SUBTOTAL $60.18'),
+          L(36, 195, 'HST 13% $7.82'),
+          L(36, 220, 'TOTAL PAID $68.00', 12),
+          L(36, 245, 'FLEET CARD ENDING 1122 APPROVED'),
+
+          // Right receipt (Esso $54.25) — clear vertical gutter between x=240 and x=340
+          L(350, 70, 'ESSO CIRCLE K #908', 13),
+          L(350, 95, '2026-11-09  17:20'),
+          L(350, 120, 'PUMP 05  DIESEL FUEL'),
+          L(350, 145, '33.100 L @ $1.639/L'),
+          L(350, 170, 'SUBTOTAL $48.01'),
+          L(350, 195, 'HST 13% $6.24'),
+          L(350, 220, 'TOTAL PAID $54.25', 12),
+          L(350, 245, 'VISA CARD ENDING 4418 APPROVED'),
+        ],
+      ],
+    });
+
+    const splitRes = await runNative(twoReceiptsOnePage, {
+      fileName: 'V3~{"profile":"auto"}~two-up-receipts.pdf',
+      mode: 'auto',
+    });
+    expect(splitRes.ok).toBe(true);
+    expect(splitRes.isPacket).toBe(true);
+    expect(splitRes.packetDocCount).toBe(2);
+    expect(splitRes.split).toBe(2);
+    const docs = splitRes.documents as PacketDoc[];
+    expect(docs).toHaveLength(2);
+    expect(docs[0].part).toBe(1);
+    expect(docs[0].parts).toBe(2);
+    expect(docs[0].box?.length).toBe(4);
+    expect(docs[0].kind).toBe('gas_receipt');
+    expect(docs[0].total).toBeCloseTo(68.0, 2);
+    expect(docs[0].text).not.toContain('ESSO CIRCLE K');
+
+    expect(docs[1].part).toBe(2);
+    expect(docs[1].parts).toBe(2);
+    expect(docs[1].box?.length).toBe(4);
+    expect(docs[1].kind).toBe('gas_receipt');
+    expect(docs[1].total).toBeCloseTo(54.25, 2);
+    expect(docs[1].text).not.toContain('PETRO-CANADA');
+
+    // Negative guard: normal 1-page commercial invoice with header/table vertical gap must NOT split
+    const normalInvoice = buildTestPdf({
+      pages: [
+        [
+          L(40, 60, 'NORTHSTAR INDUSTRIAL SUPPLY INC.', 14),
+          L(40, 82, 'INVOICE # NS-2026-4410', 12),
+          L(40, 102, 'Invoice Date: 2026-11-18   Terms: Net 30'),
+          L(40, 122, 'Bill To: 32 CBG HQ Denison Armoury'),
+          // Large whitespace gap (~120pt) before line-item table & totals
+          L(40, 260, 'QTY   DESCRIPTION              UNIT PRICE   AMOUNT'),
+          L(40, 285, '4     Tactical Storage Crates  $125.00      $500.00'),
+          L(40, 320, 'Subtotal: $500.00'),
+          L(40, 342, 'HST 13%: $65.00'),
+          L(40, 366, 'Total Due: $565.00', 12),
+        ],
+      ],
+    });
+    const invRes = await runNative(normalInvoice, {
+      fileName: 'V3~{"profile":"auto"}~normal-invoice.pdf',
+      mode: 'auto',
+    });
+    expect(invRes.ok).toBe(true);
+    expect(invRes.isPacket).toBeUndefined();
+    expect(invRes.kind).toBe('invoice');
+    expect(invRes.total).toBeCloseTo(565, 2);
   });
 
   it('keeps real multi-page corpus ARI invoices grouped as 1 document when present locally', async () => {

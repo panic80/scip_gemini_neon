@@ -72,6 +72,10 @@ h: number;
 ink: number;
 turned: number;
 boxStr: string;
+compId?: number;
+compLabels?: Int32Array;
+compW?: number;
+compH?: number;
 }
 const WT_CODES = "00110101 000111 0111 1000 1011 1100 1110 1111 10011 10100 00111 01000 001000 000011 110100 110101 101010 101011 0100111 0001100 0001000 0010111 0000011 0000100 0101000 0101011 0010011 0100100 0011000 00000010 00000011 00011010 00011011 00010010 00010011 00010100 00010101 00010110 00010111 00101000 00101001 00101010 00101011 00101100 00101101 00000100 00000101 00001010 00001011 01010010 01010011 01010100 01010101 00100100 00100101 01011000 01011001 01011010 01011011 01001010 01001011 00110010 00110011 00110100".split(" ");
 const WM_CODES = "11011 10010 010111 0110111 00110110 00110111 01100100 01100101 01101000 01100111 011001100 011001101 011010010 011010011 011010100 011010101 011010110 011010111 011011000 011011001 011011010 011011011 010011000 010011001 010011010 011000 010011011".split(" ");
@@ -1765,6 +1769,181 @@ turned: 0,
 boxStr: `${f3(rx0, W)},${f3(ry0, H)},${f3(rx1, W)},${f3(ry1, H)}`,
 };
 }
+function cropBitImageMasked(bit: BitImage, box: CropBox, pad = 18): BitImage {
+const cropped = cropBitImage(bit, box.x0, box.y0, box.x1, box.y1, pad);
+if (!box.compId || !box.compLabels || !box.compW || !box.compH) return cropped;
+const labels = box.compLabels;
+const cw = box.compW;
+const ch = box.compH;
+const targetId = box.compId;
+const out = cropped.data;
+const outInk = cropped.colorInk;
+const W = cropped.width;
+const H = cropped.height;
+const bx0 = Math.max(0, box.x0);
+const by0 = Math.max(0, box.y0);
+const bh = Math.max(1, Math.min(bit.height, box.y1) - by0);
+const bw = Math.max(1, Math.min(bit.width, box.x1) - bx0);
+for (let y = 0; y < bh; y++) {
+const sy = Math.min(ch - 1, (by0 + y) >> 2);
+const lRow = sy * cw;
+const dRow = (y + pad) * W + pad;
+for (let x = 0; x < bw; x++) {
+if (!out[dRow + x]) continue;
+const sx = Math.min(cw - 1, (bx0 + x) >> 2);
+const lbl = labels[lRow + sx];
+if (lbl !== 0 && lbl !== targetId) {
+out[dRow + x] = 0;
+if (outInk) outInk[dRow + x] = 0;
+}
+}
+}
+return cropped;
+}
+function splitReceiptsByCC(
+ds: { data: Uint8Array; w: number; h: number },
+sdpi: number,
+bit: BitImage,
+): CropBox[] {
+const W = ds.w;
+const H = ds.h;
+const src = ds.data;
+const N = W * H;
+if (W < 24 || H < 24) return [];
+let totalInk = 0;
+for (let i = 0; i < N; i++) if (src[i]) totalInk++;
+if (totalInk < Math.round(sdpi * 2.5)) return [];
+
+// Separable 1D box dilation to bridge word/line gaps inside each receipt without bridging separate slips
+const rx = Math.max(2, Math.round(sdpi * 0.13));
+const ry = Math.max(2, Math.round(sdpi * 0.15));
+const tmp = new Uint8Array(N);
+for (let y = 0; y < H; y++) {
+const row = y * W;
+let cnt = 0;
+for (let x = 0; x < Math.min(W, rx + 1); x++) cnt += src[row + x];
+for (let x = 0; x < W; x++) {
+if (cnt > 0) tmp[row + x] = 1;
+const rem = x - rx;
+const add = x + rx + 1;
+if (rem >= 0) cnt -= src[row + rem];
+if (add < W) cnt += src[row + add];
+}
+}
+const dil = new Uint8Array(N);
+for (let x = 0; x < W; x++) {
+let cnt = 0;
+for (let y = 0; y < Math.min(H, ry + 1); y++) cnt += tmp[y * W + x];
+for (let y = 0; y < H; y++) {
+if (cnt > 0) dil[y * W + x] = 1;
+const rem = y - ry;
+const add = y + ry + 1;
+if (rem >= 0) cnt -= tmp[rem * W + x];
+if (add < H) cnt += tmp[add * W + x];
+}
+}
+
+const labels = new Int32Array(N);
+const queue = new Int32Array(N);
+interface CcBox { id: number; x0: number; y0: number; x1: number; y1: number; ink: number; }
+const comps: CcBox[] = [];
+let nextId = 0;
+for (let i = 0; i < N; i++) {
+if (!dil[i] || labels[i] !== 0) continue;
+const id = ++nextId;
+let qh = 0, qt = 0;
+queue[qt++] = i;
+labels[i] = id;
+let x0 = W, y0 = H, x1 = 0, y1 = 0, ink = 0;
+while (qh < qt) {
+const cur = queue[qh++];
+const cy = (cur / W) | 0;
+const cx = cur - cy * W;
+if (src[cur]) {
+ink++;
+if (cx < x0) x0 = cx;
+if (cy < y0) y0 = cy;
+if (cx + 1 > x1) x1 = cx + 1;
+if (cy + 1 > y1) y1 = cy + 1;
+}
+if (cx > 0 && dil[cur - 1] && labels[cur - 1] === 0) { labels[cur - 1] = id; queue[qt++] = cur - 1; }
+if (cx + 1 < W && dil[cur + 1] && labels[cur + 1] === 0) { labels[cur + 1] = id; queue[qt++] = cur + 1; }
+if (cy > 0 && dil[cur - W] && labels[cur - W] === 0) { labels[cur - W] = id; queue[qt++] = cur - W; }
+if (cy + 1 < H && dil[cur + W] && labels[cur + W] === 0) { labels[cur + W] = id; queue[qt++] = cur + W; }
+}
+if (ink >= Math.max(8, Math.round(sdpi * 0.5)) && x1 > x0 && y1 > y0) {
+comps.push({ id, x0, y0, x1, y1, ink });
+}
+}
+if (comps.length < 2) return [];
+
+// Merge vertically stacked components in the same column (e.g. store header + body of one receipt)
+const parent = new Int32Array(nextId + 1);
+for (let i = 0; i <= nextId; i++) parent[i] = i;
+const find = (a: number): number => {
+let r = a;
+while (parent[r] !== r) r = parent[r];
+while (parent[a] !== r) { const nx = parent[a]; parent[a] = r; a = nx; }
+return r;
+};
+const maxVGap = Math.round(sdpi * 0.85);
+for (let i = 0; i < comps.length; i++) {
+for (let j = i + 1; j < comps.length; j++) {
+const a = comps[i];
+const b = comps[j];
+const ovX = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+const minW = Math.min(a.x1 - a.x0, b.x1 - b.x0);
+if (minW <= 0 || ovX < minW * 0.6) continue;
+const vGap = Math.max(0, Math.max(a.y0 - b.y1, b.y0 - a.y1));
+if (vGap <= maxVGap) {
+const ra = find(a.id);
+const rb = find(b.id);
+if (ra !== rb) parent[rb] = ra;
+}
+}
+}
+
+const mergedMap = new Map<number, CcBox>();
+for (const c of comps) {
+const r = find(c.id);
+const prev = mergedMap.get(r);
+if (!prev) {
+mergedMap.set(r, { id: r, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, ink: c.ink });
+} else {
+if (c.x0 < prev.x0) prev.x0 = c.x0;
+if (c.y0 < prev.y0) prev.y0 = c.y0;
+if (c.x1 > prev.x1) prev.x1 = c.x1;
+if (c.y1 > prev.y1) prev.y1 = c.y1;
+prev.ink += c.ink;
+}
+}
+const minSide = Math.round(sdpi * 0.8);
+const minInk = Math.round(sdpi * 1.0);
+const kept = Array.from(mergedMap.values()).filter(
+(c) => c.x1 - c.x0 >= minSide && c.y1 - c.y0 >= minSide && c.ink >= minInk,
+);
+if (kept.length < 2 || kept.length > 8) return [];
+const keptInk = kept.reduce((acc, c) => acc + c.ink, 0);
+if (keptInk < totalInk * 0.55) return [];
+
+for (let i = 0; i < N; i++) {
+if (labels[i] !== 0) labels[i] = find(labels[i]);
+}
+const refined: CropBox[] = [];
+for (const c of kept) {
+const b = refineFullResBox(bit, c.x0, c.y0, c.x1, c.y1);
+if (b) {
+b.compId = c.id;
+b.compLabels = labels;
+b.compW = W;
+b.compH = H;
+refined.push(b);
+}
+}
+if (refined.length < 2) return [];
+refined.sort((a, b) => (Math.abs(a.y0 - b.y0) > bit.dpi * 0.4 ? a.y0 - b.y0 : a.x0 - b.x0));
+return refined;
+}
 function splitReceiptsFast(bit: BitImage): CropBox[] {
 const ds = downsample4x(bit);
 const rawBoxes = segmentSubRecursive(ds.data, ds.w, 0, 0, ds.w, ds.h, bit.dpi / 4, 0);
@@ -1772,6 +1951,10 @@ const refined: CropBox[] = [];
 for (const rb of rawBoxes) {
 const b = refineFullResBox(bit, rb.x0, rb.y0, rb.x1, rb.y1);
 if (b) refined.push(b);
+}
+if (refined.length < 2) {
+const ccBoxes = splitReceiptsByCC(ds, bit.dpi / 4, bit);
+if (ccBoxes.length >= 2) return ccBoxes;
 }
 refined.sort((a, b) => (Math.abs(a.y0 - b.y0) > bit.dpi * 0.4 ? a.y0 - b.y0 : a.x0 - b.x0));
 return refined;
@@ -3300,6 +3483,7 @@ lang: opts.lang,
 let ocrMs = Date.now() - tOcrInit0;
 let visionMs = 0;
 const ariParts: AriReceiptPartMeta[] = [];
+const samePageParts: AriReceiptPartMeta[] = [];
 const allReviewCrops: ReviewCrop[] = [];
 const allCellRescues: Record<string, CellRescueEntry> = {};
 const visionStats: ScanVisionStats = {
@@ -3344,8 +3528,10 @@ if (ex.kind === "mrc-ccitt") pictureNote = "MRC stitched";
 }
 if (!bit) continue;
 if (pm.manualRotDeg) bit = rotateBit(bit, pm.manualRotDeg);
-const boxes = ari === "R" && !pm.tableMode ? splitReceiptsFast(bit) : [];
+const tryAutoSplit = ari === "" && opts.profile === "auto" && !pm.tableMode;
+const boxes = (ari === "R" || tryAutoSplit) && !pm.tableMode ? splitReceiptsFast(bit) : [];
 visionMs += Date.now() - tv0;
+const r3Norm = (v: number): number => Math.max(0, Math.min(1, Math.round(v * 1000) / 1000));
 if (ari === "R" && boxes.length >= 2) {
 splitCount = boxes.length;
 const allSpans: Span[] = [];
@@ -3358,7 +3544,7 @@ break;
 }
 const b = boxes[i];
 const tvCrop0 = Date.now();
-const cropped = cropBitImage(bit, b.x0, b.y0, b.x1, b.y1, 18);
+const cropped = cropBitImageMasked(bit, b, 18);
 const deskewed = deskewBitImage(cropped, 8).bit;
 visionMs += Date.now() - tvCrop0;
 const to0 = Date.now();
@@ -3380,11 +3566,20 @@ page: pNo,
 part: i + 1,
 parts: boxes.length,
 box: b.boxStr,
+boxNorm: [
+r3Norm(b.x0 / Math.max(1, bit.width)),
+r3Norm(b.y0 / Math.max(1, bit.height)),
+r3Norm(b.x1 / Math.max(1, bit.width)),
+r3Norm(b.y1 / Math.max(1, bit.height)),
+],
 turned: res.turned,
 method: "ocr",
 conf: res.conf,
 text: fillBlankRunsWithFields(res.text, pModel.fields),
 pic,
+spans: res.spans,
+width: res.widthPt,
+height: res.heightPt,
 });
 for (const sp of res.spans) allSpans.push(sp);
 }
@@ -3392,9 +3587,106 @@ pModel.spans = allSpans;
 pModel.method = "ocr";
 pModel.conf = ariParts.length > 0 ? ariParts[0].conf : 0;
 } else {
+let handledAutoSplit = false;
+if (tryAutoSplit && boxes.length >= 2 && boxes.length <= 8 && deadlineMs - Date.now() > 4000) {
+interface AutoCropCand {
+b: CropBox;
+boxNorm: [number, number, number, number];
+res: Awaited<ReturnType<TesseractSimdBackend["recognize"]>>;
+text: string;
+valid: boolean;
+}
+const cands: AutoCropCand[] = [];
+let validCount = 0;
+for (let i = 0; i < boxes.length; i++) {
+if (i > 0 && deadlineMs - Date.now() < 2500) break;
+const b = boxes[i];
+const tvCrop0 = Date.now();
+const cropped = cropBitImageMasked(bit, b, 18);
+const deskewed = deskewBitImage(cropped, 8).bit;
+visionMs += Date.now() - tvCrop0;
+const to0 = Date.now();
+const res = await backend.recognize(deskewed, {
+psm: 4,
+pageNo: pNo,
+allowRotate: pm.manualRotDeg === 0,
+deadlineMs,
+});
+ocrMs += Date.now() - to0;
+visionStats.removedHLines += res.gridInfo.removedH;
+visionStats.removedVLines += res.gridInfo.removedV;
+const txt = fillBlankRunsWithFields(res.text, pModel.fields);
+const partGraph = buildPartPageGraph(pNo, res.spans, res.widthPt, res.heightPt, "ocr", res.conf, txt, res.turned);
+const valid = isStandaloneReceiptSegment(partGraph);
+if (valid) validCount++;
+cands.push({
+b,
+boxNorm: [
+r3Norm(b.x0 / Math.max(1, bit.width)),
+r3Norm(b.y0 / Math.max(1, bit.height)),
+r3Norm(b.x1 / Math.max(1, bit.width)),
+r3Norm(b.y1 / Math.max(1, bit.height)),
+],
+res,
+text: txt,
+valid,
+});
+}
+const combinedTxt = cands.map((c) => c.text).join("\n");
+if (validCount >= 2 && !isWholePageNonReceiptForm(combinedTxt)) {
+const kept = cands.filter((c) => c.valid);
+const pageWPt = (bit.width * 72) / Math.max(72, bit.dpi || 180);
+const pageHPt = (bit.height * 72) / Math.max(72, bit.dpi || 180);
+const mappedSpans: Span[] = [];
+let confSum = 0;
+for (let idx = 0; idx < kept.length; idx++) {
+const c = kept[idx];
+confSum += c.res.conf;
+const pic = encodeThumbnailPngBase64(c.res.orientedBit, true, 440);
+samePageParts.push({
+page: pNo,
+part: idx + 1,
+parts: kept.length,
+box: c.b.boxStr,
+boxNorm: c.boxNorm,
+turned: c.res.turned,
+method: "ocr",
+conf: c.res.conf,
+text: c.text,
+pic,
+spans: c.res.spans,
+width: c.res.widthPt,
+height: c.res.heightPt,
+});
+const bx0Pt = c.boxNorm[0] * pageWPt;
+const by0Pt = c.boxNorm[1] * pageHPt;
+const bwPt = Math.max(1, (c.boxNorm[2] - c.boxNorm[0]) * pageWPt);
+const bhPt = Math.max(1, (c.boxNorm[3] - c.boxNorm[1]) * pageHPt);
+const sx = bwPt / Math.max(1, c.res.widthPt);
+const sy = bhPt / Math.max(1, c.res.heightPt);
+for (const sp of c.res.spans) {
+mappedSpans.push({
+...sp,
+x: bx0Pt + sp.x * sx,
+y: by0Pt + sp.y * sy,
+w: sp.w * sx,
+h: sp.h * sy,
+});
+}
+}
+pModel.spans = mappedSpans;
+pModel.method = "ocr";
+pModel.conf = kept.length > 0 ? confSum / kept.length : 0;
+pModel.width = pageWPt;
+pModel.height = pageHPt;
+splitCount = (splitCount || 0) + kept.length;
+handledAutoSplit = true;
+}
+}
+if (!handledAutoSplit) {
 const tvDesk0 = Date.now();
-const targetBit = boxes.length === 1
-? cropBitImage(bit, boxes[0].x0, boxes[0].y0, boxes[0].x1, boxes[0].y1, 18)
+const targetBit = ari === "R" && boxes.length === 1
+? cropBitImageMasked(bit, boxes[0], 18)
 : bit;
 const deskewed = pm.manualRotDeg !== 0 ? deskewBitImage(targetBit, 8).bit : targetBit;
 visionMs += Date.now() - tvDesk0;
@@ -3448,7 +3740,11 @@ method: "ocr",
 conf: res.conf,
 text: fullText,
 pic,
+spans: finalSpans,
+width: res.widthPt,
+height: res.heightPt,
 });
+}
 }
 }
 }
@@ -3482,6 +3778,7 @@ spansExtracted: pages.reduce((a, p) => a + p.spans.length, 0),
 },
 {
 ariParts,
+samePageParts: samePageParts.length > 0 ? samePageParts : undefined,
 totalPageCount: pages.length,
 splitCount,
 nextPending,

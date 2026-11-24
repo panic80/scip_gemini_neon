@@ -102,42 +102,7 @@ function matchTargetIndex(field, cands, goldVal) {
   return -1;
 }
 
-const specs = trainer.buildSpatialFieldTrainingDocs();
-
-// Optionally merge real human-confirmed field labels from gitignored data/corpus/field-labels.json
-// (supports both `{ documents: [...] }` and SHA-keyed map format written by lab-server.mjs)
-const realLabelsPath = resolve(pkgRoot, 'data/corpus/field-labels.json');
-const seenRealIds = new Set();
-let realCount = 0;
-if (existsSync(realLabelsPath)) {
-  const payload = JSON.parse(readFileSync(realLabelsPath, 'utf8'));
-  const items = Array.isArray(payload.documents)
-    ? payload.documents
-    : Object.values(payload || {}).filter((v) => v && typeof v === 'object' && (v.relFile || v.file));
-  for (const item of items) {
-    const rel = item.file || item.relFile;
-    if (!rel || !/\.pdf$/i.test(rel)) continue;
-    const absPath = resolve(dirname(realLabelsPath), rel);
-    if (!existsSync(absPath)) continue;
-    const id = item.sha256 || item.id || rel;
-    if (seenRealIds.has(id)) continue;
-    seenRealIds.add(id);
-    const gold = item.gold || {
-      vendor: item.vendor || null,
-      total: item.total ?? null,
-      tax: item.tax ?? null,
-      docNo: item.docNo || null,
-      docDate: item.docDate || null,
-    };
-    specs.push({
-      id,
-      kind: item.kind || item.docClass || 'invoice',
-      pdf: readFileSync(absPath),
-      gold,
-    });
-    realCount++;
-  }
-}
+const specs = trainer.buildSpatialFieldTrainingDocs().map((sp) => ({ ...sp, isFixture: true }));
 
 const byField = {
   vendor: [],
@@ -147,8 +112,11 @@ const byField = {
   docDate: [],
 };
 
-// Also merge precomputed zero-PII spatial feature examples from imported DWAN Training Packs
-// (works for BOTH digital PDFs AND scanned/OCR photos, even without raw PDFs on disk).
+const seenRealIds = new Set();
+let realCount = 0;
+
+// 1. Load precomputed zero-PII spatial feature examples from imported DWAN Training Packs FIRST
+// (covers digital PDFs, scanned/OCR photos, and packet segments — avoids shadowing OCR docs with empty native extraction).
 const dwanPacksDir = resolve(pkgRoot, 'data/corpus/dwan-packs');
 let dwanPackFieldDocs = 0;
 if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
@@ -190,6 +158,40 @@ if (dwanPackFieldDocs > 0) {
   console.log(`Loaded spatial field-ranker examples from ${dwanPackFieldDocs} DWAN Training Pack doc(s)`);
 }
 
+// 2. Merge any remaining local real human-confirmed field labels from gitignored data/corpus/field-labels.json
+// (supports both `{ documents: [...] }` and SHA-keyed map format written by lab-server.mjs)
+const realLabelsPath = resolve(pkgRoot, 'data/corpus/field-labels.json');
+if (existsSync(realLabelsPath)) {
+  const payload = JSON.parse(readFileSync(realLabelsPath, 'utf8'));
+  const items = Array.isArray(payload.documents)
+    ? payload.documents
+    : Object.values(payload || {}).filter((v) => v && typeof v === 'object' && (v.relFile || v.file));
+  for (const item of items) {
+    const rel = item.file || item.relFile;
+    if (!rel || !/\.pdf$/i.test(rel)) continue;
+    const absPath = resolve(dirname(realLabelsPath), rel);
+    if (!existsSync(absPath)) continue;
+    const id = item.sha256 || item.id || rel;
+    if (seenRealIds.has(id)) continue;
+    seenRealIds.add(id);
+    const gold = item.gold || {
+      vendor: item.vendor || null,
+      total: item.total ?? null,
+      tax: item.tax ?? null,
+      docNo: item.docNo || null,
+      docDate: item.docDate || null,
+    };
+    specs.push({
+      id,
+      kind: item.kind || item.docClass || 'invoice',
+      pdf: readFileSync(absPath),
+      gold,
+      isFixture: false,
+    });
+    realCount++;
+  }
+}
+
 for (const sp of specs) {
   const { graph } = native.extractNativePdfPages(new Uint8Array(sp.pdf));
   const li = native.extractLineItems(graph.lines, 0, 0);
@@ -205,30 +207,34 @@ for (const sp of specs) {
   const noTgt = matchTargetIndex('docNo', nCands, sp.gold.docNo);
   const dateTgt = matchTargetIndex('docDate', dCands, sp.gold.docDate);
 
-  if (sp.gold.vendor === null || vTgt >= 0) {
-    byField.vendor.push({ docId: sp.id, candidates: vCands.map((c) => c.features), targetIndex: vTgt });
-  } else {
-    console.warn(`[warn] vendor target not found in candidates for ${sp.id}: ${sp.gold.vendor}`);
+  // Only curated fixtures treat gold === null as explicit verified NONE (-1);
+  // for human-labeled real PDFs in field-labels.json, blank/null means unentered.
+  const allowNone = Boolean(sp.isFixture);
+
+  if ((allowNone && sp.gold.vendor === null) || vTgt >= 0) {
+    if (vCands.length > 0) byField.vendor.push({ docId: sp.id, candidates: vCands.map((c) => c.features), targetIndex: vTgt });
+  } else if (sp.gold.vendor) {
+    console.warn(`[warn] vendor target not found in candidates for ${sp.id}`);
   }
-  if (sp.gold.total === null || totTgt >= 0) {
-    byField.total.push({ docId: sp.id, candidates: mCands.map((c) => c.features), targetIndex: totTgt });
-  } else {
-    console.warn(`[warn] total target not found in candidates for ${sp.id}: ${sp.gold.total}`);
+  if ((allowNone && sp.gold.total === null) || totTgt >= 0) {
+    if (mCands.length > 0) byField.total.push({ docId: sp.id, candidates: mCands.map((c) => c.features), targetIndex: totTgt });
+  } else if (sp.gold.total !== null && sp.gold.total !== undefined) {
+    console.warn(`[warn] total target not found in candidates for ${sp.id}`);
   }
-  if (sp.gold.tax === null || taxTgt >= 0) {
-    byField.tax.push({ docId: sp.id, candidates: mCands.map((c) => c.features), targetIndex: taxTgt });
-  } else {
-    console.warn(`[warn] tax target not found in candidates for ${sp.id}: ${sp.gold.tax}`);
+  if ((allowNone && sp.gold.tax === null) || taxTgt >= 0) {
+    if (mCands.length > 0) byField.tax.push({ docId: sp.id, candidates: mCands.map((c) => c.features), targetIndex: taxTgt });
+  } else if (sp.gold.tax !== null && sp.gold.tax !== undefined) {
+    console.warn(`[warn] tax target not found in candidates for ${sp.id}`);
   }
-  if (sp.gold.docNo === null || noTgt >= 0) {
-    byField.docNo.push({ docId: sp.id, candidates: nCands.map((c) => c.features), targetIndex: noTgt });
-  } else {
-    console.warn(`[warn] docNo target not found in candidates for ${sp.id}: ${sp.gold.docNo}`);
+  if ((allowNone && sp.gold.docNo === null) || noTgt >= 0) {
+    if (nCands.length > 0) byField.docNo.push({ docId: sp.id, candidates: nCands.map((c) => c.features), targetIndex: noTgt });
+  } else if (sp.gold.docNo) {
+    console.warn(`[warn] docNo target not found in candidates for ${sp.id}`);
   }
-  if (sp.gold.docDate === null || dateTgt >= 0) {
-    byField.docDate.push({ docId: sp.id, candidates: dCands.map((c) => c.features), targetIndex: dateTgt });
-  } else {
-    console.warn(`[warn] docDate target not found in candidates for ${sp.id}: ${sp.gold.docDate}`);
+  if ((allowNone && sp.gold.docDate === null) || dateTgt >= 0) {
+    if (dCands.length > 0) byField.docDate.push({ docId: sp.id, candidates: dCands.map((c) => c.features), targetIndex: dateTgt });
+  } else if (sp.gold.docDate) {
+    console.warn(`[warn] docDate target not found in candidates for ${sp.id}`);
   }
 }
 

@@ -155,6 +155,126 @@ describe.skipIf(!CAN_RUN_OCR)('Milestone 4: Unified ScanOcrV3 (real Tesseract SI
     expect(form?.no).toContain('645');
     expect((res.ml as { kind?: string })?.kind).toBe('dnd645');
   }, 30000);
+
+  it('splits 2 scanned gas receipts laid side-by-side on one flatbed page in auto mode with cropped previews', async () => {
+    const pdf = buildTestPdf({
+      pages: [
+        [
+          L(36, 70, 'PETRO-CANADA #412', 14),
+          L(36, 100, 'DATE: 2026-11-03  08:14', 11),
+          L(36, 128, 'PUMP 02  REGULAR UNLEADED', 11),
+          L(36, 156, '42.500 L @ $1.600/L', 11),
+          L(36, 184, 'SUBTOTAL $60.18', 11),
+          L(36, 212, 'HST 13% $7.82', 11),
+          L(36, 244, 'TOTAL PAID $68.00', 13),
+          L(36, 274, 'FLEET CARD 1122 APPROVED', 11),
+
+          L(345, 70, 'SHELL CANADA #908', 14),
+          L(345, 100, 'DATE: 2026-11-09  16:30', 11),
+          L(345, 128, 'PUMP 06  REGULAR UNLEADED', 11),
+          L(345, 156, '32.100 L @ $1.632/L', 11),
+          L(345, 184, 'SUBTOTAL $46.37', 11),
+          L(345, 212, 'HST 13% $6.03', 11),
+          L(345, 244, 'TOTAL PAID $52.40', 13),
+          L(345, 274, 'FLEET CARD 4418 APPROVED', 11),
+        ],
+      ],
+    });
+    const png = pdfToImage(pdf, workDir, 'two-receipts-side-by-side', 'png');
+
+    const unified = await runUnified(png, {
+      fileName: 'V3~{"profile":"auto","returnCrops":true}~two-receipts-flatbed.png',
+      mode: 'auto',
+    });
+    expect(unified.stage).toBe('ocr');
+    const res = unified.result;
+    expect(res.ok).toBe(true);
+    expect(res.isPacket).toBe(true);
+    expect(res.packetDocCount).toBe(2);
+    expect(res.split).toBe(2);
+    const docs = res.documents as {
+      part?: number;
+      parts?: number;
+      box?: number[];
+      cropPngB64?: string;
+      kind: string;
+      total: number;
+      text: string;
+    }[];
+    expect(docs).toHaveLength(2);
+    expect(docs[0].part).toBe(1);
+    expect(docs[0].parts).toBe(2);
+    expect(docs[0].kind).toBe('gas_receipt');
+    expect(docs[0].total).toBeCloseTo(68.0, 1);
+    expect(docs[0].box?.length).toBe(4);
+    expect(Buffer.from(docs[0].cropPngB64 || '', 'base64').subarray(0, 4)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+    );
+
+    expect(docs[1].part).toBe(2);
+    expect(docs[1].parts).toBe(2);
+    expect(docs[1].kind).toBe('gas_receipt');
+    expect(docs[1].total).toBeCloseTo(52.4, 1);
+    expect(docs[1].box?.length).toBe(4);
+    expect(docs[0].text).not.toMatch(/SHELL/i);
+    expect(docs[1].text).not.toMatch(/PETRO/i);
+  }, 45000);
+
+  it('uses connected-component fallback to split staggered receipts with overlapping X and Y projections (both auto and ARI-R modes)', async () => {
+    // Receipt 1 spans X=[36..370] on its wide top header and Y=[60..420] on its body;
+    // Receipt 2 sits at X=[310..580], Y=[270..560].
+    // Neither a straight horizontal line nor a straight vertical line separates them,
+    // proving the 2D connected-component clusterer + component mask isolates both cleanly.
+    const pdf = buildTestPdf({
+      pages: [
+        [
+          L(36, 65, 'PETRO-CANADA SERVICE STATION #412 TORONTO', 13),
+          L(36, 95, '1040 BAY STREET NORTH', 11),
+          L(36, 135, 'DATE: 2026-11-04', 11),
+          L(36, 165, 'PUMP 01 UNLEADED', 11),
+          L(36, 195, '40.000 L @ 1.600/L', 11),
+          L(36, 225, 'SUBTOTAL $56.64', 11),
+          L(36, 255, 'HST 13% $7.36', 11),
+          L(36, 290, 'TOTAL PAID $64.00', 13),
+          L(36, 325, 'CARD 1122 APPROVED', 11),
+
+          L(325, 250, 'ESSO CIRCLE K #908', 13),
+          L(325, 280, 'DATE: 2026-11-12', 11),
+          L(325, 310, 'PUMP 04 DIESEL', 11),
+          L(325, 340, '35.000 L @ 1.640/L', 11),
+          L(325, 370, 'SUBTOTAL $50.80', 11),
+          L(325, 400, 'HST 13% $6.60', 11),
+          L(325, 435, 'TOTAL PAID $57.40', 13),
+          L(325, 470, 'CARD 4418 APPROVED', 11),
+        ],
+      ],
+    });
+    const png = pdfToImage(pdf, workDir, 'staggered-cc-receipts', 'png');
+
+    // 1. Auto mode
+    const autoRes = await runScanOcr(png, {
+      fileName: 'V3~{"profile":"auto"}~staggered-receipts.png',
+      mode: 'auto',
+    });
+    expect(autoRes.ok).toBe(true);
+    expect(autoRes.isPacket).toBe(true);
+    expect(autoRes.packetDocCount).toBe(2);
+    const docs = autoRes.documents as { kind: string; total: number; text: string }[];
+    const totals = docs.map((d) => Math.round(d.total * 100) / 100).sort((a, b) => a - b);
+    expect(totals).toEqual([57.4, 64]);
+
+    // 2. ARI-R receipt mode (also verifies isolated per-part extraction)
+    const ariRes = await runScanOcr(png, {
+      fileName: 'ARI-R~staggered-receipts.png',
+      mode: 'auto',
+    });
+    expect(ariRes.ok).toBe(true);
+    expect(ariRes.split).toBe(2);
+    const read = ariRes.read as { kind: string; vtotal?: number }[];
+    expect(read).toHaveLength(2);
+    const ariTotals = read.map((r) => Math.round((r.vtotal || 0) * 100) / 100).sort((a, b) => a - b);
+    expect(ariTotals).toEqual([57.4, 64]);
+  }, 45000);
 });
 
 // Pure-Node RGB PNG encoder for synthetic boxed-form / blue-pen / cursive-box fixtures

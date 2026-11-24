@@ -745,6 +745,26 @@ function renderOverlays() {
       layer.appendChild(el);
     }
   }
+
+  const pktDocs = state.lastResponse?.result?.documents;
+  if ($('showFieldsChk').checked && Array.isArray(pktDocs)) {
+    for (const d of pktDocs) {
+      if (!Array.isArray(d.box) || d.box.length < 4) continue;
+      const targetLayer = $('pagesContainer').querySelector(`.overlay-layer[data-page="${d.pages?.[0] || 1}"]`) || layer;
+      const el = document.createElement('div');
+      el.className = 'box-field';
+      el.style.borderColor = '#34d399';
+      el.style.background = 'rgba(52,211,153,0.10)';
+      el.style.left = (d.box[0] * 100) + '%';
+      el.style.top = (d.box[1] * 100) + '%';
+      el.style.width = Math.max(2, (d.box[2] - d.box[0]) * 100) + '%';
+      el.style.height = Math.max(1.5, (d.box[3] - d.box[1]) * 100) + '%';
+      const lbl = `#${d.index} ${d.kind}${d.total > 0 ? ' $' + Number(d.total).toFixed(2) : ''}`;
+      el.title = lbl;
+      el.innerHTML = `<span class="tag" style="background:#34d399;">${esc(lbl)}</span>`;
+      targetLayer.appendChild(el);
+    }
+  }
 }
 
 function setMlTag(id, prob, overridden) {
@@ -762,9 +782,11 @@ function renderResult(data) {
     ? data.previewPages
     : (data.previewDataUrl ? [data.previewDataUrl] : []);
   const pageKinds = Array.isArray(res.pageKinds) ? res.pageKinds : [];
-  const distinctKinds = Array.from(new Set(pageKinds.filter((k) => k && k !== 'unknown')));
-  if (distinctKinds.length >= 2) {
-    $('mixedPacketPill').textContent = `Mixed packet: ${distinctKinds.join(' + ')}`;
+  const docKinds = Array.isArray(res.documents) ? res.documents.map((d) => d.kind).filter(Boolean) : [];
+  const distinctKinds = Array.from(new Set((docKinds.length >= 2 ? docKinds : pageKinds).filter((k) => k && k !== 'unknown')));
+  if ((res.isPacket && Array.isArray(res.documents) && res.documents.length >= 2) || distinctKinds.length >= 2) {
+    const cnt = Array.isArray(res.documents) && res.documents.length >= 2 ? res.documents.length : distinctKinds.length;
+    $('mixedPacketPill').textContent = `${res.split ? 'Multi-Receipt / ' : ''}Packet (${cnt}): ${distinctKinds.join(' + ')}`;
     $('mixedPacketPill').style.display = 'inline-flex';
   } else {
     $('mixedPacketPill').style.display = 'none';
@@ -865,8 +887,11 @@ function renderResult(data) {
   // Specialized panels
   const spec = [];
   if (res.isPacket && Array.isArray(res.documents) && res.documents.length >= 2) {
-    spec.push(`<div class="kv-section"><h4>Multi-Document Packet (${res.documents.length} documents segmented)</h4><table><thead><tr><th>#</th><th>Pages</th><th>Type</th><th>Vendor</th><th>Doc #</th><th>Date</th><th>Total</th></tr></thead><tbody>${
-      res.documents.map((d) => `<tr style="cursor:pointer;" onclick="const f=document.querySelector('#pagesContainer .page-frame[data-page=&quot;${d.pages?.[0] || 1}&quot;]');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});"><td>${esc(d.index)}</td><td><span class="pill info" style="padding:1px 6px;font-size:11px;">p.${esc(d.pageRange)}</span></td><td><strong>${esc(d.kind)}</strong></td><td>${esc(d.vendor || '—')}</td><td>${esc(d.docNo || '—')}</td><td>${esc(d.docDate || '—')}</td><td>${d.total > 0 ? '$' + Number(d.total).toFixed(2) : '—'}</td></tr>`).join('')
+    spec.push(`<div class="kv-section"><h4>Multi-Document / Multi-Receipt Split (${res.documents.length} items segmented)</h4><table><thead><tr><th>#</th><th>Page / Part</th><th>Type</th><th>Vendor</th><th>Doc #</th><th>Date</th><th>Total</th></tr></thead><tbody>${
+      res.documents.map((d) => {
+        const pLbl = d.part ? `p.${d.pageRange} #${d.part}/${d.parts || ''}` : `p.${d.pageRange}`;
+        return `<tr style="cursor:pointer;" onclick="const f=document.querySelector('#pagesContainer .page-frame[data-page=&quot;${d.pages?.[0] || 1}&quot;]');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});"><td>${esc(d.index)}</td><td><span class="pill info" style="padding:1px 6px;font-size:11px;">${esc(pLbl)}</span></td><td><strong>${esc(d.kind)}</strong></td><td>${esc(d.vendor || '—')}</td><td>${esc(d.docNo || '—')}</td><td>${esc(d.docDate || '—')}</td><td>${d.total > 0 ? '$' + Number(d.total).toFixed(2) : '—'}</td></tr>`;
+      }).join('')
     }</tbody></table></div>`);
   }
   if (res.form && res.form.data) {

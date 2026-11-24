@@ -128,6 +128,74 @@ function extractSegmentSlice(fullGraph: LayoutGraph, pageNums: number[], profile
   };
 }
 
+function extractRegionSlice(
+  fullGraph: LayoutGraph,
+  pageNum: number,
+  boxNorm: [number, number, number, number],
+  profile = "auto",
+  lang: "en" | "fr" | "bilingual" = "bilingual",
+) {
+  const pm = fullGraph.pages.find((p) => p.page === pageNum);
+  if (!pm) return null;
+  const W = Math.max(1, pm.width || 612);
+  const H = Math.max(1, pm.height || 792);
+  const x0 = boxNorm[0] * W;
+  const y0 = boxNorm[1] * H;
+  const x1 = boxNorm[2] * W;
+  const y1 = boxNorm[3] * H;
+  const inside = pm.spans.filter((sp) => {
+    const cx = sp.x + sp.w * 0.5;
+    const cy = sp.y + sp.h * 0.5;
+    return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1;
+  });
+  const cw = Math.max(20, x1 - x0);
+  const ch = Math.max(20, y1 - y0);
+  const rebased = inside.map((sp) => ({
+    ...sp,
+    x: Math.max(0, sp.x - x0),
+    y: Math.max(0, sp.y - y0),
+  }));
+  const segGraph = buildPartPageGraph(pageNum, rebased, cw, ch, pm.method === "ocr" ? "ocr" : "native", pm.conf);
+  const segOpts: V3Options = {
+    mode: "auto",
+    fileName: "region.pdf",
+    rawBase64: "",
+    profile: profile as DocProfile,
+    lang,
+    returnCrops: false,
+  };
+  const b = extractDocumentSegment(segGraph, segOpts);
+  const segChars = segGraph.fullText.replace(/\\s+/g, "").length;
+  return {
+    graph: segGraph,
+    spanCount: inside.length,
+    doc: {
+      pages: [pageNum],
+      pageRange: String(pageNum),
+      box: boxNorm,
+      kind: b.is645 ? "dnd645" : b.effectiveKind,
+      kindConf: b.effectiveConf,
+      ml: b.mlPred ? { kind: b.mlPred.kind, prob: b.mlPred.prob, probs: b.mlPred.probs, override: b.mlOverride, modelVersion: b.mlPred.modelVersion } : null,
+      vendor: b.comm.doc.vendor,
+      docNo: b.comm.doc.docNo,
+      docDate: b.comm.doc.docDate,
+      subtotal: b.comm.doc.subtotal,
+      tax: b.comm.doc.tax,
+      total: b.comm.doc.total,
+      chars: segChars,
+      form: b.formOut,
+      contract: b.contractOut,
+      ariSheet: b.ariSheetOut,
+      ariInvoice: b.ariInvoiceOut,
+      fuelReceipt: b.fuelReceiptOut,
+      items: b.comm.doc.items,
+      itemsCount: b.comm.doc.items.length,
+      checks: b.allChecks,
+      text: segGraph.fullText,
+    },
+  };
+}
+
 (globalThis as unknown as Record<string, unknown>).__G4xG8_ENGINE__ = {
   runNativeMain,
   runScanMain,
@@ -136,7 +204,9 @@ function extractSegmentSlice(fullGraph: LayoutGraph, pageNums: number[], profile
   getLastGraph: () => __lastLayoutGraph,
   clearLastGraph: () => { __lastLayoutGraph = null; },
   buildSubGraph,
+  buildPartPageGraph,
   extractSegmentSlice,
+  extractRegionSlice,
   extractMlStructFeatures,
   extractLineItems,
   extractVendorCandidates,
@@ -595,6 +665,59 @@ function buildHtml(engineJsCode, assets, meta) {
   .box-span.mid { border-color: rgba(251,191,36,0.7); background: rgba(251,191,36,0.12); }
   .box-span.low { border-color: rgba(248,113,113,0.85); background: rgba(248,113,113,0.18); }
 
+  .box-receipt {
+    position: absolute;
+    border: 2px dashed rgba(56,189,248,0.85);
+    background: rgba(56,189,248,0.08);
+    border-radius: 4px;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .box-receipt:hover { background: rgba(56,189,248,0.16); }
+  .box-receipt.active {
+    border: 2.5px solid #34d399;
+    background: rgba(52,211,153,0.14);
+    box-shadow: 0 0 0 2px rgba(52,211,153,0.28);
+    z-index: 5;
+  }
+  .box-receipt .tag {
+    position: absolute;
+    top: -19px;
+    left: -1px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #06131f;
+    background: #38bdf8;
+    white-space: nowrap;
+  }
+  .box-receipt.active .tag { background: #34d399; }
+  .crop-mode .canvas-box { cursor: crosshair; user-select: none; }
+  .crop-mode .box-receipt, .crop-mode .box-field, .crop-mode .box-span { pointer-events: none; }
+  .crop-rubberband {
+    position: absolute;
+    border: 2px solid #fbbf24;
+    background: rgba(251,191,36,0.18);
+    pointer-events: none;
+    z-index: 20;
+  }
+  .zoom-btn.active-mode {
+    background: rgba(251,191,36,0.22);
+    border-color: #fbbf24;
+    color: #fde68a;
+  }
+  .receipt-crop-thumb {
+    max-width: 100%;
+    max-height: 240px;
+    background: #fff;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: block;
+    object-fit: contain;
+  }
+
   .empty-state {
     text-align: center;
     color: var(--muted);
@@ -827,6 +950,7 @@ function buildHtml(engineJsCode, assets, meta) {
             <button type="button" class="secondary zoom-btn" id="zoomFitBtn" title="Reset zoom">100%</button>
             <button type="button" class="secondary zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
           </div>
+          <button type="button" class="secondary zoom-btn" id="cropReceiptBtn" title="Drag a box on any page to split out an individual receipt">✂ Crop Receipt</button>
           <label class="toggle-chip"><input type="checkbox" id="showFieldsChk" checked /> Field Boxes</label>
           <label class="toggle-chip"><input type="checkbox" id="showSpansChk" /> OCR Spans / Conf</label>
         </div>
@@ -1648,6 +1772,28 @@ function buildHtml(engineJsCode, assets, meta) {
     const entry = currentEntry();
     const res = entry?.response?.result;
     const dl = res?.debugLayout;
+
+    // Render same-page receipt / region split boxes (clickable to jump straight to that receipt)
+    if (entry && Array.isArray(entry.segments)) {
+      const activeIdx = entry.activeSegIdx || 0;
+      entry.segments.forEach((seg, segIdx) => {
+        if (!Array.isArray(seg.box) || seg.box.length < 4) return;
+        if (!seg.pages || !seg.pages.includes(pageNum)) return;
+        const el = document.createElement('div');
+        el.className = 'box-receipt' + (segIdx === activeIdx ? ' active' : '');
+        el.dataset.seg = String(segIdx);
+        el.style.left = (seg.box[0] * 100) + '%';
+        el.style.top = (seg.box[1] * 100) + '%';
+        el.style.width = Math.max(2, (seg.box[2] - seg.box[0]) * 100) + '%';
+        el.style.height = Math.max(2, (seg.box[3] - seg.box[1]) * 100) + '%';
+        const cls = seg.edits?.docClass || seg.detectedClass || 'receipt';
+        const tot = seg.edits?.total ? (' $' + seg.edits.total) : '';
+        const lbl = '#' + (segIdx + 1) + ' ' + cls + tot;
+        el.title = 'Click to review ' + lbl;
+        el.innerHTML = '<span class="tag">' + esc(lbl) + '</span>';
+        layer.appendChild(el);
+      });
+    }
     if (!dl) return;
 
     if ($('showSpansChk').checked) {
@@ -1743,6 +1889,26 @@ function buildHtml(engineJsCode, assets, meta) {
     return 0;
   }
 
+  function formatSegTag(seg) {
+    if (!seg) return '';
+    return seg.part
+      ? ('p.' + seg.pageRange + ' #' + seg.part + (seg.parts ? '/' + seg.parts : ''))
+      : ('p.' + seg.pageRange);
+  }
+
+  function getSegmentGraph(entry, seg) {
+    if (!entry || !seg) return entry?.graph || null;
+    if (seg.customGraph) return seg.customGraph;
+    if (Array.isArray(seg.box) && seg.box.length === 4 && entry.graph && seg.pages?.length === 1) {
+      const sliced = ENGINE.extractRegionSlice(entry.graph, seg.pages[0], seg.box, 'auto', $('langSel').value || 'bilingual');
+      if (sliced && sliced.graph) return sliced.graph;
+    }
+    if (entry.graph && seg.pages?.length) {
+      return ENGINE.buildSubGraph(entry.graph.pages, seg.pages);
+    }
+    return entry.graph || null;
+  }
+
   function buildSegmentObjFromDoc(docData, pages) {
     const detCls = effectiveDetectedClass(docData);
     const defaultClass = ALLOWED_CLASSES.includes(detCls)
@@ -1760,6 +1926,11 @@ function buildHtml(engineJsCode, assets, meta) {
     return {
       pages: pages.slice(),
       pageRange: formatPageRangeLocal(pages),
+      part: typeof docData?.part === 'number' ? docData.part : null,
+      parts: typeof docData?.parts === 'number' ? docData.parts : null,
+      box: Array.isArray(docData?.box) && docData.box.length === 4 ? docData.box.slice() : null,
+      cropPngB64: typeof docData?.cropPngB64 === 'string' ? docData.cropPngB64 : '',
+      customGraph: null,
       detectedClass: detCls,
       docData,
       autoFields,
@@ -1885,6 +2056,7 @@ function buildHtml(engineJsCode, assets, meta) {
       const frame = $('pagesContainer').querySelector('.page-frame[data-page="' + startPage + '"]');
       if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    renderOverlays();
   }
 
   function updatePageBarsAndHighlights(entry) {
@@ -2075,9 +2247,11 @@ function buildHtml(engineJsCode, assets, meta) {
     if (isPacket || isMultiPage) {
       bar.classList.add('show');
       const segVerCount = entry.segments.filter((s) => s.verified).length;
+      const segTag = formatSegTag(seg);
       $('packetSegTitle').textContent = isPacket
-        ? ('Multi-Document Packet · ' + entry.segments.length + ' segments (' + segVerCount + '/' + entry.segments.length + ' verified) — Editing Doc #' + ((entry.activeSegIdx || 0) + 1) + ' (p.' + seg.pageRange + ')')
-        : ('Multi-Page PDF (' + totalPages + ' pages) — Click "✂ Split here" on any page bar or "Split Every Page" if this file combines multiple documents');
+        ? ('Multi-Document / Multi-Receipt Split · ' + entry.segments.length + ' items (' + segVerCount + '/' + entry.segments.length + ' verified) — Editing #' + ((entry.activeSegIdx || 0) + 1) + ' (' + segTag + ')')
+        : ('Multi-Page PDF (' + totalPages + ' pages) — Click "✂ Split here" on any page bar, "✂ Crop Receipt" for multiple receipts on 1 page, or "Split Every Page"');
+      $('splitAllPagesBtn').style.display = isMultiPage ? 'inline-block' : 'none';
       $('mergeAllPagesBtn').style.display = isPacket ? 'inline-block' : 'none';
       $('packetSegPills').innerHTML = entry.segments.map((s, idx) => {
         const icon = s.verified ? (isSegmentModified(s) ? '✎ ' : '✓ ') : '';
@@ -2086,7 +2260,7 @@ function buildHtml(engineJsCode, assets, meta) {
           ? ' active'
           : (s.verified ? (isSegmentModified(s) ? ' corrected' : ' verified') : '');
         return '<button type="button" class="seg-pill' + stateCls + '" data-seg="' + idx + '">' +
-          icon + (idx + 1) + '. p.' + esc(s.pageRange) + ' · ' + esc(cls) +
+          icon + (idx + 1) + '. ' + esc(formatSegTag(s)) + ' · ' + esc(cls) +
         '</button>';
       }).join('');
     } else {
@@ -2095,11 +2269,12 @@ function buildHtml(engineJsCode, assets, meta) {
 
     const ml = segDoc.ml || (!isPacket ? wholeRes.ml : null) || null;
     const detCls = seg.detectedClass;
-    $('detectedClass').textContent = isPacket ? (detCls + '  (p.' + seg.pageRange + ')') : detCls;
+    const segTag = formatSegTag(seg);
+    $('detectedClass').textContent = isPacket ? (detCls + '  (' + segTag + ')') : detCls;
     $('detectedMeta').textContent =
       'Source: ' + (wholeRes.source || data.stage) +
       ' · Confidence: ' + (segDoc.kindConf || wholeRes.kindConf || '—') +
-      ' · Pages: ' + (isPacket ? ('p.' + seg.pageRange + ' of ' + totalPages) : totalPages) +
+      ' · Pages: ' + (isPacket ? (segTag + ' of ' + totalPages) : totalPages) +
       (segDoc.form?.no ? ' · Form: ' + segDoc.form.no : '');
     $('detectedProb').textContent = ml ? Math.round(ml.prob * 100) + '%' : '—';
     $('detectedOverride').textContent = ml?.override ? 'ML rescued class' : (ml ? 'ML top: ' + ml.kind : 'Rule-based');
@@ -2141,6 +2316,11 @@ function buildHtml(engineJsCode, assets, meta) {
     setMlTag('tagDate', mf.docDateProb, ov.has('docDate'));
 
     const spec = [];
+    if (seg.cropPngB64) {
+      spec.push('<div class="kv-section"><h4>Cropped Receipt Region (' + esc(formatSegTag(seg)) + ')</h4>' +
+        '<img class="receipt-crop-thumb" src="data:image/png;base64,' + esc(seg.cropPngB64) + '" alt="Cropped receipt" />' +
+      '</div>');
+    }
     if (segDoc.form && segDoc.form.data) {
       const entries = Object.entries(segDoc.form.data).filter(([, v]) => v !== '' && v !== null && v !== undefined);
       if (entries.length > 0) {
@@ -2213,7 +2393,7 @@ function buildHtml(engineJsCode, assets, meta) {
     }
     $('tab-checks').innerHTML = checksHtml.length > 0 ? checksHtml.join('') : '<div class="empty-state">No warnings or line items.</div>';
 
-    const segGraph = entry.graph && seg.pages?.length ? ENGINE.buildSubGraph(entry.graph.pages, seg.pages) : null;
+    const segGraph = getSegmentGraph(entry, seg);
     const spansText = (wholeRes.debugLayout?.spans || []).map((s) => s.text).join(' ');
     $('textPre').textContent = (segGraph && segGraph.fullText) || segDoc.text || wholeRes.text || wholeRes.preview || spansText || '(Text omitted in envelope)';
     $('jsonPre').textContent = JSON.stringify(isPacket ? segDoc : wholeRes, null, 2);
@@ -2514,18 +2694,17 @@ function buildHtml(engineJsCode, assets, meta) {
       docDate: String(ed.docDate || '').trim() || null,
     };
 
-    const segGraph = entry.graph && seg.pages?.length
-      ? ENGINE.buildSubGraph(entry.graph.pages, seg.pages)
-      : entry.graph;
+    const segGraph = getSegmentGraph(entry, seg);
     const segStruct = segGraph
       ? ENGINE.extractMlStructFeatures(segGraph).map((v) => Math.round(v * 10000) / 10000)
       : (d.struct || null);
     const rawText = (segGraph && segGraph.fullText) || seg.docData?.text || res.text || res.preview || (res.debugLayout?.spans || []).map((s) => s.text).join(' ');
     const text = redactPii ? redactObviousPii(rawText) : rawText;
 
-    const pTag = isPacketSeg ? ('-p' + seg.pageRange) : '';
+    const partTag = seg.part ? ('-r' + seg.part) : '';
+    const pTag = isPacketSeg ? ('-p' + seg.pageRange + partTag) : '';
     const docId = 'dwan-' + verifiedClass + '-' + entry.sha256.slice(0, 12) + pTag;
-    const segmentKey = isPacketSeg ? (entry.sha256 + '#p' + seg.pageRange) : entry.sha256;
+    const segmentKey = isPacketSeg ? (entry.sha256 + '#p' + seg.pageRange + partTag) : entry.sha256;
     const spatialExamples = computeSpatialExamples(segGraph, verifiedClass, gold, docId);
     const relFile = isPacketSeg
       ? ('packets/' + entry.sha256.slice(0, 12) + '-' + entry.fileName)
@@ -2538,6 +2717,8 @@ function buildHtml(engineJsCode, assets, meta) {
       isPacketSegment: isPacketSeg,
       pages: seg.pages,
       pageRange: isPacketSeg ? seg.pageRange : '',
+      part: seg.part || undefined,
+      box: seg.box || undefined,
       fileName: entry.fileName,
       relFile,
       fileFormat: d.fileFormat,
@@ -2722,6 +2903,118 @@ function buildHtml(engineJsCode, assets, meta) {
     showBanner('Exported ' + (rows.length - 1) + ' document/segment row(s) to CSV (UTF-8 Excel-ready).', 'ok');
   }
 
+  let cropMode = false;
+  function setCropMode(on) {
+    cropMode = Boolean(on);
+    $('cropReceiptBtn').classList.toggle('active-mode', cropMode);
+    $('pagesContainer').classList.toggle('crop-mode', cropMode);
+    if (cropMode) {
+      showBanner('Crop Receipt mode ON — drag a rectangle over any individual receipt on the page to split & extract it (Esc to exit).', 'ok');
+    } else {
+      hideBanner();
+    }
+  }
+
+  function cropImageRegionToPngB64(imgEl, boxNorm) {
+    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return '';
+    const nw = imgEl.naturalWidth;
+    const nh = imgEl.naturalHeight;
+    const sx = Math.max(0, Math.floor(boxNorm[0] * nw));
+    const sy = Math.max(0, Math.floor(boxNorm[1] * nh));
+    const sw = Math.max(8, Math.min(nw - sx, Math.ceil((boxNorm[2] - boxNorm[0]) * nw)));
+    const sh = Math.max(8, Math.min(nh - sy, Math.ceil((boxNorm[3] - boxNorm[1]) * nh)));
+    const c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, sw, sh);
+    ctx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, sw, sh);
+    const dataUrl = c.toDataURL('image/png');
+    return dataUrl.startsWith('data:image/png;base64,') ? dataUrl.slice('data:image/png;base64,'.length) : '';
+  }
+
+  async function addManualReceiptCrop(pageNum, boxNorm) {
+    const entry = currentEntry();
+    if (!entry || !entry.analyzed) return;
+    snapshotEditsToCurrent();
+    const lang = $('langSel').value || 'bilingual';
+    const frame = $('pagesContainer').querySelector('.page-frame[data-page="' + pageNum + '"]');
+    const imgEl = frame ? frame.querySelector('.canvas-box img') : null;
+    const cropPngB64 = cropImageRegionToPngB64(imgEl, boxNorm);
+
+    let docData = null;
+    let customGraph = null;
+    const graphPage = entry.graph?.pages?.find((p) => p.page === pageNum);
+    if (graphPage && graphPage.method !== 'ocr' && Array.isArray(graphPage.spans) && graphPage.spans.length > 0) {
+      const sliced = ENGINE.extractRegionSlice(entry.graph, pageNum, boxNorm, 'auto', lang);
+      if (sliced && sliced.spanCount >= 4) {
+        docData = sliced.doc;
+        customGraph = sliced.graph;
+      }
+    }
+    if (!docData && cropPngB64 && META.hasOcrEngine) {
+      showBanner('Running offline ScanOcrV3 WASM on cropped receipt region (Page ' + pageNum + ')…');
+      await tick();
+      try {
+        ENGINE.clearLastGraph();
+        const v3Name = 'V3~' + JSON.stringify({ profile: 'auto', lang, returnCrops: false }) + '~crop-p' + pageNum + '.png';
+        const rawOcr = await ENGINE.runScanMain(
+          {},
+          'auto',
+          v3Name,
+          cropPngB64,
+          ASSETS.engineJs || '',
+          ASSETS.engineWasm || '',
+          ASSETS.langEng || '',
+          ASSETS.langFra || '',
+          1,
+        );
+        docData = JSON.parse(rawOcr);
+        customGraph = ENGINE.getLastGraph();
+      } catch (err) {
+        showBanner('Crop OCR failed: ' + String(err), 'err');
+        return;
+      }
+    }
+    if (!docData) {
+      showBanner('Could not extract text from that cropped region.', 'err');
+      return;
+    }
+    docData.pages = [pageNum];
+    docData.pageRange = String(pageNum);
+    docData.box = boxNorm;
+    if (cropPngB64) docData.cropPngB64 = cropPngB64;
+
+    // Replace unboxed single-page whole-page placeholder on that page, or append alongside existing crops
+    const unboxedIdx = entry.segments.findIndex(
+      (s) => s.pages.length === 1 && s.pages[0] === pageNum && !s.box && !s.verified,
+    );
+    const newSeg = buildSegmentObjFromDoc(docData, [pageNum]);
+    newSeg.box = boxNorm.slice();
+    newSeg.cropPngB64 = cropPngB64;
+    newSeg.customGraph = customGraph;
+    if (unboxedIdx >= 0) {
+      entry.segments.splice(unboxedIdx, 1, newSeg);
+      entry.activeSegIdx = unboxedIdx;
+    } else {
+      entry.segments.push(newSeg);
+      entry.activeSegIdx = entry.segments.length - 1;
+    }
+
+    // Renumber same-page receipt parts cleanly
+    const samePageSegs = entry.segments.filter((s) => s.pages.length === 1 && s.pages[0] === pageNum && s.box);
+    samePageSegs.forEach((s, idx) => {
+      s.part = idx + 1;
+      s.parts = samePageSegs.length;
+    });
+    entry.verified = isEntryFullyVerified(entry);
+    renderEntry(entry, false);
+    renderOverlays();
+    refreshQueueUi();
+    showBanner('Cropped receipt #' + newSeg.part + ' on Page ' + pageNum + ' → ' + newSeg.detectedClass + (newSeg.autoFields.total ? (' ($' + newSeg.autoFields.total + ')') : '') + '. Drag another receipt or click "✂ Crop Receipt" to finish.', 'ok');
+  }
+
   // Expose helper hook for automated testing / scripting
   window.__G4xG8_LAB__ = {
     analyzeFileBytes,
@@ -2732,6 +3025,7 @@ function buildHtml(engineJsCode, assets, meta) {
     mergePageWithPrev,
     splitEveryPage,
     mergeAllPages,
+    addManualReceiptCrop,
     buildTrainingPackPayload,
     buildZipBlob,
     getState: () => ({
@@ -2764,6 +3058,7 @@ function buildHtml(engineJsCode, assets, meta) {
   $('zoomOutBtn').onclick = () => { previewZoom = Math.max(50, previewZoom - 25); applyPreviewZoom(); };
   $('zoomFitBtn').onclick = () => { previewZoom = 100; applyPreviewZoom(); };
   $('zoomInBtn').onclick = () => { previewZoom = Math.min(250, previewZoom + 25); applyPreviewZoom(); };
+  $('cropReceiptBtn').onclick = () => setCropMode(!cropMode);
 
   ['editClass', 'editVendor', 'editTotal', 'editTax', 'editDocNo', 'editDate', 'editNotes'].forEach((id) => {
     $(id).addEventListener('input', () => {
@@ -2804,6 +3099,11 @@ function buildHtml(engineJsCode, assets, meta) {
   });
 
   $('pagesContainer').addEventListener('click', (e) => {
+    const recBox = e.target.closest('.box-receipt[data-seg]');
+    if (recBox && !cropMode) {
+      selectSegment(Number(recBox.dataset.seg), false);
+      return;
+    }
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const pNum = Number(btn.dataset.page || 0);
@@ -2811,7 +3111,58 @@ function buildHtml(engineJsCode, assets, meta) {
     else if (btn.dataset.action === 'merge') mergePageWithPrev(pNum);
   });
 
+  // Drag-to-box manual receipt cropping on any rendered page
+  let dragCrop = null;
+  $('pagesContainer').addEventListener('pointerdown', (e) => {
+    if (!cropMode || e.button !== 0) return;
+    const box = e.target.closest('.canvas-box');
+    const frame = e.target.closest('.page-frame');
+    if (!box || !frame) return;
+    e.preventDefault();
+    const rect = box.getBoundingClientRect();
+    const x0 = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const y0 = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    const rb = document.createElement('div');
+    rb.className = 'crop-rubberband';
+    rb.style.left = (x0 * 100) + '%';
+    rb.style.top = (y0 * 100) + '%';
+    rb.style.width = '0%';
+    rb.style.height = '0%';
+    box.appendChild(rb);
+    dragCrop = { pageNum: Number(frame.dataset.page || 1), rect, x0, y0, x1: x0, y1: y0, rb };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragCrop) return;
+    const x1 = Math.max(0, Math.min(1, (e.clientX - dragCrop.rect.left) / Math.max(1, dragCrop.rect.width)));
+    const y1 = Math.max(0, Math.min(1, (e.clientY - dragCrop.rect.top) / Math.max(1, dragCrop.rect.height)));
+    dragCrop.x1 = x1;
+    dragCrop.y1 = y1;
+    const lx = Math.min(dragCrop.x0, x1);
+    const ty = Math.min(dragCrop.y0, y1);
+    dragCrop.rb.style.left = (lx * 100) + '%';
+    dragCrop.rb.style.top = (ty * 100) + '%';
+    dragCrop.rb.style.width = (Math.abs(x1 - dragCrop.x0) * 100) + '%';
+    dragCrop.rb.style.height = (Math.abs(y1 - dragCrop.y0) * 100) + '%';
+  });
+  window.addEventListener('pointerup', async () => {
+    if (!dragCrop) return;
+    const dc = dragCrop;
+    dragCrop = null;
+    try { dc.rb.remove(); } catch { /* ignore */ }
+    const bx0 = Math.min(dc.x0, dc.x1);
+    const by0 = Math.min(dc.y0, dc.y1);
+    const bx1 = Math.max(dc.x0, dc.x1);
+    const by1 = Math.max(dc.y0, dc.y1);
+    if (bx1 - bx0 < 0.04 || by1 - by0 < 0.04) return;
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    await addManualReceiptCrop(dc.pageNum, [r3(bx0), r3(by0), r3(bx1), r3(by1)]);
+  });
+
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && cropMode) {
+      setCropMode(false);
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('confirmNextBtn').disabled) {
       e.preventDefault();
       confirmCurrentAndNext();

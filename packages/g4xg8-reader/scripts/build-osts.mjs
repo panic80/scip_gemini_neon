@@ -1,6 +1,57 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
+function compactOstsTs(src) {
+  const sf = ts.createSourceFile('in.ts', src, ts.ScriptTarget.ES2020, false, ts.ScriptKind.TS);
+  const protectedRanges = [];
+  const visit = (node) => {
+    const k = node.kind;
+    if (
+      k === ts.SyntaxKind.NoSubstitutionTemplateLiteral ||
+      k === ts.SyntaxKind.TemplateHead ||
+      k === ts.SyntaxKind.TemplateMiddle ||
+      k === ts.SyntaxKind.TemplateTail ||
+      k === ts.SyntaxKind.StringLiteral
+    ) {
+      const start = node.getStart(sf);
+      const end = node.end;
+      if (src.slice(start, end).includes('\n')) {
+        protectedRanges.push([start, end]);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+
+  const inProtected = (lineStart, lineEnd) => {
+    for (let i = 0; i < protectedRanges.length; i++) {
+      const [s, e] = protectedRanges[i];
+      if (lineStart < e && lineEnd > s) return true;
+    }
+    return false;
+  };
+
+  const lines = src.split(/\r?\n/);
+  const out = [];
+  let offset = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const lineStart = offset;
+    const lineEnd = offset + raw.length;
+    offset = lineEnd + (src[lineEnd] === '\r' ? 2 : 1);
+    if (inProtected(lineStart, lineEnd)) {
+      out.push(raw);
+      continue;
+    }
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('//') && !trimmed.startsWith('// @')) continue;
+    out.push(trimmed);
+  }
+  return out.join('\n') + '\n';
+}
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(__dirname, '..');
@@ -55,10 +106,11 @@ nativeBody = injectJsonBlock(
 mkdirSync(dirname(nativeOutPath), { recursive: true });
 
 // 1. Emit dist/G4xG8FastNativeV3.osts
+const nativeCompact = compactOstsTs(nativeBody);
 const nativeEnvelope = JSON.parse(readFileSync(nativeMetaPath, 'utf8'));
-nativeEnvelope.body = nativeBody;
+nativeEnvelope.body = nativeCompact;
 writeFileSync(nativeOutPath, JSON.stringify(nativeEnvelope), 'utf8');
-console.log(`Built ${nativeOutPath} (${nativeBody.length} chars)`);
+console.log(`Built ${nativeOutPath} (${nativeCompact.length} chars)`);
 
 // 2. Emit dist/G4xG8ScanOcrV3.ts + dist/G4xG8ScanOcrV3.osts from the EXACT same shared core
 if (existsSync(scanAddonPath) && existsSync(scanMetaPath)) {
@@ -78,7 +130,7 @@ if (existsSync(scanAddonPath) && existsSync(scanMetaPath)) {
     'const ML_DIGIT_MODEL: CompactMlDigitModel | null = ',
     digitModelPath,
   );
-  const scanBody = `${sharedCore.trimEnd()}\n\n${addon.trimStart()}`;
+  const scanBody = compactOstsTs(`${sharedCore.trimEnd()}\n\n${addon.trimStart()}`);
   writeFileSync(scanOutTsPath, scanBody, 'utf8');
 
   const scanEnvelope = JSON.parse(readFileSync(scanMetaPath, 'utf8'));
