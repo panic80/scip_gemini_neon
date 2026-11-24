@@ -96,6 +96,13 @@ const { targetInfos } = await cdpSend('Target.getTargets');
 const hit = targetInfos.find((t) => t.type === 'page' && t.url.includes('018gc.sharepoint.com'));
 if (!hit) throw new Error('No SharePoint tab open in Chrome');
 
+const spOrigin = new URL(hit.url).origin;
+if (spOrigin !== SP_ORIGIN && spOrigin !== `${SP_ORIGIN}.mcas.ms`) {
+  throw new Error(`Unexpected SharePoint tab origin: ${spOrigin}`);
+}
+// Wake tab if Chrome Memory Saver froze/discarded it
+await cdpSend('Target.activateTarget', { targetId: hit.targetId }).catch(() => {});
+
 const { sessionId } = await cdpSend('Target.attachToTarget', { targetId: hit.targetId, flatten: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 mkdirSync(backupDir, { recursive: true });
@@ -108,7 +115,7 @@ try {
     const prevB64 = await evalInSession(
       sessionId,
       `(async () => {
-        const r = await fetch("${SP_ORIGIN}${SP_SITE}/_api/web/GetFileByServerRelativeUrl('${item.fileRel}')/$value", { credentials: "include" });
+        const r = await fetch("${spOrigin}${SP_SITE}/_api/web/GetFileByServerRelativeUrl('${item.fileRel}')/$value", { credentials: "include" });
         if (!r.ok) return "ERR:" + r.status;
         const buf = new Uint8Array(await r.arrayBuffer());
         let bin = "";
@@ -143,7 +150,7 @@ try {
       await evalInSession(
         sessionId,
         `(async () => {
-          const ctxR = await fetch("${SP_ORIGIN}${SP_SITE}/_api/contextinfo", {
+          const ctxR = await fetch("${spOrigin}${SP_SITE}/_api/contextinfo", {
             method: "POST",
             headers: { Accept: "application/json;odata=nometadata" },
             credentials: "include",
@@ -154,7 +161,7 @@ try {
           const bin = atob(${JSON.stringify(uploadB64)});
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const upUrl = "${SP_ORIGIN}${SP_SITE}/_api/web/GetFolderByServerRelativeUrl('${FOLDER_REL}')/Files/add(url='${item.fileName}',overwrite=true)";
+          const upUrl = "${spOrigin}${SP_SITE}/_api/web/GetFolderByServerRelativeUrl('${FOLDER_REL}')/Files/add(url='${item.fileName}',overwrite=true)";
           const upR = await fetch(upUrl, {
             method: "POST",
             headers: {
@@ -182,7 +189,7 @@ try {
     const verifyB64 = await evalInSession(
       sessionId,
       `(async () => {
-        const r = await fetch("${SP_ORIGIN}${SP_SITE}/_api/web/GetFileByServerRelativeUrl('${item.fileRel}')/$value?t=" + Date.now(), { credentials: "include", cache: "no-store" });
+        const r = await fetch("${spOrigin}${SP_SITE}/_api/web/GetFileByServerRelativeUrl('${item.fileRel}')/$value?t=" + Date.now(), { credentials: "include", cache: "no-store" });
         if (!r.ok) return "ERR:" + r.status;
         const buf = new Uint8Array(await r.arrayBuffer());
         let bin = "";
