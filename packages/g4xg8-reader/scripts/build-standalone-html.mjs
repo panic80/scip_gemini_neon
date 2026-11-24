@@ -1183,9 +1183,11 @@ function buildHtml(engineJsCode, assets, meta) {
         if (Math.abs(Number(cands[i].value) - g) <= 0.03) {
           if (bestIdx === -1) bestIdx = i;
           else {
-            const prevScore = field === 'total' ? (cands[bestIdx].features[4] || cands[bestIdx].features[5]) : cands[bestIdx].features[8];
-            const curScore = field === 'total' ? (cands[i].features[4] || cands[i].features[5]) : cands[i].features[8];
-            if (curScore > prevScore) bestIdx = i;
+            const scoreCand = (c) =>
+              field === 'total'
+                ? (c.features[4] || 0) * 4 + (c.features[5] || 0) * 2 + (c.features[2] || 0)
+                : (c.features[8] || 0) * 4 + (c.features[14] || 0) * 2 + (c.features[2] || 0);
+            if (scoreCand(cands[i]) > scoreCand(cands[bestIdx])) bestIdx = i;
           }
         }
       }
@@ -1231,7 +1233,8 @@ function buildHtml(engineJsCode, assets, meta) {
       const addHead = (field, cands, goldVal) => {
         if (!cands || cands.length === 0) return;
         const tgt = matchTargetIndex(field, cands, goldVal);
-        if (goldVal === null || goldVal === '' || tgt >= 0) {
+        // Only emit confirmed positive spatial targets (never treat unentered blanks as NONE)
+        if (tgt >= 0) {
           out[field] = {
             docId,
             candidates: cands.map((c) => c.features.map((v) => Math.round(v * 10000) / 10000)),

@@ -288,9 +288,9 @@ const seedKept = [];
 const seedPerClassCount = new Map();
 for (const sd of seedAll) {
   const realN = realByClass.get(sd.label) || 0;
-  // Keep full 8 seeds if 0 real docs; keep 4 diverse EN/FR anchor seeds when real docs exist
-  // so both real multi-page bilingual forms and concise 1-page EN/FR variants stay well-covered
-  const targetSeeds = realN >= 15 ? 3 : realN >= 3 ? 4 : 8;
+  // Keep full 8 seeds if 0 real docs; keep 6 diverse EN/FR anchor seeds when real docs exist
+  // so both dense multi-page DRMIS forms and concise 1-page EN/FR OCR scans stay well-covered
+  const targetSeeds = realN >= 3 ? 6 : 8;
   const cur = seedPerClassCount.get(sd.label) || 0;
   if (cur < targetSeeds) {
     seedKept.push(sd);
@@ -304,12 +304,13 @@ if (docs.length < 10) {
 }
 
 const { model, report } = trainer.trainDocumentClassifier(docs, {
-  maxVocab: 340,
+  maxVocab: 330,
   minDf: 2,
   folds: 4,
-  epochs: 340,
+  epochs: 360,
   lr: 0.12,
-  l2: 0.0004,
+  l2: 0.00025,
+  structScale: 0.20,
   version: `ml-v1.0-n${docs.length}-r${realDocs.length}`,
 });
 

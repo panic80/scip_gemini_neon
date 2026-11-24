@@ -344,7 +344,12 @@ function selectVocab(
     }
   }
   for (const list of perClassWords) {
-    list.sort((a, b) => b.score - a.score || a.term.localeCompare(b.term));
+    list.sort(
+      (a, b) =>
+        (Math.abs(b.score - a.score) > 1e-6 ? b.score - a.score : 0) ||
+        (a.term.includes('_') ? 1 : 0) - (b.term.includes('_') ? 1 : 0) ||
+        a.term.localeCompare(b.term),
+    );
   }
   for (const list of perClassChars) {
     list.sort((a, b) => b.score - a.score || a.term.localeCompare(b.term));
@@ -399,7 +404,12 @@ function selectVocab(
     }
   };
 
-  pickRoundRobin(perClassWords, wordBudget, 0, false);
+  // Cap identical-doc-signature terms per class first so uniform form templates
+  // cannot monopolize a class's entire vocab budget with redundant adjacent bigrams.
+  pickRoundRobin(perClassWords, wordBudget, 3, false);
+  if (picked.size < wordBudget) {
+    pickRoundRobin(perClassWords, wordBudget, 0, false);
+  }
   pickRoundRobin(perClassChars, maxVocab, 1, true);
   // Top up any remaining slots with word features if char pool ran short
   if (picked.size < maxVocab) {
@@ -508,7 +518,10 @@ function fitSoftmaxAdam(
       for (let c = 0; c < nClasses; c++) {
         let s = b[c];
         const wc = W[c];
-        for (let f = 0; f < nFeatures; f++) s += wc[f] * xi[f];
+        for (let f = 0; f < nFeatures; f++) {
+          const val = xi[f];
+          if (val !== 0) s += wc[f] * val;
+        }
         logits[c] = s;
       }
       const probs = softmax(logits);
@@ -519,7 +532,8 @@ function fitSoftmaxAdam(
         gb[c] += diff;
         const gwc = gW[c];
         for (let f = 0; f < nFeatures; f++) {
-          if (xi[f] !== 0) gwc[f] += diff * xi[f];
+          const val = xi[f];
+          if (val !== 0) gwc[f] += diff * val;
         }
       }
     }
@@ -540,7 +554,9 @@ function fitSoftmaxAdam(
         const vHat = vwc[f] / b2Corr;
         wc[f] -= (lr * mHat) / (Math.sqrt(vHat) + eps);
       }
-      const gradB = gb[c] * invN;
+      // Mild L2 penalty on class biases prevents heterogeneous catch-all classes (e.g. quote/invoice)
+      // from inflating massive prior offsets that suppress OCR-garbled government forms.
+      const gradB = gb[c] * invN + Math.max(0.02, l2 * 50) * b[c];
       mb[c] = beta1 * mb[c] + (1 - beta1) * gradB;
       vb[c] = beta2 * vb[c] + (1 - beta2) * gradB * gradB;
       b[c] -= (lr * (mb[c] / b1Corr)) / (Math.sqrt(vb[c] / b2Corr) + eps);

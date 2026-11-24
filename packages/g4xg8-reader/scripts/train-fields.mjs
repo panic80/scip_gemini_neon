@@ -68,9 +68,11 @@ function matchTargetIndex(field, cands, goldVal) {
       if (Math.abs(Number(cands[i].value) - g) <= 0.03) {
         if (bestIdx === -1) bestIdx = i;
         else {
-          const prevLabelScore = field === 'total' ? (cands[bestIdx].features[4] || cands[bestIdx].features[5]) : cands[bestIdx].features[8];
-          const curLabelScore = field === 'total' ? (cands[i].features[4] || cands[i].features[5]) : cands[i].features[8];
-          if (curLabelScore > prevLabelScore) bestIdx = i;
+          const scoreCand = (c) =>
+            field === 'total'
+              ? (c.features[4] || 0) * 4 + (c.features[5] || 0) * 2 + (c.features[2] || 0)
+              : (c.features[8] || 0) * 4 + (c.features[14] || 0) * 2 + (c.features[2] || 0);
+          if (scoreCand(cands[i]) > scoreCand(cands[bestIdx])) bestIdx = i;
         }
       }
     }
@@ -162,7 +164,9 @@ if (existsSync(dwanPacksDir) && statSync(dwanPacksDir).isDirectory()) {
         let used = false;
         for (const field of Object.keys(byField)) {
           const ex = se[field];
-          if (ex && Array.isArray(ex.candidates) && ex.candidates.length > 0 && typeof ex.targetIndex === 'number') {
+          // Only train from confirmed positive spatial matches (targetIndex >= 0) from DWAN
+          // review packs — blank fields in a human review UI mean "unentered", not verified NONE.
+          if (ex && Array.isArray(ex.candidates) && ex.candidates.length > 0 && typeof ex.targetIndex === 'number' && ex.targetIndex >= 0) {
             byField[field].push({
               docId: ex.docId || id || 'dwan',
               candidates: ex.candidates,
