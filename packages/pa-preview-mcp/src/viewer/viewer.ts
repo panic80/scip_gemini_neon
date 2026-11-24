@@ -843,6 +843,9 @@ class StudioPreviewer {
       if (wrapCount > 1) {
         el.style.display = 'grid';
         el.style.gridTemplateColumns = `repeat(${wrapCount}, minmax(0, 1fr))`;
+        // Power Apps keeps every wrapped row at TemplateSize; it never stretches rows to fill the gallery.
+        el.style.gridAutoRows = `${tplSize}px`;
+        el.style.alignContent = 'start';
         if (tplPad > 0) el.style.gap = `${tplPad}px`;
       } else {
         el.style.display = 'flex';

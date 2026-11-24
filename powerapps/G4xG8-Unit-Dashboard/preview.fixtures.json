@@ -10,11 +10,11 @@
     { "ID": 8, "Key": "QuoteReader", "Value": "on", "SettingValue": "on", "Description": "PDF quote reader intake" }
   ],
   "G4xG8 Units": [
-    { "ID": 1, "Unit Key": "32CBGHQ", "UnitCode": "3658", "ShortName": "32 CBG HQ", "NameEN": "32 Canadian Brigade Group HQ", "NameFR": "QG du 32e Groupe-brigade du Canada", "Funds": "3658JC 3658XX", "Active": true, "SortOrder": 1 },
-    { "ID": 2, "Unit Key": "GGHG", "UnitCode": "3171", "ShortName": "GGHG", "NameEN": "Governor General’s Horse Guards", "NameFR": "Governor General’s Horse Guards", "Funds": "3171XX", "Active": true, "SortOrder": 2 },
-    { "ID": 3, "Unit Key": "QOR", "UnitCode": "3172", "ShortName": "QOR of C", "NameEN": "The Queen’s Own Rifles of Canada", "NameFR": "The Queen’s Own Rifles of Canada", "Funds": "3172XX", "Active": true, "SortOrder": 3 },
-    { "ID": 4, "Unit Key": "48TH", "UnitCode": "3173", "ShortName": "48th Highrs", "NameEN": "48th Highlanders of Canada", "NameFR": "48th Highlanders of Canada", "Funds": "3173XX", "Active": true, "SortOrder": 4 },
-    { "ID": 5, "Unit Key": "32SVCBN", "UnitCode": "3180", "ShortName": "32 Svc Bn", "NameEN": "32 Service Battalion", "NameFR": "32e Bataillon des services", "Funds": "3180XX", "Active": true, "SortOrder": 5 }
+    { "ID": 1, "Unit Key": "32CBGHQ", "UnitCode": "3658", "UIC": "3658", "ShortName": "32 CBG HQ", "NameEN": "32 Canadian Brigade Group HQ", "NameFR": "QG du 32e Groupe-brigade du Canada", "Funds": "3658JC 3658XX", "Active": true, "SortOrder": 1 },
+    { "ID": 2, "Unit Key": "GGHG", "UnitCode": "3171", "UIC": "3171", "ShortName": "GGHG", "NameEN": "Governor General’s Horse Guards", "NameFR": "Governor General’s Horse Guards", "Funds": "3171XX", "Active": true, "SortOrder": 2 },
+    { "ID": 3, "Unit Key": "QOR", "UnitCode": "3172", "UIC": "3172", "ShortName": "QOR of C", "NameEN": "The Queen’s Own Rifles of Canada", "NameFR": "The Queen’s Own Rifles of Canada", "Funds": "3172XX", "Active": true, "SortOrder": 3 },
+    { "ID": 4, "Unit Key": "48TH", "UnitCode": "3173", "UIC": "3173", "ShortName": "48th Highrs", "NameEN": "48th Highlanders of Canada", "NameFR": "48th Highlanders of Canada", "Funds": "3173XX", "Active": true, "SortOrder": 4 },
+    { "ID": 5, "Unit Key": "32SVCBN", "UnitCode": "3180", "UIC": "3180", "ShortName": "32 Svc Bn", "NameEN": "32 Service Battalion", "NameFR": "32e Bataillon des services", "Funds": "3180XX", "Active": true, "SortOrder": 5 }
   ],
   "G4xG8 People": [
     { "ID": 1, "Title": "WO Albert Kim", "Email": "albert.kim@ecn.forces.gc.ca", "Position": "G8 Fin Ops", "IsTest": false },
@@ -75,7 +75,7 @@
   ],
   "G4xG8 Fin Code Requests": [
     {
-      "ID": 1001, "Request ID": "FCR-2026-0142", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
+      "ID": 1001, "Sourcing": "LPO", "Request ID": "FCR-2026-0142", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
       "Status": "Submitted", "Estimated Cost": 3450, "Quantity": 1,
       "Who": "WO Albert Kim, G8 Ops", "What": "Portable thermal printers & field toner kits", "Where": "Meaford Training Area", "Why": "Ex STALWART GUARDIAN command post printing",
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
@@ -83,7 +83,7 @@
       "DOA Holder": "", "DOA Holder Email": "", "Fin Code": "", "Created": "2026-11-22T09:30:00Z", "IsTest": true
     },
     {
-      "ID": 1002, "Request ID": "FCR-2026-0141", "Unit Key": "GGHG", "IO Number": "C00317102", "Fund": "3171XX",
+      "ID": 1002, "Sourcing": "SOA", "Request ID": "FCR-2026-0141", "Unit Key": "GGHG", "IO Number": "C00317102", "Fund": "3171XX",
       "Status": "Issued", "Estimated Cost": 1280, "Quantity": 4,
       "Who": "Sgt Priya Patel, RQ", "What": "Field battery packs for tactical radios", "Where": "Denison Armoury", "Why": "Weekend recce exercise",
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
@@ -92,7 +92,7 @@
       "Created": "2026-11-17T00:00:00Z", "IsTest": true
     },
     {
-      "ID": 1003, "Request ID": "FCR-2026-0139", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
+      "ID": 1003, "Sourcing": "DND 645", "Request ID": "FCR-2026-0139", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
       "Status": "With DOA", "Estimated Cost": 6800, "Quantity": 2,
       "Who": "Capt Marc Tremblay", "What": "Rental generators for brigade CP", "Where": "CFB Borden", "Why": "Brigade FTX power backup",
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
@@ -101,7 +101,7 @@
       "Created": "2026-11-17T00:00:00Z", "IsTest": true
     },
     {
-      "ID": 1004, "Request ID": "FCR-2026-0135", "Unit Key": "QOR", "IO Number": "C00317201", "Fund": "3172XX",
+      "ID": 1004, "Sourcing": "LPO", "Request ID": "FCR-2026-0135", "Unit Key": "QOR", "IO Number": "C00317201", "Fund": "3172XX",
       "Status": "DOA approved", "Estimated Cost": 890, "Quantity": 1,
       "Who": "Capt Marc Tremblay", "What": "Range target frames & lumber", "Where": "Winona Rifle Range", "Why": "IBTS range qualification",
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
@@ -128,7 +128,19 @@
       "File name with extension": "ari-help-note.pdf",
       "Link to item": "/preview-documents/ari-help-note.pdf",
       "PreviewPdf": "ari-help-note.pdf"
-    }
+    },
+    {"ID": 87010, "RequestRef": "FCR-2026-0142", "DocType": "Quote", "File name with extension": "Q1-thermal-printers-quote.pdf", "Modified": "2026-11-22T09:31:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1001, "Vendor": "Northline Office Supply", "Amount": 3450, "DocNumber": "Q-55120"},
+    {"ID": 87011, "RequestRef": "FCR-2026-0142", "DocType": "Quote", "File name with extension": "Q2-printers-alt-quote.pdf", "Modified": "2026-11-22T09:32:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1001, "Vendor": "Bayview Tech", "Amount": 3720, "DocNumber": "BT-8812"},
+    {"ID": 87012, "RequestRef": "FCR-2026-0141", "DocType": "Quote", "File name with extension": "Q1-radio-batteries-SOA.pdf", "Modified": "2026-11-17T10:05:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1002, "Vendor": "Tactical Power Ltd", "Amount": 1280, "DocNumber": "W8486-221144"},
+    {"ID": 87013, "RequestRef": "FCR-2026-0141", "DocType": "Invoice", "File name with extension": "INV1-radio-batteries.pdf", "Modified": "2026-11-20T14:12:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1002, "Vendor": "Tactical Power Ltd", "Amount": 1280, "DocNumber": "INV-30017", "InvoiceStatus": "Invoice in"},
+    {"ID": 87014, "RequestRef": "FCR-2026-0141", "DocType": "Signed invoice", "File name with extension": "INV1-radio-batteries-signed.pdf", "Modified": "2026-11-21T08:40:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1002, "Vendor": "Tactical Power Ltd", "Amount": 1280, "InvoiceStatus": "Section 34 signed"},
+    {"ID": 87015, "RequestRef": "FCR-2026-0139", "DocType": "DND 645", "File name with extension": "DND645-vehicle-rental.pdf", "Modified": "2026-11-17T11:00:00Z", "Link to item": "/preview-documents/ari-help-note.pdf", "PreviewPdf": "ari-help-note.pdf", "RequestItemId": 1003, "Amount": 6800, "DocNumber": "DND 645"},
+    {"ID": 87016, "RequestRef": "FCR-2026-0135", "DocType": "Quote", "File name with extension": "Q1-range-targets.pdf", "Modified": "2026-11-17T12:30:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "RequestItemId": 1004, "Vendor": "Range Pro", "Amount": 2200},
+    {"ID": 87020, "RequestRef": "ARI-3171-2026-10", "DocType": "ARI sheet", "File name with extension": "SHEET-activity-oct.pdf", "Modified": "2026-11-03T16:00:00Z", "Link to item": "/preview-documents/ari-help-note.pdf", "PreviewPdf": "ari-help-note.pdf", "Vendor": "ARI"},
+    {"ID": 87021, "RequestRef": "ARI-3171-2026-10", "DocType": "ARI invoice", "File name with extension": "INVOICE-ari-oct.pdf", "Modified": "2026-11-03T16:01:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "Vendor": "ARI", "Amount": 418.37, "DocNumber": "ARI-INV-1044"},
+    {"ID": 87022, "RequestRef": "ARI-3171-2026-10", "DocType": "ARI receipts", "File name with extension": "RECEIPTS-fuel-oct.pdf", "Modified": "2026-11-03T16:02:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "Vendor": "ARI"},
+    {"ID": 87023, "RequestRef": "ARI-3658-2026-03", "DocType": "ARI invoice", "File name with extension": "INVOICE-ari-mar.pdf", "Modified": "2026-04-02T09:00:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "Vendor": "ARI", "Amount": 902.1},
+    {"ID": 87024, "RequestRef": "ARI-3172-2026-09", "DocType": "ARI receipts", "File name with extension": "RECEIPTS-fuel-sep.pdf", "Modified": "2026-10-06T13:20:00Z", "Link to item": "/preview-documents/notional-fuel-receipts.pdf", "PreviewPdf": "notional-fuel-receipts.pdf", "Vendor": "ARI"}
   ],
   "G4xG8 ARI Receipts": [
     {

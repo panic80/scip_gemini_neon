@@ -26,5 +26,6 @@ EditorState:
     - Screen1
     - scrAriTest2_1
     - scrUploadLab
+    - scrRepository
   ComponentDefinitionsOrder:
     - cmpColDrag
