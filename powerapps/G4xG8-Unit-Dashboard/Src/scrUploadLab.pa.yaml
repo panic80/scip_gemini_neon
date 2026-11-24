@@ -12,6 +12,16 @@ Screens:
       Fill: =G4xG8Theme.Page
       OnVisible: |-
         =Set(varNavOpen, false);
+        Reset(hxULFile);
+        Set(varULBusy, false);
+        Set(varULRead, Blank());
+        Set(varULPrev, Blank());
+        Set(varULPrevOpen, true);
+        Set(varULShowRaw, false);
+        Clear(colULProbs);
+        Clear(colULLines);
+        Clear(colULChecks);
+        Clear(colULCrops);
         If(IsBlank(varULProfile), Set(varULProfile, "auto"));
         If(IsBlank(varULLang), Set(varULLang, "bilingual"))
     Children:
