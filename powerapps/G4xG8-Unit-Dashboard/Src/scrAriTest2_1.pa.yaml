@@ -235,9 +235,9 @@ Screens:
                         FontWeight: =FontWeight.Semibold
                         Height: =36
                         Size: =13
-                        Text: ="Help note (PDF)"
+                        Text: =If(Parent.Width < 600, "Help (PDF)", "Help note (PDF)")
                         URL: =LookUp('G4xG8 Request Documents', RequestRef = "ARI-HELP" && 'File name with extension' = "ari-help-note.pdf", 'Link to item')
-                        Width: =106
+                        Width: =If(Parent.Width < 600, 80, 106)
                         Wrap: =false
                   - hxAYTopGapL_1:
                       Control: Label@2.5.1
@@ -737,6 +737,7 @@ Screens:
                               LayoutMinWidth: =0
                               Size: =9.5
                               Text: ="INVOICE"
+                              Visible: =Parent.Width >= 500
                               Width: =70
                               Wrap: =false
                         - hxAYUpMonthPrev_1:
@@ -794,7 +795,7 @@ Screens:
                               LayoutMinWidth: =0
                               Size: =14
                               Text: =Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy")
-                              Width: =If(Parent.Width < 500, 148, 170)
+                              Width: =If(Parent.Width < 500, Min(180, Parent.Width - 100), 170)
                         - hxAYUpMonthNext_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -1002,7 +1003,7 @@ Screens:
                                     RadiusTopRight: =G4xG8Theme.SurfaceRadius
                                     Size: =9
                                     Text: ="All " & (CountRows(colAriLines) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth)))
-                                    Width: =If(Parent.Width < 630, Max(44, Len(Self.Text) * 6 + 14), Max(58, Len(Self.Text) * 6.5 + 22))
+                                    Width: =If(Parent.Width < 630, Max(48, Len(Self.Text) * 7.2 + 22), Max(58, Len(Self.Text) * 6.5 + 22))
                               - hxAYFltAct_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -1033,7 +1034,7 @@ Screens:
                                     RadiusTopRight: =G4xG8Theme.SurfaceRadius
                                     Size: =9
                                     Text: ="Action " & (CountRows(Filter(colAriLines, Status = "Check" || !(ReceiptId > 0))) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && (Status = "Failed" || Status = "Rejected" || IsBlank(RTotal) || IsBlank(RDate) || "several" in Split(Coalesce(RMissing, ""), ",").Value))))
-                                    Width: =If(Parent.Width < 630, Max(44, Len(Self.Text) * 6 + 14), Max(58, Len(Self.Text) * 6.5 + 22))
+                                    Width: =If(Parent.Width < 630, Max(48, Len(Self.Text) * 7.2 + 22), Max(58, Len(Self.Text) * 6.5 + 22))
                               - hxAYFltRdy_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -1064,7 +1065,7 @@ Screens:
                                     RadiusTopRight: =G4xG8Theme.SurfaceRadius
                                     Size: =9
                                     Text: ="Ready " & (CountRows(Filter(colAriLines, Status in ["Matched", "Declaration"])) + CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped", "Failed", "Rejected"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") = varAriUpMonth && !IsBlank(RTotal) && !IsBlank(RDate) && !("several" in Split(Coalesce(RMissing, ""), ",").Value))))
-                                    Width: =If(Parent.Width < 630, Max(44, Len(Self.Text) * 6 + 14), Max(58, Len(Self.Text) * 6.5 + 22))
+                                    Width: =If(Parent.Width < 630, Max(48, Len(Self.Text) * 7.2 + 22), Max(58, Len(Self.Text) * 6.5 + 22))
                               - hxAYFltOth_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -1096,7 +1097,7 @@ Screens:
                                     Size: =9
                                     Text: ="Other months " & CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth))
                                     Visible: =Coalesce(varAriSimpleFlt, "all") = "other" || CountRows(Filter(colAriRec, !(ReceiptNo > 0) && !(Status in ["Removed", "Skipped"]) && !(Kind in ["Sheet", "Invoice"]) && Coalesce(BillMonth, "") <> varAriUpMonth)) > 0
-                                    Width: =If(Parent.Width < 630, Max(44, Len(Self.Text) * 6 + 14), Max(58, Len(Self.Text) * 6.5 + 22))
+                                    Width: =If(Parent.Width < 630, Max(48, Len(Self.Text) * 7.2 + 22), Max(58, Len(Self.Text) * 6.5 + 22))
                         - hxAYColHead_1:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -3515,7 +3516,7 @@ Screens:
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =If(hxAYRoot_1.Width < 700, LayoutDirection.Vertical, LayoutDirection.Horizontal)
                         LayoutGap: =20
-                        LayoutMinHeight: =If(hxAYRoot_1.Width < 700 && varAriView = "fmc" && fcrIsFMC, 770, 360)
+                        LayoutMinHeight: =If(hxAYRoot_1.Width < 700, If(varAriView = "fmc" && fcrIsFMC, 810, 420), 360)
                         LayoutMinWidth: =0
                       Children:
                         - hxAYDrop_1:
@@ -3546,7 +3547,7 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =62
+                                    Height: =If(hxAYRoot_1.Width < 700, If(varAriView = "fmc" && fcrIsFMC, 84, 118), 62)
                                     LayoutAlignItems: =LayoutAlignItems.Center
                                     LayoutDirection: =LayoutDirection.Horizontal
                                     LayoutGap: =14
@@ -3673,7 +3674,7 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =62
+                                    Height: =If(hxAYRoot_1.Width < 700, 84, 62)
                                     LayoutAlignItems: =LayoutAlignItems.Center
                                     LayoutDirection: =LayoutDirection.Horizontal
                                     LayoutGap: =14

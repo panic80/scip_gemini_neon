@@ -25,7 +25,7 @@ Screens:
           Properties:
             DropShadow: =DropShadow.None
             Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height
+            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -47,7 +47,7 @@ Screens:
                   PaddingRight: =12
                   PaddingTop: =12
                   Visible: =App.Width>=900 || Coalesce(varNavOpen, false)
-                  Width: =If(App.Width>=1200, 216, 192)
+                  Width: =If(App.Width<700, Parent.Width, If(App.Width>=1200, 216, 192))
                 Children:
                   - hxWLBrand:
                       Control: HtmlViewer@2.1.0
@@ -70,7 +70,7 @@ Screens:
                         LayoutMinWidth: =0
                         ShowScrollbar: =false
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =If(App.Width<700, 48, 40)
                       Children:
                         - hxWLNavBtn:
                             Control: Classic/Button@2.2.0
@@ -83,10 +83,10 @@ Screens:
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =If(App.Width<700, 44, 36)
                               HoverColor: =ColorValue("#14253B")
                               HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
-                              OnSelect: =NavGo(ThisItem.K)
+                              OnSelect: =Set(varNavOpen, false); NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
                               PaddingTop: =0
@@ -96,7 +96,7 @@ Screens:
                               RadiusBottomRight: =6
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
-                              Size: =10.5
+                              Size: =If(App.Width<700, 12, 10.5)
                               Text: =ThisItem.T
                               Width: =Parent.TemplateWidth
                               Y: =2
@@ -111,10 +111,12 @@ Screens:
                   LayoutGap: =12
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowY: =If(App.Width<900, LayoutOverflow.Scroll, LayoutOverflow.Hide)
                   PaddingBottom: =16
                   PaddingLeft: =If(App.Width>=1200, 24, 16)
                   PaddingRight: =If(App.Width>=1200, 24, 16)
                   PaddingTop: =16
+                  Visible: =!(App.Width<700 && Coalesce(varNavOpen, false))
                 Children:
                   - hxWLHeader:
                       Control: GroupContainer@1.5.0
@@ -162,8 +164,7 @@ Screens:
                             Properties:
                               FillPortions: =1
                               Height: =52
-                              HtmlText: |-
-                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.Welcome & ", " & WlEsc(fcrMeName) & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & wlTodayDow & If(wlFR, " ", ", ") & Text(wlToday, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang) & " &middot; " & WlEsc(fcrRole) & " &middot; " & WlLabels.Sub & "</div></div>"
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.Welcome & ", " & WlEsc(fcrMeName) & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & wlTodayDow & If(wlFR, " ", ", ") & Text(wlToday, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang) & " &middot; " & WlEsc(fcrRole) & If(App.Width<700, "", " &middot; " & WlLabels.Sub) & "</div></div>"
                               LayoutMinHeight: =0
                               LayoutMinWidth: =If(App.Width<700, App.Width - 160, 0)
                               PaddingBottom: =0
@@ -313,7 +314,7 @@ Screens:
                       Properties:
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width<700, 152, 72)
+                        Height: =If(App.Width<700, 166, 72)
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =10
@@ -328,10 +329,10 @@ Screens:
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =72
+                              Height: =If(App.Width<700, 78, 72)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                              Width: =If(App.Width<700, Int((Parent.Width - 12) / 2), (Parent.Width - 30) / 4)
                             Children:
                               - hxWLKpi1Html:
                                   Control: HtmlViewer@2.1.0
@@ -372,10 +373,10 @@ Screens:
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =72
+                              Height: =If(App.Width<700, 78, 72)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                              Width: =If(App.Width<700, Int((Parent.Width - 12) / 2), (Parent.Width - 30) / 4)
                             Children:
                               - hxWLKpi2Html:
                                   Control: HtmlViewer@2.1.0
@@ -416,10 +417,10 @@ Screens:
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =72
+                              Height: =If(App.Width<700, 78, 72)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                              Width: =If(App.Width<700, Int((Parent.Width - 12) / 2), (Parent.Width - 30) / 4)
                             Children:
                               - hxWLKpi3Html:
                                   Control: HtmlViewer@2.1.0
@@ -460,10 +461,10 @@ Screens:
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =72
+                              Height: =If(App.Width<700, 78, 72)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                              Width: =If(App.Width<700, Int((Parent.Width - 12) / 2), (Parent.Width - 30) / 4)
                             Children:
                               - hxWLKpi4Html:
                                   Control: HtmlViewer@2.1.0
@@ -507,7 +508,7 @@ Screens:
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =If(App.Width>=900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                         LayoutGap: =12
-                        LayoutMinHeight: =0
+                        LayoutMinHeight: =If(App.Width<900, hxWLCalCard.Height + 12 + hxWLSideCard.LayoutMinHeight, 0)
                         LayoutMinWidth: =0
                         Visible: =navWelcomeOn
                       Children:
@@ -519,7 +520,8 @@ Screens:
                               BorderThickness: =1
                               DropShadow: =DropShadow.None
                               Fill: =ColorValue("#FFFFFF")
-                              FillPortions: =1
+                              FillPortions: =If(App.Width<900, 0, 1)
+                              Height: =88 + hxWLCalBar.Height + hxWLKindBar.Height + hxWLLegend.Height + If(wlGridCount > 35, 6, 5) * (If(App.Width<700, 60, 68) + 2)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutGap: =8
@@ -983,7 +985,7 @@ Screens:
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
                                     TemplatePadding: =2
-                                    TemplateSize: =Max(64, Int((App.Height - 356) / If(wlGridCount > 35, 6, 5)))
+                                    TemplateSize: =If(App.Width<900, If(App.Width<700, 60, 68), Max(64, Int((App.Height - 356) / If(wlGridCount > 35, 6, 5))))
                                     WrapCount: =7
                                   Children:
                                     - hxWLCellHtml:
@@ -992,8 +994,8 @@ Screens:
                                           Height: =Parent.TemplateHeight - 4
                                           HtmlText: |-
                                             =With({evs: Sort(Filter(wlCalEvents, EvDateKey = ThisItem.DateKey), If(EvType = "BF", "0", "1") & SortOrd, SortOrder.Ascending)},
-                                            With({n: CountRows(evs), shown: FirstN(evs, 2), hasBF: CountIf(evs, EvType = "BF") > 0, hasOver: CountIf(evs, EvType = "BF" && DateDiff(wlToday, EvDate, TimeUnit.Days) < 0) > 0, hasDone: CountIf(evs, EvType = "DONE") > 0},
-                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Max(56, Self.Height - 4)) & "px;border-radius:6px;padding:4px 5px;overflow:hidden;border:" & If(ThisItem.IsSel, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";background:" & If(ThisItem.IsSel, "#EEF4FF", ThisItem.InMonth, "#FFFFFF", "#F8FAFC") & ";opacity:" & If(ThisItem.InMonth, "1", "0.48") & "'>" &
+                                            With({n: CountRows(evs), shown: FirstN(evs, If(App.Width<700, 1, 2)), hasBF: CountIf(evs, EvType = "BF") > 0, hasOver: CountIf(evs, EvType = "BF" && DateDiff(wlToday, EvDate, TimeUnit.Days) < 0) > 0, hasDone: CountIf(evs, EvType = "DONE") > 0},
+                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Max(44, Self.Height - 4)) & "px;border-radius:6px;padding:" & If(App.Width<700, "4px 3px", "4px 5px") & ";overflow:hidden;border:" & If(ThisItem.IsSel, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";background:" & If(ThisItem.IsSel, "#EEF4FF", ThisItem.InMonth, "#FFFFFF", "#F8FAFC") & ";opacity:" & If(ThisItem.InMonth, "1", "0.48") & "'>" &
                                             "<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px'>" &
                                             "<span style='display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:" & If(ThisItem.IsToday, "700", "600") & ";font-variant-numeric:tabular-nums;background:" & If(ThisItem.IsToday, "#14253B", "transparent") & ";color:" & If(ThisItem.IsToday, "#FFFFFF", "#14253B") & "'>" & Text(ThisItem.DayNum) & "</span>" &
                                             "<span style='display:inline-flex;gap:3px'>" &
@@ -1005,8 +1007,8 @@ Screens:
                                                       fg: If(EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#9A5B00", "#1F5FBF"),
                                                       bd: If(EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#D97706", "#1F5FBF"),
                                                       px: If(EvType = "DONE", "✓ ", "BF ")},
-                                                    "<div style='margin-top:2px;padding:1px 5px;border-radius:3px;border:1px solid " & bg & ";border-left:3px solid " & bd & ";background:" & bg & ";color:" & fg & ";font-size:10px;font-weight:600;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & px & WlKindLbl(Kind, true) & "</div>"))) &
-                                            If(n > 2, "<div style='font-size:9.5px;font-weight:600;color:#55657A;margin-top:1px;padding-left:3px'>+" & Text(n - 2) & "</div>", "") &
+                                                    "<div style='margin-top:2px;padding:1px " & If(App.Width<700, "2px", "5px") & ";border-radius:3px;border:1px solid " & bg & ";border-left:3px solid " & bd & ";background:" & bg & ";color:" & fg & ";font-size:10px;font-weight:600;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(App.Width<700, "", px) & WlKindLbl(Kind, true) & "</div>"))) &
+                                            If(App.Width>=700 && n > 2, "<div style='font-size:9.5px;font-weight:600;color:#55657A;margin-top:1px;padding-left:3px'>+" & Text(n - 2) & "</div>", "") &
                                             "</div>"))
                                           PaddingBottom: =0
                                           PaddingLeft: =0
@@ -1039,7 +1041,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     FillPortions: =0
-                                    Height: =28
+                                    Height: =If(App.Width<700, 46, 28)
                                     HtmlText: |-
                                       ="<div style='font-family:Segoe UI,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #EEF1F5;font-size:11px;color:#55657A'><div style='display:flex;flex-wrap:wrap;align-items:center;gap:12px'><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#B42318'></span>" & WlLabels.LegOver & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#D97706'></span>" & WlLabels.LegSoon & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#1F5FBF'></span>" & WlLabels.LegOpen & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#18794E'></span>" & WlLabels.LegDone & "</span></div><span>" & WlLabels.ClickHint & "</span></div>"
                                     LayoutMinHeight: =0
@@ -1060,7 +1062,7 @@ Screens:
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutGap: =8
-                              LayoutMinHeight: =0
+                              LayoutMinHeight: =If(App.Width<900, 106 + If(IsBlank(wlSelRec.Key), 0, 96) + 86 * Max(2, Min(6, CountRows(wlSideItems))), 0)
                               LayoutMinWidth: =0
                               PaddingBottom: =12
                               PaddingLeft: =12
@@ -1319,26 +1321,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =86
-            LayoutAlignItems: =LayoutAlignItems.Stretch
-            LayoutDirection: =LayoutDirection.Vertical
-            LayoutGap: =6
-            PaddingBottom: =8
-            PaddingLeft: =10
-            PaddingRight: =10
-            PaddingTop: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
-            Visible: =tstOn && (App.Width>=900 || Coalesce(varNavOpen, false))
-            Width: =If(App.Width>=1200, 192, 168)
-            X: =12
-            Y: =Parent.Height - Self.Height - 12
+            Height: =If(App.Width<900, 48, 86)
+            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+            LayoutGap: =If(App.Width<900, 10, 6)
+            PaddingBottom: =If(App.Width<900, 5, 8)
+            PaddingLeft: =If(App.Width<900, 16, 10)
+            PaddingRight: =If(App.Width<900, 16, 10)
+            PaddingTop: =If(App.Width<900, 5, 8)
+            RadiusBottomLeft: =If(App.Width<900, 0, 8)
+            RadiusBottomRight: =If(App.Width<900, 0, 8)
+            RadiusTopLeft: =If(App.Width<900, 0, 8)
+            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Visible: =tstOn
+            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
+            X: =If(App.Width<900, 0, 12)
+            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
           Children:
             - hxWLTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
+                  FillPortions: =If(App.Width<900, 1, 0)
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -1351,13 +1354,15 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
+                  AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =26
+                  Height: =If(App.Width<900, 36, 26)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  Width: =204
                 Children:
                   - hxWLTstChange:
                       Control: Classic/Button@2.2.0
@@ -1370,7 +1375,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -1399,7 +1404,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0

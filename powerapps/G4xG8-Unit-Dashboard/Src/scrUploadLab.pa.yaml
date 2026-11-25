@@ -31,7 +31,7 @@ Screens:
           Properties:
             DropShadow: =DropShadow.None
             Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height
+            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -53,7 +53,7 @@ Screens:
                   PaddingRight: =12
                   PaddingTop: =12
                   Visible: =App.Width>=900 || Coalesce(varNavOpen, false)
-                  Width: =If(App.Width>=1200, 216, 192)
+                  Width: =If(App.Width<700, Parent.Width, If(App.Width>=1200, 216, 192))
                 Children:
                   - hxULBrand:
                       Control: HtmlViewer@2.1.0
@@ -76,7 +76,7 @@ Screens:
                         LayoutMinWidth: =0
                         ShowScrollbar: =false
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =If(App.Width<700, 48, 40)
                       Children:
                         - hxULNavBtn:
                             Control: Classic/Button@2.2.0
@@ -89,10 +89,10 @@ Screens:
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =If(App.Width<700, 44, 36)
                               HoverColor: =ColorValue("#14253B")
                               HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
-                              OnSelect: =NavGo(ThisItem.K)
+                              OnSelect: =Set(varNavOpen, false); NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
                               PaddingTop: =0
@@ -102,7 +102,7 @@ Screens:
                               RadiusBottomRight: =6
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
-                              Size: =10.5
+                              Size: =If(App.Width<700, 12, 10.5)
                               Text: =ThisItem.T
                               Width: =Parent.TemplateWidth
                               Y: =2
@@ -121,6 +121,7 @@ Screens:
                   PaddingLeft: =If(App.Width>=1200, 24, 16)
                   PaddingRight: =If(App.Width>=1200, 24, 16)
                   PaddingTop: =16
+                  Visible: =!(App.Width<700 && Coalesce(varNavOpen, false))
                 Children:
                   - hxULHeader:
                       Control: GroupContainer@1.5.0
@@ -128,7 +129,7 @@ Screens:
                       Properties:
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width<700, 96, 52)
+                        Height: =If(App.Width<700, 100, 52)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =12
@@ -184,7 +185,7 @@ Screens:
                               FillPortions: =0
                               Height: =32
                               LayoutDirection: =LayoutDirection.Horizontal
-                              LayoutMinHeight: =0
+                              LayoutMinHeight: =32
                               LayoutMinWidth: =0
                               Width: =80
                             Children:
@@ -273,7 +274,7 @@ Screens:
                               DropShadow: =DropShadow.None
                               Fill: =ColorValue("#FFFFFF")
                               FillPortions: =0
-                              Height: =If(Parent.Width < 900, 340, 290)
+                              Height: =If(Parent.Width < 520, 430, Parent.Width < 900, 340, 290)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutGap: =10
@@ -292,7 +293,7 @@ Screens:
                               - hxULUploadIntro:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    Height: =40
+                                    Height: =If(Parent.Width < 520, 60, 40)
                                     HtmlText: |-
                                       ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & If(varDOALanguage = "FR", "Déposez un document PDF, JPG ou PNG", "Drop any PDF, JPG, or PNG document") & "</div><div style='font-size:12px;color:#55657A;margin-top:2px'>" & If(varDOALanguage = "FR", "Test en direct via le flux G4xG8 Read Quote (V3~auto~) sans modifier aucune demande ou dossier ARI.", "Tests live G4xG8 Read Quote (V3~auto~) extraction without modifying any Request or ARI record.") & "</div></div>"
                                     LayoutMinHeight: =0
@@ -307,7 +308,7 @@ Screens:
                                   Properties:
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =If(Parent.Width < 900, 82, 38)
+                                    Height: =If(Parent.Width < 520, 126, Parent.Width < 900, 82, 38)
                                     LayoutAlignItems: =LayoutAlignItems.Center
                                     LayoutDirection: =LayoutDirection.Horizontal
                                     LayoutGap: =8
@@ -657,7 +658,7 @@ Screens:
                               - hxULStatus:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    Height: =34
+                                    Height: =If(Parent.Width < 520, 46, 34)
                                     HtmlText: |-
                                       =With({m: varULRead, fr: varDOALanguage = "FR"},
                                           "<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;line-height:1.4;color:#55657A'>" &
@@ -1155,26 +1156,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =86
-            LayoutAlignItems: =LayoutAlignItems.Stretch
-            LayoutDirection: =LayoutDirection.Vertical
-            LayoutGap: =6
-            PaddingBottom: =8
-            PaddingLeft: =10
-            PaddingRight: =10
-            PaddingTop: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
+            Height: =If(App.Width<900, 48, 86)
+            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+            LayoutGap: =If(App.Width<900, 10, 6)
+            PaddingBottom: =If(App.Width<900, 5, 8)
+            PaddingLeft: =If(App.Width<900, 16, 10)
+            PaddingRight: =If(App.Width<900, 16, 10)
+            PaddingTop: =If(App.Width<900, 5, 8)
+            RadiusBottomLeft: =If(App.Width<900, 0, 8)
+            RadiusBottomRight: =If(App.Width<900, 0, 8)
+            RadiusTopLeft: =If(App.Width<900, 0, 8)
+            RadiusTopRight: =If(App.Width<900, 0, 8)
             Visible: =tstOn
-            Width: =If(App.Width>=1200, 192, 168)
-            X: =12
-            Y: =Parent.Height - Self.Height - 12
+            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
+            X: =If(App.Width<900, 0, 12)
+            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
           Children:
             - hxULTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
+                  FillPortions: =If(App.Width<900, 1, 0)
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -1187,13 +1189,15 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
+                  AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =26
+                  Height: =If(App.Width<900, 36, 26)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  Width: =204
                 Children:
                   - hxULTstChange:
                       Control: Classic/Button@2.2.0
@@ -1206,7 +1210,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -1235,7 +1239,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
