@@ -345,9 +345,14 @@ Screens:
                                     Tooltip: =If(rfFR, "Suivant", "Forward")
                                     Width: =28
                               - hxRFFolder:
-                                  Control: Label@2.5.1
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    Color: =ColorValue("#1D1D1F")
+                                    Align: =Align.Left
+                                    BorderThickness: =0
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =ColorValue("#1D1D1F")
+                                    DisabledFill: =RGBA(0, 0, 0, 0)
+                                    DisplayMode: =DisplayMode.Disabled
                                     FillPortions: =1
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
@@ -358,9 +363,14 @@ Screens:
                                     PaddingLeft: =6
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
                                     Size: =11.5
-                                    Text: =If(rfSearching, If(rfFR, "Recherche « ", "Searching “") & Trim(varRFQ) & If(rfFR, " »", "”"), RfLabel(rfPath))
-                                    Wrap: =false
+                                    TabIndex: =-1
+                                    Text: |-
+                                      =With({t: If(rfSearching, If(rfFR, "Recherche « ", "Searching “") & Trim(varRFQ) & If(rfFR, " »", "”"), RfLabel(rfPath)), mx: Max(16, RoundDown((Self.Width - 12) / 8.2, 0))}, If(Len(t) > mx, Left(t, mx - 1) & "…", t))
                               - hxRFViewBox:
                                   Control: GroupContainer@1.5.0
                                   Variant: AutoLayout
@@ -676,9 +686,14 @@ Screens:
                                                 Width: =Parent.TemplateWidth
                                                 Y: =1
                                           - hxRFSideHdr:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =ColorValue("#8E8E93")
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =ColorValue("#8E8E93")
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
                                                 FontWeight: =FontWeight.Semibold
                                                 Height: =28
@@ -686,11 +701,15 @@ Screens:
                                                 PaddingLeft: =8
                                                 PaddingRight: =0
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =8.5
+                                                TabIndex: =-1
                                                 Text: =ThisItem.T
                                                 Visible: =ThisItem.Hdr
                                                 Width: =Parent.TemplateWidth
-                                                Wrap: =false
                                                 Y: =2
                                           - hxRFSideImg:
                                               Control: Image@2.2.3
@@ -707,20 +726,31 @@ Screens:
                                                 X: =8
                                                 Y: =6
                                           - hxRFSideLbl:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =ColorValue("#1D1D1F")
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =ColorValue("#1D1D1F")
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Normal
                                                 Height: =28
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =10
-                                                Text: =ThisItem.T
+                                                TabIndex: =-1
+                                                Text: |-
+                                                  =With({t: ThisItem.T}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                 Visible: =!ThisItem.Hdr
                                                 Width: =Parent.TemplateWidth - 34
-                                                Wrap: =false
                                                 X: =32
                                           - hxRFSideBtn:
                                               Control: Classic/Button@2.2.0
@@ -1100,67 +1130,110 @@ Screens:
                                                 X: =12
                                                 Y: =5
                                           - hxRFLsName:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Normal
                                                 Height: =26
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =8
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =10
-                                                Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                TabIndex: =-1
+                                                Text: |-
+                                                  =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name), mx: Max(12, RoundDown((Self.Width - 20) / 8.8, 0))}, If(Len(t) > mx, Left(t, mx - 1) & "…", t))
                                                 Width: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160 - 34
-                                                Wrap: =false
                                                 X: =34
                                           - hxRFLsDate:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Normal
                                                 Height: =26
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =8
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =9.5
+                                                TabIndex: =-1
                                                 Text: =If(IsBlank(ThisItem.Modified), "--", Text(ThisItem.Modified, "dd mmm yyyy, hh:mm"))
                                                 Width: =160
-                                                Wrap: =false
                                                 X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160
                                           - hxRFLsKind:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Normal
                                                 Height: =26
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =8
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =9.5
-                                                Text: =RfKindLabel(ThisItem.DocType, ThisItem.IsDir)
+                                                TabIndex: =-1
+                                                Text: |-
+                                                  =With({t: RfKindLabel(ThisItem.DocType, ThisItem.IsDir)}, If(Len(t) > 15, Left(t, 14) & "…", t))
                                                 Visible: =!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820)
                                                 Width: =120
-                                                Wrap: =false
-                                                X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0)
+                                                X: =hxRFLsDate.X + hxRFLsDate.Width
                                           - hxRFLsWhere:
-                                              Control: Label@2.5.1
+                                              Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Align: =Align.Left
+                                                BorderThickness: =0
+                                                DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                DisabledFill: =RGBA(0, 0, 0, 0)
+                                                DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
+                                                FontWeight: =FontWeight.Normal
                                                 Height: =26
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =0
                                                 PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
                                                 Size: =9.5
-                                                Text: =Coalesce(LookUp(colRFUnits, U = ThisItem.U).Name, ThisItem.U) & " › " & ThisItem.Ref
+                                                TabIndex: =-1
+                                                Text: |-
+                                                  =With({t: Coalesce(LookUp(colRFUnits, U = ThisItem.U).Name, ThisItem.U) & " › " & ThisItem.Ref}, If(Len(t) > 22, Left(t, 21) & "…", t))
                                                 Visible: =(rfSearching || rfIsVirtual)
                                                 Width: =170
-                                                Wrap: =false
-                                                X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0)
+                                                X: =hxRFLsDate.X + hxRFLsDate.Width + If(hxRFLsKind.Visible, hxRFLsKind.Width, 0)
                                           - hxRFLsBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
@@ -1217,7 +1290,7 @@ Screens:
                                                       BorderThickness: =0
                                                       DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                       DisabledColor: =ColorValue("#1D1D1F")
-                                                      DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre2, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
+                                                      DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre2, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
                                                       DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
                                                       Height: =24
@@ -1249,36 +1322,56 @@ Screens:
                                                       X: =12
                                                       Y: =5
                                                 - hxRFC1Lbl:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      Align: =Align.Left
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =10
-                                                      Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      TabIndex: =-1
+                                                      Text: |-
+                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
-                                                      Wrap: =false
                                                       X: =32
                                                 - hxRFC1Chev:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
                                                       Align: =Align.Center
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =13
+                                                      TabIndex: =-1
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
-                                                      Wrap: =false
                                                       X: =Parent.TemplateWidth - 30
                                                 - hxRFC1Btn:
                                                     Control: Classic/Button@2.2.0
@@ -1332,7 +1425,7 @@ Screens:
                                                       BorderThickness: =0
                                                       DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                       DisabledColor: =ColorValue("#1D1D1F")
-                                                      DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre3, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
+                                                      DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre3, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
                                                       DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
                                                       Height: =24
@@ -1364,36 +1457,56 @@ Screens:
                                                       X: =12
                                                       Y: =5
                                                 - hxRFC2Lbl:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      Align: =Align.Left
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =10
-                                                      Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      TabIndex: =-1
+                                                      Text: |-
+                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
-                                                      Wrap: =false
                                                       X: =32
                                                 - hxRFC2Chev:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
                                                       Align: =Align.Center
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =13
+                                                      TabIndex: =-1
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
-                                                      Wrap: =false
                                                       X: =Parent.TemplateWidth - 30
                                                 - hxRFC2Btn:
                                                     Control: Classic/Button@2.2.0
@@ -1447,7 +1560,7 @@ Screens:
                                                       BorderThickness: =0
                                                       DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                       DisabledColor: =ColorValue("#1D1D1F")
-                                                      DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre4, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
+                                                      DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre4, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
                                                       DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
                                                       Height: =24
@@ -1479,36 +1592,56 @@ Screens:
                                                       X: =12
                                                       Y: =5
                                                 - hxRFC3Lbl:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      Align: =Align.Left
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =10
-                                                      Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      TabIndex: =-1
+                                                      Text: |-
+                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
-                                                      Wrap: =false
                                                       X: =32
                                                 - hxRFC3Chev:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
                                                       Align: =Align.Center
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =13
+                                                      TabIndex: =-1
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
-                                                      Wrap: =false
                                                       X: =Parent.TemplateWidth - 30
                                                 - hxRFC3Btn:
                                                     Control: Classic/Button@2.2.0
@@ -1562,7 +1695,7 @@ Screens:
                                                       BorderThickness: =0
                                                       DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                       DisabledColor: =ColorValue("#1D1D1F")
-                                                      DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre5, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
+                                                      DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), ThisItem.P = rfPre5, ColorValue("#DCDCE1"), RGBA(0, 0, 0, 0))
                                                       DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
                                                       Height: =24
@@ -1594,36 +1727,56 @@ Screens:
                                                       X: =12
                                                       Y: =5
                                                 - hxRFC4Lbl:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      Align: =Align.Left
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =10
-                                                      Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      TabIndex: =-1
+                                                      Text: |-
+                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
-                                                      Wrap: =false
                                                       X: =32
                                                 - hxRFC4Chev:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
                                                       Align: =Align.Center
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =13
+                                                      TabIndex: =-1
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
-                                                      Wrap: =false
                                                       X: =Parent.TemplateWidth - 30
                                                 - hxRFC4Btn:
                                                     Control: Classic/Button@2.2.0
@@ -1677,7 +1830,7 @@ Screens:
                                                       BorderThickness: =0
                                                       DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                       DisabledColor: =ColorValue("#1D1D1F")
-                                                      DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
+                                                      DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
                                                       DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
                                                       Height: =24
@@ -1709,36 +1862,56 @@ Screens:
                                                       X: =12
                                                       Y: =5
                                                 - hxRFC5Lbl:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      Align: =Align.Left
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =10
-                                                      Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      TabIndex: =-1
+                                                      Text: |-
+                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
-                                                      Wrap: =false
                                                       X: =32
                                                 - hxRFC5Chev:
-                                                    Control: Label@2.5.1
+                                                    Control: Classic/Button@2.2.0
                                                     Properties:
                                                       Align: =Align.Center
-                                                      Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      BorderThickness: =0
+                                                      DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                      DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
+                                                      DisabledFill: =RGBA(0, 0, 0, 0)
+                                                      DisplayMode: =DisplayMode.Disabled
                                                       Font: =Font.'Segoe UI'
+                                                      FontWeight: =FontWeight.Normal
                                                       Height: =26
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
                                                       PaddingTop: =0
+                                                      RadiusBottomLeft: =0
+                                                      RadiusBottomRight: =0
+                                                      RadiusTopLeft: =0
+                                                      RadiusTopRight: =0
                                                       Size: =13
+                                                      TabIndex: =-1
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
-                                                      Wrap: =false
                                                       X: =Parent.TemplateWidth - 30
                                                 - hxRFC5Btn:
                                                     Control: Classic/Button@2.2.0
@@ -1914,36 +2087,56 @@ Screens:
                                     X: =8
                                     Y: =6
                               - hxRFPathLbl:
-                                  Control: Label@2.5.1
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    Color: =ColorValue("#3C3C43")
+                                    Align: =Align.Left
+                                    BorderThickness: =0
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =ColorValue("#3C3C43")
+                                    DisabledFill: =RGBA(0, 0, 0, 0)
+                                    DisplayMode: =DisplayMode.Disabled
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
                                     Height: =26
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
                                     Size: =9
-                                    Text: =ThisItem.T
+                                    TabIndex: =-1
+                                    Text: |-
+                                      =With({t: ThisItem.T}, If(Len(t) > 14, Left(t, 13) & "…", t))
                                     Width: =Parent.TemplateWidth - 46
-                                    Wrap: =false
                                     X: =28
                               - hxRFPathSep:
-                                  Control: Label@2.5.1
+                                  Control: Classic/Button@2.2.0
                                   Properties:
                                     Align: =Align.Center
-                                    Color: =ColorValue("#9A9AA0")
+                                    BorderThickness: =0
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =ColorValue("#9A9AA0")
+                                    DisabledFill: =RGBA(0, 0, 0, 0)
+                                    DisplayMode: =DisplayMode.Disabled
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
                                     Height: =26
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
                                     Size: =11
+                                    TabIndex: =-1
                                     Text: ="›"
                                     Visible: =!ThisItem.Last
                                     Width: =16
-                                    Wrap: =false
                                     X: =Parent.TemplateWidth - 18
                               - hxRFPathBtn:
                                   Control: Classic/Button@2.2.0
@@ -1967,13 +2160,17 @@ Screens:
                                     Tooltip: =ThisItem.T
                                     Width: =Parent.TemplateWidth - 18
                         - hxRFStatus:
-                            Control: Label@2.5.1
+                            Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Center
-                              Color: =ColorValue("#6E6E73")
-                              Fill: =ColorValue("#F5F5F7")
+                              BorderThickness: =0
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =ColorValue("#6E6E73")
+                              DisabledFill: =ColorValue("#F5F5F7")
+                              DisplayMode: =DisplayMode.Disabled
                               FillPortions: =0
                               Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
                               Height: =24
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
@@ -1981,9 +2178,13 @@ Screens:
                               PaddingLeft: =0
                               PaddingRight: =0
                               PaddingTop: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
                               Size: =9
+                              TabIndex: =-1
                               Text: =If(Coalesce(varRFBusy, false), If(rfFR, "Chargement…", "Loading…"), If(CountRows(rfItems) = 1, If(rfFR, "1 élément", "1 item"), Text(CountRows(rfItems)) & If(rfFR, " éléments", " items")) & If(rfSearching || rfIsVirtual, "", " · " & Text(CountRows(Filter(colRFAll, !IsDir, StartsWith(P, rfPath & "¦")))) & If(rfFR, " fichiers dedans", " files inside")) & " · " & If(rfFR, "Lecture seule", "Read only"))
-                              Wrap: =false
       - hxRFPvPdf:
           Control: PDFViewer@2.5.0
           Properties:
