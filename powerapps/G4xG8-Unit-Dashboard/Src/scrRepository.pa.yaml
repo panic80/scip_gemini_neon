@@ -28,8 +28,6 @@ Screens:
             Height: =Parent.Height
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
-            LayoutMinHeight: =0
-            LayoutMinWidth: =0
             Width: =Parent.Width
           Children:
             - hxRFRail:
@@ -273,15 +271,16 @@ Screens:
                               LayoutGap: =6
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              PaddingBottom: =12
                               PaddingLeft: =12
                               PaddingRight: =12
+                              PaddingTop: =12
                               RadiusTopLeft: =10
                               RadiusTopRight: =10
                             Children:
                               - hxRFBack:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    AccessibleLabel: =If(rfFR, "Précédent", "Back")
                                     BorderThickness: =0
                                     Color: =ColorValue("#1D1D1F")
                                     DisabledBorderColor: =RGBA(0, 0, 0, 0)
@@ -315,7 +314,6 @@ Screens:
                               - hxRFFwd:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    AccessibleLabel: =If(rfFR, "Suivant", "Forward")
                                     BorderThickness: =0
                                     Color: =ColorValue("#1D1D1F")
                                     DisabledBorderColor: =RGBA(0, 0, 0, 0)
@@ -367,6 +365,7 @@ Screens:
                                   Control: GroupContainer@1.5.0
                                   Variant: AutoLayout
                                   Properties:
+                                    AlignInContainer: =AlignInContainer.Center
                                     DropShadow: =DropShadow.None
                                     Fill: =ColorValue("#E3E3E8")
                                     FillPortions: =0
@@ -384,7 +383,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Horizontal
                                         Properties:
-                                          AccessibleLabel: =ThisItem.T
+                                          AccessibleLabel: =If(rfFR, "Affichage", "View")
                                           Height: =28
                                           Items: =rfViews
                                           LayoutMinHeight: =0
@@ -434,7 +433,6 @@ Screens:
                                           - hxRFViewBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                AccessibleLabel: =ThisItem.T
                                                 BorderThickness: =0
                                                 Color: =RGBA(0, 0, 0, 0)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -459,6 +457,7 @@ Screens:
                                   Control: GroupContainer@1.5.0
                                   Variant: AutoLayout
                                   Properties:
+                                    AlignInContainer: =AlignInContainer.Center
                                     DropShadow: =DropShadow.None
                                     Fill: =ColorValue("#E3E3E8")
                                     FillPortions: =0
@@ -477,7 +476,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Horizontal
                                         Properties:
-                                          AccessibleLabel: =ThisItem.T
+                                          AccessibleLabel: =If(rfFR, "Volet d'aperçu", "Preview pane")
                                           Height: =28
                                           Items: |-
                                             =Table({K: "pane", T: If(rfFR, "Afficher ou masquer l'aperçu", "Show or hide the preview"), Img: "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g fill='none' stroke='#3C4250' stroke-width='1.5'><rect x='1.8' y='2.8' width='12.4' height='10.4' rx='1.5'/><path d='M10 2.8v10.4'/></g></svg>")})
@@ -529,7 +528,6 @@ Screens:
                                           - hxRFPaneTgBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                AccessibleLabel: =ThisItem.T
                                                 BorderThickness: =0
                                                 Color: =RGBA(0, 0, 0, 0)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -579,7 +577,6 @@ Screens:
                               - hxRFRefresh:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    AccessibleLabel: =If(rfFR, "Actualiser", "Refresh")
                                     BorderThickness: =0
                                     Color: =ColorValue("#1D1D1F")
                                     Fill: =RGBA(0, 0, 0, 0)
@@ -685,8 +682,6 @@ Screens:
                                                 Font: =Font.'Segoe UI'
                                                 FontWeight: =FontWeight.Semibold
                                                 Height: =28
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =0
@@ -717,8 +712,6 @@ Screens:
                                                 Color: =ColorValue("#1D1D1F")
                                                 Font: =Font.'Segoe UI'
                                                 Height: =28
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
@@ -732,7 +725,6 @@ Screens:
                                           - hxRFSideBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                AccessibleLabel: =ThisItem.T
                                                 BorderThickness: =0
                                                 Color: =RGBA(0, 0, 0, 0)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -848,7 +840,7 @@ Screens:
                                                 RadiusTopRight: =0
                                                 Size: =9
                                                 Text: =If(rfFR, "Date de modification", "Date Modified") & If(Coalesce(varRFSort, "name") = "date", If(Coalesce(varRFDesc, false), "  ▾", "  ▴"), "")
-                                                Width: =140
+                                                Width: =160
                                           - hxRFLhKindBox:
                                               Control: GroupContainer@1.5.0
                                               Variant: AutoLayout
@@ -968,12 +960,10 @@ Screens:
                                           Items: =rfItems
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
-                                          PaddingLeft: =8
-                                          PaddingTop: =8
                                           ShowScrollbar: =true
                                           TemplatePadding: =0
                                           TemplateSize: =118
-                                          Visible: =Coalesce(varRFView, "icons") = "icons"
+                                          Visible: =Coalesce(varRFView, "icons") = "icons" && !IsEmpty(rfItems) && !Coalesce(varRFBusy, false)
                                           WrapCount: =Max(1, RoundDown((Parent.Width - 24) / 112, 0))
                                         Children:
                                           - hxRFIcBg:
@@ -982,7 +972,7 @@ Screens:
                                                 BorderThickness: =0
                                                 DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                 DisabledColor: =ColorValue("#1D1D1F")
-                                                DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#E2E2E7"), RGBA(0, 0, 0, 0))
+                                                DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#E2E2E7"), RGBA(0, 0, 0, 0))
                                                 DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
                                                 Height: =68
@@ -1018,8 +1008,8 @@ Screens:
                                               Properties:
                                                 BorderThickness: =0
                                                 DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                                                DisabledColor: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
-                                                DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
+                                                DisabledColor: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
                                                 DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
                                                 Height: =34
@@ -1040,7 +1030,6 @@ Screens:
                                           - hxRFIcBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                 BorderThickness: =0
                                                 Color: =RGBA(0, 0, 0, 0)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -1068,11 +1057,10 @@ Screens:
                                           Items: =rfItems
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
-                                          PaddingTop: =4
                                           ShowScrollbar: =true
                                           TemplatePadding: =0
                                           TemplateSize: =26
-                                          Visible: =varRFView = "list"
+                                          Visible: =varRFView = "list" && !IsEmpty(rfItems) && !Coalesce(varRFBusy, false)
                                         Children:
                                           - hxRFLsBg:
                                               Control: Classic/Button@2.2.0
@@ -1080,7 +1068,7 @@ Screens:
                                                 BorderThickness: =0
                                                 DisabledBorderColor: =RGBA(0, 0, 0, 0)
                                                 DisabledColor: =ColorValue("#1D1D1F")
-                                                DisabledFill: =If(ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
+                                                DisabledFill: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#0A64D6"), RGBA(0, 0, 0, 0))
                                                 DisplayMode: =DisplayMode.Disabled
                                                 Font: =Font.'Segoe UI'
                                                 Height: =24
@@ -1114,48 +1102,42 @@ Screens:
                                           - hxRFLsName:
                                               Control: Label@2.5.1
                                               Properties:
-                                                Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
+                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                 Font: =Font.'Segoe UI'
                                                 Height: =26
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
-                                                PaddingRight: =0
+                                                PaddingRight: =8
                                                 PaddingTop: =0
                                                 Size: =10
                                                 Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
-                                                Width: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 140 - 34
+                                                Width: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160 - 34
                                                 Wrap: =false
                                                 X: =34
                                           - hxRFLsDate:
                                               Control: Label@2.5.1
                                               Properties:
-                                                Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
                                                 Font: =Font.'Segoe UI'
                                                 Height: =26
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
-                                                PaddingRight: =0
+                                                PaddingRight: =8
                                                 PaddingTop: =0
                                                 Size: =9.5
                                                 Text: =If(IsBlank(ThisItem.Modified), "--", Text(ThisItem.Modified, "dd mmm yyyy, hh:mm"))
-                                                Width: =140
+                                                Width: =160
                                                 Wrap: =false
-                                                X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 140
+                                                X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160
                                           - hxRFLsKind:
                                               Control: Label@2.5.1
                                               Properties:
-                                                Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
                                                 Font: =Font.'Segoe UI'
                                                 Height: =26
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
-                                                PaddingRight: =0
+                                                PaddingRight: =8
                                                 PaddingTop: =0
                                                 Size: =9.5
                                                 Text: =RfKindLabel(ThisItem.DocType, ThisItem.IsDir)
@@ -1166,11 +1148,9 @@ Screens:
                                           - hxRFLsWhere:
                                               Control: Label@2.5.1
                                               Properties:
-                                                Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
+                                                Color: =If(!IsBlank(varRFSel) && ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#6E6E73"))
                                                 Font: =Font.'Segoe UI'
                                                 Height: =26
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
                                                 PaddingBottom: =0
                                                 PaddingLeft: =8
                                                 PaddingRight: =0
@@ -1184,7 +1164,6 @@ Screens:
                                           - hxRFLsBtn:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                 BorderThickness: =0
                                                 Color: =RGBA(0, 0, 0, 0)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -1226,7 +1205,6 @@ Screens:
                                                 Items: =If((rfIsVirtual || rfSearching), rfItems, Sort(Filter(colRFAll, Up = "~"), Ord))
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
-                                                PaddingTop: =4
                                                 ShowScrollbar: =true
                                                 TemplatePadding: =0
                                                 TemplateSize: =26
@@ -1276,8 +1254,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
@@ -1294,8 +1270,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
@@ -1309,7 +1283,6 @@ Screens:
                                                 - hxRFC1Btn:
                                                     Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                       BorderThickness: =0
                                                       Color: =RGBA(0, 0, 0, 0)
                                                       Fill: =RGBA(0, 0, 0, 0)
@@ -1347,7 +1320,6 @@ Screens:
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre2), Ord)
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
-                                                PaddingTop: =4
                                                 ShowScrollbar: =true
                                                 TemplatePadding: =0
                                                 TemplateSize: =26
@@ -1397,8 +1369,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
@@ -1415,8 +1385,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
@@ -1430,7 +1398,6 @@ Screens:
                                                 - hxRFC2Btn:
                                                     Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                       BorderThickness: =0
                                                       Color: =RGBA(0, 0, 0, 0)
                                                       Fill: =RGBA(0, 0, 0, 0)
@@ -1468,7 +1435,6 @@ Screens:
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre3), Ord)
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
-                                                PaddingTop: =4
                                                 ShowScrollbar: =true
                                                 TemplatePadding: =0
                                                 TemplateSize: =26
@@ -1518,8 +1484,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
@@ -1536,8 +1500,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
@@ -1551,7 +1513,6 @@ Screens:
                                                 - hxRFC3Btn:
                                                     Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                       BorderThickness: =0
                                                       Color: =RGBA(0, 0, 0, 0)
                                                       Fill: =RGBA(0, 0, 0, 0)
@@ -1589,7 +1550,6 @@ Screens:
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre4), Ord)
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
-                                                PaddingTop: =4
                                                 ShowScrollbar: =true
                                                 TemplatePadding: =0
                                                 TemplateSize: =26
@@ -1639,8 +1599,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
@@ -1657,8 +1615,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
@@ -1672,7 +1628,6 @@ Screens:
                                                 - hxRFC4Btn:
                                                     Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                       BorderThickness: =0
                                                       Color: =RGBA(0, 0, 0, 0)
                                                       Fill: =RGBA(0, 0, 0, 0)
@@ -1710,7 +1665,6 @@ Screens:
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre5), Ord)
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
-                                                PaddingTop: =4
                                                 ShowScrollbar: =true
                                                 TemplatePadding: =0
                                                 TemplateSize: =26
@@ -1760,8 +1714,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#1D1D1F"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =6
                                                       PaddingRight: =0
@@ -1778,8 +1730,6 @@ Screens:
                                                       Color: =If(ThisItem.P = varRFSel, ColorValue("#FFFFFF"), ColorValue("#9A9AA0"))
                                                       Font: =Font.'Segoe UI'
                                                       Height: =26
-                                                      LayoutMinHeight: =0
-                                                      LayoutMinWidth: =0
                                                       PaddingBottom: =0
                                                       PaddingLeft: =0
                                                       PaddingRight: =0
@@ -1793,7 +1743,6 @@ Screens:
                                                 - hxRFC5Btn:
                                                     Control: Classic/Button@2.2.0
                                                     Properties:
-                                                      AccessibleLabel: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
                                                       BorderThickness: =0
                                                       Color: =RGBA(0, 0, 0, 0)
                                                       Fill: =RGBA(0, 0, 0, 0)
@@ -1850,10 +1799,10 @@ Screens:
                                     Visible: =rfPaneOn && (varRFView <> "columns" || !IsBlank(rfSel.ID))
                                     Width: =If(App.Width >= 1400, 340, 300)
                                   Children:
-                                    - hxRFPvPdf:
-                                        Control: PDFViewer@2.5.0
+                                    - hxRFPvPdfSlot:
+                                        Control: Rectangle@2.3.0
                                         Properties:
-                                          Document: =If(rfSelIsPdf && !IsBlank(varRFB64), "data:application/pdf;base64," & varRFB64, "")
+                                          Fill: =ColorValue("#FBFBFC")
                                           FillPortions: =0
                                           Height: =300
                                           LayoutMinHeight: =0
@@ -1970,8 +1919,6 @@ Screens:
                                     Color: =ColorValue("#3C3C43")
                                     Font: =Font.'Segoe UI'
                                     Height: =26
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -1988,8 +1935,6 @@ Screens:
                                     Color: =ColorValue("#9A9AA0")
                                     Font: =Font.'Segoe UI'
                                     Height: =26
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -2003,7 +1948,6 @@ Screens:
                               - hxRFPathBtn:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    AccessibleLabel: =ThisItem.T
                                     BorderThickness: =0
                                     Color: =RGBA(0, 0, 0, 0)
                                     Fill: =RGBA(0, 0, 0, 0)
@@ -2037,11 +1981,18 @@ Screens:
                               PaddingLeft: =0
                               PaddingRight: =0
                               PaddingTop: =0
-                              RadiusBottomLeft: =10
-                              RadiusBottomRight: =10
                               Size: =9
                               Text: =If(Coalesce(varRFBusy, false), If(rfFR, "Chargement…", "Loading…"), If(CountRows(rfItems) = 1, If(rfFR, "1 élément", "1 item"), Text(CountRows(rfItems)) & If(rfFR, " éléments", " items")) & If(rfSearching || rfIsVirtual, "", " · " & Text(CountRows(Filter(colRFAll, !IsDir, StartsWith(P, rfPath & "¦")))) & If(rfFR, " fichiers dedans", " files inside")) & " · " & If(rfFR, "Lecture seule", "Read only"))
                               Wrap: =false
+      - hxRFPvPdf:
+          Control: PDFViewer@2.5.0
+          Properties:
+            Document: =If(rfSelIsPdf && !IsBlank(varRFB64), "data:application/pdf;base64," & varRFB64, "")
+            Height: =300
+            Visible: =navRepoOn && hxRFPane.Visible && rfSelIsPdf && !IsBlank(varRFB64)
+            Width: =Max(120, hxRFPane.Width - 44)
+            X: =Parent.Width - hxRFMain.PaddingRight - hxRFPane.Width + 16
+            Y: =hxRFMain.PaddingTop + hxRFHeader.Height + hxRFMain.LayoutGap + hxRFToolbar.Height + 18
       - hxRFTstBar:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout

@@ -1061,18 +1061,18 @@ App:
       rfPaneOn = App.Width >= 1100 && (varRFView = "columns" || Coalesce(varRFPaneOn, true));
       rfDir = If(Coalesce(varRFDesc, false), SortOrder.Descending, SortOrder.Ascending);
       // Folders first (like Finder's "Keep folders on top"), then files in the chosen sort.
-      rfItems = Ungroup(Table(
+      rfItems = Filter(Ungroup(Table(
           {g: Sort(Filter(rfScope, IsDir), Ord, If(Coalesce(varRFSort, "name") = "name", rfDir, SortOrder.Ascending))},
           {g: Switch(Coalesce(varRFSort, "name"),
               "date", Sort(Filter(rfScope, !IsDir), Modified, rfDir),
               "kind", Sort(Filter(rfScope, !IsDir), DocType & " " & Ord, rfDir),
               "where", Sort(Filter(rfScope, !IsDir), Ref & " " & Ord, rfDir),
               Sort(Filter(rfScope, !IsDir), Ord, rfDir))}
-      ), g);
+      ), g), !IsBlank(P));
       rfSel = LookUp(colRFAll, P = varRFSel);
       rfSelIsPdf = !IsBlank(rfSel.ID) && rfSel.Ext = "pdf";
       rfSelIsImg = !IsBlank(rfSel.ID) && rfSel.Ext in ["png", "jpg", "jpeg", "gif", "bmp"];
-      rfSide = Ungroup(Table(
+      rfSide = Filter(Ungroup(Table(
           {g: Table({K: "h:fav", T: If(rfFR, "Favoris", "Favourites"), Hdr: true, Img: ""},
                     {K: "~recent", T: If(rfFR, "Récents", "Recents"), Hdr: false, Img: rfImgClock},
                     {K: "~", T: rfRootName, Hdr: false, Img: rfImgUnits},
@@ -1080,7 +1080,7 @@ App:
           {g: ForAll(Sort(Filter(colRFAll, Lvl = 1), Ord), {K: P, T: Name, Hdr: false, Img: RfFolderImg("")})},
           {g: Table({K: "h:tags", T: If(rfFR, "Types", "Kinds"), Hdr: true, Img: ""})},
           {g: ForAll(rfKinds, {K: "~tag¦" & K, T: T, Hdr: false, Img: RfDotImg(C)})}
-      ), g);
+      ), g), !IsBlank(K));
       // Crumbs for the path bar at the bottom of the window.
       rfCrumbs = If(rfIsVirtual, Table({P: rfPath, T: RfLabel(rfPath), Last: true}),
           ForAll(Sequence(rfDepth + 1), With({p: Concat(FirstN(rfSegs, Value), Value, "¦")}, {P: p, T: RfLabel(p), Last: Value = rfDepth + 1})));
@@ -1128,8 +1128,8 @@ App:
           );
           Set(varRFSel, Blank()); Set(varRFB64, Blank())
       };
-      RfBack(): Void = If(Coalesce(varRFHi, 0) > 1, Set(varRFHi, varRFHi - 1); Set(varRFPath, LookUp(colRFHist, I = varRFHi).P); Set(varRFSel, Blank()); Set(varRFB64, Blank()));
-      RfFwd(): Void = If(Coalesce(varRFHi, 0) < CountRows(colRFHist), Set(varRFHi, varRFHi + 1); Set(varRFPath, LookUp(colRFHist, I = varRFHi).P); Set(varRFSel, Blank()); Set(varRFB64, Blank()));
+      RfBack(): Void = { If(Coalesce(varRFHi, 0) > 1, Set(varRFHi, varRFHi - 1); Set(varRFPath, LookUp(colRFHist, I = varRFHi).P); Set(varRFSel, Blank()); Set(varRFB64, Blank())) };
+      RfFwd(): Void = { If(Coalesce(varRFHi, 0) < CountRows(colRFHist), Set(varRFHi, varRFHi + 1); Set(varRFPath, LookUp(colRFHist, I = varRFHi).P); Set(varRFSel, Blank()); Set(varRFB64, Blank())) };
       // Which unit and fiscal year a file is filed under.
       // ARI files: the folder name "ARI-<UIC>-<yyyy>-<mm>" gives the unit (by UIC) and the claim month.
       // Request files: the linked Fin Code Request gives the unit, and its Created date gives the FY (April start).
@@ -1161,7 +1161,7 @@ App:
            Modified: d.Modified, Link: d.'Link to item'})))));
       If(!accSeesAll, RemoveIf(colRFDocs, !(U in accMyUnitKeys.Value)));
       // Unit folders: every unit the person may see, plus any other unit a file names.
-      ClearCollect(colRFUnits, ForAll(Distinct(Ungroup(Table({g: ForAll(accMyUnits, {Value: 'Unit Key'})}, {g: ForAll(colRFDocs, {Value: U})}), g), Value) As a,
+      ClearCollect(colRFUnits, ForAll(Filter(Distinct(Ungroup(Table({g: ForAll(accMyUnits, {Value: 'Unit Key'})}, {g: ForAll(colRFDocs, {Value: U})}), g), Value), !IsBlank(Value)) As a,
           With({u: LookUp(colUnits, 'Unit Key' = a.Value)}, {U: a.Value, Name: Coalesce(u.ShortName, a.Value), Ord: Text(Coalesce(u.SortOrder, 999), "000") & Coalesce(u.ShortName, a.Value)})));
       ClearCollect(colRFAll,
           ForAll(colRFUnits As a, {P: "~¦" & a.U, Up: "~", Name: a.Name, IsDir: true, Lvl: 1, U: a.U, Cat: "", F: "", Ref: "", Ord: a.Ord,
