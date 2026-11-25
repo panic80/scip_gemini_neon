@@ -9797,7 +9797,7 @@ function parseV3Options(
     if (spec.startsWith("{")) applyJsonOpts(spec);
     else if (spec) profile = spec.toLowerCase() as DocProfile;
   }
-  const defaultBudgetMs = ariOpOfFileName(cleanFileName) === "R" ? 45000 : 55000;
+  const defaultBudgetMs = ariOpOfFileName(cleanFileName) === "R" ? 38000 : 42000;
   return {
     mode: mode || "auto",
     fileName: cleanFileName,

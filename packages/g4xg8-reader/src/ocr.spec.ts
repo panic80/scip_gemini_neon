@@ -716,8 +716,8 @@ describe('Milestone 5 (Tasks 7–8): Grid-Line Removal, Blue Pen Separation, Cel
     expect(internals.classifyOrientation90(sideways)).toBe(90);
 
     // Safe default time budgets keep single Office Scripts runs under Power Apps' 120s timeout
-    expect(internals.parseV3Options('1*', 'ARI-R~receipts.pdf', '').timeBudgetMs).toBe(45000);
-    expect(internals.parseV3Options('auto', 'V3~{"profile":"auto"}~receipts.pdf', '').timeBudgetMs).toBe(55000);
+    expect(internals.parseV3Options('1*', 'ARI-R~receipts.pdf', '').timeBudgetMs).toBe(38000);
+    expect(internals.parseV3Options('auto', 'V3~{"profile":"auto"}~receipts.pdf', '').timeBudgetMs).toBe(42000);
     expect(
       internals.parseV3Options('1*', 'ARI-R~receipts.pdf', '', 0, '{"timeBudgetMs":12000}').timeBudgetMs,
     ).toBe(12000);
@@ -760,6 +760,14 @@ describe('Milestone 5 (Tasks 7–8): Grid-Line Removal, Blue Pen Separation, Cel
       expect(chunked.next).toBe(2);
       expect(Array.isArray(chunked.read)).toBe(true);
       expect((chunked.read as unknown[]).length).toBe(1);
+
+      // Tight budget in V3~auto~ on a 2-receipt scan must stop after tryAutoSplit rather than running a second full-page pass
+      const autoTight = await runScanOcr(scanPng, {
+        fileName: 'V3~{"profile":"auto","timeBudgetMs":1}~two-receipts.png',
+        mode: 'auto',
+      });
+      expect(autoTight.ok).toBe(true);
+      expect((autoTight.telemetry as { ocrMs?: number })?.ocrMs ?? 999999).toBeLessThan(8000);
     } finally {
       rmSync(scanWorkDir, { recursive: true, force: true });
     }

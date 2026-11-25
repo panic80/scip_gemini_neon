@@ -329,17 +329,36 @@ const dyStart = Math.max(0, -Yt);
 const dyEnd = Math.min(dh, H - Yt);
 const dxStart = Math.max(0, -X0);
 const dxEnd = Math.min(dw, W - X0);
+const xLen = dxEnd - dxStart;
+if (xLen <= 0 || dyEnd <= dyStart) continue;
+if (!flipX && !flipY && dw === dec.w && dh === dec.h) {
+const bits = dec.bits;
+for (let dy = dyStart; dy < dyEnd; dy++) {
+const srcRow = dy * dec.w + dxStart;
+const dstRow = (Yt + dy) * W + X0 + dxStart;
+for (let k = 0; k < xLen; k++) {
+if (bits[srcRow + k] === 1) {
+if (canvas[dstRow + k] === 0) painted++;
+canvas[dstRow + k] = 1;
+}
+}
+}
+continue;
+}
+const xMap = new Int32Array(xLen);
+for (let k = 0; k < xLen; k++) {
+const fx = flipX ? 1 - (dxStart + k + 0.5) / dw : (dxStart + k + 0.5) / dw;
+xMap[k] = Math.max(0, Math.min(dec.w - 1, Math.floor(fx * dec.w)));
+}
 for (let dy = dyStart; dy < dyEnd; dy++) {
 const fy = flipY ? 1 - (dy + 0.5) / dh : (dy + 0.5) / dh;
 const sy = Math.max(0, Math.min(dec.h - 1, Math.floor(fy * dec.h)));
 const srcRow = sy * dec.w;
-const dstRow = (Yt + dy) * W + X0;
-for (let dx = dxStart; dx < dxEnd; dx++) {
-const fx = flipX ? 1 - (dx + 0.5) / dw : (dx + 0.5) / dw;
-const sx = Math.max(0, Math.min(dec.w - 1, Math.floor(fx * dec.w)));
-if (dec.bits[srcRow + sx] === 1) {
-if (canvas[dstRow + dx] === 0) painted++;
-canvas[dstRow + dx] = 1;
+const dstRow = (Yt + dy) * W + X0 + dxStart;
+for (let k = 0; k < xLen; k++) {
+if (dec.bits[srcRow + xMap[k]] === 1) {
+if (canvas[dstRow + k] === 0) painted++;
+canvas[dstRow + k] = 1;
 }
 }
 }
@@ -3495,7 +3514,7 @@ pages: 1,
 } else {
 return JSON.stringify({ schemaVersion: "3.0", ok: false, code: "not_pdf_or_image", message: "Unsupported binary format." });
 }
-const deadlineMs = t0 + (opts.timeBudgetMs || (ari === "R" ? 45000 : 55000));
+const deadlineMs = t0 + (opts.timeBudgetMs || (ari === "R" ? 38000 : 42000));
 const backend = new TesseractSimdBackend();
 const tOcrInit0 = Date.now();
 await backend.init({
@@ -3564,8 +3583,9 @@ const allSpans: Span[] = [];
 const startIdx = pm.part > 0 ? pm.part - 1 : Math.max(0, pm.from - 1);
 const endIdx = pm.part > 0 ? Math.min(boxes.length, pm.part) : boxes.length;
 let pageRotHint: number | undefined;
+let lastSegMs = 0;
 for (let i = startIdx; i < endIdx; i++) {
-if (i > startIdx && deadlineMs - Date.now() < 5000) {
+if (i > startIdx && deadlineMs - Date.now() < Math.max(6000, lastSegMs * 0.85)) {
 nextPending = i + 1;
 break;
 }
@@ -3584,6 +3604,7 @@ preferredDeg: pageRotHint,
 skipGridRemoval: true,
 });
 ocrMs += Date.now() - to0;
+lastSegMs = Date.now() - tvCrop0;
 if (pm.manualRotDeg === 0 && res.conf >= 55 && docWordScore(res.text) >= 2) {
 pageRotHint = res.turned;
 }
@@ -3619,8 +3640,6 @@ pModel.spans = allSpans;
 pModel.method = "ocr";
 pModel.conf = ariParts.length > 0 ? ariParts[0].conf : 0;
 } else {
-let handledAutoSplit = false;
-if (tryAutoSplit && boxes.length >= 2 && boxes.length <= 8 && deadlineMs - Date.now() > 4000) {
 interface AutoCropCand {
 b: CropBox;
 boxNorm: [number, number, number, number];
@@ -3628,11 +3647,36 @@ res: Awaited<ReturnType<TesseractSimdBackend["recognize"]>>;
 text: string;
 valid: boolean;
 }
-const cands: AutoCropCand[] = [];
+const mapAutoCandSpans = (candsToMap: AutoCropCand[], pageWPt: number, pageHPt: number): Span[] => {
+const mapped: Span[] = [];
+for (let idx = 0; idx < candsToMap.length; idx++) {
+const c = candsToMap[idx];
+const bx0Pt = c.boxNorm[0] * pageWPt;
+const by0Pt = c.boxNorm[1] * pageHPt;
+const bwPt = Math.max(1, (c.boxNorm[2] - c.boxNorm[0]) * pageWPt);
+const bhPt = Math.max(1, (c.boxNorm[3] - c.boxNorm[1]) * pageHPt);
+const sx = bwPt / Math.max(1, c.res.widthPt);
+const sy = bhPt / Math.max(1, c.res.heightPt);
+for (const sp of c.res.spans) {
+mapped.push({
+...sp,
+x: bx0Pt + sp.x * sx,
+y: by0Pt + sp.y * sy,
+w: sp.w * sx,
+h: sp.h * sy,
+});
+}
+}
+return mapped;
+};
+let autoCands: AutoCropCand[] = [];
+let handledAutoSplit = false;
+if (tryAutoSplit && boxes.length >= 2 && boxes.length <= 8 && deadlineMs - Date.now() > 4000) {
 let validCount = 0;
 let autoRotHint: number | undefined;
+let lastSegMs = 0;
 for (let i = 0; i < boxes.length; i++) {
-if (i > 0 && deadlineMs - Date.now() < 4000) break;
+if (i > 0 && deadlineMs - Date.now() < Math.max(6000, lastSegMs * 0.85)) break;
 const b = boxes[i];
 const tvCrop0 = Date.now();
 const cropped = cropBitImageMasked(bit, b, 18);
@@ -3648,6 +3692,7 @@ preferredDeg: autoRotHint,
 skipGridRemoval: true,
 });
 ocrMs += Date.now() - to0;
+lastSegMs = Date.now() - tvCrop0;
 if (pm.manualRotDeg === 0 && res.conf >= 55 && docWordScore(res.text) >= 2) {
 autoRotHint = res.turned;
 }
@@ -3657,7 +3702,7 @@ const txt = fillBlankRunsWithFields(res.text, pModel.fields);
 const partGraph = buildPartPageGraph(pNo, res.spans, res.widthPt, res.heightPt, "ocr", res.conf, txt, res.turned);
 const valid = isStandaloneReceiptSegment(partGraph);
 if (valid) validCount++;
-cands.push({
+autoCands.push({
 b,
 boxNorm: [
 r3Norm(b.x0 / Math.max(1, bit.width)),
@@ -3670,12 +3715,11 @@ text: txt,
 valid,
 });
 }
-const combinedTxt = cands.map((c) => c.text).join("\n");
+const combinedTxt = autoCands.map((c) => c.text).join("\n");
 if (validCount >= 2 && !isWholePageNonReceiptForm(combinedTxt)) {
-const kept = cands.filter((c) => c.valid);
+const kept = autoCands.filter((c) => c.valid);
 const pageWPt = (bit.width * 72) / Math.max(72, bit.dpi || 180);
 const pageHPt = (bit.height * 72) / Math.max(72, bit.dpi || 180);
-const mappedSpans: Span[] = [];
 let confSum = 0;
 for (let idx = 0; idx < kept.length; idx++) {
 const c = kept[idx];
@@ -3696,23 +3740,8 @@ spans: c.res.spans,
 width: c.res.widthPt,
 height: c.res.heightPt,
 });
-const bx0Pt = c.boxNorm[0] * pageWPt;
-const by0Pt = c.boxNorm[1] * pageHPt;
-const bwPt = Math.max(1, (c.boxNorm[2] - c.boxNorm[0]) * pageWPt);
-const bhPt = Math.max(1, (c.boxNorm[3] - c.boxNorm[1]) * pageHPt);
-const sx = bwPt / Math.max(1, c.res.widthPt);
-const sy = bhPt / Math.max(1, c.res.heightPt);
-for (const sp of c.res.spans) {
-mappedSpans.push({
-...sp,
-x: bx0Pt + sp.x * sx,
-y: by0Pt + sp.y * sy,
-w: sp.w * sx,
-h: sp.h * sy,
-});
 }
-}
-pModel.spans = mappedSpans;
+pModel.spans = mapAutoCandSpans(kept, pageWPt, pageHPt);
 pModel.method = "ocr";
 pModel.conf = kept.length > 0 ? confSum / kept.length : 0;
 pModel.width = pageWPt;
@@ -3721,7 +3750,17 @@ splitCount = (splitCount || 0) + kept.length;
 handledAutoSplit = true;
 }
 }
-if (!handledAutoSplit) {
+if (!handledAutoSplit && autoCands.length > 0 && deadlineMs - Date.now() < 8000) {
+const pageWPt = (bit.width * 72) / Math.max(72, bit.dpi || 180);
+const pageHPt = (bit.height * 72) / Math.max(72, bit.dpi || 180);
+let confSum = 0;
+for (const c of autoCands) confSum += c.res.conf;
+pModel.spans = mapAutoCandSpans(autoCands, pageWPt, pageHPt);
+pModel.method = "ocr";
+pModel.conf = confSum / autoCands.length;
+pModel.width = pageWPt;
+pModel.height = pageHPt;
+} else if (!handledAutoSplit) {
 const tvDesk0 = Date.now();
 const targetBit = ari === "R" && boxes.length === 1
 ? cropBitImageMasked(bit, boxes[0], 18)
@@ -3739,7 +3778,7 @@ ocrMs += Date.now() - to0;
 visionStats.removedHLines += res.gridInfo.removedH;
 visionStats.removedVLines += res.gridInfo.removedV;
 let finalSpans = res.spans;
-if (ari !== "S" && deadlineMs - Date.now() > 8000) {
+if (ari !== "S" && deadlineMs - Date.now() > 10000) {
 const cellPass = await reocrHandwrittenFormCells(
 backend,
 res.orientedBit,

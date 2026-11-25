@@ -253,13 +253,13 @@ Plan document: [tasks/plan.md](./plan.md)
 
 **Acceptance criteria:**
 - [x] `scripts/deploy-osts.mjs` upgraded for dual-script backup, envelope parity check, overwrite upload, SHA-256 read-back parity, `--only native|scan`, and `--dry-run`
-- [ ] Both live `.osts` files backed up & deployed to SharePoint with SHA-256 read-back parity (pending active Chrome SharePoint relay)
+- [x] Both live `.osts` files backed up & deployed to SharePoint with SHA-256 read-back parity (`G4xG8FastNativeV3.osts` + `G4xG8ScanOcrV3.osts`)
 - [x] Zero-PII scan passes across Phase 3 diff
 
 **Verification:**
 - [x] Tests pass: Full test suite across `packages/g4xg8-reader`, `powerfx.spec.ts`, and `pa-preview-mcp`
 - [x] Build succeeds: `(cd packages/g4xg8-reader && npm run typecheck && npm run build)`
-- [ ] Live deploy: `(cd packages/g4xg8-reader && npm run deploy:sp)` once Chrome SharePoint relay is running
+- [x] Live deploy: `(cd packages/g4xg8-reader && npm run deploy:sp)` verified with exact SHA-256 read-back parity
 
 **Dependencies:** Task 9
 
@@ -273,8 +273,8 @@ Plan document: [tasks/plan.md](./plan.md)
 ---
 
 ### Checkpoint 3: After Tasks 7–10 (Unified Digital + Photo + Handwriting Live)
-- [ ] Both `G4xG8FastNativeV3.osts` and `G4xG8ScanOcrV3.osts` deployed & SHA-256 verified in SharePoint
-- [ ] All unit, ML, field-ranker, digit-model, and OCR tests pass
+- [x] Both `G4xG8FastNativeV3.osts` and `G4xG8ScanOcrV3.osts` deployed & SHA-256 verified in SharePoint
+- [x] All unit, ML, field-ranker, digit-model, and OCR tests pass
 - [ ] Real photographed receipts & pen-filled forms verified end-to-end in `npm run lab`
 - [ ] Review live performance with human before Phase 4
 
@@ -359,4 +359,4 @@ Plan document: [tasks/plan.md](./plan.md)
 - [x] All test suites green (`g4xg8-reader`, `powerfx`, `pa-preview-mcp`)
 - [x] Strict ES2020 Office Scripts checks pass for both `.osts` files
 - [x] Zero-PII git scan clean
-- [ ] Both `.osts` scripts deployed & SHA-256 verified in SharePoint (ready via `npm run deploy:sp` when Chrome SharePoint relay is running) + `scrUploadLab` pushed into Power Apps Studio if desired
+- [x] Both `.osts` scripts deployed & SHA-256 verified in SharePoint (`npm run deploy:sp`) + `scrUploadLab` pushed & live in Power Apps Studio

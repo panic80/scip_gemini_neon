@@ -1,0 +1,12 @@
+{
+  "name": "g4xg8-deck",
+  "private": true,
+  "type": "module",
+  "description": "Builds the G4xG8 Unit Dashboard briefing deck (.pptx)",
+  "scripts": {
+    "build": "node build-deck.mjs"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}
