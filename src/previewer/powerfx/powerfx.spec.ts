@@ -197,4 +197,86 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
 
     expect(rt.diagnostics).toEqual([]);
   });
+
+  it('restricts unit members to the exact 7 navigation items and defaults scrOverview to money', () => {
+    const rt = new PowerFxRuntime();
+    const fixtures = createDefaultFixtures();
+    // Match live SharePoint G4xG8 Settings where Welcome, Repository, Ari, AriUpload, UploadLab are absent (use defaults)
+    fixtures['G4xG8 Settings'] = fixtures['G4xG8 Settings'].filter(
+      (r) => !['Welcome', 'Repository', 'Ari', 'AriUpload', 'UploadLab'].includes(String(r['Key']))
+    );
+    rt.loadDataSources(fixtures);
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+
+    const navKeys = () =>
+      (rt.evalNamedFormula('navItems') as Record<string, unknown>[]).map((item) => item['K']);
+
+    // G8 Admin sees all 16 items
+    rt.evalAction('=Set(varTstPreset, "g8")');
+    expect(navKeys()).toEqual([
+      'welcome', 'overview', 'money', 'register', 'myinbox', 'mine', 'inbox',
+      'doa', 'holders', 'viewdoa', 'whocan', 'admin', 'repo', 'ari', 'ariup', 'uploadlab',
+    ]);
+
+    // Unit member (Unit personnel) — even when impersonated by a real G8 Admin — sees ONLY the exact 7 items
+    rt.evalAction('=Set(varTstPreset, "unit"); Set(varTstUnit, "GGHG")');
+    expect(navKeys()).toEqual(['welcome', 'money', 'myinbox', 'mine', 'whocan', 'repo', 'ariup']);
+    expect(rt.evalNamedFormula('navRepoOn')).toBe(true);
+    expect(rt.evalNamedFormula('navAriUpOn')).toBe(true);
+    expect(rt.evalNamedFormula('navAriOn')).toBe(false);
+    expect(rt.evalNamedFormula('navUploadLabOn')).toBe(false);
+
+    // Navigating to ARI upload lands on scrAriTest2_1 in intake mode and highlights "ariup"
+    rt.evalAction('=NavGo("ariup")');
+    expect(rt.activeScreen).toBe('scrAriTest2_1');
+    expect(rt.vars.get('varAriSimpleMode')).toBe('intake');
+    expect(rt.evalNamedFormula('navCur')).toBe('ariup');
+
+    // Landing on scrOverview as a unit member auto-switches varAtlasPanel from "overview" to "money"
+    const overviewScreen = project.screens.find((s) => s.name === 'scrOverview')!;
+    rt.evalAction('=Set(varAtlasPanel, "overview")');
+    rt.evalAction(overviewScreen.properties['OnVisible']);
+    expect(rt.vars.get('varAtlasPanel')).toBe('money');
+    expect(rt.vars.get('varAtlasUnit')).toBe('GGHG');
+
+    // Asking for a fin code from My unit's money opens scrFCRNewTest with the 7-item sidebar
+    const ioRow = (rt.evalNamedFormula('atlasRegisterRows') as Record<string, unknown>[])[0];
+    rt.evalAction(`=AskFinCode("${ioRow['AllocationID']}")`);
+    expect(rt.activeScreen).toBe('scrFCRNewTest');
+    expect(rt.vars.get('varNRMode')).toBeNull();
+    expect(rt.vars.get('varNRFresh')).toBe(true);
+    expect(rt.evalNamedFormula('navCur')).toBe('mine');
+    expect(navKeys()).toEqual(['welcome', 'money', 'myinbox', 'mine', 'whocan', 'repo', 'ariup']);
+
+    // Add invoice button on scrFinRequests also routes to scrFCRNewTest
+    const finScreen = project.screens.find((s) => s.name === 'scrFinRequests')!;
+    let addInvOnSelect = '';
+    walkControls(finScreen.children, (ctrl) => {
+      if (ctrl.name === 'hxFRAddInv') addInvOnSelect = ctrl.properties['OnSelect'] ?? '';
+    });
+    expect(addInvOnSelect).toContain('Navigate(scrFCRNewTest, ScreenTransition.None)');
+
+    // Unit Admin sees the 7 items plus DOA approvals and Admin (still no Overview, Internal orders, ARI receipts, Upload lab)
+    rt.evalAction('=Set(varTstPreset, "uadmin"); Set(varTstUnit, "QOR")');
+    expect(navKeys()).toEqual(['welcome', 'money', 'myinbox', 'mine', 'doa', 'whocan', 'admin', 'repo', 'ariup']);
+
+    // FMC sees brigade views (Overview, Internal orders, FMC inbox, DOA holders, View DOAs, Admin) but not Upload lab
+    rt.evalAction('=Set(varTstPreset, "fmc")');
+    expect(navKeys()).toContain('overview');
+    expect(navKeys()).toContain('register');
+    expect(navKeys()).toContain('inbox');
+    expect(navKeys()).toContain('repo');
+    expect(navKeys()).toContain('ariup');
+    expect(navKeys()).not.toContain('uploadlab');
+
+    // Not yet added ("none") cannot access Repository or ARI upload, and scrOverview keeps "overview" for Request access
+    rt.evalAction('=Set(varTstPreset, "none"); Set(varAtlasPanel, "overview")');
+    expect(navKeys()).not.toContain('repo');
+    expect(navKeys()).not.toContain('ariup');
+    rt.evalAction(overviewScreen.properties['OnVisible']);
+    expect(rt.vars.get('varAtlasPanel')).toBe('overview');
+
+    expect(rt.diagnostics).toEqual([]);
+  });
 });

@@ -10,7 +10,7 @@ Screens:
   scrOverview:
     Properties:
       Fill: =ColorValue("#F3F5F8")
-      OnVisible: =Set(varNavOpen,false)
+      OnVisible: =Set(varNavOpen,false); If(accHasAccess && !accSeesAll && Coalesce(varAtlasPanel,"overview") <> "money", Set(varMMAcct, Blank()); Set(varAtlasPanel, "money"); If(IsBlank(LookUp(mmUnitOptions, Key = varAtlasUnit).Key), Set(varAtlasUnit, First(mmUnitOptions).Key)))
     Children:
       - hxIORoot:
           Control: GroupContainer@1.5.0
@@ -1122,6 +1122,7 @@ Screens:
                               Size: =11
                               Text: =If(mmFR, "Ouvrir la vue complète des ordres internes →", "Open the full Internal orders view →")
                               Underline: =true
+                              Visible: =accSeesAll
                               Width: =If(mmFR, 420, 320)
                   - hxACBody:
                       Control: GroupContainer@1.5.0

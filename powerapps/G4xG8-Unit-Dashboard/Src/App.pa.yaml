@@ -975,16 +975,17 @@ App:
       // ---- Shared menu (16 Nov 2026) ----
       // Every screen's menu is the same gallery: Items = navItems, button OnSelect = NavGo(ThisItem.K),
       // highlighted when ThisItem.K = navCur. Add a menu item here once, not on each screen.
-      navWelcomeOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Welcome").Value, "on")))}, m = "on" || (m = "admin" && accRealG8Admin));
-      navAriOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Ari").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
-      navRepoOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Repository").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
-      navUploadLabOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin));
+      navWelcomeOn = With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Welcome").Value, "on")))}, m = "on" || (m = "admin" && accIsG8Admin));
+      navAriOn = accSeesAll && With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Ari").Value, "admin")))}, m = "on" || (m = "admin" && accIsG8Admin));
+      navRepoOn = accHasAccess && With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "Repository").Value, "on")))}, m = "on" || (m = "admin" && accIsG8Admin));
+      navUploadLabOn = accIsG8Admin && With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "UploadLab").Value, "admin")))}, m = "on" || (m = "admin" && accIsG8Admin));
+      navAriUpOn = accHasAccess && With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "AriUpload").Value, "on")))}, m = "on" || (m = "admin" && accIsG8Admin));
       navItems = Filter(
           Table(
               {K: "welcome", T: If(wlFR, "Accueil", "Welcome") & If(wlUrgentCount > 0, "  (" & Text(wlUrgentCount) & ")", ""), Show: navWelcomeOn},
-              {K: "overview", T: AtlasLabels.Overview, Show: true},
+              {K: "overview", T: AtlasLabels.Overview, Show: accSeesAll},
               {K: "money", T: If(mmFR, "L'argent de mon unité", "My unit's money"), Show: true},
-              {K: "register", T: AtlasLabels.Orders, Show: true},
+              {K: "register", T: AtlasLabels.Orders, Show: accSeesAll},
               {K: "myinbox", T: FcrLabels.MyInbox & If(fcrReqInboxCount > 0, "  (" & Text(fcrReqInboxCount) & ")", ""), Show: fcrCanRequest},
               {K: "mine", T: AtlasLabels.FIN, Show: fcrCanRequest},
               {K: "inbox", T: FcrLabels.Inbox & If(fcrInboxOpenCount > 0, "  (" & Text(fcrInboxOpenCount) & ")", ""), Show: fcrIsFMC},
@@ -995,6 +996,7 @@ App:
               {K: "admin", T: AdmLabels.Nav & If(admOpenCount > 0, "  (" & Text(admOpenCount) & ")", ""), Show: accCanAdmin},
               {K: "repo", T: If(varDOALanguage = "FR", "Dépôt de documents", "Repository"), Show: navRepoOn},
               {K: "ari", T: If(varDOALanguage = "FR", "Reçus ARI", "ARI receipts"), Show: navAriOn},
+              {K: "ariup", T: If(varDOALanguage = "FR", "Téléverser reçus ARI", "ARI upload"), Show: navAriUpOn},
               {K: "uploadlab", T: If(varDOALanguage = "FR", "Labo téléversement", "Upload lab"), Show: navUploadLabOn}
           ),
           Show
@@ -1010,7 +1012,7 @@ App:
           "scrWhoCanSign", "whocan",
           "scrAdmin", "admin",
           "scrAri", "ari",
-          "scrAriTest2_1", "ari",
+          "scrAriTest2_1", If(Coalesce(varAriSimpleMode, "ledger") = "intake" || !accSeesAll, "ariup", "ari"),
           "scrAriB", "ari",
           "scrUploadLab", "uploadlab",
           "scrRepository", "repo",
@@ -1506,6 +1508,7 @@ App:
               "admin", Set(varAdmPanel, Blank()); Navigate(scrAdmin, ScreenTransition.None),
               "repo", Set(varRPOpen, false); RfLoad(); Navigate(scrRepository, ScreenTransition.None),
               "ari", Navigate(If(Coalesce(varAriB, false), scrAriB, scrAri), ScreenTransition.None),
+              "ariup", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "intake"); Set(varAriMenu, Blank()); Navigate(scrAriTest2_1, ScreenTransition.None),
               "uploadlab", Navigate(scrUploadLab, ScreenTransition.None),
               Set(varFRTab, k); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
           )
@@ -1517,8 +1520,8 @@ App:
           "scrWelcome", "Welcome",
           "scrOverview", "Overview", "scrIODetail", "IO detail", "scrFinRequests", "FIN requests",
           "scrDOAHolders", "DOA holders", "scrViewDOAs", "View DOAs", "scrWhoCanSign", "Who can sign",
-          "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code",
-          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)", "scrUploadLab", "Upload lab",
+          "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code", "scrFCRNewTest", "Ask for a fin code",
+          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)", "scrAriTest2_1", "ARI upload", "scrUploadLab", "Upload lab",
           "scrRepository", "Repository",
           App.ActiveScreen.Name
       );
@@ -1527,7 +1530,7 @@ App:
 
       // ---- Ask for a fin code (16 Nov 2026) ----
       // Every "Ask for a fin code" button opens the request screen on that IO. The old pop-up form is gone.
-      AskFinCode(id: Text): Void = { Set(varAtlasSelectedID, id); Set(varNRMode, Blank()); Set(varNRFresh, true); Navigate(scrFCRNew, ScreenTransition.None) };
+      AskFinCode(id: Text): Void = { Set(varAtlasSelectedID, id); Set(varNRMode, Blank()); Set(varNRFresh, true); Navigate(scrFCRNewTest, ScreenTransition.None) };
 
       // Statuses at or after DOA approval (fin code shown, DOA approvals tab).
       fcrApprovedStatuses = ["DOA approved", "Ordered", "Invoiced", "Paid", "Closed"];

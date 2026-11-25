@@ -1271,7 +1271,7 @@ Screens:
                               HoverFill: =ColorValue("#24395A")
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              OnSelect: =If(Parent.Visible && CanMove(fcrSel.ID, "AddInvoice"), Set(varNRMode, "invoice"); Set(varNRInv, fcrSel); Set(varNRFresh, true); Navigate(scrFCRNew, ScreenTransition.None))
+                              OnSelect: =If(Parent.Visible && CanMove(fcrSel.ID, "AddInvoice"), Set(varNRMode, "invoice"); Set(varNRInv, fcrSel); Set(varNRFresh, true); Navigate(scrFCRNewTest, ScreenTransition.None))
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedColor: =ColorValue("#FFFFFF")
