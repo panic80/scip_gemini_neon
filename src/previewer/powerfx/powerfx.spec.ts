@@ -279,4 +279,111 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
 
     expect(rt.diagnostics).toEqual([]);
   });
+
+  it('restricts unit members to uploading only ARI receipts and stat decs across scrAriTest2_1, scrAri, and scrAriB', () => {
+    const rt = new PowerFxRuntime();
+    rt.loadDataSources(createDefaultFixtures());
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+
+    const controlMap = (screenName: string) => {
+      const screen = project.screens.find((s) => s.name === screenName)!;
+      const map = new Map<string, PaControlNode>();
+      walkControls(screen.children, (ctrl) => map.set(ctrl.name, ctrl));
+      return { screen, map };
+    };
+
+    const ari21 = controlMap('scrAriTest2_1');
+    const ari1 = controlMap('scrAri');
+    const ariB = controlMap('scrAriB');
+
+    const ctrlProp = (
+      entry: { map: Map<string, PaControlNode> },
+      name: string,
+      prop: string
+    ) => rt.evalFormula(entry.map.get(name)!.properties[prop], { parent: { Width: 1366, Height: 768 } }, `${name}.${prop}`);
+
+    // Non-FMC roles can never see Box 2 (Activity sheet & invoice) or Desk v1, and see unit-only copy
+    for (const [preset, unit] of [['unit', 'GGHG'], ['uadmin', 'QOR'], ['doa', 'QOR']] as const) {
+      rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varTstUnit, "${unit}")`);
+      expect(rt.evalNamedFormula('fcrIsFMC')).toBe(false);
+
+      rt.activeScreen = 'scrAriTest2_1';
+      rt.evalAction('=Set(varAriView, Blank())');
+      rt.evalAction(ari21.screen.properties['OnVisible']);
+      expect(rt.vars.get('varAriView')).toBe('unit');
+      expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(false);
+      expect(ctrlProp(ari21, 'hxAYDesign_1', 'Visible')).toBe(false);
+      expect(ctrlProp(ari21, 'hxAYFoundBar_1', 'Visible')).toBe(false);
+
+      const upHead = String(ctrlProp(ari21, 'hxAYUpHead_1', 'HtmlText'));
+      expect(upHead).toContain('only ARI receipts and stat decs');
+      expect(upHead).toContain('strictly uploaded by FMCs');
+
+      const monthHelp = String(ctrlProp(ari21, 'hxAYUpMonthHelp_1', 'HtmlText'));
+      expect(monthHelp).toContain('Upload only ARI receipts and stat decs');
+      expect(monthHelp).toContain('uploaded by your FMC');
+      expect(monthHelp).not.toContain('a unit upload has activity sheet pages');
+
+      const emptyMsg = String(ctrlProp(ari21, 'hxAYEmptyMsg_1', 'HtmlText'));
+      expect(emptyMsg).toContain('Upload ARI receipts or stat decs to begin');
+      expect(emptyMsg).toContain('uploaded by your FMC');
+
+      const heroTxt = String(ctrlProp(ari21, 'hxAYHeroTxt_1', 'HtmlText'));
+      expect(heroTxt).not.toContain('Drop receipts or an activity sheet');
+
+      const idleBrief = String(ctrlProp(ari21, 'hxAYIdleBrief_1', 'HtmlText'));
+      expect(idleBrief).not.toContain('Upload fuel receipts or an activity sheet');
+
+      const monthsEmpty = String(ctrlProp(ari21, 'hxAYMonthsEmptyTxt_1', 'HtmlText'));
+      expect(monthsEmpty).toContain('once your FMC uploads the monthly ARI activity sheet');
+      expect(monthsEmpty).toContain('only need to upload your ARI receipts and stat decs');
+      expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
+
+      rt.activeScreen = 'scrAri';
+      rt.evalAction('=Set(varAriView, Blank())');
+      rt.evalAction(ari1.screen.properties['OnVisible']);
+      expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(false);
+      expect(String(ctrlProp(ari1, 'hxARUpHead', 'HtmlText'))).toContain('strictly uploaded by FMCs');
+
+      rt.activeScreen = 'scrAriB';
+      rt.evalAction('=Set(varAriView, Blank())');
+      rt.evalAction(ariB.screen.properties['OnVisible']);
+      expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(false);
+      expect(String(ctrlProp(ariB, 'hxABUpHead', 'HtmlText'))).toContain('strictly uploaded by FMCs');
+    }
+
+    // Timer & Make formulas strictly block sheets/invoices outside FMC mode
+    for (const [entry, timerName, makeName] of [
+      [ari21, 'hxAYTimer_1', 'hxAYMake_1'],
+      [ari1, 'hxARTimer', 'hxARMake'],
+      [ariB, 'hxABTimer', 'hxABMake'],
+    ] as const) {
+      const timerFormula = entry.map.get(timerName)!.properties['OnTimerEnd'];
+      expect(timerFormula).toContain('zn = "S" && !(varAriView = "fmc" && fcrIsFMC)');
+      expect(timerFormula).toContain('zn <> "S" && k1 in ["Sheet", "Invoice"]');
+      expect(timerFormula).toContain('zn <> "S" && kind in ["Sheet", "Invoice"]');
+      const makeFormula = entry.map.get(makeName)!.properties['OnSelect'];
+      expect(makeFormula).toContain('If(!(varAriView = "fmc" && fcrIsFMC)');
+    }
+
+    // FMC and G8 Admin in FMC mode retain Box 2; G8 Admin toggled to Unit view hides Box 2
+    for (const preset of ['fmc', 'g8'] as const) {
+      rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varAriView, "fmc")`);
+      expect(rt.evalNamedFormula('fcrIsFMC')).toBe(true);
+      expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(true);
+      expect(ctrlProp(ari21, 'hxAYFoundBar_1', 'Visible')).toBe(false);
+      expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(true);
+      expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(true);
+    }
+
+    rt.evalAction('=Set(varTstPreset, "g8"); Set(varAriView, "unit")');
+    expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(false);
+    expect(ctrlProp(ari21, 'hxAYDesign_1', 'Visible')).toBe(false);
+    expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(false);
+    expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(false);
+    expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
+
+    expect(rt.diagnostics).toEqual([]);
+  });
 });

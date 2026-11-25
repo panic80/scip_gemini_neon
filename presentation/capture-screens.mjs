@@ -27,23 +27,13 @@ const PERSONA = [
 ];
 
 // name -> screen, plus optional JavaScript to run in the page before the shot.
+// Only the screens the deck uses. Note: scrFinRequests does not render correctly in the
+// local previewer, so the deck uses the Who can sign screen for that slide instead.
 export const SHOTS = {
   welcome: { screen: 'scrWelcome' },
   overview: { screen: 'scrOverview' },
-  'io-detail': { screen: 'scrIODetail' },
-  'fin-requests': { screen: 'scrFinRequests' },
-  'fin-new': { screen: 'scrFCRNew' },
   'who-can-sign': { screen: 'scrWhoCanSign' },
-  'view-doas': { screen: 'scrViewDOAs' },
-  'doa-holders': { screen: 'scrDOAHolders' },
-  ari: { screen: 'scrAri' },
-  'ari-b': { screen: 'scrAriB' },
-  'ari-test': { screen: 'scrAriTest' },
-  'ari-test2': { screen: 'scrAriTest2' },
   'ari-upload': { screen: 'scrAriTest2_1' },
-  repository: { screen: 'scrRepository' },
-  'upload-lab': { screen: 'scrUploadLab' },
-  admin: { screen: 'scrAdmin' },
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
