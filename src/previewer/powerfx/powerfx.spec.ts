@@ -39,6 +39,21 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     const workspace = props('Root');
     expect(rt.evalNamedFormula('navCur')).toBe(currentItem);
     expect(props('DashboardNav')['Items']).toBe('=navItems');
+    expect(props('DashboardNav')['TabIndex']).toBe('=0');
+    expect(props('DashboardMenu')['Text']).toBe('=AtlasLabels.Menu');
+    expect(props('DashboardMenu')).not.toHaveProperty('AccessibleLabel');
+
+    const draft = new PowerFxRuntime();
+    draft.loadAppFormulas('navCur = ""; fcrTab = "inbox";');
+    const itemWeight = (key: string) =>
+      draft.evalFormula(props('DashboardLink')['FontWeight'], { thisItem: { K: key } });
+    expect(itemWeight(currentItem)).toBe(600);
+    expect(itemWeight('overview')).toBe(400);
+    if (screenName === 'scrFCRNewTest') {
+      draft.evalAction('=Set(varNRMode, "invoice")');
+      expect(itemWeight('inbox')).toBe(600);
+      expect(itemWeight('mine')).toBe(400);
+    }
 
     for (const width of [390, 899, 900, 1199, 1200, 1366]) {
       rt.appWidth = width;

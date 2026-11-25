@@ -324,6 +324,7 @@ Screens:
                       Children:
                         - hxWLKpi1:
                             Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
@@ -367,6 +368,7 @@ Screens:
                                     Y: =0
                         - hxWLKpi2:
                             Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
@@ -410,6 +412,7 @@ Screens:
                                     Y: =0
                         - hxWLKpi3:
                             Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
@@ -453,6 +456,7 @@ Screens:
                                     Y: =0
                         - hxWLKpi4:
                             Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
                             Properties:
                               DropShadow: =DropShadow.None
                               FillPortions: =0
@@ -783,7 +787,7 @@ Screens:
                                           RadiusTopRight: =15
                                           Size: =9.5
                                           Text: =WlLabels.NeedsMe
-                                          Width: =24 + Len(Self.Text) * 6.5
+                                          Width: =32 + Len(Self.Text) * 7.5
                               - hxWLKindBar:
                                   Control: GroupContainer@1.5.0
                                   Variant: AutoLayout
@@ -954,7 +958,7 @@ Screens:
                                           RadiusTopRight: =13
                                           Size: =9.5
                                           Text: =WlKindLbl("DOA", false)
-                                          Width: =24 + Len(Self.Text) * 7
+                                          Width: =32 + Len(Self.Text) * 8
                               - hxWLDow:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
@@ -989,7 +993,7 @@ Screens:
                                           HtmlText: |-
                                             =With({evs: Sort(Filter(wlCalEvents, EvDateKey = ThisItem.DateKey), If(EvType = "BF", "0", "1") & SortOrd, SortOrder.Ascending)},
                                             With({n: CountRows(evs), shown: FirstN(evs, 2), hasBF: CountIf(evs, EvType = "BF") > 0, hasOver: CountIf(evs, EvType = "BF" && DateDiff(wlToday, EvDate, TimeUnit.Days) < 0) > 0, hasDone: CountIf(evs, EvType = "DONE") > 0},
-                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Self.Height) & "px;border-radius:6px;padding:4px 5px;overflow:hidden;border:" & If(ThisItem.IsSel, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";background:" & If(ThisItem.IsSel, "#EEF4FF", ThisItem.InMonth, "#FFFFFF", "#F8FAFC") & ";opacity:" & If(ThisItem.InMonth, "1", "0.48") & "'>" &
+                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Max(56, Self.Height - 4)) & "px;border-radius:6px;padding:4px 5px;overflow:hidden;border:" & If(ThisItem.IsSel, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";background:" & If(ThisItem.IsSel, "#EEF4FF", ThisItem.InMonth, "#FFFFFF", "#F8FAFC") & ";opacity:" & If(ThisItem.InMonth, "1", "0.48") & "'>" &
                                             "<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px'>" &
                                             "<span style='display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:" & If(ThisItem.IsToday, "700", "600") & ";font-variant-numeric:tabular-nums;background:" & If(ThisItem.IsToday, "#14253B", "transparent") & ";color:" & If(ThisItem.IsToday, "#FFFFFF", "#14253B") & "'>" & Text(ThisItem.DayNum) & "</span>" &
                                             "<span style='display:inline-flex;gap:3px'>" &
@@ -1035,7 +1039,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     FillPortions: =0
-                                    Height: =22
+                                    Height: =28
                                     HtmlText: |-
                                       ="<div style='font-family:Segoe UI,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #EEF1F5;font-size:11px;color:#55657A'><div style='display:flex;flex-wrap:wrap;align-items:center;gap:12px'><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#B42318'></span>" & WlLabels.LegOver & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#D97706'></span>" & WlLabels.LegSoon & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#1F5FBF'></span>" & WlLabels.LegOpen & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#18794E'></span>" & WlLabels.LegDone & "</span></div><span>" & WlLabels.ClickHint & "</span></div>"
                                     LayoutMinHeight: =0

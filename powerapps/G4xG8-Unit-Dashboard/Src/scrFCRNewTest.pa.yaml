@@ -66,6 +66,7 @@ Screens:
                 Control: Gallery@2.15.0
                 Variant: Vertical
                 Properties:
+                  TabIndex: =0
                   AccessibleLabel: ="Navigation"
                   Items: =navItems
                   LayoutMinHeight: =0
@@ -80,15 +81,15 @@ Screens:
                         DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         Align: =Align.Left
                         BorderThickness: =0
-                        Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                        Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                        Color: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                        Fill: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                        FontWeight: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), FontWeight.Semibold, FontWeight.Normal)
                         Height: =36
                         HoverColor: =ColorValue("#14253B")
-                        HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                        HoverFill: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
                         OnSelect: =Set(varNavOpen, false); NavGo(ThisItem.K)
                         PaddingBottom: =0
                         PaddingLeft: =12
@@ -136,7 +137,6 @@ Screens:
                   - hxNFDashboardMenu:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        AccessibleLabel: =AtlasLabels.Menu
                         DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         BorderColor: =ColorValue("#CBD3DE")
                         BorderThickness: =1
