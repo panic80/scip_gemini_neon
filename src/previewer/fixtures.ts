@@ -17,6 +17,7 @@ export function createDefaultFixtures(): Record<string, Record<string, unknown>[
       { ID: 6, Key: 'Ari', Value: 'on', SettingValue: 'on', Description: 'ARI receipts screen visibility' },
       { ID: 7, Key: 'Repository', Value: 'on', SettingValue: 'on', Description: 'Document repository visibility' },
       { ID: 8, Key: 'QuoteReader', Value: 'on', SettingValue: 'on', Description: 'PDF quote reader intake' },
+      { ID: 9, Key: 'Welcome', Value: 'on', SettingValue: 'on', Description: 'Welcome calendar landing screen visibility' },
     ],
 
     'G4xG8 Units': [
@@ -128,6 +129,10 @@ export function createDefaultFixtures(): Record<string, Record<string, unknown>[
 
     'G4xG8 Request History': [
       { ID: 1, Title: 'FCR-2026-0142', RequestItemId: 1001, FromStatus: '', ToStatus: 'Submitted', ActionTaken: 'Submitted', ActorName: 'WO Albert Kim', ActorEmail: 'albert.kim@ecn.forces.gc.ca', ActionAt: now, Comment: '' },
+    ],
+
+    'G4xG8 ARI Bills': [
+      { ID: 9001, Title: 'ARI GGHG 2026-10', Unit: 'GGHG', UnitKey: 'GGHG', InvoiceNo: 'ARI-3171-2026-10', BillMonth: '2026-10', Status: 'Locked', InvoiceTotal: 418.37, Created: new Date('2026-10-31T15:00:00') },
     ],
 
     'G4xG8 Request Documents': [],

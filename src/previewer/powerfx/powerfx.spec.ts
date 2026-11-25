@@ -19,6 +19,47 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(project.screens.length).toBeGreaterThanOrEqual(15);
     expect(project.screens.some((s) => s.name === 'scrTestIntro')).toBe(true);
     expect(project.screens.some((s) => s.name === 'scrOverview')).toBe(true);
+    expect(project.screens.some((s) => s.name === 'scrWelcome')).toBe(true);
+  });
+
+  it.each([
+    ['scrAriTest2_1', 'hxAY', '_1', 'ari'],
+    ['scrFCRNewTest', 'hxNF', '', 'mine'],
+  ])('keeps the sidebar and workspace usable on %s', (screenName, prefix, suffix, currentItem) => {
+    const rt = new PowerFxRuntime();
+    rt.activeScreen = screenName;
+    rt.loadDataSources(createDefaultFixtures());
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+    const screen = project.screens.find(s => s.name === screenName)!;
+    const controls = new Map<string, PaControlNode>();
+    walkControls(screen.children, control => controls.set(control.name, control));
+    const props = (name: string) => controls.get(prefix + name + suffix)!.properties;
+    const rail = props('DashboardRail');
+    const workspace = props('Root');
+    expect(rt.evalNamedFormula('navCur')).toBe(currentItem);
+    expect(props('DashboardNav')['Items']).toBe('=navItems');
+
+    for (const width of [390, 899, 900, 1199, 1200, 1366]) {
+      rt.appWidth = width;
+      rt.invalidateCache();
+      const scope = { parent: { Width: width, Height: 768 } };
+      const evaluate = (formula: string) => rt.evalFormula(formula, scope);
+      const railWidth = Number(evaluate(rail['Width']));
+      rt.updateControlMetrics(prefix + 'DashboardRail' + suffix, { width: railWidth });
+      const desktop = width >= 900;
+      expect(evaluate(rail['Visible'])).toBe(desktop);
+      expect(evaluate(props('DashboardMenu')['Visible'])).toBe(!desktop);
+      expect(evaluate(workspace['X'])).toBe(desktop ? railWidth : 0);
+      expect(evaluate(workspace['Width'])).toBe(width - (desktop ? railWidth : 0));
+      if (!desktop) {
+        rt.evalAction(props('DashboardMenu')['OnSelect']);
+        expect(evaluate(rail['Visible'])).toBe(true);
+        expect(evaluate(workspace['Visible'])).toBe(false);
+        rt.evalAction(props('DashboardClose')['OnSelect']);
+        expect(evaluate(workspace['Visible'])).toBe(true);
+      }
+    }
   });
 
   it('evaluates App.Formulas, App.OnStart, and scrTestIntro formulas accurately', () => {
@@ -82,6 +123,62 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
         }
       });
     }
+
+    expect(rt.diagnostics).toEqual([]);
+  });
+
+  it('evaluates scrWelcome 30-day BF calendar, unit scoping, and navigation accurately', () => {
+    const rt = new PowerFxRuntime();
+    rt.loadDataSources(createDefaultFixtures());
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+    rt.activeScreen = 'scrWelcome';
+
+    // Navigation & welcome visibility
+    expect(rt.evalNamedFormula('navWelcomeOn')).toBe(true);
+    expect(rt.evalNamedFormula('navCur')).toBe('welcome');
+    const nav = rt.evalNamedFormula('navItems') as Record<string, unknown>[];
+    expect(nav[0]['K']).toBe('welcome');
+
+    // Month grid alignment: Nov 2026 starts on Sunday (offset 0, 35 cells); Dec 2026 starts Tuesday (offset 2, 35 cells)
+    rt.evalAction('=Set(varWLMonth, Date(2026, 11, 1))');
+    expect(rt.evalNamedFormula('wlGridOffset')).toBe(0);
+    expect(rt.evalNamedFormula('wlGridCount')).toBe(35);
+    const novDays = rt.evalNamedFormula('wlGridDays') as Record<string, unknown>[];
+    expect(novDays[0]['DateKey']).toBe('2026-11-01');
+    expect(novDays[0]['InMonth']).toBe(true);
+
+    rt.evalAction('=Set(varWLMonth, Date(2026, 12, 1))');
+    expect(rt.evalNamedFormula('wlGridOffset')).toBe(2);
+    const decDays = rt.evalNamedFormula('wlGridDays') as Record<string, unknown>[];
+    expect(decDays[0]['DateKey']).toBe('2026-11-29');
+    expect(decDays[2]['DateKey']).toBe('2026-12-01');
+
+    // 30-day BF anchored to initial upload date (Created / Submitted At)
+    const fcrBF = rt.evalNamedFormula('wlFcrBF') as Record<string, unknown>[];
+    expect(fcrBF.length).toBeGreaterThanOrEqual(4);
+    const fcr142 = fcrBF.find((r) => r['Ref'] === 'FCR-2026-0142')!;
+    expect(fcr142['EvDateKey']).toBe('2026-12-22'); // Nov 22 + 30 days
+    expect(fcr142['Court']).toBe('FMC');
+    expect(fcr142['MyTurn']).toBe(true);
+
+    // Unit persona sees all open items in their unit only
+    rt.evalAction('=Set(varTstPreset, "unit"); Set(varTstUnit, "QOR")');
+    const qorBF = rt.evalNamedFormula('wlFcrBF') as Record<string, unknown>[];
+    expect(qorBF.every((r) => r['UnitKey'] === 'QOR')).toBe(true);
+
+    // Bilingual FR labels
+    rt.evalAction('=Set(varDOALanguage, "FR")');
+    const labelsFR = rt.evalNamedFormula('WlLabels') as Record<string, unknown>;
+    expect(labelsFR['Welcome']).toBe('Bienvenue');
+    expect(labelsFR['TabUp']).toBe('BF à venir');
+
+    // Click-through navigation into scrFinRequests
+    rt.evalAction('=WlOpenItem("fcr", 1001, "inbox", "32CBGHQ")');
+    expect(rt.activeScreen).toBe('scrFinRequests');
+    expect(rt.vars.get('varFRSelID')).toBe(1001);
+    expect(rt.vars.get('varFRTab')).toBe('inbox');
+    expect(rt.vars.get('varFROpenOnly')).toBe(false);
 
     expect(rt.diagnostics).toEqual([]);
   });

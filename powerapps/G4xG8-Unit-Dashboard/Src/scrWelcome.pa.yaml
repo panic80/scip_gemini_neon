@@ -1,0 +1,1415 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrWelcome:
+    Properties:
+      Fill: =ColorValue("#F3F5F8")
+      OnVisible: |-
+        =Set(varNavOpen, false);
+        If(IsBlank(varWLMonth), Set(varWLMonth, Date(Year(Today()), Month(Today()), 1)));
+        If(IsBlank(varWLSelDate), Set(varWLSelDate, Today()));
+        If(IsBlank(varWLSideTab), Set(varWLSideTab, "upcoming"));
+        If(IsBlank(varWLState), Set(varWLState, "ALL"));
+        If(IsBlank(varWLKind), Set(varWLKind, "ALL"));
+        If(IsEmpty(colFCR) || IsEmpty(colWLHist), WlLoad())
+    Children:
+      - hxWLRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =ColorValue("#F3F5F8")
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+          Children:
+            - hxWLRail:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#FFFFFF")
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =12
+                  Visible: =App.Width>=900 || Coalesce(varNavOpen, false)
+                  Width: =If(App.Width>=1200, 216, 192)
+                Children:
+                  - hxWLBrand:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =60
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;background:#10283F;color:#FFFFFF;border-radius:6px;height:48px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;font-size:18px;font-weight:600'>G4xG8</div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                  - hxWLNav:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Navigation"
+                        Items: =navItems
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        ShowScrollbar: =false
+                        TemplatePadding: =0
+                        TemplateSize: =40
+                      Children:
+                        - hxWLNavBtn:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Align: =Align.Left
+                              BorderThickness: =0
+                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              OnSelect: =NavGo(ThisItem.K)
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#14253B")
+                              PressedFill: =ColorValue("#E3EAF5")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =ThisItem.T
+                              Width: =Parent.TemplateWidth
+                              Y: =2
+            - hxWLMain:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =ColorValue("#F3F5F8")
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width>=1200, 24, 16)
+                  PaddingRight: =If(App.Width>=1200, 24, 16)
+                  PaddingTop: =16
+                Children:
+                  - hxWLHeader:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700, 96, 52)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                      Children:
+                        - hxWLMenu:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(varNavOpen, !Coalesce(varNavOpen, false))
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10.5
+                              Text: =AtlasLabels.Menu
+                              Visible: =App.Width<900
+                              Width: =72
+                        - hxWLTitle:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =52
+                              HtmlText: |-
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.Welcome & ", " & WlEsc(fcrMeName) & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & wlTodayDow & If(wlFR, " ", ", ") & Text(wlToday, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang) & " &middot; " & WlEsc(fcrRole) & " &middot; " & WlLabels.Sub & "</div></div>"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =If(App.Width<700, App.Width - 160, 0)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxWLUnitLbl:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =ColorValue("#55657A")
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Size: =9.5
+                              Text: =AtlasLabels.Unit
+                              Visible: =App.Width>=700 && CountRows(wlUnitOptions)>1
+                              Width: =40
+                        - hxWLUnit:
+                            Control: ModernDropdown@1.0.3
+                            Properties:
+                              AccessibleLabel: =AtlasLabels.Unit
+                              Appearance: =Appearance.Outline
+                              BorderColor: =ColorValue("#B8C2CF")
+                              Color: =ColorValue("#14253B")
+                              Default: =LookUp(wlUnitOptions, Key = wlUnitKey)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              ItemDisplayText: =ThisItem.Label
+                              Items: =wlUnitOptions
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: =Set(varWLUnit, Self.Selected.Key); Set(varWLSelItem, Blank())
+                              Visible: =CountRows(wlUnitOptions)>1
+                              Width: =If(App.Width<700, 150, 180)
+                        - hxWLRefresh:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =ColorValue("#CBD3DE")
+                              BorderThickness: =1
+                              Color: =ColorValue("#14253B")
+                              Fill: =ColorValue("#FFFFFF")
+                              FocusedBorderColor: =ColorValue("#1F5FBF")
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =32
+                              HoverColor: =ColorValue("#14253B")
+                              HoverFill: =ColorValue("#F0F3F7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =WlLoad()
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              PressedFill: =ColorValue("#DDE4EE")
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
+                              Text: =If(Coalesce(varWLBusy, false), "…", WlLabels.Refresh)
+                              Width: =86
+                        - hxWLLang:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =32
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =80
+                            Children:
+                              - hxWLEN:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage, "EN")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =0
+                                    Size: =9.5
+                                    Text: ="EN"
+                                    Tooltip: ="English"
+                                    Width: =40
+                              - hxWLFR:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =ColorValue("#CBD3DE")
+                                    BorderThickness: =1
+                                    Color: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =32
+                                    HoverColor: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                    HoverFill: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(varDOALanguage, "FR")
+                                    PaddingBottom: =0
+                                    PaddingTop: =0
+                                    PressedFill: =ColorValue("#DDE4EE")
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =6
+                                    Size: =9.5
+                                    Text: ="FR"
+                                    Tooltip: ="Français"
+                                    Width: =40
+                  - hxWLNoAccess:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =160
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,sans-serif;padding:44px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & WlLabels.OffTitle & "</div><div style='font-size:13px;margin-top:6px'>" & WlLabels.OffBody & "</div></div>"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =!navWelcomeOn
+                  - hxWLKpiRow:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(App.Width<700, 152, 72)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =App.Width<700
+                        Visible: =navWelcomeOn
+                      Children:
+                        - hxWLKpi1:
+                            Control: GroupContainer@1.5.0
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =72
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                            Children:
+                              - hxWLKpi1Html:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.Height
+                                    HtmlText: |-
+                                      =With({act: wlKpiFlt = "overdue"}, "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Parent.Height - 2) & "px;background:#FFFFFF;border:" & If(act, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";border-radius:8px;padding:9px 12px;overflow:hidden'><div style='display:flex;align-items:center;justify-content:space-between'><span style='font-size:11.5px;color:#55657A;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KOverdue & "</span><span style='width:8px;height:8px;border-radius:50%;background:#B42318;flex:none'></span></div><div style='font-size:21px;font-weight:700;line-height:26px;margin-top:2px;font-variant-numeric:tabular-nums;color:" & If(wlKpiOverdue > 0, "#B42318", "#14253B") & "'>" & Text(wlKpiOverdue) & "</div><div style='font-size:10.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KOverdueSub & "</div></div>")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                              - hxWLKpi1Hit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.Height
+                                    HoverFill: =RGBA(31, 95, 191, 0.04)
+                                    OnSelect: =If(wlKpiFlt = "overdue", Set(varWLKpi, ""); Set(varWLState, "ALL"), Set(varWLKpi, "overdue"); Set(varWLState, "BF"); Set(varWLSideTab, "upcoming"))
+                                    PressedFill: =RGBA(31, 95, 191, 0.09)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Text: =""
+                                    Tooltip: =WlLabels.KOverdue
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                        - hxWLKpi2:
+                            Control: GroupContainer@1.5.0
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =72
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                            Children:
+                              - hxWLKpi2Html:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.Height
+                                    HtmlText: |-
+                                      =With({act: wlKpiFlt = "soon"}, "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Parent.Height - 2) & "px;background:#FFFFFF;border:" & If(act, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";border-radius:8px;padding:9px 12px;overflow:hidden'><div style='display:flex;align-items:center;justify-content:space-between'><span style='font-size:11.5px;color:#55657A;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KSoon & "</span><span style='width:8px;height:8px;border-radius:50%;background:#B86E00;flex:none'></span></div><div style='font-size:21px;font-weight:700;line-height:26px;margin-top:2px;font-variant-numeric:tabular-nums;color:" & If(wlKpiSoon > 0, "#9A5B00", "#14253B") & "'>" & Text(wlKpiSoon) & "</div><div style='font-size:10.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KSoonSub & "</div></div>")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                              - hxWLKpi2Hit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.Height
+                                    HoverFill: =RGBA(31, 95, 191, 0.04)
+                                    OnSelect: =If(wlKpiFlt = "soon", Set(varWLKpi, ""); Set(varWLState, "ALL"), Set(varWLKpi, "soon"); Set(varWLState, "BF"); Set(varWLSideTab, "upcoming"))
+                                    PressedFill: =RGBA(31, 95, 191, 0.09)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Text: =""
+                                    Tooltip: =WlLabels.KSoon
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                        - hxWLKpi3:
+                            Control: GroupContainer@1.5.0
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =72
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                            Children:
+                              - hxWLKpi3Html:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.Height
+                                    HtmlText: |-
+                                      =With({act: wlKpiFlt = "open"}, "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Parent.Height - 2) & "px;background:#FFFFFF;border:" & If(act, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";border-radius:8px;padding:9px 12px;overflow:hidden'><div style='display:flex;align-items:center;justify-content:space-between'><span style='font-size:11.5px;color:#55657A;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KOpen & "</span><span style='width:8px;height:8px;border-radius:50%;background:#1F5FBF;flex:none'></span></div><div style='font-size:21px;font-weight:700;line-height:26px;margin-top:2px;font-variant-numeric:tabular-nums;color:#1F5FBF'>" & Text(wlKpiOpen) & "</div><div style='font-size:10.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KOpenSub & "</div></div>")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                              - hxWLKpi3Hit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.Height
+                                    HoverFill: =RGBA(31, 95, 191, 0.04)
+                                    OnSelect: =If(wlKpiFlt = "open", Set(varWLKpi, ""); Set(varWLState, "ALL"), Set(varWLKpi, "open"); Set(varWLState, "BF"); Set(varWLSideTab, "upcoming"))
+                                    PressedFill: =RGBA(31, 95, 191, 0.09)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Text: =""
+                                    Tooltip: =WlLabels.KOpen
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                        - hxWLKpi4:
+                            Control: GroupContainer@1.5.0
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =72
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =If(App.Width<700, (Parent.Width - 10) / 2, (Parent.Width - 30) / 4)
+                            Children:
+                              - hxWLKpi4Html:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =Parent.Height
+                                    HtmlText: |-
+                                      =With({act: wlKpiFlt = "done"}, "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Parent.Height - 2) & "px;background:#FFFFFF;border:" & If(act, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";border-radius:8px;padding:9px 12px;overflow:hidden'><div style='display:flex;align-items:center;justify-content:space-between'><span style='font-size:11.5px;color:#55657A;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KDone & "</span><span style='width:8px;height:8px;border-radius:50%;background:#18794E;flex:none'></span></div><div style='font-size:21px;font-weight:700;line-height:26px;margin-top:2px;font-variant-numeric:tabular-nums;color:#18794E'>" & Text(wlKpiDone) & "</div><div style='font-size:10.5px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlLabels.KDoneSub & "</div></div>")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                              - hxWLKpi4Hit:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderThickness: =0
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderColor: =ColorValue("#1F5FBF")
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.Height
+                                    HoverFill: =RGBA(31, 95, 191, 0.04)
+                                    OnSelect: =If(wlKpiFlt = "done", Set(varWLKpi, ""); Set(varWLState, "ALL"), Set(varWLKpi, "done"); Set(varWLState, "DONE"))
+                                    PressedFill: =RGBA(31, 95, 191, 0.09)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Text: =""
+                                    Tooltip: =WlLabels.KDone
+                                    Width: =Parent.Width
+                                    X: =0
+                                    Y: =0
+                  - hxWLBody:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =If(App.Width>=900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =navWelcomeOn
+                      Children:
+                        - hxWLCalCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =1
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =10
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              PaddingTop: =12
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                            Children:
+                              - hxWLCalBar:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =If(App.Width<820, 72, 34)
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =6
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutWrap: =App.Width<820
+                                  Children:
+                                    - hxWLPrev:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#CBD3DE")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#14253B")
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =30
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLMonth, DateAdd(wlMonthStart, -1, TimeUnit.Months))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =12
+                                          Text: ="‹"
+                                          Tooltip: =If(wlFR, "Mois précédent", "Previous month")
+                                          Width: =30
+                                    - hxWLMonthLbl:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          Align: =Align.Center
+                                          BorderThickness: =0
+                                          Color: =ColorValue("#14253B")
+                                          DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                          DisabledColor: =ColorValue("#14253B")
+                                          DisabledFill: =RGBA(0, 0, 0, 0)
+                                          DisplayMode: =DisplayMode.Disabled
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =30
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =4
+                                          PaddingRight: =4
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =0
+                                          RadiusBottomRight: =0
+                                          RadiusTopLeft: =0
+                                          RadiusTopRight: =0
+                                          Size: =12
+                                          TabIndex: =-1
+                                          Text: =wlMonthTitle
+                                          Width: =136
+                                    - hxWLNext:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#CBD3DE")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#14253B")
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =30
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLMonth, DateAdd(wlMonthStart, 1, TimeUnit.Months))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =12
+                                          Text: ="›"
+                                          Tooltip: =If(wlFR, "Mois suivant", "Next month")
+                                          Width: =30
+                                    - hxWLToday:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =ColorValue("#CBD3DE")
+                                          BorderThickness: =1
+                                          Color: =ColorValue("#14253B")
+                                          Fill: =ColorValue("#FFFFFF")
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =30
+                                          HoverFill: =ColorValue("#F0F3F7")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLMonth, Date(Year(wlToday), Month(wlToday), 1)); Set(varWLSelDate, wlToday)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =8
+                                          PaddingRight: =8
+                                          PaddingTop: =0
+                                          PressedFill: =ColorValue("#DDE4EE")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =9.5
+                                          Text: =WlLabels.Today
+                                          Width: =If(wlFR, 84, 62)
+                                    - hxWLBarSp:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          FillPortions: =1
+                                          Height: =28
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Text: =""
+                                          Visible: =App.Width>=820
+                                    - hxWLStateSeg:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =30
+                                          LayoutDirection: =LayoutDirection.Horizontal
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Width: =If(wlFR, 214, 214)
+                                        Children:
+                                          - hxWLStAll:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: =ColorValue("#CBD3DE")
+                                                BorderThickness: =1
+                                                Color: =If(wlStateFlt = "ALL", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                                Fill: =If(wlStateFlt = "ALL", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                                FocusedBorderColor: =ColorValue("#1F5FBF")
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =30
+                                                HoverColor: =If(wlStateFlt = "ALL", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                                HoverFill: =If(wlStateFlt = "ALL", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: =Set(varWLState, "ALL"); Set(varWLKpi, "")
+                                                PaddingBottom: =0
+                                                PaddingLeft: =6
+                                                PaddingRight: =6
+                                                PaddingTop: =0
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =0
+                                                Size: =9.5
+                                                Text: =WlLabels.All
+                                                Width: =46
+                                          - hxWLStBF:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: =ColorValue("#CBD3DE")
+                                                BorderThickness: =1
+                                                Color: =If(wlStateFlt = "BF", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                                Fill: =If(wlStateFlt = "BF", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                                FocusedBorderColor: =ColorValue("#1F5FBF")
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =30
+                                                HoverColor: =If(wlStateFlt = "BF", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                                HoverFill: =If(wlStateFlt = "BF", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: =Set(varWLState, "BF"); Set(varWLKpi, "")
+                                                PaddingBottom: =0
+                                                PaddingLeft: =6
+                                                PaddingRight: =6
+                                                PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =0
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =0
+                                                Size: =9.5
+                                                Text: =WlLabels.ToAction
+                                                Width: =96
+                                          - hxWLStDone:
+                                              Control: Classic/Button@2.2.0
+                                              Properties:
+                                                BorderColor: =ColorValue("#CBD3DE")
+                                                BorderThickness: =1
+                                                Color: =If(wlStateFlt = "DONE", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                                Fill: =If(wlStateFlt = "DONE", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                                FocusedBorderColor: =ColorValue("#1F5FBF")
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =30
+                                                HoverColor: =If(wlStateFlt = "DONE", ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                                HoverFill: =If(wlStateFlt = "DONE", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                OnSelect: =Set(varWLState, "DONE"); Set(varWLKpi, "")
+                                                PaddingBottom: =0
+                                                PaddingLeft: =6
+                                                PaddingRight: =6
+                                                PaddingTop: =0
+                                                RadiusBottomLeft: =0
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =0
+                                                RadiusTopRight: =6
+                                                Size: =9.5
+                                                Text: =WlLabels.Actioned
+                                                Width: =72
+                                    - hxWLMyTurnBtn:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlMyTurnOnly, ColorValue("#1F5FBF"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(wlMyTurnOnly, ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                          Fill: =If(wlMyTurnOnly, ColorValue("#1F5FBF"), ColorValue("#FFFFFF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =30
+                                          HoverColor: =If(wlMyTurnOnly, ColorValue("#FFFFFF"), ColorValue("#14253B"))
+                                          HoverFill: =If(wlMyTurnOnly, ColorValue("#184E9E"), ColorValue("#F0F3F7"))
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLMyTurn, !wlMyTurnOnly)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =15
+                                          RadiusBottomRight: =15
+                                          RadiusTopLeft: =15
+                                          RadiusTopRight: =15
+                                          Size: =9.5
+                                          Text: =WlLabels.NeedsMe
+                                          Width: =24 + Len(Self.Text) * 6.5
+                              - hxWLKindBar:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =If(App.Width<650, 58, 28)
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =6
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutWrap: =true
+                                  Children:
+                                    - hxWLKAll:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "ALL", ColorValue("#14253B"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "ALL", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                          Fill: =If(wlKindFlt = "ALL", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          Height: =26
+                                          HoverFill: =If(wlKindFlt = "ALL", ColorValue("#24395A"), ColorValue("#F0F3F7"))
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, "ALL")
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: =WlLabels.AllTypes
+                                          Width: =24 + Len(Self.Text) * 6.4
+                                    - hxWLKLpo:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "LPO", ColorValue("#2F7DE1"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "LPO", ColorValue("#FFFFFF"), ColorValue("#1F5FBF"))
+                                          Fill: =If(wlKindFlt = "LPO", ColorValue("#2F7DE1"), ColorValue("#EEF4FF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, If(wlKindFlt = "LPO", "ALL", "LPO"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: =WlKindLbl("LPO", false)
+                                          Width: =24 + Len(Self.Text) * 7
+                                    - hxWLKSoa:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "SOA", ColorValue("#7C4BC7"), ColorValue("#D9CCF2"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "SOA", ColorValue("#FFFFFF"), ColorValue("#6B3FA0"))
+                                          Fill: =If(wlKindFlt = "SOA", ColorValue("#7C4BC7"), ColorValue("#F3EEFF"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, If(wlKindFlt = "SOA", "ALL", "SOA"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: =WlKindLbl("SOA", false)
+                                          Width: =24 + Len(Self.Text) * 7
+                                    - hxWLK645:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "DND 645", ColorValue("#18794E"), ColorValue("#BEE3CE"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "DND 645", ColorValue("#FFFFFF"), ColorValue("#18794E"))
+                                          Fill: =If(wlKindFlt = "DND 645", ColorValue("#18794E"), ColorValue("#E7F5EC"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, If(wlKindFlt = "DND 645", "ALL", "DND 645"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: =WlKindLbl("DND 645", false)
+                                          Width: =24 + Len(Self.Text) * 7
+                                    - hxWLKAri:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "ARI", ColorValue("#C26A00"), ColorValue("#F1D7A0"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "ARI", ColorValue("#FFFFFF"), ColorValue("#8A5300"))
+                                          Fill: =If(wlKindFlt = "ARI", ColorValue("#C26A00"), ColorValue("#FFF4E5"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, If(wlKindFlt = "ARI", "ALL", "ARI"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: ="ARI"
+                                          Visible: =navAriOn
+                                          Width: =24 + Len(Self.Text) * 7
+                                    - hxWLKDoa:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderColor: =If(wlKindFlt = "DOA", ColorValue("#45556B"), ColorValue("#CBD3DE"))
+                                          BorderThickness: =1
+                                          Color: =If(wlKindFlt = "DOA", ColorValue("#FFFFFF"), ColorValue("#33465E"))
+                                          Fill: =If(wlKindFlt = "DOA", ColorValue("#45556B"), ColorValue("#EEF1F5"))
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =26
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLKind, If(wlKindFlt = "DOA", "ALL", "DOA"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =13
+                                          RadiusBottomRight: =13
+                                          RadiusTopLeft: =13
+                                          RadiusTopRight: =13
+                                          Size: =9.5
+                                          Text: =WlKindLbl("DOA", false)
+                                          Width: =24 + Len(Self.Text) * 7
+                              - hxWLDow:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    FillPortions: =0
+                                    Height: =22
+                                    HtmlText: |-
+                                      =With({days: If(wlFR, ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"], ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"])}, "<div style='font-family:Segoe UI,sans-serif;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;border-top:1px solid #EEF1F5;padding-top:6px'>" & Concat(days, "<div style='text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#55657A'>" & Value & "</div>") & "</div>")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxWLGrid:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    AccessibleLabel: =If(wlFR, "Calendrier mensuel", "Month calendar")
+                                    FillPortions: =1
+                                    Items: =wlGridDays
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    ShowScrollbar: =false
+                                    TemplatePadding: =2
+                                    TemplateSize: =Max(64, Int((App.Height - 356) / If(wlGridCount > 35, 6, 5)))
+                                    WrapCount: =7
+                                  Children:
+                                    - hxWLCellHtml:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =Parent.TemplateHeight - 4
+                                          HtmlText: |-
+                                            =With({evs: Sort(Filter(wlCalEvents, EvDateKey = ThisItem.DateKey), If(EvType = "BF", "0", "1") & SortOrd, SortOrder.Ascending)},
+                                            With({n: CountRows(evs), shown: FirstN(evs, 2), hasBF: CountIf(evs, EvType = "BF") > 0, hasOver: CountIf(evs, EvType = "BF" && DateDiff(wlToday, EvDate, TimeUnit.Days) < 0) > 0, hasDone: CountIf(evs, EvType = "DONE") > 0},
+                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Self.Height) & "px;border-radius:6px;padding:4px 5px;overflow:hidden;border:" & If(ThisItem.IsSel, "2px solid #1F5FBF", "1px solid #E2E7EE") & ";background:" & If(ThisItem.IsSel, "#EEF4FF", ThisItem.InMonth, "#FFFFFF", "#F8FAFC") & ";opacity:" & If(ThisItem.InMonth, "1", "0.48") & "'>" &
+                                            "<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:2px'>" &
+                                            "<span style='display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:" & If(ThisItem.IsToday, "700", "600") & ";font-variant-numeric:tabular-nums;background:" & If(ThisItem.IsToday, "#14253B", "transparent") & ";color:" & If(ThisItem.IsToday, "#FFFFFF", "#14253B") & "'>" & Text(ThisItem.DayNum) & "</span>" &
+                                            "<span style='display:inline-flex;gap:3px'>" &
+                                            If(hasBF, "<span style='width:6px;height:6px;border-radius:50%;background:" & If(hasOver, "#B42318", "#D97706") & "'></span>", "") &
+                                            If(hasDone, "<span style='width:6px;height:6px;border-radius:50%;background:#18794E'></span>", "") &
+                                            "</span></div>" &
+                                            Concat(shown, With({dd: DateDiff(wlToday, EvDate, TimeUnit.Days)},
+                                                With({bg: If(EvType = "DONE", "#E7F5EC", dd < 0, "#FDECEA", dd <= 7, "#FFF4E5", "#EEF4FF"),
+                                                      fg: If(EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#9A5B00", "#1F5FBF"),
+                                                      bd: If(EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#D97706", "#1F5FBF"),
+                                                      px: If(EvType = "DONE", "✓ ", "BF ")},
+                                                    "<div style='margin-top:2px;padding:1px 5px;border-radius:3px;border:1px solid " & bg & ";border-left:3px solid " & bd & ";background:" & bg & ";color:" & fg & ";font-size:10px;font-weight:600;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & px & WlKindLbl(Kind, true) & "</div>"))) &
+                                            If(n > 2, "<div style='font-size:9.5px;font-weight:600;color:#55657A;margin-top:1px;padding-left:3px'>+" & Text(n - 2) & "</div>", "") &
+                                            "</div>"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Width: =Parent.TemplateWidth - 4
+                                          X: =2
+                                          Y: =2
+                                    - hxWLCellHit:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Height: =Parent.TemplateHeight - 4
+                                          HoverFill: =RGBA(31, 95, 191, 0.05)
+                                          OnSelect: =Set(varWLSelDate, ThisItem.Dt); Set(varWLSideTab, "day"); Set(varWLSelItem, Blank()); If(!ThisItem.InMonth, Set(varWLMonth, Date(Year(ThisItem.Dt), Month(ThisItem.Dt), 1)))
+                                          PressedFill: =RGBA(31, 95, 191, 0.10)
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Text: =""
+                                          Tooltip: =Text(ThisItem.Dt, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang)
+                                          Width: =Parent.TemplateWidth - 4
+                                          X: =2
+                                          Y: =2
+                              - hxWLLegend:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    FillPortions: =0
+                                    Height: =22
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #EEF1F5;font-size:11px;color:#55657A'><div style='display:flex;flex-wrap:wrap;align-items:center;gap:12px'><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#B42318'></span>" & WlLabels.LegOver & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#D97706'></span>" & WlLabels.LegSoon & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#1F5FBF'></span>" & WlLabels.LegOpen & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#18794E'></span>" & WlLabels.LegDone & "</span></div><span>" & WlLabels.ClickHint & "</span></div>"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                        - hxWLSideCard:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =ColorValue("#E2E7EE")
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =ColorValue("#FFFFFF")
+                              FillPortions: =If(App.Width>=900, 0, 1)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =12
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =12
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =If(App.Width>=1200, 376, App.Width>=900, 324, Parent.Width)
+                            Children:
+                              - hxWLSideTabs:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =ColorValue("#E2E7EE")
+                                    BorderThickness: =1
+                                    DropShadow: =DropShadow.None
+                                    Fill: =ColorValue("#F3F5F8")
+                                    FillPortions: =0
+                                    Height: =34
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =4
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =3
+                                    PaddingLeft: =3
+                                    PaddingRight: =3
+                                    PaddingTop: =3
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                  Children:
+                                    - hxWLTabUp:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Color: =If(wlSideTab = "upcoming", ColorValue("#14253B"), ColorValue("#55657A"))
+                                          Fill: =If(wlSideTab = "upcoming", ColorValue("#FFFFFF"), RGBA(0, 0, 0, 0))
+                                          FillPortions: =1
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =If(wlSideTab = "upcoming", FontWeight.Semibold, FontWeight.Normal)
+                                          Height: =26
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =If(wlSideTab = "upcoming", ColorValue("#FFFFFF"), ColorValue("#E8EDF3"))
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLSideTab, "upcoming"); Set(varWLSelItem, Blank())
+                                          PaddingBottom: =0
+                                          PaddingLeft: =6
+                                          PaddingRight: =6
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =4
+                                          RadiusBottomRight: =4
+                                          RadiusTopLeft: =4
+                                          RadiusTopRight: =4
+                                          Size: =9.5
+                                          Text: =WlLabels.TabUp & " (" & Text(CountRows(wlSideUpcoming)) & ")"
+                                    - hxWLTabDay:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Color: =If(wlSideTab = "day", ColorValue("#14253B"), ColorValue("#55657A"))
+                                          Fill: =If(wlSideTab = "day", ColorValue("#FFFFFF"), RGBA(0, 0, 0, 0))
+                                          FillPortions: =1
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =If(wlSideTab = "day", FontWeight.Semibold, FontWeight.Normal)
+                                          Height: =26
+                                          HoverColor: =ColorValue("#14253B")
+                                          HoverFill: =If(wlSideTab = "day", ColorValue("#FFFFFF"), ColorValue("#E8EDF3"))
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =Set(varWLSideTab, "day"); Set(varWLSelItem, Blank())
+                                          PaddingBottom: =0
+                                          PaddingLeft: =6
+                                          PaddingRight: =6
+                                          PaddingTop: =0
+                                          RadiusBottomLeft: =4
+                                          RadiusBottomRight: =4
+                                          RadiusTopLeft: =4
+                                          RadiusTopRight: =4
+                                          Size: =9.5
+                                          Text: =Text(wlSelDate, If(wlFR, "d mmm", "mmm d"), wlLang)
+                              - hxWLSideHead:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    FillPortions: =0
+                                    Height: =24
+                                    HtmlText: |-
+                                      =If(wlSideTab = "day",
+                                          With({b: CountIf(wlSideDay, EvType = "BF"), d: CountIf(wlSideDay, EvType = "DONE")},
+                                              "<div style='font-family:Segoe UI,sans-serif;display:flex;align-items:baseline;justify-content:space-between;gap:6px'><span style='font-size:13.5px;font-weight:700;color:#14253B'>" & Text(wlSelDate, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang) & If(wlSelDateKey = wlTodayKey, " &middot; " & WlLabels.Today, "") & "</span><span style='font-size:11px;color:#55657A;white-space:nowrap'>" & Text(b) & " " & WlLabels.ToActShort & " &middot; " & Text(d) & " " & WlLabels.DoneShort & "</span></div>"),
+                                          "<div style='font-family:Segoe UI,sans-serif;display:flex;align-items:baseline;justify-content:space-between;gap:6px'><span style='font-size:13.5px;font-weight:700;color:#14253B'>" & WlLabels.UpTitle & "</span><span style='font-size:11px;color:#55657A;white-space:nowrap'>" & Text(CountRows(wlSideUpcoming)) & " " & If(CountRows(wlSideUpcoming) = 1, WlLabels.OpenOne, WlLabels.OpenLbl) & "</span></div>")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                              - hxWLSideEmpty:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    FillPortions: =1
+                                    HtmlText: |-
+                                      ="<div style='font-family:Segoe UI,sans-serif;padding:28px 14px;text-align:center;color:#55657A;border:1px dashed #CBD3DE;border-radius:8px;font-size:12.5px'>" & If(wlSideTab = "day", WlLabels.EmptyDay, WlLabels.EmptyUp) & "</div>"
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Visible: =IsEmpty(wlSideItems)
+                              - hxWLSideList:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    AccessibleLabel: =WlLabels.UpTitle
+                                    FillPortions: =1
+                                    Items: =wlSideItems
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    TemplatePadding: =0
+                                    TemplateSize: =86
+                                    Visible: =!IsEmpty(wlSideItems)
+                                  Children:
+                                    - hxWLSideCardHtml:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =Parent.TemplateHeight - 6
+                                          HtmlText: |-
+                                            =With({dd: DateDiff(wlToday, ThisItem.EvDate, TimeUnit.Days), sel: ThisItem.Key = wlSelRec.Key},
+                                            With({stripe: If(ThisItem.EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#D97706", "#1F5FBF"),
+                                                  bBg: If(ThisItem.EvType = "DONE", "#E7F5EC", dd < 0, "#FDECEA", dd <= 7, "#FFF4E5", "#EEF4FF"),
+                                                  bFg: If(ThisItem.EvType = "DONE", "#18794E", dd < 0, "#B42318", dd <= 7, "#9A5B00", "#1F5FBF"),
+                                                  bTxt: If(ThisItem.EvType = "DONE", WlLabels.Actioned, dd < 0, WlLabels.Overdue & " " & Text(Abs(dd)) & WlLabels.DaysS, dd = 0, WlLabels.TodayBF, dd <= 7, WlLabels.InDays & " " & Text(dd) & WlLabels.DaysS, Text(ThisItem.EvDate, If(wlFR, "d mmm", "mmm d"), wlLang) & " · " & Text(dd) & WlLabels.DaysS),
+                                                  kBg: Switch(ThisItem.Kind, "LPO", "#EEF4FF", "SOA", "#F3EEFF", "DND 645", "#E7F5EC", "ARI", "#FFF4E5", "#EEF1F5"),
+                                                  kFg: Switch(ThisItem.Kind, "LPO", "#1F5FBF", "SOA", "#6B3FA0", "DND 645", "#18794E", "ARI", "#8A5300", "#45556B")},
+                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;height:" & Text(Self.Height) & "px;border-radius:6px;padding:7px 9px;overflow:hidden;border:" & If(sel, "1px solid #1F5FBF", "1px solid #E2E7EE") & ";border-left:3px solid " & stripe & ";background:" & If(sel, "#F5F9FF", "#FFFFFF") & "'>" &
+                                            "<div style='display:flex;align-items:center;justify-content:space-between;gap:6px'>" &
+                                            "<div style='display:flex;align-items:center;gap:5px;min-width:0'><span style='font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:" & kBg & ";color:" & kFg & ";flex:none'>" & WlKindLbl(ThisItem.Kind, false) & "</span><span style='font-size:11.5px;font-weight:700;font-family:Consolas,monospace;color:#14253B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlEsc(ThisItem.Ref) & "</span></div>" &
+                                            "<span style='font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:" & bBg & ";color:" & bFg & ";white-space:nowrap;flex:none;font-variant-numeric:tabular-nums'>" & bTxt & "</span></div>" &
+                                            "<div style='font-size:12px;font-weight:600;color:#14253B;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlEsc(ThisItem.Title) & "</div>" &
+                                            "<div style='display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;font-size:11px;color:#55657A'>" &
+                                            "<span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlEsc(ThisItem.UnitShort) & If(IsBlank(ThisItem.StepText), "", " &middot; " & WlEsc(ThisItem.StepText)) & If(ThisItem.MyTurn, " <b style='color:#1F5FBF'>&middot; " & WlLabels.YourTurn & "</b>", "") & "</span>" &
+                                            If(ThisItem.HasAmt, "<span style='font-weight:600;color:#14253B;font-variant-numeric:tabular-nums;flex:none'>" & If(wlFR, Text(ThisItem.Amount, "#,##0.00", "fr-CA") & " $", Text(ThisItem.Amount, "$#,##0.00", "en-US")) & "</span>", "") &
+                                            "</div></div>"))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Width: =Parent.TemplateWidth - 4
+                                          X: =0
+                                          Y: =3
+                                    - hxWLSideCardHit:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Fill: =RGBA(0, 0, 0, 0)
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Height: =Parent.TemplateHeight - 6
+                                          HoverFill: =RGBA(31, 95, 191, 0.04)
+                                          OnSelect: =Set(varWLSelItem, ThisItem.Key); Set(varWLSelDate, ThisItem.EvDate); Set(varWLMonth, Date(Year(ThisItem.EvDate), Month(ThisItem.EvDate), 1))
+                                          PressedFill: =RGBA(31, 95, 191, 0.09)
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Text: =""
+                                          Tooltip: =ThisItem.Ref & " · " & ThisItem.Title
+                                          Width: =Parent.TemplateWidth - 4
+                                          X: =0
+                                          Y: =3
+                              - hxWLSideFoot:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =ColorValue("#E2E7EE")
+                                    BorderThickness: =1
+                                    DropShadow: =DropShadow.None
+                                    Fill: =ColorValue("#F7F9FB")
+                                    FillPortions: =0
+                                    Height: =88
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =6
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =8
+                                    PaddingLeft: =10
+                                    PaddingRight: =10
+                                    PaddingTop: =8
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
+                                    Visible: =!IsBlank(wlSelRec.Key)
+                                  Children:
+                                    - hxWLFootHtml:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          FillPortions: =0
+                                          Height: =34
+                                          HtmlText: |-
+                                            =With({r: wlSelRec},
+                                            "<div style='font-family:Segoe UI,sans-serif;color:#14253B'>" &
+                                            "<div style='display:flex;align-items:center;justify-content:space-between;gap:6px'><span style='font-size:12px;font-weight:700;font-family:Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & WlEsc(r.Ref) & "</span><span style='font-size:10.5px;font-weight:600;color:#55657A;flex:none'>" & WlKindLbl(r.Kind, false) & " &middot; " & WlEsc(r.UnitShort) & "</span></div>" &
+                                            "<div style='font-size:11px;color:#55657A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" &
+                                            If(r.EvType = "BF", WlLabels.Uploaded & " " & Text(r.AnchorDate, If(wlFR, "d mmm", "mmm d"), wlLang) & " &rarr; " & WlLabels.BF30 & " " & Text(r.EvDate, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang),
+                                               WlLabels.Actioned & " &middot; " & Text(r.EvDate, If(wlFR, "d mmm yyyy", "mmm d, yyyy"), wlLang)) &
+                                            "</div></div>")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                    - hxWLFootOpen:
+                                        Control: Classic/Button@2.2.0
+                                        Properties:
+                                          BorderThickness: =0
+                                          Color: =ColorValue("#FFFFFF")
+                                          Fill: =ColorValue("#14253B")
+                                          FillPortions: =0
+                                          FocusedBorderColor: =ColorValue("#1F5FBF")
+                                          FocusedBorderThickness: =2
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =32
+                                          HoverColor: =ColorValue("#FFFFFF")
+                                          HoverFill: =ColorValue("#24395A")
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          OnSelect: =WlOpenItem(wlSelRec.NavDest, wlSelRec.ItemId, wlSelRec.NavTab, wlSelRec.UnitKey)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =10
+                                          PaddingRight: =10
+                                          PaddingTop: =0
+                                          PressedColor: =ColorValue("#FFFFFF")
+                                          PressedFill: =ColorValue("#0B1A2C")
+                                          RadiusBottomLeft: =6
+                                          RadiusBottomRight: =6
+                                          RadiusTopLeft: =6
+                                          RadiusTopRight: =6
+                                          Size: =10
+                                          Text: =WlLabels.OpenBtn & " " & wlSelRec.Ref & " →"
+      - hxWLTstBar:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderColor: =ColorValue("#E3C27A")
+            BorderThickness: =1
+            Fill: =ColorValue("#FFF4DB")
+            Height: =86
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =6
+            PaddingBottom: =8
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Visible: =tstOn && (App.Width>=900 || Coalesce(varNavOpen, false))
+            Width: =If(App.Width>=1200, 192, 168)
+            X: =12
+            Y: =Parent.Height - Self.Height - 12
+          Children:
+            - hxWLTstInfo:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: =tstBarHtml
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+            - hxWLTstBtns:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =26
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                Children:
+                  - hxWLTstChange:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstChangeRole()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Change
+                  - hxWLTstFb:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =ColorValue("#E3C27A")
+                        BorderThickness: =1
+                        Color: =ColorValue("#7A4B00")
+                        Fill: =ColorValue("#FFFFFF")
+                        FillPortions: =1
+                        FocusedBorderColor: =ColorValue("#1F5FBF")
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        Height: =26
+                        HoverColor: =ColorValue("#4A3300")
+                        HoverFill: =ColorValue("#FFF0CC")
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =TstFeedback()
+                        PaddingBottom: =0
+                        PaddingLeft: =4
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        PressedColor: =ColorValue("#4A3300")
+                        PressedFill: =ColorValue("#F7E2B0")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =9.5
+                        Text: =TstLabels.Feedback

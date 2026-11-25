@@ -850,6 +850,16 @@ var POWER_ENUMS = {
     Quarters: "Quarters",
     Years: "Years"
   },
+  StartOfWeek: {
+    Sunday: 1,
+    Monday: 2,
+    MondayZero: 11,
+    Tuesday: 12,
+    Wednesday: 13,
+    Thursday: 14,
+    Friday: 15,
+    Saturday: 16
+  },
   ImagePosition: {
     Fit: "contain",
     Fill: "cover",
@@ -951,18 +961,40 @@ function formatDate(d, fmt, lang) {
   const monthsShortFR = ["janv.", "f\xE9vr.", "mars", "avr.", "mai", "juin", "juil.", "ao\xFBt", "sept.", "oct.", "nov.", "d\xE9c."];
   const monthsLongEN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const monthsLongFR = ["janvier", "f\xE9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\xFBt", "septembre", "octobre", "novembre", "d\xE9cembre"];
+  const daysShortEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const daysShortFR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const daysLongEN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const daysLongFR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   const pad2 = (n) => String(n).padStart(2, "0");
-  let out = fmt;
-  out = out.replace(/yyyy/g, String(d.getFullYear()));
-  out = out.replace(/yy/g, String(d.getFullYear()).slice(-2));
-  out = out.replace(/mmmm/g, (isFR ? monthsLongFR : monthsLongEN)[d.getMonth()]);
-  out = out.replace(/mmm/g, (isFR ? monthsShortFR : monthsShortEN)[d.getMonth()]);
-  out = out.replace(/mm/g, pad2(d.getMonth() + 1));
-  out = out.replace(/dd/g, pad2(d.getDate()));
-  out = out.replace(/\bd\b/g, String(d.getDate()));
-  out = out.replace(/hh/gi, pad2(d.getHours()));
-  out = out.replace(/ss/g, pad2(d.getSeconds()));
-  return out;
+  return fmt.replace(/yyyy|yy|mmmm|mmm|mm|dddd|ddd|dd|\bd\b|hh|HH|ss/g, (tok) => {
+    switch (tok) {
+      case "yyyy":
+        return String(d.getFullYear());
+      case "yy":
+        return String(d.getFullYear()).slice(-2);
+      case "mmmm":
+        return (isFR ? monthsLongFR : monthsLongEN)[d.getMonth()];
+      case "mmm":
+        return (isFR ? monthsShortFR : monthsShortEN)[d.getMonth()];
+      case "mm":
+        return pad2(d.getMonth() + 1);
+      case "dddd":
+        return (isFR ? daysLongFR : daysLongEN)[d.getDay()];
+      case "ddd":
+        return (isFR ? daysShortFR : daysShortEN)[d.getDay()];
+      case "dd":
+        return pad2(d.getDate());
+      case "d":
+        return String(d.getDate());
+      case "hh":
+      case "HH":
+        return pad2(d.getHours());
+      case "ss":
+        return pad2(d.getSeconds());
+      default:
+        return tok;
+    }
+  });
 }
 function formatNumber(n, fmt, lang) {
   const isFR = (lang || "").toLowerCase().startsWith("fr");
@@ -1703,6 +1735,8 @@ var PowerFxRuntime = class {
         return toStringVal(this.evalExpr(args[0], scope)).toLowerCase();
       case "upper":
         return toStringVal(this.evalExpr(args[0], scope)).toUpperCase();
+      case "proper":
+        return toStringVal(this.evalExpr(args[0], scope)).replace(/\b\w/g, (c) => c.toUpperCase());
       case "len":
         return toStringVal(this.evalExpr(args[0], scope)).length;
       case "left": {
@@ -1826,7 +1860,10 @@ var PowerFxRuntime = class {
       case "datevalue": {
         const v = this.evalExpr(args[0], scope);
         if (v instanceof Date) return v;
-        const dt = new Date(toStringVal(v));
+        const raw = toStringVal(v).trim();
+        const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+        if (isoDay) return new Date(Number(isoDay[1]), Number(isoDay[2]) - 1, Number(isoDay[3]));
+        const dt = new Date(raw);
         return Number.isNaN(dt.getTime()) ? null : dt;
       }
       case "dateadd": {
@@ -1863,6 +1900,20 @@ var PowerFxRuntime = class {
       case "day": {
         const d = this.evalExpr(args[0], scope);
         return (d instanceof Date ? d : new Date(toStringVal(d))).getDate();
+      }
+      case "weekday": {
+        const v = this.evalExpr(args[0], scope);
+        const d = v instanceof Date ? v : new Date(toStringVal(v));
+        if (Number.isNaN(d.getTime())) return 1;
+        const start = args[1] ? toNumber(this.evalExpr(args[1], scope)) : 1;
+        const dow = d.getDay();
+        if (start === 2) return dow === 0 ? 7 : dow;
+        if (start === 11) return (dow + 6) % 7;
+        if (start >= 12 && start <= 16) {
+          const base = start - 10;
+          return (dow - base + 7) % 7 + 1;
+        }
+        return dow + 1;
       }
       // ---- Colors ----
       case "colorvalue": {

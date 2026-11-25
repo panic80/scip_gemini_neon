@@ -288,8 +288,9 @@ Screens:
                                     Set(varTstFb, false);
                                     If(tstPick = "none", Navigate(scrOverview, ScreenTransition.None),
                                         !IsBlank(Param("requestId")) && !varTstDeepDone, Set(varTstDeepDone, true); Navigate(scrFinRequests, ScreenTransition.None),
+                                        navWelcomeOn, Navigate(scrWelcome, ScreenTransition.None),
                                         Navigate(scrOverview, ScreenTransition.None)),
-                                    Navigate(scrOverview, ScreenTransition.None))
+                                    Navigate(If(navWelcomeOn, scrWelcome, scrOverview), ScreenTransition.None))
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedColor: =ColorValue("#FFFFFF")

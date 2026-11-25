@@ -7,7 +7,8 @@
     { "ID": 5, "Key": "DemoDOAUIC", "Value": "3658", "SettingValue": "3658", "Description": "Demo DOA picker UIC" },
     { "ID": 6, "Key": "Ari", "Value": "on", "SettingValue": "on", "Description": "ARI receipts screen visibility" },
     { "ID": 7, "Key": "Repository", "Value": "on", "SettingValue": "on", "Description": "Document repository visibility" },
-    { "ID": 8, "Key": "QuoteReader", "Value": "on", "SettingValue": "on", "Description": "PDF quote reader intake" }
+    { "ID": 8, "Key": "QuoteReader", "Value": "on", "SettingValue": "on", "Description": "PDF quote reader intake" },
+    { "ID": 9, "Key": "Welcome", "Value": "on", "SettingValue": "on", "Description": "Welcome calendar landing screen visibility" }
   ],
   "G4xG8 Units": [
     { "ID": 1, "Unit Key": "32CBGHQ", "UnitCode": "3658", "UIC": "3658", "ShortName": "32 CBG HQ", "NameEN": "32 Canadian Brigade Group HQ", "NameFR": "QG du 32e Groupe-brigade du Canada", "Funds": "3658JC 3658XX", "Active": true, "SortOrder": 1 },
@@ -80,7 +81,7 @@
       "Who": "WO Albert Kim, G8 Ops", "What": "Portable thermal printers & field toner kits", "Where": "Meaford Training Area", "Why": "Ex STALWART GUARDIAN command post printing",
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
       "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "sarah.chen@ecn.forces.gc.ca",
-      "DOA Holder": "", "DOA Holder Email": "", "Fin Code": "", "Created": "2026-11-22T09:30:00Z", "IsTest": true
+      "DOA Holder": "", "DOA Holder Email": "", "Fin Code": "", "Submitted At": "2026-11-22T09:30:00Z", "Created": "2026-11-22T09:30:00Z", "IsTest": true
     },
     {
       "ID": 1002, "Sourcing": "SOA", "Request ID": "FCR-2026-0141", "Unit Key": "GGHG", "IO Number": "C00317102", "Fund": "3171XX",
@@ -89,7 +90,7 @@
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
       "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "",
       "Fin Code": "Cost Center: 3171AA | Fund Center: 3171 | Fund: 3171XX | IO: C00317102 | Commitment: 510 | Line #: 001",
-      "Created": "2026-11-17T00:00:00Z", "IsTest": true
+      "Submitted At": "2026-11-17T09:00:00Z", "Created": "2026-11-17T00:00:00Z", "IsTest": true
     },
     {
       "ID": 1003, "Sourcing": "DND 645", "Request ID": "FCR-2026-0139", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
@@ -98,7 +99,7 @@
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
       "FMC Email": "albert.kim@ecn.forces.gc.ca", "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "albert.kim@ecn.forces.gc.ca",
       "Fin Code": "Cost Center: 3658JC | Fund Center: 3658 | Fund: 3658JC | IO: C00365801 | Commitment: 510 | Line #: 002",
-      "Created": "2026-11-17T00:00:00Z", "IsTest": true
+      "Submitted At": "2026-11-17T10:30:00Z", "Created": "2026-11-17T00:00:00Z", "IsTest": true
     },
     {
       "ID": 1004, "Sourcing": "LPO", "Request ID": "FCR-2026-0135", "Unit Key": "QOR", "IO Number": "C00317201", "Fund": "3172XX",
@@ -107,11 +108,71 @@
       "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
       "FMC Email": "albert.kim@ecn.forces.gc.ca", "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "sarah.chen@ecn.forces.gc.ca",
       "Fin Code": "Cost Center: 3172AA | Fund Center: 3172 | Fund: 3172XX | IO: C00317201 | Commitment: 510 | Line #: 001",
-      "Created": "2026-11-17T00:00:00Z", "IsTest": true
+      "Submitted At": "2026-11-17T11:15:00Z", "Created": "2026-11-17T00:00:00Z", "IsTest": true
+    },
+    {
+      "ID": 1005, "Sourcing": "LPO", "Request ID": "FCR-2026-0118", "Unit Key": "32SVCBN", "IO Number": "C00318009", "Fund": "3180XX",
+      "Status": "Invoiced", "Estimated Cost": 2140, "Quantity": 4,
+      "Who": "Sgt Priya Patel", "What": "Winter tires & wheel balance (B-veh)", "Where": "Denison Maint Bay", "Why": "Winter road readiness",
+      "Requested By Email": "priya.patel@ecn.forces.gc.ca", "Requested By Name": "Sgt Priya Patel",
+      "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "",
+      "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "sarah.chen@ecn.forces.gc.ca",
+      "Fin Code": "Cost Center: 3180AA | Fund Center: 3180 | Fund: 3180XX | IO: C00318009 | Commitment: 510 | Line #: 001",
+      "Submitted At": "2026-10-22T10:00:00Z", "Created": "2026-10-22T10:00:00Z", "IsTest": true
+    },
+    {
+      "ID": 1006, "Sourcing": "DND 645", "Request ID": "FCR-2026-0124", "Unit Key": "GGHG", "IO Number": "C00317102", "Fund": "3171XX",
+      "Status": "With DOA", "Estimated Cost": 1650, "Quantity": 6,
+      "Who": "Sgt Priya Patel, RQ", "What": "Cargo straps & load tie-downs (DND 645)", "Where": "Denison Armoury", "Why": "Brigade convoy load securing",
+      "Requested By Email": "priya.patel@ecn.forces.gc.ca", "Requested By Name": "Sgt Priya Patel",
+      "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "",
+      "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "albert.kim@ecn.forces.gc.ca",
+      "Fin Code": "Cost Center: 3171AA | Fund Center: 3171 | Fund: 3171XX | IO: C00317102 | Commitment: 510 | Line #: 003",
+      "Submitted At": "2026-10-25T13:15:00Z", "Created": "2026-10-25T13:15:00Z", "IsTest": true
+    },
+    {
+      "ID": 1007, "Sourcing": "SOA", "Request ID": "FCR-2026-0129", "Unit Key": "QOR", "IO Number": "C00317201", "Fund": "3172XX",
+      "Status": "Submitted", "Estimated Cost": 940, "Quantity": 2,
+      "Who": "Capt Marc Tremblay", "What": "Field toner & printer supplies (SOA)", "Where": "Moss Park Armoury", "Why": "Orderly room & exercise admin",
+      "Requested By Email": "marc.tremblay@ecn.forces.gc.ca", "Requested By Name": "Capt Marc Tremblay",
+      "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "",
+      "DOA Holder": "", "DOA Holder Email": "", "Fin Code": "",
+      "Submitted At": "2026-10-28T11:40:00Z", "Created": "2026-10-28T11:40:00Z", "IsTest": true
+    },
+    {
+      "ID": 1008, "Sourcing": "LPO", "Request ID": "FCR-2026-0115", "Unit Key": "48TH", "IO Number": "C00317201", "Fund": "3173XX",
+      "Status": "Closed", "Estimated Cost": 1120, "Quantity": 1,
+      "Who": "Capt Marc Tremblay", "What": "Drill hall PA microphone replacement", "Where": "Moss Park Armoury", "Why": "Parade square sound support",
+      "Requested By Email": "marc.tremblay@ecn.forces.gc.ca", "Requested By Name": "Capt Marc Tremblay",
+      "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "",
+      "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "sarah.chen@ecn.forces.gc.ca",
+      "Fin Code": "Cost Center: 3173AA | Fund Center: 3173 | Fund: 3173XX | IO: C00317201 | Commitment: 510 | Line #: 001",
+      "Submitted At": "2026-10-14T09:00:00Z", "Created": "2026-10-14T09:00:00Z", "IsTest": true
+    },
+    {
+      "ID": 1009, "Sourcing": "SOA", "Request ID": "FCR-2026-0121", "Unit Key": "32CBGHQ", "IO Number": "C00365801", "Fund": "3658JC",
+      "Status": "Closed", "Estimated Cost": 2380, "Quantity": 1,
+      "Who": "WO Albert Kim", "What": "Ops room whiteboard & map boards", "Where": "Denison Armoury", "Why": "HQ ops room refresh",
+      "Requested By Email": "albert.kim@ecn.forces.gc.ca", "Requested By Name": "WO Albert Kim",
+      "FMC Email": "albert.kim@ecn.forces.gc.ca", "Backup FMC Email": "sarah.chen@ecn.forces.gc.ca",
+      "DOA Holder": "Maj Sarah Chen", "DOA Holder Email": "sarah.chen@ecn.forces.gc.ca",
+      "Fin Code": "Cost Center: 3658JC | Fund Center: 3658 | Fund: 3658JC | IO: C00365801 | Commitment: 510 | Line #: 004",
+      "Submitted At": "2026-10-19T14:00:00Z", "Created": "2026-10-19T14:00:00Z", "IsTest": true
     }
   ],
   "G4xG8 Request History": [
-    { "ID": 1, "Title": "FCR-2026-0142", "RequestItemId": 1001, "FromStatus": "", "ToStatus": "Submitted", "ActionTaken": "Submitted", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-22T09:30:00Z", "Comment": "" }
+    { "ID": 1, "Title": "FCR-2026-0142", "RequestItemId": 1001, "FromStatus": "", "ToStatus": "Submitted", "ActionTaken": "Submitted", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-22T09:30:00Z", "Comment": "2 LPO quotes uploaded" },
+    { "ID": 2, "Title": "FCR-2026-0115", "RequestItemId": 1008, "FromStatus": "Paid", "ToStatus": "Closed", "ActionTaken": "Close request", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-06T15:10:00Z", "Comment": "Doc # 5100084112" },
+    { "ID": 3, "Title": "FCR-2026-0121", "RequestItemId": 1009, "FromStatus": "Invoiced", "ToStatus": "Closed", "ActionTaken": "Section 34 signed & Paid", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-12T14:20:00Z", "Comment": "SOA invoice settled" },
+    { "ID": 4, "Title": "FCR-2026-0141", "RequestItemId": 1002, "FromStatus": "Submitted", "ToStatus": "Issued", "ActionTaken": "Issue fin code", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-17T10:15:00Z", "Comment": "Fin code issued" },
+    { "ID": 5, "Title": "FCR-2026-0139", "RequestItemId": 1003, "FromStatus": "Issued", "ToStatus": "With DOA", "ActionTaken": "Send to DOA", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-17T11:30:00Z", "Comment": "Sent to Maj Sarah Chen" },
+    { "ID": 6, "Title": "FCR-2026-0135", "RequestItemId": 1004, "FromStatus": "With DOA", "ToStatus": "DOA approved", "ActionTaken": "DOA approve", "ActorName": "Maj Sarah Chen", "ActorEmail": "sarah.chen@ecn.forces.gc.ca", "ActionAt": "2026-11-19T16:05:00Z", "Comment": "Approved (EIA and Section 32)" },
+    { "ID": 7, "Title": "FCR-2026-0141", "RequestItemId": 1002, "FromStatus": "Ordered", "ToStatus": "Invoiced", "ActionTaken": "Section 34 signed", "ActorName": "WO Albert Kim", "ActorEmail": "albert.kim@ecn.forces.gc.ca", "ActionAt": "2026-11-21T09:40:00Z", "Comment": "INV-30017 signed" },
+    { "ID": 8, "Title": "FCR-2026-0118", "RequestItemId": 1005, "FromStatus": "Invoiced", "ToStatus": "Invoiced", "ActionTaken": "Record GSR", "ActorName": "Capt Marc Tremblay", "ActorEmail": "marc.tremblay@ecn.forces.gc.ca", "ActionAt": "2026-11-24T08:45:00Z", "Comment": "Goods received & verified" }
+  ],
+  "G4xG8 ARI Bills": [
+    { "ID": 9001, "Title": "ARI GGHG 2026-10", "Unit": "GGHG", "UnitKey": "GGHG", "InvoiceNo": "ARI-3171-2026-10", "BillMonth": "2026-10", "Status": "Locked", "InvoiceTotal": 418.37, "Created": "2026-10-31T15:00:00Z" },
+    { "ID": 9002, "Title": "ARI 32 CBG HQ 2026-09", "Unit": "32 CBG HQ", "UnitKey": "32CBGHQ", "InvoiceNo": "ARI-3658-2026-09", "BillMonth": "2026-09", "Status": "Paid", "InvoiceTotal": 902.10, "Created": "2026-10-04T11:00:00Z", "PaidAt": "2026-11-03T16:00:00Z", "PaidDocNo": "5100083910" }
   ],
   "G4xG8 Request Documents": [
     {
@@ -176,7 +237,7 @@
       "ID": 102, "SN / PRI": "B98 765 432", "Incumbent Name": "David Okafor", "First Name": "David", "Surname": "Okafor", "Rank": "LCol",
       "Incumbent Position Title": "Commanding Officer", "Unit": "GGHG", "Unit(s)": "3171XX", "Cost Centre": "3171AA",
       "DoA Record": "DOA-GGHG-0102", "Area of Authority Code": "3171", "Area of Authority Text": "Governor General’s Horse Guards", "Valid": "Yes",
-      "Current Status": 20, "Creation Date": "2025-05-01T00:00:00Z", "Expiry Date": "2026-12-06T00:00:00Z",
+      "Current Status": 20, "Creation Date": "2025-05-01T12:00:00Z", "Expiry Date": "2026-12-06T12:00:00Z",
       "1 (Control of Commitments - Sec 32 of FA": 0,
       "13 (Expenditure Initiation - Goods & Ser": 100000,
       "14 (Procurement Initiation - Goods & Ser": 50000,
