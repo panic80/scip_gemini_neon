@@ -18,7 +18,7 @@ Screens:
           Properties:
             DropShadow: =DropShadow.None
             Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height
+            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -40,7 +40,7 @@ Screens:
                   PaddingRight: =12
                   PaddingTop: =12
                   Visible: =App.Width>=900 || Coalesce(varNavOpen,false)
-                  Width: =If(App.Width>=1200,216,192)
+                  Width: =If(App.Width<700, Parent.Width, If(App.Width>=1200, 216, 192))
                 Children:
                   - hxIOBrand:
                       Control: HtmlViewer@2.1.0
@@ -63,7 +63,7 @@ Screens:
                         LayoutMinWidth: =0
                         ShowScrollbar: =false
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =If(App.Width<700, 48, 40)
                       Children:
                         - hxIONavBtn:
                             Control: Classic/Button@2.2.0
@@ -76,10 +76,10 @@ Screens:
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =If(App.Width<700, 44, 36)
                               HoverColor: =ColorValue("#14253B")
                               HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
-                              OnSelect: =NavGo(ThisItem.K)
+                              OnSelect: =Set(varNavOpen, false); NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
                               PaddingTop: =0
@@ -89,7 +89,7 @@ Screens:
                               RadiusBottomRight: =6
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
-                              Size: =10.5
+                              Size: =If(App.Width<700, 12, 10.5)
                               Text: =ThisItem.T
                               Width: =Parent.TemplateWidth
                               Y: =2
@@ -104,11 +104,12 @@ Screens:
                   LayoutGap: =12
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowY: =If(App.Width<700, LayoutOverflow.Scroll, LayoutOverflow.Hide)
                   PaddingBottom: =16
                   PaddingLeft: =If(App.Width>=1200,24,16)
                   PaddingRight: =If(App.Width>=1200,24,16)
                   PaddingTop: =16
-                  Visible: =!(App.Width<700 && hxIODrawer.Visible)
+                  Visible: =!(App.Width<700 && hxIODrawer.Visible) && !(App.Width<700 && Coalesce(varNavOpen,false))
                 Children:
                   - hxIOHeader:
                       Control: GroupContainer@1.5.0
@@ -317,7 +318,7 @@ Screens:
                   - hxIOKpi:
                       Control: HtmlViewer@2.1.0
                       Properties:
-                        Height: =If(varAtlasPanel = "money", If(Self.Width < 700, 116, Self.Width < 1100, 184, 130) + If(CountIf(atlasScopeRows, !HasSplit) > 0, 20, 0), If(App.Width<700,300,148))
+                        Height: =If(varAtlasPanel = "money", If(Self.Width < 700, 116, Self.Width < 1100, 184, 130) + If(CountIf(atlasScopeRows, !HasSplit) > 0, 20, 0), If(App.Width<700, 300 + If(CountIf(atlasScopeRows, !HasSplit) > 0, 18, 0), 148))
                         HtmlText: |-
                           =If(varAtlasPanel = "money",
                           With({fr: Coalesce(varDOALanguage, "EN") = "FR", W: Self.Width, sp: Filter(atlasScopeRows, HasSplit), ns: CountIf(atlasScopeRows, !HasSplit)},
@@ -353,8 +354,8 @@ Screens:
                           "</div>" &
                           "<div style='display:flex;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px solid #EEF1F5'>" &
                           If(IsEmpty(sp),"<div style='font-size:12px;color:#55657A;padding-top:4px'>" & FcrLabels.CINoSplit & "</div>",
-                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIOM & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sob,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sou,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(sov<0,"#B42318","#14253B") & "'>" & Text(sov,"#,##0.00","en-US") & "</b></div>" &
-                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIPay & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spb,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spu,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(spv<0,"#B42318","#14253B") & "'>" & Text(spv,"#,##0.00","en-US") & "</b></div>" &
+                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:" & If(Self.Width<700, "normal", "nowrap") & ";overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIOM & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sob,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(sou,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(sov<0,"#B42318","#14253B") & "'>" & Text(sov,"#,##0.00","en-US") & "</b></div>" &
+                          "<div style='flex:1 1 300px;min-width:260px;padding:4px 16px 0 0;font-size:12px;line-height:18px;color:#55657A;white-space:" & If(Self.Width<700, "normal", "nowrap") & ";overflow:hidden;text-overflow:ellipsis'><b style='color:#14253B'>" & FcrLabels.CIPay & "</b>&nbsp;&nbsp;" & AtlasLabels.Budget & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spb,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Utilisé","Used") & " <span style='font-variant-numeric:tabular-nums;color:#14253B'>" & Text(spu,"#,##0.00","en-US") & "</span> &middot; " & If(Coalesce(varDOALanguage,"EN")="FR","Disponible","Available") & " <b style='font-variant-numeric:tabular-nums;color:" & If(spv<0,"#B42318","#14253B") & "'>" & Text(spv,"#,##0.00","en-US") & "</b></div>" &
                           If(ns>0,"<div style='flex:1 1 100%;font-size:11px;color:#8392A6;padding-top:2px'>" & Text(ns) & If(Coalesce(varDOALanguage,"EN")="FR"," OI sans ventilation F et E / Solde"," IOs without an O&amp;M / Pay split") & "</div>","")) &
                           "</div></div>")))))
                         LayoutMinHeight: =0
@@ -605,7 +606,7 @@ Screens:
                         Fill: =ColorValue("#FFFFFF")
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =LayoutDirection.Vertical
-                        LayoutMinHeight: =0
+                        LayoutMinHeight: =If(App.Width<700, Max(380, App.Height - 240), 0)
                         LayoutMinWidth: =0
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
@@ -1508,26 +1509,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =86
-            LayoutAlignItems: =LayoutAlignItems.Stretch
-            LayoutDirection: =LayoutDirection.Vertical
-            LayoutGap: =6
-            PaddingBottom: =8
-            PaddingLeft: =10
-            PaddingRight: =10
-            PaddingTop: =8
-            RadiusBottomLeft: =8
-            RadiusBottomRight: =8
-            RadiusTopLeft: =8
-            RadiusTopRight: =8
+            Height: =If(App.Width<900, 48, 86)
+            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+            LayoutGap: =If(App.Width<900, 10, 6)
+            PaddingBottom: =If(App.Width<900, 5, 8)
+            PaddingLeft: =If(App.Width<900, 16, 10)
+            PaddingRight: =If(App.Width<900, 16, 10)
+            PaddingTop: =If(App.Width<900, 5, 8)
+            RadiusBottomLeft: =If(App.Width<900, 0, 8)
+            RadiusBottomRight: =If(App.Width<900, 0, 8)
+            RadiusTopLeft: =If(App.Width<900, 0, 8)
+            RadiusTopRight: =If(App.Width<900, 0, 8)
             Visible: =tstOn
-            Width: =If(App.Width>=1200,192,168)
-            X: =12
-            Y: =Parent.Height - Self.Height - 12
+            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
+            X: =If(App.Width<900, 0, 12)
+            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
           Children:
             - hxIOTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
+                  FillPortions: =If(App.Width<900, 1, 0)
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -1540,13 +1542,15 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
+                  AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =26
+                  Height: =If(App.Width<900, 36, 26)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  Width: =204
                 Children:
                   - hxIOTstChange:
                       Control: Classic/Button@2.2.0
@@ -1559,7 +1563,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -1588,7 +1592,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =26
+                        Height: =If(App.Width<900, 36, 26)
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
