@@ -135,33 +135,30 @@ Screens:
                   PaddingRight: =If(Parent.Width < 600, 10, 20)
                 Children:
                   - hxNFDashboardMenu:
-                      Control: Classic/Button@2.2.0
+                      Control: Classic/Icon@2.5.0
                       Properties:
-                        DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
-                        BorderColor: =ColorValue("#CBD3DE")
-                        BorderThickness: =1
+                        AccessibleLabel: =AtlasLabels.Menu
                         Color: =ColorValue("#14253B")
-                        Fill: =ColorValue("#FFFFFF")
+                        DisabledColor: =ColorValue("#94A3B8")
+                        DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         FocusedBorderColor: =ColorValue("#1F5FBF")
-                        FocusedBorderThickness: =2
-                        Font: =Font.'Segoe UI'
-                        Height: =36
+                        Height: =40
                         HoverColor: =ColorValue("#14253B")
                         HoverFill: =ColorValue("#F0F3F7")
+                        Icon: =Icon.Hamburger
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         OnSelect: =Set(varNavOpen, true)
-                        PaddingBottom: =0
-                        PaddingTop: =0
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        PressedColor: =ColorValue("#14253B")
                         PressedFill: =ColorValue("#DDE4EE")
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =10.5
-                        Text: =AtlasLabels.Menu
+                        TabIndex: =0
+                        Tooltip: =AtlasLabels.Menu
                         Visible: =App.Width < G4xG8Theme.DesktopRailBreakpoint
-                        Width: =72
+                        Width: =40
                   - hxNFBack:
                       Control: Classic/Button@2.2.0
                       Properties:

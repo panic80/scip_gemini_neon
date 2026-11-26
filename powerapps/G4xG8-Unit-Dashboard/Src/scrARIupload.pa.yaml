@@ -7,24 +7,21 @@
 # For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
 # ************************************************************************************************
 Screens:
-  scrAriTest2_1:
+  scrARIupload:
     Properties:
       Fill: =G4xG8Theme.Page
-      OnVisible: =Set(varNavOpen, false); Set(varAriQn, 0); Set(varAriQ, 0); Set(varAriLock, false); Set(varAriPost, false); Set(varAriPgOn, false); Set(varAriJob, 0); Set(varAriJobRow, Blank()); Clear(colAriQ); If(IsBlank(varAriView) || !fcrIsAdmin, Set(varAriView, If(fcrIsFMC, "fmc", "unit"))); Set(varAriSeen, 0); Set(varAriMenu, Blank()); Set(varAriRst, false); Set(varAriPrev, Blank()); Set(varAriBusy, Blank()); Set(varAriDetail, Coalesce(varAriSimpleMode, "ledger") <> "intake"); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Set(varAriStamp, ""); Select(hxAYReload_1); Set(varAriLine, Blank()); Set(varAriFix, Blank()); Set(varAriPickOn, false); Set(varAriRawOn, false); Set(varAriSimpleMode, If(Coalesce(varAriSimpleMode, "ledger") = "intake", "intake", "ledger")); Set(varAriSimpleFlt, "all"); Set(varAriZoom, 1.4); Set(varAriFixRawOn, false); Set(varAriWidePack, false); Set(varAriLivePdf, Blank()); Set(varAriLiveImg, Blank())
+      OnVisible: =Set(varNavOpen, false); Set(varAriQn, 0); Set(varAriQ, 0); Set(varAriLock, false); Set(varAriPost, false); Set(varAriPgOn, false); Set(varAriJob, 0); Set(varAriJobRow, Blank()); Clear(colAriQ); If(IsBlank(varAriView) || !fcrIsAdmin, Set(varAriView, If(fcrIsFMC, "fmc", "unit"))); Set(varAriSeen, 0); Set(varAriMenu, Blank()); Set(varAriRst, false); Set(varAriPrev, Blank()); Set(varAriBusy, Blank()); Set(varAriDetail, Coalesce(varAriDetail, false) && Coalesce(varAriSimpleMode, "ledger") <> "intake"); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Set(varAriStamp, ""); Select(hxAYReload_1); Set(varAriLine, Blank()); Set(varAriFix, Blank()); Set(varAriPickOn, false); Set(varAriRawOn, false); Set(varAriSimpleMode, If(Coalesce(varAriSimpleMode, "ledger") = "intake", "intake", "ledger")); Set(varAriSimpleFlt, "all"); Set(varAriZoom, 1.4); Set(varAriFixRawOn, false); Set(varAriWidePack, false); Set(varAriLivePdf, Blank()); Set(varAriLiveImg, Blank())
     Children:
       - hxAYDashboardRail_1:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            Height: =Parent.Height
             DropShadow: =DropShadow.None
             Fill: =ColorValue("#FFFFFF")
-            FillPortions: =0
+            Height: =Parent.Height
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =4
-            LayoutMinHeight: =0
-            LayoutMinWidth: =0
             PaddingBottom: =If(tstOn, 106, 12)
             PaddingLeft: =12
             PaddingRight: =12
@@ -74,22 +71,22 @@ Screens:
                 Control: Gallery@2.15.0
                 Variant: Vertical
                 Properties:
-                  TabIndex: =0
                   AccessibleLabel: ="Navigation"
                   Items: =navItems
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
                   ShowScrollbar: =false
+                  TabIndex: =0
                   TemplatePadding: =0
                   TemplateSize: =40
                 Children:
                   - hxAYDashboardLink_1:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        DisplayMode: =If(!IsBlank(varAriBusy) || varAriPgOn, DisplayMode.Disabled, DisplayMode.Edit)
                         Align: =Align.Left
                         BorderThickness: =0
                         Color: =If(ThisItem.K = Coalesce(navCur, "ari"), ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                        DisplayMode: =If(!IsBlank(varAriBusy) || varAriPgOn, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =If(ThisItem.K = Coalesce(navCur, "ari"), ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
@@ -116,76 +113,73 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            Visible: =App.Width >= G4xG8Theme.DesktopRailBreakpoint || !Coalesce(varNavOpen, false)
-            X: =If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxAYDashboardRail_1.Width, 0)
             DropShadow: =DropShadow.None
             Fill: =G4xG8Theme.Page
             Height: =Parent.Height
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Vertical
+            Visible: =App.Width >= G4xG8Theme.DesktopRailBreakpoint || !Coalesce(varNavOpen, false)
             Width: =Parent.Width - If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxAYDashboardRail_1.Width, 0)
+            X: =If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxAYDashboardRail_1.Width, 0)
           Children:
             - hxAYTop_1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutOverflowY: =LayoutOverflow.Scroll
-                  LayoutWrap: =true
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Surface
                   FillPortions: =0
-                  Height: =If(Parent.Width < 600, 170, Parent.Width < 1140, 90, 56)
+                  Height: =If(Parent.Width < 600, If(hxAYGo_1.Visible, 214, 170), Parent.Width < If(hxAYLock_1.Visible, 1300, 1140), If(hxAYGo_1.Visible && Parent.Width < 1000, 132, 90), 56)
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
-                  LayoutGap: =If(Parent.Width < 1140, 6, 10)
+                  LayoutGap: =If(Parent.Width < 1140, 8, 10)
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  LayoutWrap: =true
                   PaddingLeft: =If(Parent.Width < 600, 10, 20)
                   PaddingRight: =If(Parent.Width < 600, 10, 20)
                 Children:
                   - hxAYDashboardMenu_1:
-                      Control: Classic/Button@2.2.0
+                      Control: Classic/Icon@2.5.0
                       Properties:
-                        DisplayMode: =If(!IsBlank(varAriBusy) || varAriPgOn, DisplayMode.Disabled, DisplayMode.Edit)
-                        BorderColor: =ColorValue("#CBD3DE")
-                        BorderThickness: =1
+                        AccessibleLabel: =AtlasLabels.Menu
                         Color: =ColorValue("#14253B")
-                        Fill: =ColorValue("#FFFFFF")
+                        DisabledColor: =ColorValue("#94A3B8")
+                        DisplayMode: =If(!IsBlank(varAriBusy) || varAriPgOn, DisplayMode.Disabled, DisplayMode.Edit)
                         FocusedBorderColor: =ColorValue("#1F5FBF")
-                        FocusedBorderThickness: =2
-                        Font: =Font.'Segoe UI'
-                        Height: =36
+                        Height: =40
                         HoverColor: =ColorValue("#14253B")
                         HoverFill: =ColorValue("#F0F3F7")
+                        Icon: =Icon.Hamburger
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         OnSelect: =Set(varNavOpen, true)
-                        PaddingBottom: =0
-                        PaddingTop: =0
+                        PaddingBottom: =9
+                        PaddingLeft: =9
+                        PaddingRight: =9
+                        PaddingTop: =9
+                        PressedColor: =ColorValue("#14253B")
                         PressedFill: =ColorValue("#DDE4EE")
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =10.5
-                        Text: =AtlasLabels.Menu
+                        TabIndex: =0
+                        Tooltip: =AtlasLabels.Menu
                         Visible: =App.Width < G4xG8Theme.DesktopRailBreakpoint
-                        Width: =72
+                        Width: =40
                   - hxAYBack_1:
                       Control: Classic/Button@2.2.0
                       Properties:
                         BorderColor: =G4xG8Theme.Border
-                        BorderThickness: =1
-                        Color: =G4xG8Theme.Text
+                        BorderThickness: =0
+                        Color: =G4xG8Theme.Muted
                         DisabledBorderColor: =G4xG8Theme.Border
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =G4xG8Theme.Page
-                        Fill: =G4xG8Theme.Surface
+                        Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Normal
-                        Height: =32
+                        Height: =36
                         HoverBorderColor: =G4xG8Theme.Muted
                         HoverColor: =G4xG8Theme.Text
                         HoverFill: =G4xG8Theme.Page
@@ -198,79 +192,75 @@ Screens:
                         PaddingTop: =0
                         PressedColor: =G4xG8Theme.Text
                         PressedFill: =G4xG8Theme.Page
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        Size: =9.5
-                        Text: =If(((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]), "← Months", "← Back")
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10
+                        Text: =If(((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]), "‹  Months", If(Parent.Width < 600, "‹", "‹  Overview"))
                         Tooltip: =If(((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]), "Return to months archive", "Return to G4xG8 Overview")
-                        Width: =78
+                        Width: =If(Self.Text = "‹", 36, 28 + Len(Self.Text) * 7.4)
+                  - hxAYTopDiv_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =ColorValue("#E2E8F0")
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Visible: =Parent.Width >= 600
+                        Width: =1
                   - hxAYLogoSvg_1:
                       Control: Image@2.2.3
                       Properties:
-                        Visible: =Parent.Width >= 700
-                        Height: =28
+                        Height: =32
                         Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' width='28' height='28'><rect x='1' y='1' width='26' height='26' rx='7' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><path d='M8.5 7.5h8.5a1.5 1.5 0 0 1 1.5 1.5v11.5l-2.2-1.4-2.1 1.4-2.1-1.4-2.1 1.4-1.5-1V9a1.5 1.5 0 0 1 1.5-1.5z' fill='none' stroke='#185ABD' stroke-width='1.6' stroke-linejoin='round'/><path d='M11 11.5h5M11 14.5h3.5' stroke='#185ABD' stroke-width='1.5' stroke-linecap='round'/><circle cx='20' cy='18.5' r='3.6' fill='#185ABD'/><path d='M18.6 18.5l1 1 2-2' fill='none' stroke='#FFFFFF' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        Width: =28
+                        Visible: =Parent.Width >= 700
+                        Width: =32
                   - hxAYBrand_1:
                       Control: HtmlViewer@2.1.0
                       Properties:
                         Height: =38
-                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;overflow:hidden;height:36px;display:flex;flex-direction:column;justify-content:center'><div style='font-size:14px;font-weight:700;color:#172B4D;line-height:1.15'>Fuel Receipts</div><div style='font-size:10.5px;color:#526277;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(fcrMeName, "&", "&amp;"), "<", "&lt;") & "</div></div>"
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;overflow:hidden;height:36px;display:flex;flex-direction:column;justify-content:center'><div style='font-size:15px;font-weight:700;color:#172B4D;line-height:1.15'>Fuel Receipts</div><div style='font-size:11.5px;color:#526277;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(fcrMeName, "&", "&amp;"), "<", "&lt;") & "</div></div>"
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
                         PaddingTop: =0
-                        Width: =152
-                  - hxAYHelpNote_1:
-                      Control: ModernLink@1.0.1
-                      Properties:
-                        AccessibleLabel: ="Help note (PDF), opens in a new tab"
-                        DisplayMode: =If(IsBlank(Self.URL), DisplayMode.Disabled, DisplayMode.Edit)
-                        FontWeight: =FontWeight.Semibold
-                        Height: =36
-                        Size: =13
-                        Text: =If(Parent.Width < 600, "Help (PDF)", "Help note (PDF)")
-                        URL: =LookUp('G4xG8 Request Documents', RequestRef = "ARI-HELP" && 'File name with extension' = "ari-help-note.pdf", 'Link to item')
-                        Width: =If(Parent.Width < 600, 80, 106)
-                        Wrap: =false
+                        Width: =160
                   - hxAYTopGapL_1:
                       Control: Label@2.5.1
                       Properties:
-                        Visible: =Parent.Width >= 1140
                         FillPortions: =1
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         Text: =""
+                        Visible: =Parent.Width >= If(hxAYLock_1.Visible, 1300, 1140)
                   - hxAYSegTrack_1:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
                         BorderColor: =G4xG8Theme.Border
-                        BorderThickness: =1
                         DropShadow: =DropShadow.None
-                        Fill: =G4xG8Theme.Page
+                        Fill: =ColorValue("#EEF2F6")
                         FillPortions: =0
                         Height: =36
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =2
-                        LayoutMinHeight: =0
+                        LayoutMinHeight: =36
                         LayoutMinWidth: =0
-                        PaddingBottom: =2
+                        PaddingBottom: =3
                         PaddingLeft: =3
                         PaddingRight: =3
-                        PaddingTop: =2
-                        RadiusBottomLeft: =9
-                        RadiusBottomRight: =9
-                        RadiusTopLeft: =9
-                        RadiusTopRight: =9
-                        Width: =270
+                        PaddingTop: =3
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Width: =If(Parent.Width < 600, Parent.Width - 20, 298)
                       Children:
                         - hxAYNavDesk_1:
                             Control: Classic/Button@2.2.0
@@ -296,13 +286,13 @@ Screens:
                               PaddingTop: =0
                               PressedColor: =G4xG8Theme.Text
                               PressedFill: =G4xG8Theme.Surface
-                              RadiusBottomLeft: =7
-                              RadiusBottomRight: =7
-                              RadiusTopLeft: =7
-                              RadiusTopRight: =7
-                              Size: =9.5
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
                               Text: ="Desk"
-                              Width: =76
+                              Width: =If(hxAYTop_1.Width < 600, Int((Parent.Width - 12) / 3), 84)
                         - hxAYNavUpload_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -327,13 +317,13 @@ Screens:
                               PaddingTop: =0
                               PressedColor: =G4xG8Theme.Text
                               PressedFill: =G4xG8Theme.Surface
-                              RadiusBottomLeft: =7
-                              RadiusBottomRight: =7
-                              RadiusTopLeft: =7
-                              RadiusTopRight: =7
-                              Size: =9.5
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
                               Text: ="Upload"
-                              Width: =84
+                              Width: =If(hxAYTop_1.Width < 600, Int((Parent.Width - 12) / 3), 92)
                         - hxAYNavMonths_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -358,82 +348,81 @@ Screens:
                               PaddingTop: =0
                               PressedColor: =G4xG8Theme.Text
                               PressedFill: =G4xG8Theme.Surface
-                              RadiusBottomLeft: =7
-                              RadiusBottomRight: =7
-                              RadiusTopLeft: =7
-                              RadiusTopRight: =7
-                              Size: =9.5
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =10
                               Text: ="Months" & If(CountRows(colAriBills) > 0, " (" & CountRows(colAriBills) & ")", "")
-                              Width: =98
+                              Width: =If(hxAYTop_1.Width < 600, Int((Parent.Width - 12) / 3), 112)
                   - hxAYTopGapR_1:
                       Control: Label@2.5.1
                       Properties:
-                        Visible: =Parent.Width >= 1140
                         FillPortions: =1
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         Text: =""
+                        Visible: =Parent.Width >= If(hxAYLock_1.Visible, 1300, 1140)
                   - hxAYUnit_1:
-                      Control: Classic/DropDown@2.3.1
+                      Control: ModernDropdown@1.0.3
                       Properties:
-                        BorderColor: =G4xG8Theme.Border
-                        ChevronBackground: =G4xG8Theme.Page
-                        ChevronDisabledBackground: =ColorValue("#F8FAFC")
-                        ChevronDisabledFill: =ColorValue("#94A3B8")
-                        ChevronFill: =ColorValue("#475569")
-                        ChevronHoverBackground: =ColorValue("#F1F5F9")
-                        ChevronHoverFill: =ColorValue("#0F172A")
+                        AccessibleLabel: ="Unit"
+                        Appearance: =Appearance.Outline
+                        BorderColor: =ColorValue("#B8C2CF")
                         Color: =G4xG8Theme.Text
-                        Default: =LookUp(accMyUnits, 'Unit Key' = varAriUnit).ShortName
-                        DisabledBorderColor: =G4xG8Theme.Border
-                        DisabledColor: =ColorValue("#94A3B8")
-                        DisabledFill: =G4xG8Theme.Page
+                        Default: |-
+                          =LookUp(ForAll(accMyUnits, {Value: ShortName, Key: 'Unit Key'}), Key = varAriUnit)
                         DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
-                        Fill: =G4xG8Theme.Surface
-                        FocusedBorderColor: =G4xG8Theme.Focus
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        HoverBorderColor: =G4xG8Theme.Muted
-                        HoverColor: =G4xG8Theme.Text
-                        HoverFill: =G4xG8Theme.Surface
+                        Height: =36
+                        ItemDisplayText: =ThisItem.Value
                         Items: |-
                           =ForAll(accMyUnits, {Value: ShortName, Key: 'Unit Key'})
-                        Items.Value: =Value
-                        LayoutMinHeight: =16
-                        LayoutMinWidth: =16
-                        OnChange: =Set(varAriUnit, Self.Selected.Key); Set(varAriBill, Blank()); Set(varAriLine, Blank()); Set(varAriMenu, Blank()); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Select(hxAYReload_1); Set(varAriFix, Blank()); Set(varAriPrev, Blank()); Set(varAriSimpleFlt, "all")
-                        PressedColor: =G4xG8Theme.Text
-                        PressedFill: =G4xG8Theme.Page
-                        SelectionColor: =Color.White
-                        SelectionFill: =G4xG8Theme.Link
-                        Size: =9.5
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnChange: =If(!IsBlank(Self.Selected.Key) && Self.Selected.Key <> varAriUnit, Set(varAriUnit, Self.Selected.Key); Set(varAriBill, Blank()); Set(varAriLine, Blank()); Set(varAriMenu, Blank()); Set(varAriPack, Blank()); Set(varAriPackTry, Blank()); Select(hxAYReload_1); Set(varAriFix, Blank()); Set(varAriPrev, Blank()); Set(varAriSimpleFlt, "all"))
                         Visible: =!((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"])
-                        Width: =136
+                        Width: =150
+                  - hxAYViewLbl_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =G4xG8Theme.Muted
+                        Font: =Font.'Segoe UI'
+                        Height: =36
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Size: =8.5
+                        Text: ="View as"
+                        Visible: =fcrIsAdmin && Parent.Width >= 1140 && !hxAYGo_1.Visible
+                        Width: =50
+                        Wrap: =false
                   - hxAYRoleTrack_1:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
                         BorderColor: =G4xG8Theme.Border
-                        BorderThickness: =1
                         DropShadow: =DropShadow.None
-                        Fill: =G4xG8Theme.Page
+                        Fill: =ColorValue("#EEF2F6")
                         FillPortions: =0
-                        Height: =32
+                        Height: =36
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =2
-                        LayoutMinHeight: =0
+                        LayoutMinHeight: =36
                         LayoutMinWidth: =0
-                        PaddingBottom: =2
-                        PaddingLeft: =2
-                        PaddingRight: =2
-                        PaddingTop: =2
+                        PaddingBottom: =3
+                        PaddingLeft: =3
+                        PaddingRight: =3
+                        PaddingTop: =3
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
-                        Visible: =fcrIsFMC
-                        Width: =100
+                        Visible: =fcrIsAdmin
+                        Width: =112
                       Children:
                         - hxAYViewUnit_1:
                             Control: Classic/Button@2.2.0
@@ -449,7 +438,7 @@ Screens:
                               FocusedBorderThickness: =1
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(varAriView <> "fmc", FontWeight.Semibold, FontWeight.Normal)
-                              Height: =26
+                              Height: =30
                               HoverBorderColor: =If(varAriView <> "fmc", G4xG8Theme.Border, RGBA(0,0,0,0))
                               HoverColor: =G4xG8Theme.Text
                               HoverFill: =If(varAriView <> "fmc", G4xG8Theme.Surface, G4xG8Theme.Border)
@@ -464,11 +453,11 @@ Screens:
                               RadiusBottomRight: =6
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
-                              Size: =8.5
+                              Size: =9.5
                               Text: ="Unit"
                               Tooltip: ="See the screen as a unit member"
                               Visible: =fcrIsAdmin
-                              Width: =46
+                              Width: =52
                         - hxAYViewFmc_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -483,7 +472,7 @@ Screens:
                               FocusedBorderThickness: =1
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(varAriView = "fmc", FontWeight.Semibold, FontWeight.Normal)
-                              Height: =26
+                              Height: =30
                               HoverBorderColor: =If(varAriView = "fmc", G4xG8Theme.Border, RGBA(0,0,0,0))
                               HoverColor: =G4xG8Theme.Text
                               HoverFill: =If(varAriView = "fmc", G4xG8Theme.Surface, G4xG8Theme.Border)
@@ -498,11 +487,11 @@ Screens:
                               RadiusBottomRight: =6
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
-                              Size: =8.5
+                              Size: =9.5
                               Text: ="FMC"
                               Tooltip: ="See the screen as the FMC"
                               Visible: =fcrIsAdmin
-                              Width: =46
+                              Width: =52
                   - hxAYLock_1:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -517,7 +506,7 @@ Screens:
                         FocusedBorderColor: =G4xG8Theme.Text
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =32
+                        Height: =36
                         HoverBorderColor: =G4xG8Theme.Nav
                         HoverColor: =Color.White
                         HoverFill: =G4xG8Theme.Nav
@@ -554,11 +543,11 @@ Screens:
                         PaddingTop: =0
                         PressedColor: =Color.White
                         PressedFill: =G4xG8Theme.Nav
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        Size: =9.5
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10
                         Text: ="Prepare pack"
                         Tooltip: |-
                           =With({c: CountRows(Filter(colAriLines, Status = "Check")), g: CountRows(Filter(colAriRec, BillId = varAriBill && ReceiptNo > 0 && Kind <> "Declaration" && IsBlank(GSRRankName)))}, If(c > 0, "First answer the " & c & If(c = 1, " line", " lines") & " marked Check", g > 0, If(g = 1, "1 receipt needs", g & " receipts need") & " a GSR from the unit first", "Number the sheet and receipts, and lock the month"))
@@ -567,20 +556,20 @@ Screens:
                   - hxAYGo_1:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        BorderColor: =G4xG8Theme.Link
+                        BorderColor: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Border, G4xG8Theme.Link)
                         BorderThickness: =1
-                        Color: =Color.White
+                        Color: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Text, Color.White)
                         DisabledBorderColor: =G4xG8Theme.Border
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =G4xG8Theme.Page
-                        Fill: =G4xG8Theme.Link
+                        Fill: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Surface, G4xG8Theme.Link)
                         FocusedBorderColor: =G4xG8Theme.Text
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =32
-                        HoverBorderColor: =G4xG8Theme.Nav
-                        HoverColor: =Color.White
-                        HoverFill: =G4xG8Theme.Nav
+                        Height: =36
+                        HoverBorderColor: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Muted, G4xG8Theme.Nav)
+                        HoverColor: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Text, Color.White)
+                        HoverFill: =If(hxAYLock_1.Visible && hxAYLock_1.DisplayMode = DisplayMode.Edit, G4xG8Theme.Page, G4xG8Theme.Nav)
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         OnSelect: =Set(varAriDetail, true)
@@ -588,11 +577,11 @@ Screens:
                         PaddingTop: =0
                         PressedColor: =Color.White
                         PressedFill: =G4xG8Theme.Nav
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        Size: =9.5
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10
                         Text: =If(LookUp(colAriBills, ID = varAriBill).Status = "Locked", "Check the pack", "Open")
                         Visible: =((Coalesce(varAriSimpleMode, "ledger") = "ledger" && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))) && (varAriView = "fmc" && fcrIsFMC) && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]
                         Width: =126
@@ -600,18 +589,18 @@ Screens:
                       Control: Classic/Button@2.2.0
                       Properties:
                         BorderColor: =G4xG8Theme.Border
-                        BorderThickness: =1
-                        Color: =G4xG8Theme.Text
+                        BorderThickness: =0
+                        Color: =G4xG8Theme.Muted
                         DisabledBorderColor: =G4xG8Theme.Border
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =G4xG8Theme.Page
                         DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
-                        Fill: =G4xG8Theme.Surface
+                        Fill: =RGBA(0, 0, 0, 0)
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Normal
-                        Height: =32
+                        Height: =36
                         HoverBorderColor: =G4xG8Theme.Muted
                         HoverColor: =G4xG8Theme.Text
                         HoverFill: =G4xG8Theme.Page
@@ -622,15 +611,15 @@ Screens:
                         PaddingTop: =0
                         PressedColor: =G4xG8Theme.Text
                         PressedFill: =G4xG8Theme.Page
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        Size: =10.5
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Size: =10
                         Text: ="•••"
                         Tooltip: ="More actions"
                         Visible: =((Coalesce(varAriSimpleMode, "ledger") = "ledger" && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))) && (varAriView = "fmc" && fcrIsFMC) && LookUp(colAriBills, ID = varAriBill).Status = "Open"
-                        Width: =34
+                        Width: =36
                   - hxAYDesign_1:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -652,7 +641,6 @@ Screens:
                         HoverFill: =G4xG8Theme.Page
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        OnSelect: =false
                         PaddingBottom: =0
                         PaddingTop: =0
                         PressedColor: =G4xG8Theme.Text
@@ -666,6 +654,20 @@ Screens:
                         Tooltip: ="Compare with scrAriTest (Archival Audit Desk)"
                         Visible: =false
                         Width: =68
+                  - hxAYHelpNote_1:
+                      Control: ModernLink@1.0.1
+                      Properties:
+                        AccessibleLabel: ="Help note (PDF), opens in a new tab"
+                        DisplayMode: =If(IsBlank(Self.URL), DisplayMode.Disabled, DisplayMode.Edit)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =13
+                        Text: ="Help ↗"
+                        URL: |-
+                          =With({d: Filter('G4xG8 Request Documents', RequestRef = "ARI-HELP")}, LookUp(d, 'File name with extension' = "ari-help-note.pdf", 'Link to item'))
+                        Visible: =!IsBlank(Self.URL)
+                        Width: =64
+                        Wrap: =false
             - hxAYTopRule_1:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -693,14 +695,13 @@ Screens:
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
                   FillPortions: =0
-                  Height: =78
+                  Height: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 60, 78)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 28, 20)
-                  PaddingRight: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 28, 20)
+                  PaddingLeft: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", If(hxAYRoot_1.Width < 700, 16, Max(28, (Parent.Width - 1080) / 2)), 20)
+                  PaddingRight: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", If(hxAYRoot_1.Width < 700, 16, Max(28, (Parent.Width - 1080) / 2)), 20)
                   PaddingTop: =16
                   Visible: =(Coalesce(varAriSimpleMode, "ledger") in ["ledger", "intake"] && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))
                 Children:
@@ -709,18 +710,17 @@ Screens:
                       Variant: AutoLayout
                       Properties:
                         BorderColor: =G4xG8Theme.Border
-                        BorderThickness: =1
+                        BorderThickness: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 0, 1)
                         DropShadow: =DropShadow.None
-                        Fill: =G4xG8Theme.Surface
-                        FillPortions: =1
-                        Height: =62
+                        Fill: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", RGBA(0, 0, 0, 0), G4xG8Theme.Surface)
+                        Height: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 44, 62)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutGap: =10
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        PaddingLeft: =If(Parent.Width < 500, 6, 20)
-                        PaddingRight: =If(Parent.Width < 500, 6, 20)
+                        PaddingLeft: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 0, If(Parent.Width < 500, 6, 20))
+                        PaddingRight: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 0, If(Parent.Width < 500, 6, 20))
                         RadiusBottomLeft: =G4xG8Theme.SurfaceRadius
                         RadiusBottomRight: =G4xG8Theme.SurfaceRadius
                         RadiusTopLeft: =G4xG8Theme.SurfaceRadius
@@ -736,9 +736,9 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               Size: =9.5
-                              Text: ="INVOICE"
+                              Text: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", "INVOICE MONTH", "INVOICE")
                               Visible: =Parent.Width >= 500
-                              Width: =70
+                              Width: =If(Coalesce(varAriSimpleMode, "ledger") = "intake", 112, 70)
                               Wrap: =false
                         - hxAYUpMonthPrev_1:
                             Control: Classic/Button@2.2.0
@@ -842,7 +842,6 @@ Screens:
                         - hxAYUpMonthHelp_1:
                             Control: HtmlViewer@2.1.0
                             Properties:
-                              Visible: =Parent.Width >= 590
                               FillPortions: =1
                               Height: =46
                               HtmlText: |-
@@ -858,11 +857,11 @@ Screens:
                               PaddingLeft: =0
                               PaddingRight: =0
                               PaddingTop: =0
+                              Visible: =Parent.Width >= 590 && !(Coalesce(varAriSimpleMode, "ledger") = "intake")
             - hxAYMid_1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutOverflowY: =LayoutOverflow.Scroll
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
                   LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -870,6 +869,7 @@ Screens:
                   LayoutGap: =16
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
                   PaddingBottom: =16
                   PaddingLeft: =20
                   PaddingRight: =20
@@ -897,8 +897,6 @@ Screens:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              LayoutOverflowY: =LayoutOverflow.Scroll
-                              LayoutWrap: =Parent.Width < 630
                               DropShadow: =DropShadow.None
                               Fill: =G4xG8Theme.Surface
                               FillPortions: =0
@@ -908,6 +906,8 @@ Screens:
                               LayoutGap: =If(Parent.Width < 630, 4, 12)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              LayoutOverflowY: =LayoutOverflow.Scroll
+                              LayoutWrap: =Parent.Width < 630
                               PaddingLeft: =If(Parent.Width < 630, 8, 18)
                               PaddingRight: =If(Parent.Width < 630, 8, 18)
                             Children:
@@ -1740,11 +1740,11 @@ Screens:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
-                        Height: =If(Parent.Width < 820, 500, Parent.Height - 32)
                         BorderColor: =G4xG8Theme.Border
                         BorderThickness: =1
                         Fill: =G4xG8Theme.Surface
                         FillPortions: =0
+                        Height: =If(Parent.Width < 820, 500, Parent.Height - 32)
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutMinHeight: =If(Parent.Width < 820, 360, 0)
@@ -3496,17 +3496,28 @@ Screens:
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
                   LayoutAlignItems: =LayoutAlignItems.Stretch
-                  LayoutDirection: =LayoutDirection.Vertical
-                  LayoutGap: =16
+                  LayoutDirection: =If(hxAYRoot_1.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =If(hxAYRoot_1.Width < 900, 12, 16)
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  LayoutOverflowY: =LayoutOverflow.Scroll
-                  PaddingBottom: =If(tstOn, 104, 28)
-                  PaddingLeft: =28
-                  PaddingRight: =28
-                  PaddingTop: =22
+                  PaddingLeft: =If(hxAYRoot_1.Width < 700, 16, Max(28, (Parent.Width - 1080) / 2))
+                  PaddingRight: =If(hxAYRoot_1.Width < 700, 16, Max(28, (Parent.Width - 1080) / 2))
+                  PaddingTop: =If(hxAYRoot_1.Width < 700, 12, 16)
                   Visible: =(Coalesce(varAriSimpleMode, "ledger") = "intake" && !((varAriView = "fmc" && fcrIsFMC) && varAriDetail && LookUp(colAriBills, ID = varAriBill).Status in ["Locked", "Section 34 signed", "Paid"]))
                 Children:
+                  - hxAYUpChips_1:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =26
+                        HtmlText: |-
+                          =With({mm: Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy"), fmc: varAriView = "fmc" && fcrIsFMC, b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth), d: Filter(colAriRec As rc, rc.Kind in ["Receipt", "Declaration"] && rc.Status <> "Removed" && Coalesce(LookUp(colAriBills, ID = rc.BillId).BillMonth, rc.BillMonth) = varAriUpMonth)}, With({n: CountRows(d), nr: CountRows(Filter(d, Kind = "Receipt")), nd: CountRows(Filter(d, Kind = "Declaration")), f: CountRows(Filter(d, Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate))), g: CountRows(Filter(d, Kind = "Receipt" && IsBlank(GSRRankName))), sh: Coalesce(b.SheetDocId, 0) > 0, inv: !IsBlank(b.InvoiceNo)}, "<div style='font-family:Segoe UI,sans-serif;display:flex;flex-wrap:wrap;gap:6px'>" & Concat(Table({c: If(n = 0, "m", f + g > 0, "w", "o"), t: "Receipts " & n}, {c: If(sh, "o", "m"), t: If(sh, "Sheet in", If(fmc, "Sheet missing", "Sheet: FMC"))}, {c: If(inv, "o", "m"), t: If(inv, "Invoice in", If(fmc, "Invoice missing", "Invoice: FMC"))}), "<span style='display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;" & Switch(c, "o", "background:#E6F2EA;color:#166534", "w", "background:#FFF3D9;color:#7A4D00", "background:#EEF2F6;color:#526277") & "'>" & t & "</span>") & "</div>"))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =hxAYRoot_1.Width < 900
                   - hxAYIntakeStations_1:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -3514,31 +3525,35 @@ Screens:
                         DropShadow: =DropShadow.None
                         Fill: =Color.Transparent
                         LayoutAlignItems: =LayoutAlignItems.Stretch
-                        LayoutDirection: =If(hxAYRoot_1.Width < 700, LayoutDirection.Vertical, LayoutDirection.Horizontal)
-                        LayoutGap: =20
-                        LayoutMinHeight: =If(hxAYRoot_1.Width < 700, If(varAriView = "fmc" && fcrIsFMC, 810, 420), 360)
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
                         LayoutMinWidth: =0
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =28
                       Children:
                         - hxAYDrop_1:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              BorderColor: =G4xG8Theme.Border
+                              BorderColor: =ColorValue("#E2E8F0")
                               BorderThickness: =1
                               Fill: =G4xG8Theme.Surface
+                              FillPortions: =0
+                              Height: =hxAYUp1Hdr_1.Height + If(varAriView <> "fmc", 276, 198)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutGap: =12
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              PaddingBottom: =20
-                              PaddingLeft: =22
-                              PaddingRight: =22
-                              PaddingTop: =20
-                              RadiusBottomLeft: =G4xG8Theme.SurfaceRadius
-                              RadiusBottomRight: =G4xG8Theme.SurfaceRadius
-                              RadiusTopLeft: =G4xG8Theme.SurfaceRadius
-                              RadiusTopRight: =G4xG8Theme.SurfaceRadius
+                              PaddingBottom: =18
+                              PaddingLeft: =20
+                              PaddingRight: =20
+                              PaddingTop: =18
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
                             Children:
                               - hxAYUp1Hdr_1:
                                   Control: GroupContainer@1.5.0
@@ -3547,7 +3562,7 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =If(hxAYRoot_1.Width < 700, If(varAriView = "fmc" && fcrIsFMC, 84, 118), 62)
+                                    Height: =If(varAriView = "fmc" && fcrIsFMC, If(hxAYRoot_1.Width < 700, 64, 46), If(hxAYRoot_1.Width < 700, 82, 64))
                                     LayoutAlignItems: =LayoutAlignItems.Center
                                     LayoutDirection: =LayoutDirection.Horizontal
                                     LayoutGap: =14
@@ -3561,13 +3576,14 @@ Screens:
                                           Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' width='44' height='44'><rect x='1' y='1' width='42' height='42' rx='11' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><rect x='13' y='10' width='18' height='24' rx='3' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.7'/><path d='M17 17h10M17 21.5h7M17 26h9' stroke='#185ABD' stroke-width='1.6' stroke-linecap='round'/><circle cx='31' cy='30' r='6' fill='#185ABD'/><path d='M31 27.3v5.4M28.3 30h5.4' stroke='#FFFFFF' stroke-width='1.7' stroke-linecap='round'/></svg>")
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
+                                          Visible: =false
                                           Width: =44
                                     - hxAYUpHead_1:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          AutoHeight: =true
                                           FillPortions: =1
-                                          HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#172B4D'><div style='font-size:17px;font-weight:700'>Receipts &amp; stat decs</div><div style='font-size:12.5px;color:#526277;margin-top:3px;line-height:1.4'>" & If(varAriView = "fmc" && fcrIsFMC, "Scanned PDFs or phone photos, up to 20 pages. Side-by-side receipts split automatically.", "Upload only ARI receipts and stat decs (scanned PDFs or phone photos, up to 20 pages). Side-by-side receipts split automatically. Activity sheets and invoices are strictly uploaded by FMCs.") & "</div></div>"
+                                          Height: =If(varAriView = "fmc" && fcrIsFMC, If(hxAYRoot_1.Width < 700, 62, 44), If(hxAYRoot_1.Width < 700, 80, 62))
+                                          HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#172B4D'><div style='font-size:16px;font-weight:700;line-height:22px'>Add receipts and stat decs</div><div style='font-size:12.5px;color:#526277;margin-top:2px;line-height:18px'>" & If(varAriView = "fmc" && fcrIsFMC, "PDF or phone photo, up to 20 pages. Side-by-side receipts are split for you.", "Upload only ARI receipts and stat decs (PDF or phone photo, up to 20 pages). Activity sheets and invoices are strictly uploaded by FMCs.") & "</div></div>"
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
                                           PaddingBottom: =0
@@ -3578,7 +3594,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =18
-                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#526277'>Goods &amp; Services Receiver (applied to dropped receipts)</div>"
+                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;color:#526277;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'><b style='font-weight:600;color:#172B4D'>Received by (GSR)</b> &middot; stat decs get no GSR</div>"
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -3589,6 +3605,7 @@ Screens:
                               - hxAYGsrBy_1:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AlignInContainer: =AlignInContainer.Start
                                     BorderColor: =G4xG8Theme.Border
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.Text
@@ -3602,12 +3619,13 @@ Screens:
                                     HoverBorderColor: =G4xG8Theme.Muted
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    RadiusBottomLeft: =8
-                                    RadiusBottomRight: =8
-                                    RadiusTopLeft: =8
-                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
                                     Size: =10.5
                                     Visible: =varAriView <> "fmc"
+                                    Width: =Min(320, Parent.Width - 40)
                               - hxAYGsrByNote_1:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
@@ -3619,7 +3637,7 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
-                                    Visible: =varAriView <> "fmc"
+                                    Visible: =false
                               - hxAYUp_1:
                                   Control: ModernAttachments@1.4.0
                                   Properties:
@@ -3630,7 +3648,7 @@ Screens:
                                     DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
                                     FillPortions: =1
                                     Items: =Defaults('G4xG8 Fin Code Requests').Attachments
-                                    LayoutMinHeight: =140
+                                    LayoutMinHeight: =120
                                     LayoutMinWidth: =16
                                     NoAttachmentsText: ="Drop receipts here, or use Attach file"
                               - hxAYUpCount_1:
@@ -3645,27 +3663,50 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    Visible: =false
+                        - hxAYLast_1:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({d: Filter(colAriRec, !IsBlank(varAriStamp) && StartsWith(FileName, varAriStamp))},
+                                    With({n: CountRows(d), m: CountRows(Filter(d, Status = "Matched")), c: CountRows(Filter(d, Status = "Check")), w: CountRows(Filter(d, Status in ["Waiting", "Rejected"])), f: CountRows(Filter(d, Status = "Failed")), s: CountRows(Filter(d, Kind = "Sheet"))},
+                                        With({bad: c + w + f > 0},
+                                            "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.45;border:1px solid " & If(bad, "#f3c98b;background:#fff4e5;color:#7a4a00", "#b9dcbd;background:#e9f3ea;color:#1d5a2a") & "'><b>Last drop:</b> " &
+                                            n & If(n = 1, " page", " pages") & " read" & If(s > 0, ", " & s & " of the activity sheet", "") & If(m > 0, ", " & m & " matched", "") & If(c > 0, ", " & c & " to check", "") & If(w > 0, ", " & w & " not on a line yet", "") & If(f > 0, ", " & f & " could not be read", "") & ". " &
+                                            If(!bad, "Nothing else to do.", c > 0, "Answer Yes or No on the lines marked Check.", f > 0, "Scan the unread page again, flat and upright, or open its line and pick it by hand.", "They are kept and matched when their line comes in, or open a line and pick one by hand.") & "</div>")))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Visible: =IsBlank(varAriBusy) && CountRows(Filter(colAriRec, !IsBlank(varAriStamp) && StartsWith(FileName, varAriStamp))) > 0
+                              X: =40
+                              Y: =40
                         - hxAYDropS_1:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              Visible: =(varAriView = "fmc" && fcrIsFMC)
-                              BorderColor: =G4xG8Theme.Border
+                              BorderColor: =ColorValue("#E2E8F0")
                               BorderThickness: =1
                               Fill: =G4xG8Theme.Surface
+                              FillPortions: =0
+                              Height: =If(hxAYRoot_1.Width < 700, 266, 248)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutGap: =12
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              PaddingBottom: =20
-                              PaddingLeft: =22
-                              PaddingRight: =22
-                              PaddingTop: =20
-                              RadiusBottomLeft: =G4xG8Theme.SurfaceRadius
-                              RadiusBottomRight: =G4xG8Theme.SurfaceRadius
-                              RadiusTopLeft: =G4xG8Theme.SurfaceRadius
-                              RadiusTopRight: =G4xG8Theme.SurfaceRadius
+                              PaddingBottom: =18
+                              PaddingLeft: =20
+                              PaddingRight: =20
+                              PaddingTop: =18
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Visible: =(varAriView = "fmc" && fcrIsFMC)
                             Children:
                               - hxAYUp2Hdr_1:
                                   Control: GroupContainer@1.5.0
@@ -3674,7 +3715,7 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =If(hxAYRoot_1.Width < 700, 84, 62)
+                                    Height: =If(hxAYRoot_1.Width < 700, 64, 46)
                                     LayoutAlignItems: =LayoutAlignItems.Center
                                     LayoutDirection: =LayoutDirection.Horizontal
                                     LayoutGap: =14
@@ -3688,13 +3729,14 @@ Screens:
                                           Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' width='44' height='44'><rect x='1' y='1' width='42' height='42' rx='11' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><rect x='11' y='11' width='22' height='22' rx='3.5' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.7'/><path d='M11 17.5h22M18.5 17.5V33M11 25h22' stroke='#185ABD' stroke-width='1.4'/><rect x='12' y='12' width='20' height='5' rx='2' fill='#DBEAFE'/></svg>")
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
+                                          Visible: =false
                                           Width: =44
                                     - hxAYUpSHead_1:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          AutoHeight: =true
                                           FillPortions: =1
-                                          HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#172B4D'><div style='font-size:17px;font-weight:700'>Activity sheet &amp; invoice</div><div style='font-size:12.5px;color:#526277;margin-top:3px;line-height:1.4'>Digital PDF from the card system (SHEET-…) or ARI invoice PDF (INVOICE-…).</div></div>"
+                                          Height: =If(hxAYRoot_1.Width < 700, 62, 44)
+                                          HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#172B4D'><div style='font-size:16px;font-weight:700;line-height:22px'>Activity sheet and invoice</div><div style='font-size:12.5px;color:#526277;margin-top:2px;line-height:18px'>PDF from the card system (SHEET-…) or the ARI invoice (INVOICE-…).</div></div>"
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
                                           PaddingBottom: =0
@@ -3711,7 +3753,7 @@ Screens:
                                     DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
                                     FillPortions: =1
                                     Items: =Defaults('G4xG8 Fin Code Requests').Attachments
-                                    LayoutMinHeight: =160
+                                    LayoutMinHeight: =120
                                     LayoutMinWidth: =16
                                     NoAttachmentsText: ="Drop the activity sheet PDF here"
                               - hxAYSheetInfo_1:
@@ -3726,6 +3768,34 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    Visible: =false
+                        - hxAYUpAdded_1:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              AutoHeight: =true
+                              HtmlText: |-
+                                =With({mm: Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy"), fmc: varAriView = "fmc" && fcrIsFMC, b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth), d: Filter(colAriRec As rc, rc.Kind in ["Receipt", "Declaration"] && rc.Status <> "Removed" && Coalesce(LookUp(colAriBills, ID = rc.BillId).BillMonth, rc.BillMonth) = varAriUpMonth)}, With({n: CountRows(d), nr: CountRows(Filter(d, Kind = "Receipt")), nd: CountRows(Filter(d, Kind = "Declaration")), f: CountRows(Filter(d, Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate))), g: CountRows(Filter(d, Kind = "Receipt" && IsBlank(GSRRankName))), sh: Coalesce(b.SheetDocId, 0) > 0, inv: !IsBlank(b.InvoiceNo)}, With({rows: FirstN(Sort(d, ID, SortOrder.Descending), 12)}, "<div style='font-family:Segoe UI,sans-serif;color:#172B4D;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;box-sizing:border-box'>" & "<div style='font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#526277'>" & If(n = 0, "This month", "Added this month · " & n) & "</div>" & If(n = 0, "<div style='text-align:center;padding:18px 8px 6px;font-size:12.5px;color:#526277'><div style='font-size:13.5px;font-weight:600;color:#172B4D;margin-bottom:2px'>No receipts for " & mm & " yet</div>Files you add appear here with their status.</div>", Concat(rows, With({bad: Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate), ext: Upper(Left(Last(Split(Coalesce(FileName, ""), ".")).Value, 4))}, "<div style='display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #EEF1F5'>" & "<span style='flex:none;width:30px;height:28px;border-radius:7px;background:#F1F5F9;font-size:9px;font-weight:700;color:#64748B;display:flex;align-items:center;justify-content:center'>" & ext & "</span>" & "<div style='flex:1;min-width:0'><div style='font-size:13px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(Kind = "Declaration", "Stat dec", If(IsBlank(RStation), "Station unreadable", Substitute(Substitute(RStation, "&", "&amp;"), "<", "&lt;"))) & If(IsBlank(RDate), "", ", " & IfError(Text(DateValue(RDate), "d mmm", "en-US"), RDate)) & "</div>" & "<div style='font-size:11.5px;line-height:16px;color:#526277;font-variant-numeric:tabular-nums'>" & If(IsBlank(RTotal), "Amount not read", Text(RTotal, "$#,##0.00", "en-US")) & If(IsBlank(RLitres), "", " · " & Text(RLitres, "0.#", "en-US") & " L") & "</div></div>" & "<span style='flex:none;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;" & If(bad, "background:#FFF3D9;color:#7A4D00'>Needs details", Kind = "Receipt" && IsBlank(GSRRankName), "background:#FFF3D9;color:#7A4D00'>Needs a GSR", Status = "Check", "background:#FFF3D9;color:#7A4D00'>To check", Status = "Rejected", "background:#EEF2F6;color:#526277'>Rejected", Status = "Matched", "background:#E6F2EA;color:#166534'>Matched", "background:#E6F2EA;color:#166534'>Ready") & "</span></div>")) & If(n > 12, "<div style='font-size:11.5px;color:#526277;padding-top:10px'>and " & (n - 12) & " more on the Desk tab</div>", "")) & "</div>")))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                  - hxAYUpSide_1:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Start
+                        AutoHeight: =true
+                        HtmlText: |-
+                          =With({mm: Text(Date(Value(Left(varAriUpMonth, 4)), Value(Right(varAriUpMonth, 2)), 1), "mmmm yyyy"), fmc: varAriView = "fmc" && fcrIsFMC, b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth), d: Filter(colAriRec As rc, rc.Kind in ["Receipt", "Declaration"] && rc.Status <> "Removed" && Coalesce(LookUp(colAriBills, ID = rc.BillId).BillMonth, rc.BillMonth) = varAriUpMonth)}, With({n: CountRows(d), nr: CountRows(Filter(d, Kind = "Receipt")), nd: CountRows(Filter(d, Kind = "Declaration")), f: CountRows(Filter(d, Status = "Failed" || IsBlank(RTotal) || IsBlank(RDate))), g: CountRows(Filter(d, Kind = "Receipt" && IsBlank(GSRRankName))), sh: Coalesce(b.SheetDocId, 0) > 0, inv: !IsBlank(b.InvoiceNo)}, With({rows: Table({k: If(n = 0, "todo", f + g > 0, "warn", "ok"), t: "Receipts and stat decs", s: If(n = 0, "None yet", nr & If(nr = 1, " receipt", " receipts") & If(nd > 0, " · " & nd & If(nd = 1, " stat dec", " stat decs"), "") & If(f > 0, " · " & f & If(f = 1, " needs details", " need details"), "") & If(g > 0, " · " & g & If(g = 1, " needs a GSR", " need a GSR"), ""))}, {k: If(sh, "ok", "todo"), t: "Activity sheet", s: If(sh, Coalesce(b.Lines, 0) & " lines" & If(!IsBlank(b.RunDate), " · run " & b.RunDate, ""), If(fmc, "Not added yet", "Waiting on your FMC"))}, {k: If(inv, "ok", "todo"), t: "Invoice", s: If(inv, "No. " & b.InvoiceNo, If(fmc, "Not added yet", "Waiting on your FMC"))}), done: If(n > 0, 1, 0) + If(sh, 1, 0) + If(inv, 1, 0)}, "<div style='font-family:Segoe UI,sans-serif;color:#172B4D;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;box-sizing:border-box'>" & "<div style='font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#526277'>" & mm & "</div>" & "<div style='height:6px;border-radius:3px;background:#E8EDF3;overflow:hidden;margin:10px 0 4px'><div style='height:100%;width:" & Text(Round(done / 3 * 100, 0)) & "%;background:#185ABD'></div></div>" & "<div style='font-size:11.5px;color:#7A8799;margin-bottom:6px'>" & done & " of 3 in</div>" & Concat(rows, "<div style='display:flex;gap:10px;padding:10px 0;border-top:1px solid #EEF1F5'>" & Switch(k, "ok", "<span style='flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;font-size:11px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;margin-top:1px;background:#18794E'>✓</span>", "warn", "<span style='flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;font-size:11px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;margin-top:1px;background:#D97706'>!</span>", "<span style='flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;font-size:11px;font-weight:700;color:#FFFFFF;display:flex;align-items:center;justify-content:center;margin-top:1px;background:#FFFFFF;border:1.5px solid #94A3B8'></span>") & "<div style='min-width:0'><div style='font-size:13px;font-weight:600;line-height:18px'>" & t & "</div><div style='font-size:11.5px;line-height:16px;color:#526277'>" & Substitute(s, "<", "&lt;") & "</div></div></div>") & "<div style='font-size:11.5px;line-height:1.45;color:#526277;border-top:1px solid #EEF1F5;padding-top:10px;margin-top:2px'>" & If(fmc, "Receipts, stat decs, the activity sheet and the invoice all file under this invoice month.", "Pick the month the fuel will be billed on, usually the month after it was bought.") & "</div></div>")))
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Visible: =hxAYRoot_1.Width >= 900
+                        Width: =300
                   - hxAYFoundBar_1:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -3749,71 +3819,52 @@ Screens:
                         RadiusTopRight: =12
                         Visible: =false
                       Children:
-                          - hxAYFoundTxt_1:
-                              Control: HtmlViewer@2.1.0
-                              Properties:
-                                FillPortions: =1
-                                Height: =48
-                                HtmlText: |-
-                                  =With({b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth), fs: Filter(colAriRec As rc, rc.Status = "Found" && rc.Kind = "Sheet" && Coalesce(rc.BillMonth, "") = varAriUpMonth), fi: Filter(colAriRec As rc, rc.Status = "Found" && rc.Kind = "Invoice" && Coalesce(rc.BillMonth, "") = varAriUpMonth)}, With({ns: Coalesce(b.SheetDocId, 0) = 0 && !IsEmpty(fs), ni: IsBlank(b.InvoiceNo) && !IsEmpty(fi)}, "<div style='font-family:Segoe UI,sans-serif;font-size:13px;line-height:1.45;color:#92400E'><b>Found in a unit upload:</b> " & If(ns, "activity sheet in " & Concat(Distinct(fs, Mid(FileName, 17)), Value, ", ") & " (" & If(CountRows(fs) = 1, "page ", "pages ") & Concat(Sort(fs, PageNo), PageNo, ", ") & ")", "") & If(ns && ni, "; ", "") & If(ni, "invoice in " & Concat(Distinct(fi, Mid(FileName, 17)), Value, ", ") & " (" & If(CountRows(fi) = 1, "page ", "pages ") & Concat(Sort(fi, PageNo), PageNo, ", ") & ")", "") & ". Check the pages, then drop the card-system PDF in Activity sheet &amp; invoice to load it.</div>"))
-                                LayoutMinHeight: =0
-                                LayoutMinWidth: =0
-                                PaddingBottom: =0
-                                PaddingLeft: =0
-                                PaddingRight: =0
-                                PaddingTop: =0
-                          - hxAYFoundView_1:
-                              Control: Classic/Button@2.2.0
-                              Properties:
-                                BorderColor: =G4xG8Theme.WarningText
-                                BorderThickness: =1
-                                Color: =ColorValue("#92400E")
-                                Fill: =G4xG8Theme.Surface
-                                FocusedBorderColor: =G4xG8Theme.Text
-                                FocusedBorderThickness: =2
-                                Font: =Font.'Segoe UI'
-                                FontWeight: =FontWeight.Semibold
-                                Height: =34
-                                HoverBorderColor: =ColorValue("#B45309")
-                                HoverColor: =ColorValue("#78350F")
-                                HoverFill: =ColorValue("#FEF3C7")
-                                LayoutMinHeight: =0
-                                LayoutMinWidth: =0
-                                OnSelect: |-
-                                  =With({t: First(Sort(Filter(colAriRec, Status = "Found" && Kind in ["Sheet", "Invoice"] && Coalesce(BillMonth, "") = varAriUpMonth && DocId > 0), PageNo))},
-                                      If(!IsBlank(t.ID), Set(varAriPrevPdf, EndsWith(Lower(t.FileName), ".pdf")); With({g: G4xG8GetRequestDocument.Run(t.DocId)}, Set(varAriPrev, "data:" & If(varAriPrevPdf, "application/pdf", Coalesce(g.contenttype, "image/jpeg")) & ";base64," & g.content))))
-                                PaddingBottom: =0
-                                PaddingLeft: =12
-                                PaddingRight: =12
-                                PaddingTop: =0
-                                PressedColor: =ColorValue("#78350F")
-                                PressedFill: =ColorValue("#FDE68A")
-                                RadiusBottomLeft: =8
-                                RadiusBottomRight: =8
-                                RadiusTopLeft: =8
-                                RadiusTopRight: =8
-                                Size: =10.5
-                                Text: ="View the pages found"
-                                Tooltip: ="Open the file the unit uploaded"
-                                Width: =170
-                  - hxAYLast_1:
-                      Control: HtmlViewer@2.1.0
-                      Properties:
-                        AutoHeight: =true
-                        HtmlText: |-
-                          =With({d: Filter(colAriRec, !IsBlank(varAriStamp) && StartsWith(FileName, varAriStamp))},
-                              With({n: CountRows(d), m: CountRows(Filter(d, Status = "Matched")), c: CountRows(Filter(d, Status = "Check")), w: CountRows(Filter(d, Status in ["Waiting", "Rejected"])), f: CountRows(Filter(d, Status = "Failed")), s: CountRows(Filter(d, Kind = "Sheet"))},
-                                  With({bad: c + w + f > 0},
-                                      "<div style='font-family:Segoe UI,sans-serif;box-sizing:border-box;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.45;border:1px solid " & If(bad, "#f3c98b;background:#fff4e5;color:#7a4a00", "#b9dcbd;background:#e9f3ea;color:#1d5a2a") & "'><b>Last drop:</b> " &
-                                      n & If(n = 1, " page", " pages") & " read" & If(s > 0, ", " & s & " of the activity sheet", "") & If(m > 0, ", " & m & " matched", "") & If(c > 0, ", " & c & " to check", "") & If(w > 0, ", " & w & " not on a line yet", "") & If(f > 0, ", " & f & " could not be read", "") & ". " &
-                                      If(!bad, "Nothing else to do.", c > 0, "Answer Yes or No on the lines marked Check.", f > 0, "Scan the unread page again, flat and upright, or open its line and pick it by hand.", "They are kept and matched when their line comes in, or open a line and pick one by hand.") & "</div>")))
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
-                        Visible: =IsBlank(varAriBusy) && CountRows(Filter(colAriRec, !IsBlank(varAriStamp) && StartsWith(FileName, varAriStamp))) > 0
+                        - hxAYFoundTxt_1:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              FillPortions: =1
+                              Height: =48
+                              HtmlText: |-
+                                =With({b: LookUp(colAriBills, UnitKey = varAriUnit && BillMonth = varAriUpMonth), fs: Filter(colAriRec As rc, rc.Status = "Found" && rc.Kind = "Sheet" && Coalesce(rc.BillMonth, "") = varAriUpMonth), fi: Filter(colAriRec As rc, rc.Status = "Found" && rc.Kind = "Invoice" && Coalesce(rc.BillMonth, "") = varAriUpMonth)}, With({ns: Coalesce(b.SheetDocId, 0) = 0 && !IsEmpty(fs), ni: IsBlank(b.InvoiceNo) && !IsEmpty(fi)}, "<div style='font-family:Segoe UI,sans-serif;font-size:13px;line-height:1.45;color:#92400E'><b>Found in a unit upload:</b> " & If(ns, "activity sheet in " & Concat(Distinct(fs, Mid(FileName, 17)), Value, ", ") & " (" & If(CountRows(fs) = 1, "page ", "pages ") & Concat(Sort(fs, PageNo), PageNo, ", ") & ")", "") & If(ns && ni, "; ", "") & If(ni, "invoice in " & Concat(Distinct(fi, Mid(FileName, 17)), Value, ", ") & " (" & If(CountRows(fi) = 1, "page ", "pages ") & Concat(Sort(fi, PageNo), PageNo, ", ") & ")", "") & ". Check the pages, then drop the card-system PDF in Activity sheet &amp; invoice to load it.</div>"))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - hxAYFoundView_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =G4xG8Theme.WarningText
+                              BorderThickness: =1
+                              Color: =ColorValue("#92400E")
+                              Fill: =G4xG8Theme.Surface
+                              FocusedBorderColor: =G4xG8Theme.Text
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =34
+                              HoverBorderColor: =ColorValue("#B45309")
+                              HoverColor: =ColorValue("#78350F")
+                              HoverFill: =ColorValue("#FEF3C7")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =With({t: First(Sort(Filter(colAriRec, Status = "Found" && Kind in ["Sheet", "Invoice"] && Coalesce(BillMonth, "") = varAriUpMonth && DocId > 0), PageNo))},
+                                    If(!IsBlank(t.ID), Set(varAriPrevPdf, EndsWith(Lower(t.FileName), ".pdf")); With({g: G4xG8GetRequestDocument.Run(t.DocId)}, Set(varAriPrev, "data:" & If(varAriPrevPdf, "application/pdf", Coalesce(g.contenttype, "image/jpeg")) & ";base64," & g.content))))
+                              PaddingBottom: =0
+                              PaddingLeft: =12
+                              PaddingRight: =12
+                              PaddingTop: =0
+                              PressedColor: =ColorValue("#78350F")
+                              PressedFill: =ColorValue("#FDE68A")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Size: =10.5
+                              Text: ="View the pages found"
+                              Tooltip: ="Open the file the unit uploaded"
+                              Width: =170
             - hxAYMonthsView_1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -3975,7 +4026,6 @@ Screens:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutOverflowX: =LayoutOverflow.Scroll
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
                   LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -3983,6 +4033,7 @@ Screens:
                   LayoutGap: =18
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowX: =LayoutOverflow.Scroll
                   PaddingBottom: =18
                   PaddingLeft: =24
                   PaddingRight: =24

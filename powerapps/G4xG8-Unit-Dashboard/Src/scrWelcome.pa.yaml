@@ -133,32 +133,29 @@ Screens:
                         LayoutWrap: =App.Width<700
                       Children:
                         - hxWLMenu:
-                            Control: Classic/Button@2.2.0
+                            Control: Classic/Icon@2.5.0
                             Properties:
-                              BorderColor: =ColorValue("#CBD3DE")
-                              BorderThickness: =1
+                              AccessibleLabel: =AtlasLabels.Menu
                               Color: =ColorValue("#14253B")
-                              Fill: =ColorValue("#FFFFFF")
+                              DisabledColor: =ColorValue("#94A3B8")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
-                              FocusedBorderThickness: =2
-                              Font: =Font.'Segoe UI'
-                              Height: =36
+                              Height: =40
                               HoverColor: =ColorValue("#14253B")
                               HoverFill: =ColorValue("#F0F3F7")
+                              Icon: =Icon.Hamburger
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               OnSelect: =Set(varNavOpen, !Coalesce(varNavOpen, false))
-                              PaddingBottom: =0
-                              PaddingTop: =0
+                              PaddingBottom: =9
+                              PaddingLeft: =9
+                              PaddingRight: =9
+                              PaddingTop: =9
+                              PressedColor: =ColorValue("#14253B")
                               PressedFill: =ColorValue("#DDE4EE")
-                              RadiusBottomLeft: =6
-                              RadiusBottomRight: =6
-                              RadiusTopLeft: =6
-                              RadiusTopRight: =6
-                              Size: =10.5
-                              Text: =AtlasLabels.Menu
+                              TabIndex: =0
+                              Tooltip: =AtlasLabels.Menu
                               Visible: =App.Width<900
-                              Width: =72
+                              Width: =40
                         - hxWLTitle:
                             Control: HtmlViewer@2.1.0
                             Properties:

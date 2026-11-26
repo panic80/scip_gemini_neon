@@ -1011,9 +1011,7 @@ App:
           "scrViewDOAs", "viewdoa",
           "scrWhoCanSign", "whocan",
           "scrAdmin", "admin",
-          "scrAri", "ari",
-          "scrAriTest2_1", If(Coalesce(varAriSimpleMode, "ledger") = "intake" || !accSeesAll, "ariup", "ari"),
-          "scrAriB", "ari",
+          "scrARIupload", If(Coalesce(varAriSimpleMode, "ledger") = "intake" || !accSeesAll, "ariup", "ari"),
           "scrUploadLab", "uploadlab",
           "scrRepository", "repo",
           ""
@@ -1489,7 +1487,7 @@ App:
       WlOpenItem(dest: Text, itemId: Number, tab: Text, unitKey: Text): Void = {
           Switch(dest,
               "fcr", Set(varFRTab, Coalesce(tab, "mine")); Set(varFROpenOnly, false); Set(varFRSelID, itemId); Navigate(scrFinRequests, ScreenTransition.None),
-              "ari", If(!IsBlank(unitKey), Set(varAriUnit, unitKey)); Set(varAriBill, itemId); Set(varAriDetail, true); Navigate(If(Coalesce(varAriB, false), scrAriB, scrAri), ScreenTransition.None),
+              "ari", If(!IsBlank(unitKey), Set(varAriUnit, unitKey)); Set(varAriBill, itemId); Set(varAriDetail, true); Set(varAriSimpleMode, "ledger"); Navigate(scrARIupload, ScreenTransition.None),
               "doa", Set(varDOVSel, itemId); Navigate(If(accSeesAll, scrViewDOAs, scrWhoCanSign), ScreenTransition.None),
               Navigate(scrOverview, ScreenTransition.None)
           )
@@ -1507,8 +1505,8 @@ App:
               "whocan", Set(varDOVSel, Blank()); Navigate(scrWhoCanSign, ScreenTransition.None),
               "admin", Set(varAdmPanel, Blank()); Navigate(scrAdmin, ScreenTransition.None),
               "repo", Set(varRPOpen, false); RfLoad(); Navigate(scrRepository, ScreenTransition.None),
-              "ari", Navigate(If(Coalesce(varAriB, false), scrAriB, scrAri), ScreenTransition.None),
-              "ariup", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "intake"); Set(varAriMenu, Blank()); Navigate(scrAriTest2_1, ScreenTransition.None),
+              "ari", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "ledger"); Set(varAriMenu, Blank()); Navigate(scrARIupload, ScreenTransition.None),
+              "ariup", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "intake"); Set(varAriMenu, Blank()); Navigate(scrARIupload, ScreenTransition.None),
               "uploadlab", Navigate(scrUploadLab, ScreenTransition.None),
               Set(varFRTab, k); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
           )
@@ -1521,7 +1519,7 @@ App:
           "scrOverview", "Overview", "scrIODetail", "IO detail", "scrFinRequests", "FIN requests",
           "scrDOAHolders", "DOA holders", "scrViewDOAs", "View DOAs", "scrWhoCanSign", "Who can sign",
           "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code", "scrFCRNewTest", "Ask for a fin code",
-          "scrAri", "ARI receipts", "scrAriB", "ARI receipts (new design)", "scrAriTest2_1", "ARI upload", "scrUploadLab", "Upload lab",
+          "scrARIupload", "ARI receipts", "scrUploadLab", "Upload lab",
           "scrRepository", "Repository",
           App.ActiveScreen.Name
       );

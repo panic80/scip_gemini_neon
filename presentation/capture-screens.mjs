@@ -33,7 +33,7 @@ export const SHOTS = {
   welcome: { screen: 'scrWelcome' },
   overview: { screen: 'scrOverview' },
   'who-can-sign': { screen: 'scrWhoCanSign' },
-  'ari-upload': { screen: 'scrAriTest2_1' },
+  'ari-upload': { screen: 'scrARIupload' },
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -23,7 +23,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
   });
 
   it.each([
-    ['scrAriTest2_1', 'hxAY', '_1', 'ari'],
+    ['scrARIupload', 'hxAY', '_1', 'ari'],
     ['scrFCRNewTest', 'hxNF', '', 'mine'],
   ])('keeps the sidebar and workspace usable on %s', (screenName, prefix, suffix, currentItem) => {
     const rt = new PowerFxRuntime();
@@ -40,8 +40,10 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.evalNamedFormula('navCur')).toBe(currentItem);
     expect(props('DashboardNav')['Items']).toBe('=navItems');
     expect(props('DashboardNav')['TabIndex']).toBe('=0');
-    expect(props('DashboardMenu')['Text']).toBe('=AtlasLabels.Menu');
-    expect(props('DashboardMenu')).not.toHaveProperty('AccessibleLabel');
+    // The phone menu control is a Classic/Icon (hamburger), named for screen readers through AccessibleLabel.
+    expect(props('DashboardMenu')['Icon']).toBe('=Icon.Hamburger');
+    expect(props('DashboardMenu')['AccessibleLabel']).toBe('=AtlasLabels.Menu');
+    expect(props('DashboardMenu')['TabIndex']).toBe('=0');
 
     const draft = new PowerFxRuntime();
     draft.loadAppFormulas('navCur = ""; fcrTab = "inbox";');
@@ -227,9 +229,9 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.evalNamedFormula('navAriOn')).toBe(false);
     expect(rt.evalNamedFormula('navUploadLabOn')).toBe(false);
 
-    // Navigating to ARI upload lands on scrAriTest2_1 in intake mode and highlights "ariup"
+    // Navigating to ARI upload lands on scrARIupload in intake mode and highlights "ariup"
     rt.evalAction('=NavGo("ariup")');
-    expect(rt.activeScreen).toBe('scrAriTest2_1');
+    expect(rt.activeScreen).toBe('scrARIupload');
     expect(rt.vars.get('varAriSimpleMode')).toBe('intake');
     expect(rt.evalNamedFormula('navCur')).toBe('ariup');
 
@@ -280,7 +282,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.diagnostics).toEqual([]);
   });
 
-  it('restricts unit members to uploading only ARI receipts and stat decs across scrAriTest2_1, scrAri, and scrAriB', () => {
+  it('restricts unit members to uploading only ARI receipts and stat decs across scrARIupload, scrAri, and scrAriB', () => {
     const rt = new PowerFxRuntime();
     rt.loadDataSources(createDefaultFixtures());
     rt.loadAppFormulas(project.app.formulas);
@@ -293,7 +295,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       return { screen, map };
     };
 
-    const ari21 = controlMap('scrAriTest2_1');
+    const ari21 = controlMap('scrARIupload');
     const ari1 = controlMap('scrAri');
     const ariB = controlMap('scrAriB');
 
@@ -308,7 +310,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varTstUnit, "${unit}")`);
       expect(rt.evalNamedFormula('fcrIsFMC')).toBe(false);
 
-      rt.activeScreen = 'scrAriTest2_1';
+      rt.activeScreen = 'scrARIupload';
       rt.evalAction('=Set(varAriView, Blank())');
       rt.evalAction(ari21.screen.properties['OnVisible']);
       expect(rt.vars.get('varAriView')).toBe('unit');
