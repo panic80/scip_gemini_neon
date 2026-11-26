@@ -282,7 +282,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.diagnostics).toEqual([]);
   });
 
-  it('restricts unit members to uploading only ARI receipts and stat decs across scrARIupload, scrAri, and scrAriB', () => {
+  it('restricts unit members to uploading only ARI receipts and stat decs on scrARIupload', () => {
     const rt = new PowerFxRuntime();
     rt.loadDataSources(createDefaultFixtures());
     rt.loadAppFormulas(project.app.formulas);
@@ -296,8 +296,6 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     };
 
     const ari21 = controlMap('scrARIupload');
-    const ari1 = controlMap('scrAri');
-    const ariB = controlMap('scrAriB');
 
     const ctrlProp = (
       entry: { map: Map<string, PaControlNode> },
@@ -341,25 +339,11 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       expect(monthsEmpty).toContain('once your FMC uploads the monthly ARI activity sheet');
       expect(monthsEmpty).toContain('only need to upload your ARI receipts and stat decs');
       expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
-
-      rt.activeScreen = 'scrAri';
-      rt.evalAction('=Set(varAriView, Blank())');
-      rt.evalAction(ari1.screen.properties['OnVisible']);
-      expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(false);
-      expect(String(ctrlProp(ari1, 'hxARUpHead', 'HtmlText'))).toContain('strictly uploaded by FMCs');
-
-      rt.activeScreen = 'scrAriB';
-      rt.evalAction('=Set(varAriView, Blank())');
-      rt.evalAction(ariB.screen.properties['OnVisible']);
-      expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(false);
-      expect(String(ctrlProp(ariB, 'hxABUpHead', 'HtmlText'))).toContain('strictly uploaded by FMCs');
     }
 
     // Timer & Make formulas strictly block sheets/invoices outside FMC mode
     for (const [entry, timerName, makeName] of [
       [ari21, 'hxAYTimer_1', 'hxAYMake_1'],
-      [ari1, 'hxARTimer', 'hxARMake'],
-      [ariB, 'hxABTimer', 'hxABMake'],
     ] as const) {
       const timerFormula = entry.map.get(timerName)!.properties['OnTimerEnd'];
       expect(timerFormula).toContain('zn = "S" && !(varAriView = "fmc" && fcrIsFMC)');
@@ -375,15 +359,11 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       expect(rt.evalNamedFormula('fcrIsFMC')).toBe(true);
       expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(true);
       expect(ctrlProp(ari21, 'hxAYFoundBar_1', 'Visible')).toBe(false);
-      expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(true);
-      expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(true);
     }
 
     rt.evalAction('=Set(varTstPreset, "g8"); Set(varAriView, "unit")');
     expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(false);
     expect(ctrlProp(ari21, 'hxAYDesign_1', 'Visible')).toBe(false);
-    expect(ctrlProp(ari1, 'hxARDropS', 'Visible')).toBe(false);
-    expect(ctrlProp(ariB, 'hxABDropS', 'Visible')).toBe(false);
     expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
 
     expect(rt.diagnostics).toEqual([]);

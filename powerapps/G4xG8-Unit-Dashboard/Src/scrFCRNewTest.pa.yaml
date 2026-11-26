@@ -1046,7 +1046,7 @@ Screens:
                               DropShadow: =DropShadow.None
                               Fill: =G4xG8Theme.Page
                               FillPortions: =0
-                              Height: =162
+                              Height: =192
                               LayoutAlignItems: =LayoutAlignItems.Center
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =14
@@ -1069,10 +1069,10 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =134
+                                    Height: =164
                                     LayoutAlignItems: =LayoutAlignItems.Stretch
                                     LayoutDirection: =LayoutDirection.Vertical
-                                    LayoutGap: =6
+                                    LayoutGap: =8
                                     LayoutJustifyContent: =LayoutJustifyContent.Center
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
@@ -1134,59 +1134,43 @@ Screens:
                                   Properties:
                                     Fill: =G4xG8Theme.Border
                                     FillPortions: =0
-                                    Height: =118
+                                    Height: =140
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Visible: =Parent.Width >= 560
                                     Width: =1
-                              - hxNFFDropClip:
-                                  Control: GroupContainer@1.5.0
-                                  Variant: ManualLayout
+                              - hxNFFFile:
+                                  Control: ModernAttachments@1.4.0
                                   Properties:
+                                    AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF ou image du DND 645", "DND 645 PDF or image file")
+                                    BorderColor: =RGBA(0,0,0,0)
+                                    FillPortions: =1
+                                    Height: =164
+                                    Items: =Defaults('G4xG8 Fin Code Requests').Attachments
+                                    LayoutMinHeight: =120
+                                    LayoutMinWidth: =180
+                                    MaxAttachments: =1
+                                    MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                                    OnAddFile: |-
+                                      =Set(varNFHasF, true); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFFRead))
+                                    OnRemoveFile: =Set(varNFHasF, false); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, Blank())
+                                    BasePaletteColor: =ColorValue("#0F766E")
                                     BorderThickness: =0
                                     DropShadow: =DropShadow.None
+                                    DropZoneText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
+                                    DropZoneVisibility: =DropZoneVisibility.Visible
                                     Fill: =G4xG8Theme.Surface
-                                    FillPortions: =1
-                                    Height: =105
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =180
+                                    NoAttachmentsText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
-                                  Children:
-                                    - hxNFFFile:
-                                        Control: ModernAttachments@1.4.0
-                                        Properties:
-                                          AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
-                                          AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF ou image du DND 645", "DND 645 PDF or image file")
-                                          BorderColor: =RGBA(0,0,0,0)
-                                          Height: =260
-                                          Items: =Defaults('G4xG8 Fin Code Requests').Attachments
-                                          MaxAttachments: =1
-                                          MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
-                                          OnAddFile: |-
-                                            =Set(varNFHasF, true); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFFRead))
-                                          OnRemoveFile: =Set(varNFHasF, false); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, Blank())
-                                          BasePaletteColor: =ColorValue("#0F766E")
-                                          BorderThickness: =0
-                                          DropShadow: =DropShadow.None
-                                          DropZoneText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
-                                          DropZoneVisibility: =DropZoneVisibility.Visible
-                                          Fill: =G4xG8Theme.Surface
-                                          NoAttachmentsText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
-                                          PaddingBottom: =0
-                                          PaddingLeft: =0
-                                          PaddingRight: =0
-                                          PaddingTop: =0
-                                          RadiusBottomLeft: =8
-                                          RadiusBottomRight: =8
-                                          RadiusTopLeft: =8
-                                          RadiusTopRight: =8
-                                          ShowFooter: =false
-                                          Width: =Parent.Width
-                                          X: =0
-                                          Y: =0
+                                    ShowFooter: =false
                         - hxNFFFileDossier:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -1485,7 +1469,7 @@ Screens:
                               DropShadow: =DropShadow.None
                               Fill: =G4xG8Theme.Page
                               FillPortions: =0
-                              Height: =162
+                              Height: =192
                               LayoutAlignItems: =LayoutAlignItems.Center
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutGap: =14
@@ -1508,10 +1492,10 @@ Screens:
                                     DropShadow: =DropShadow.None
                                     Fill: =Color.Transparent
                                     FillPortions: =0
-                                    Height: =134
+                                    Height: =164
                                     LayoutAlignItems: =LayoutAlignItems.Stretch
                                     LayoutDirection: =LayoutDirection.Vertical
-                                    LayoutGap: =6
+                                    LayoutGap: =8
                                     LayoutJustifyContent: =LayoutJustifyContent.Center
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
@@ -1573,59 +1557,43 @@ Screens:
                                   Properties:
                                     Fill: =G4xG8Theme.Border
                                     FillPortions: =0
-                                    Height: =118
+                                    Height: =140
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Visible: =Parent.Width >= 560
                                     Width: =1
-                              - hxNFQDropClip:
-                                  Control: GroupContainer@1.5.0
-                                  Variant: ManualLayout
+                              - hxNFQFile:
+                                  Control: ModernAttachments@1.4.0
                                   Properties:
+                                    AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF de la soumission", "Quote PDF file")
+                                    BorderColor: =RGBA(0,0,0,0)
+                                    FillPortions: =1
+                                    Height: =164
+                                    Items: =Defaults('G4xG8 Fin Code Requests').Attachments
+                                    LayoutMinHeight: =120
+                                    LayoutMinWidth: =180
+                                    MaxAttachments: =1
+                                    MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                                    OnAddFile: |-
+                                      =Set(varNFHasQ, true); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFQRead))
+                                    OnRemoveFile: =Set(varNFHasQ, false); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, Blank())
+                                    BasePaletteColor: =ColorValue("#0F766E")
                                     BorderThickness: =0
                                     DropShadow: =DropShadow.None
+                                    DropZoneText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
+                                    DropZoneVisibility: =DropZoneVisibility.Visible
                                     Fill: =G4xG8Theme.Surface
-                                    FillPortions: =1
-                                    Height: =105
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =180
+                                    NoAttachmentsText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
-                                  Children:
-                                    - hxNFQFile:
-                                        Control: ModernAttachments@1.4.0
-                                        Properties:
-                                          AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
-                                          AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF de la soumission", "Quote PDF file")
-                                          BorderColor: =RGBA(0,0,0,0)
-                                          Height: =260
-                                          Items: =Defaults('G4xG8 Fin Code Requests').Attachments
-                                          MaxAttachments: =1
-                                          MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
-                                          OnAddFile: |-
-                                            =Set(varNFHasQ, true); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFQRead))
-                                          OnRemoveFile: =Set(varNFHasQ, false); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, Blank())
-                                          BasePaletteColor: =ColorValue("#0F766E")
-                                          BorderThickness: =0
-                                          DropShadow: =DropShadow.None
-                                          DropZoneText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
-                                          DropZoneVisibility: =DropZoneVisibility.Visible
-                                          Fill: =G4xG8Theme.Surface
-                                          NoAttachmentsText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
-                                          PaddingBottom: =0
-                                          PaddingLeft: =0
-                                          PaddingRight: =0
-                                          PaddingTop: =0
-                                          RadiusBottomLeft: =8
-                                          RadiusBottomRight: =8
-                                          RadiusTopLeft: =8
-                                          RadiusTopRight: =8
-                                          ShowFooter: =false
-                                          Width: =Parent.Width
-                                          X: =0
-                                          Y: =0
+                                    ShowFooter: =false
                         - hxNFQFileDossier:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
