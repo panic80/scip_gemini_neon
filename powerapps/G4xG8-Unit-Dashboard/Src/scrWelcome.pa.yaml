@@ -17,7 +17,7 @@ Screens:
         If(IsBlank(varWLSideTab), Set(varWLSideTab, "upcoming"));
         If(IsBlank(varWLState), Set(varWLState, "ALL"));
         If(IsBlank(varWLKind), Set(varWLKind, "ALL"));
-        If(IsEmpty(colFCR) || IsEmpty(colWLHist), WlLoad())
+        If(IsEmpty(colFCR) || IsEmpty(colWLHist), WlLoad(), WlRefreshAri())
     Children:
       - hxWLRoot:
           Control: GroupContainer@1.5.0

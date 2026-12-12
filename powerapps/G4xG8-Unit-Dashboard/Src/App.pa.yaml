@@ -1011,7 +1011,8 @@ App:
           "scrViewDOAs", "viewdoa",
           "scrWhoCanSign", "whocan",
           "scrAdmin", "admin",
-          "scrARIupload", If(Coalesce(varAriSimpleMode, "ledger") = "intake" || !accSeesAll, "ariup", "ari"),
+          "scrARIGuidedCalendar", "ariup",
+          "scrARIDesk", If(!accSeesAll, "ariup", "ari"),
           "scrUploadLab", "uploadlab",
           "scrRepository", "repo",
           ""
@@ -1296,15 +1297,153 @@ App:
                SortOrd: Text(bfDt, "yyyy-mm-dd") & "-0-" & Coalesce(r.'Request ID', Text(r.ID))})))
       );
 
+      // ARI reconciliation is independent of invoice approval and payment.
+      AriGsrDateValid(d: Text): Boolean = IfError(IsMatch(d, "[0-9]{4}-[0-9]{2}-[0-9]{2}") && Text(Date(Value(Left(d, 4)), Value(Mid(d, 6, 2)), Value(Right(d, 2))), "yyyy-mm-dd", "en-US") = d, false);
+      ariCurrentBill = LookUp(colAriBills, ID = varAriBill && UnitKey = varAriUnit && IsTest = tstOn);
+      ariGsrPending = Filter(colAriLines As l, l.Status = "Matched" && l.ReceiptId > 0 && With({r: LookUp(colAriRec, ID = l.ReceiptId)}, r.Kind <> "Declaration" && (IsBlank(Trim(r.GSRRankName)) || !AriGsrDateValid(r.GSRDate))));
+      ariCanReconcile = varAriUnit in accMyUnitKeys.Value && ariCurrentBill.ID > 0 && ariCurrentBill.BillMonth = varAriUpMonth && ariCurrentBill.Status in ["Open", "Section 34 signed", "Paid"];
+      ariPendingCount = CountRows(Filter(colAriLines, !(ReceiptId > 0) || Status = "Check" || ID in ariGsrPending.ID));
+      ariCanLink = ariCanReconcile && varAriView = "fmc" && fcrIsFMC && !IsBlank(LookUp(colAriLines, ID = varAriLine && BillId = varAriBill && IsTest = tstOn && (ariCurrentBill.Status = "Open" || Status in ["Missing", "Check"])).ID);
+      ariPickCandidates = Sort(Filter(colAriRec,
+          UnitKey = varAriUnit && IsTest = tstOn && DocId > 0 && Kind in ["Receipt", "Declaration"] &&
+          Status in ["Waiting", "Matched", "Check", "Rejected"] &&
+          ((BillMonth = varAriUpMonth && Coalesce(BillId, 0) = 0) || (ariCurrentBill.Status = "Open" && BillId = varAriBill && (IsBlank(BillMonth) || BillMonth = varAriUpMonth))) &&
+          ID <> LookUp(colAriLines, ID = varAriLine).ReceiptId), If(ReceiptNo > 0, 1000 + ReceiptNo, 0), SortOrder.Ascending);
+      // Use per-bill lookups so the follow-up queue does not need the entire receipts library.
+      AriHasOutstanding(ariKey: Number): Boolean =
+          !IsBlank(LookUp('G4xG8 ARI Lines', BillId = ariKey && IsTest = tstOn && (Status = "Missing" || Status = "Check")).ID) ||
+          !IsEmpty(Filter(ForAll(Filter('G4xG8 ARI Receipts', BillId = ariKey && IsTest = tstOn && Status = "Matched" && Kind = "Receipt") As savedReceipt,
+              {NeedsGSR: IsBlank(Trim(savedReceipt.GSRRankName)) || !AriGsrDateValid(savedReceipt.GSRDate)}), NeedsGSR));
+      // Validate document IDs from the stamping flow before changing a bill's status.
+      AriPackOutputId(raw: Text): Number = IfError(If(IsMatch(Trim(raw), "[1-9][0-9]*"), Value(Trim(raw)), 0), 0);
+      ariPackPages = With({b: LookUp(colAriBills, ID = varAriBill)},
+          If(IsBlank(b.SheetJson),
+              ForAll(Distinct(colAriLines, RoundDown(RowY / 10000, 0)) As d, {p: d.Value, doc: b.SheetDocId, pg: d.Value, turn: 0}),
+              IfError(ForAll(Table(ParseJSON(b.SheetJson)) As m, {p: Value(m.Value.p), doc: Value(m.Value.doc), pg: Value(m.Value.pg), turn: Value(m.Value.turn)}),
+                  Table({p: 0, doc: 0, pg: 0, turn: 0}))));
+      ariPackSheetFiles = With({docs: Distinct(ariPackPages, doc), mo: LookUp(colAriBills, ID = varAriBill).BillMonth},
+          ForAll(docs As d, {SrcID: d.Value, OutputName: "PACK-00-sheet-" & mo & If(CountRows(docs) > 1, "-" & LookUp(ariPackPages, doc = d.Value).p, "") & ".pdf"}));
+      ariPackReceiptFiles = With({pdfs: Filter(colAriRec, BillId = varAriBill && ReceiptNo > 0 && EndsWith(Lower(FileName), ".pdf"))},
+          ForAll(Distinct(pdfs, DocId) As d, With({rs: Filter(pdfs, DocId = d.Value)},
+              {SrcID: d.Value, OutputName: "PACK-" & Text(Min(rs, ReceiptNo), "00") & "-" & First(rs).FileName})));
+      // Only a genuinely missing line may proceed without linked evidence. A broken link is a separate error.
+      ariPackBlock = With({b: LookUp(colAriBills, ID = varAriBill)},
+          If(!(varAriView = "fmc" && fcrIsFMC), "Only FMC can prepare the pack.",
+              IsBlank(b.ID) || b.UnitKey <> varAriUnit || Coalesce(b.IsTest, false) <> tstOn || b.BillMonth <> varAriUpMonth || IsBlank(b.Folder), "Select the correct unit and invoice month.",
+              !(b.SheetDocId > 0) || IsEmpty(colAriLines) || CountRows(colAriLines) <> b.Lines || IsEmpty(ariPackPages) ||
+              !IsEmpty(Filter(ariPackPages, !(p > 0 && doc > 0 && pg > 0))) ||
+              !IsEmpty(Filter(colAriLines, BillId <> b.ID || Coalesce(IsTest, false) <> tstOn || !(RoundDown(RowY / 10000, 0) in ariPackPages.p))),
+                  "Reload this month and verify the activity sheet and all its pages.",
+              !IsEmpty(Filter(colAriLines, Status = "Check")), "Answer the lines marked Check before preparing the pack.",
+              !IsEmpty(Filter(colAriLines As l, If(l.ReceiptId > 0,
+                  With({r: LookUp(colAriRec, ID = l.ReceiptId)},
+                      IsBlank(r.ID) || r.BillId <> b.ID || r.UnitKey <> b.UnitKey || Coalesce(r.IsTest, false) <> tstOn ||
+                      (!IsBlank(r.BillMonth) && r.BillMonth <> b.BillMonth) || !(r.DocId > 0 && r.ReceiptNo > 0 && r.ReceiptNo = l.ReceiptNo) ||
+                      IsBlank(Trim(r.FileName)) || (EndsWith(Lower(r.FileName), ".pdf") && !(r.PageNo > 0)) ||
+                      r.Status <> "Matched" || !(r.Kind in ["Receipt", "Declaration"]) || l.Status <> If(r.Kind = "Declaration", "Declaration", "Matched")),
+                  l.Status <> "Missing" || l.ReceiptNo > 0))) ||
+              !IsEmpty(Filter(colAriRec, BillId = b.ID && ReceiptNo > 0 && !(ID in colAriLines.ReceiptId))),
+                  "Check the linked receipt files and match each one to its line again.",
+              !IsEmpty(ariGsrPending), CountRows(ariGsrPending) & If(CountRows(ariGsrPending) = 1, " line needs", " lines need") & " a valid unit GSR and date.",
+              Blank()));
+      // A fresh build can use its positive flow IDs while the library updates. On later visits verify the stored sheet ID and every expected filename.
+      ariPackVerified = With({b: LookUp(colAriBills, ID = varAriBill), files: Filter(colAriFiles, DocType = "ARI pack" && ID > 0)},
+          b.Status = "Locked" && b.PackDocId > 0 && IsBlank(ariPackBlock) &&
+          If(!IsBlank(LookUp(colAriSheetPack, PackBill = b.ID && Item = b.PackDocId).Item),
+              IsEmpty(Filter(ariPackSheetFiles As f, IsBlank(LookUp(colAriSheetPack, PackBill = b.ID && Doc = f.SrcID && SavedName = f.OutputName && Item > 0).Item))) &&
+              IsEmpty(Filter(ariPackReceiptFiles As f, IsBlank(LookUp(colAriPack, PackBill = b.ID && PackSheet = b.PackDocId && DocId = f.SrcID && SavedName = f.OutputName && AriPackOutputId(Item) > 0).Item))),
+              !IsBlank(LookUp(files, ID = b.PackDocId && Name in ariPackSheetFiles.OutputName).ID) &&
+              IsEmpty(Filter(ariPackSheetFiles As f, !(f.OutputName in files.Name))) &&
+              IsEmpty(Filter(ariPackReceiptFiles As f, !(f.OutputName in files.Name)))));
+      // Later evidence is appended after existing receipt numbers so a signed pack keeps its references.
+      AriReceiptNumber(ariReceiptKey: Number): Number = With({numberedRow: LookUp(colAriFirst, R = ariReceiptKey)},
+          If(IsBlank(numberedRow.R), 0,
+              ariCurrentBill.Status = "Open", CountRows(Filter(colAriFirst, F <= numberedRow.F)),
+              numberedRow.Prior > 0, numberedRow.Prior,
+              Coalesce(Max(colAriFirst, Prior), 0) + CountRows(Filter(colAriFirst, Prior = 0 && F <= numberedRow.F))));
+      AriRenumber(): Void = {
+          If(ariCanReconcile && LookUp('G4xG8 ARI Bills', ID = varAriBill && UnitKey = varAriUnit && IsTest = tstOn && BillMonth = varAriUpMonth).Status = ariCurrentBill.Status,
+              ClearCollect(colAriRec, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit && IsTest = tstOn));
+              ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill && IsTest = tstOn));
+              ClearCollect(colAriFirst, ForAll(Distinct(Filter(colAriLines, ReceiptId > 0), ReceiptId) As d,
+                  With({linked: Filter(colAriLines, ReceiptId = d.Value)}, {R: d.Value, F: Min(linked, RowNo), Prior: Coalesce(Max(linked, ReceiptNo), 0)})));
+              IfError(
+                  ForAll(colAriLines As l, With({no: AriReceiptNumber(l.ReceiptId)},
+                      If(Coalesce(l.ReceiptNo, 0) <> no, Patch('G4xG8 ARI Lines', l, {ReceiptNo: no}))));
+                  ForAll(Filter(colAriRec, IsTest = tstOn && UnitKey = varAriUnit && Status <> "Removed" && (BillId = varAriBill || ID in colAriFirst.R)) As r,
+                      With({no: AriReceiptNumber(r.ID)},
+                          With({st: If(no = 0, If(r.Status = "Rejected", "Rejected", "Waiting"),
+                                       !IsEmpty(Filter(colAriLines, ReceiptId = r.ID && Status = "Check")), "Check", "Matched"),
+                                bid: If(no = 0, 0, varAriBill),
+                                gd: If(no > 0 && !IsBlank(r.GSRRankName) && IsBlank(r.GSRDate), Last(Sort(Filter(colAriLines, ReceiptId = r.ID), TransDate)).TransDate, r.GSRDate)},
+                              If(Coalesce(r.ReceiptNo, 0) <> no || r.Status <> st || Coalesce(r.BillId, 0) <> bid || Coalesce(gd, "") <> Coalesce(r.GSRDate, ""),
+                                  Patch('G4xG8 ARI Receipts', r, {ReceiptNo: no, Status: st, BillId: bid, GSRDate: gd})))));
+                  true,
+                  Notify("Some matching changes could not be saved. Review the affected lines before proceeding.", NotificationType.Error));
+              ClearCollect(colAriLines, Filter('G4xG8 ARI Lines', BillId = varAriBill && IsTest = tstOn));
+              ClearCollect(colAriRec, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit && IsTest = tstOn))
+          )
+      };
+      // Never rematch confirmed lines or a correction waiting for a person to review it.
+      AriMatchCurrent(): Void = {
+          If(ariCanReconcile && IsBlank(varAriBusy),
+              With({b: ariCurrentBill},
+                  With({done: Filter(colAriLines, !IsBlank(ConfirmedByEmail) || (Status = "Check" && MatchEvidence = "Receipt changed") || (b.Status <> "Open" && ReceiptId > 0))},
+                      With({rows: Filter(colAriLines, IsTest = tstOn && BillId = b.ID && !(ID in done.ID)),
+                            pgs: Filter(colAriRec, UnitKey = b.UnitKey && IsTest = tstOn && Kind in ["Receipt", "Declaration"] && DocId > 0 && Status in ["Waiting", "Matched", "Check"] &&
+                                  ((Coalesce(BillId, 0) = 0 && BillMonth = b.BillMonth) || (BillId = b.ID && (IsBlank(BillMonth) || BillMonth = b.BillMonth))) && !(ID in done.ReceiptId))},
+                          If(!IsEmpty(rows) && !IsEmpty(pgs),
+                              Set(varAriStepAt, Now()); Set(varAriBusy, "Matching receipts to the lines…");
+                              IfError(
+                                  With({payload: JSON({rows: ForAll(rows, {id: ID, date: TransDate, trans: TransNo, gross: Gross, hst: HST, lit: Litres, card: CardLast4, loc: Location}), pages: ForAll(pgs, {id: ID, kind: Kind, text: Left(ReadText, 4000), rfrom: Coalesce(RFrom, ""), rdate: Coalesce(RDate, ""), rtotal: RTotal, rlit: RLitres, rcard: Coalesce(RCard, ""), rtrans: Coalesce(RTrans, ""), rstation: Coalesce(RStation, "")})}, JSONFormat.Compact)},
+                                      With({j: ParseJSON(G4xG8ReadQuote.Run({file: {contentBytes: agcDot.Image, name: "ARI-M~" & payload}}).result)},
+                                          // Recheck the whole batch before the first write. Someone else may have reviewed a line while the reader was running.
+                                          ClearCollect(colAriCheckLines, Filter('G4xG8 ARI Lines', BillId = varAriBill && IsTest = tstOn));
+                                          ClearCollect(colAriCheckReceipts, Filter('G4xG8 ARI Receipts', UnitKey = varAriUnit && IsTest = tstOn));
+                                          If(!Coalesce(Boolean(j.ok), false) || !ariCanReconcile || b.ID <> varAriBill || b.UnitKey <> varAriUnit || b.BillMonth <> varAriUpMonth || b.IsTest <> tstOn ||
+                                               LookUp('G4xG8 ARI Bills', ID = varAriBill && UnitKey = varAriUnit && BillMonth = varAriUpMonth && IsTest = tstOn).Status <> b.Status ||
+                                               !IsEmpty(Filter(rows As originalLine,
+                                                   With({liveLine: LookUp(colAriCheckLines, ID = originalLine.ID)},
+                                                       IsBlank(liveLine.ID) || liveLine.Status <> originalLine.Status || liveLine.ReceiptId <> originalLine.ReceiptId ||
+                                                       liveLine.ConfirmedByEmail <> originalLine.ConfirmedByEmail || liveLine.MatchEvidence <> originalLine.MatchEvidence ||
+                                                       liveLine.Gross <> originalLine.Gross || liveLine.TransDate <> originalLine.TransDate || liveLine.TransNo <> originalLine.TransNo))) ||
+                                               !IsEmpty(Filter(pgs As originalReceipt,
+                                                   With({liveReceipt: LookUp(colAriCheckReceipts, ID = originalReceipt.ID)},
+                                                       IsBlank(liveReceipt.ID) || liveReceipt.BillId <> originalReceipt.BillId || liveReceipt.BillMonth <> originalReceipt.BillMonth ||
+                                                       liveReceipt.Status <> originalReceipt.Status || liveReceipt.DocId <> originalReceipt.DocId || liveReceipt.PageNo <> originalReceipt.PageNo ||
+                                                       liveReceipt.Kind <> originalReceipt.Kind || liveReceipt.RDate <> originalReceipt.RDate || liveReceipt.RTotal <> originalReceipt.RTotal ||
+                                                       liveReceipt.RTrans <> originalReceipt.RTrans || liveReceipt.RCard <> originalReceipt.RCard ||
+                                                       liveReceipt.RLitres <> originalReceipt.RLitres || liveReceipt.RStation <> originalReceipt.RStation || liveReceipt.ReadText <> originalReceipt.ReadText))) ||
+                                               CountRows(Distinct(Table(j.rows) As returned, Value(returned.Value.id))) <> CountRows(Table(j.rows)) ||
+                                               !IsEmpty(Filter(Table(j.rows) As result, !(Value(result.Value.id) in rows.ID) ||
+                                                   !(Text(result.Value.st) in ["Missing", "Matched", "Declaration", "Check"]) ||
+                                                   If(Text(result.Value.st) = "Missing", Value(result.Value.page) > 0, !(Value(result.Value.page) in pgs.ID)))),
+                                              Notify("Matching stopped. Refresh the month and review the uploaded receipts.", NotificationType.Error),
+                                              ForAll(Table(j.rows) As result,
+                                                  With({l: LookUp(rows, ID = Value(result.Value.id)), pageId: Value(result.Value.page)},
+                                                      Patch('G4xG8 ARI Lines', l, {Status: If(b.Status <> "Open" && pageId > 0, "Check", Text(result.Value.st)), ReceiptId: pageId,
+                                                          MatchScore: Value(result.Value.score), MatchEvidence: Left(Text(result.Value.ev) & If(Value(result.Value.score) > 0, " · next best " & Text(result.Value.next), ""), 250)})));
+                                              AriRenumber()
+                                          )
+                                      )
+                                  ); true,
+                                  Notify("Matching could not finish. Your files are saved. Refresh the month before retrying.", NotificationType.Error));
+                              Set(varAriBusy, Blank())
+                          )
+                      )
+                  )
+              )
+          )
+      };
       // Feed 2: Open ARI monthly packs (when ARI is enabled) -> 30-day BF from pack/bill creation.
       wlAriBF = If(!navAriOn, FirstN(wlFcrBF, 0),
           ForAll(
-              Filter(colWLAri, (accSeesAll || UnitKey in accMyUnitKeys.Value) && Status <> "Paid") As b,
+              Filter(colWLAri, IsTest = tstOn && (accSeesAll || UnitKey in accMyUnitKeys.Value) && (Status <> "Paid" || ID in Filter(colWLPaidReview, NeedsReview).BillKey)) As b,
               With({rawDt: Coalesce(b.Created, IfError(DateValue(b.BillMonth & "-01"), wlToday), wlToday)},
               With({upDt: Date(Year(rawDt), Month(rawDt), Day(rawDt))},
               With({bfDt: DateAdd(upDt, 30, TimeUnit.Days),
                     un: Coalesce(b.Unit, LookUp(colUnits, 'Unit Key' = b.UnitKey).ShortName, b.UnitKey, ""),
-                    crt: If(b.Status in ["Locked", "Section 34 signed"], "FMC", "Unit")},
+                    crt: If(b.Status in ["Locked", "Section 34 signed", "Paid"], "FMC", "Unit")},
                   {Key: "bf-ari-" & Text(b.ID),
                    EvType: "BF",
                    Kind: "ARI",
@@ -1316,6 +1455,7 @@ App:
                    AnchorDate: upDt,
                    Title: Coalesce(b.Title, "ARI " & un & " " & Coalesce(b.BillMonth, "")),
                    StepText: Switch(b.Status,
+                      "Paid", If(wlFR, "Payé · rapprochement à terminer", "Paid · finish matching and unit GSR"),
                        "Locked", If(wlFR, "Dossier verrouillé · art. 34 (GCF)", "Pack locked · FMC Sec 34 sign-off"),
                        "Section 34 signed", If(wlFR, "Art. 34 signé · marquer payé", "Sec 34 signed · mark paid"),
                        If(wlFR, "Ouvert · associer reçus et verrouiller", "Open · match receipts & lock pack")),
@@ -1391,7 +1531,7 @@ App:
 
       wlAriDone = If(!navAriOn, FirstN(wlFcrBF, 0),
           ForAll(
-              Filter(colWLAri, (accSeesAll || UnitKey in accMyUnitKeys.Value) && Status = "Paid" && !IsBlank(Coalesce(PaidAt, S34At))) As b,
+              Filter(colWLAri, IsTest = tstOn && (accSeesAll || UnitKey in accMyUnitKeys.Value) && Status = "Paid" && !IsBlank(Coalesce(PaidAt, S34At))) As b,
               With({rawDt: Coalesce(b.PaidAt, b.S34At, wlToday)},
               With({acDt: Date(Year(rawDt), Month(rawDt), Day(rawDt)),
                     un: Coalesce(b.Unit, LookUp(colUnits, 'Unit Key' = b.UnitKey).ShortName, b.UnitKey, "")},
@@ -1474,20 +1614,28 @@ App:
           ),
           K <> "ARI" || navAriOn
       );
+      // Only retrieve ARI follow-up for a role that can open it. Keep list access out of calendar and KPI rendering.
+      WlRefreshAri(): Void = {
+          If(navAriOn,
+              ClearCollect(colWLAri, Filter('G4xG8 ARI Bills', IsTest = tstOn));
+              ClearCollect(colWLPaidReview,
+                  ForAll(Filter(colWLAri, Status = "Paid" && IsTest = tstOn) As paidBill,
+                      {BillKey: paidBill.ID, NeedsReview: IfError(AriHasOutstanding(paidBill.ID), true)})),
+              Clear(colWLAri); Clear(colWLPaidReview))
+      };
       WlLoad(): Void = {
           Set(varWLBusy, true);
           Concurrent(
               ClearCollect(colFCR, 'G4xG8 Fin Code Requests'),
               ClearCollect(colWLHist, Sort('G4xG8 Request History', ID, SortOrder.Descending)),
-              ClearCollect(colWLAri, 'G4xG8 ARI Bills'),
               ClearCollect(colDOAInForce, Filter('32 CBG DOA List', 'Current Status' = 20 || 'Current Status' = 30))
           );
-          Set(varWLBusy, false)
+          WlRefreshAri(); Set(varWLBusy, false)
       };
       WlOpenItem(dest: Text, itemId: Number, tab: Text, unitKey: Text): Void = {
           Switch(dest,
               "fcr", Set(varFRTab, Coalesce(tab, "mine")); Set(varFROpenOnly, false); Set(varFRSelID, itemId); Navigate(scrFinRequests, ScreenTransition.None),
-              "ari", If(!IsBlank(unitKey), Set(varAriUnit, unitKey)); Set(varAriBill, itemId); Set(varAriDetail, true); Set(varAriSimpleMode, "ledger"); Navigate(scrARIupload, ScreenTransition.None),
+              "ari", If(!IsBlank(unitKey), Set(varAriUnit, unitKey)); Set(varAriBill, itemId); Set(varAriDetail, LookUp(colWLAri, ID = itemId).Status <> "Paid"); Set(varAriSimpleMode, "ledger"); Navigate(scrARIDesk, ScreenTransition.None),
               "doa", Set(varDOVSel, itemId); Navigate(If(accSeesAll, scrViewDOAs, scrWhoCanSign), ScreenTransition.None),
               Navigate(scrOverview, ScreenTransition.None)
           )
@@ -1505,8 +1653,8 @@ App:
               "whocan", Set(varDOVSel, Blank()); Navigate(scrWhoCanSign, ScreenTransition.None),
               "admin", Set(varAdmPanel, Blank()); Navigate(scrAdmin, ScreenTransition.None),
               "repo", Set(varRPOpen, false); RfLoad(); Navigate(scrRepository, ScreenTransition.None),
-              "ari", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "ledger"); Set(varAriMenu, Blank()); Navigate(scrARIupload, ScreenTransition.None),
-              "ariup", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "intake"); Set(varAriMenu, Blank()); Navigate(scrARIupload, ScreenTransition.None),
+              "ari", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "ledger"); Set(varAriMenu, Blank()); Navigate(scrARIDesk, ScreenTransition.None),
+              "ariup", Set(varAriPrev, Blank()); Set(varAriDetail, false); Set(varAriSimpleMode, "intake"); Set(varAriMenu, Blank()); Navigate(scrARIGuidedCalendar, ScreenTransition.None),
               "uploadlab", Navigate(scrUploadLab, ScreenTransition.None),
               Set(varFRTab, k); Set(varFRSelID, Blank()); Navigate(scrFinRequests, ScreenTransition.None)
           )
@@ -1519,7 +1667,7 @@ App:
           "scrOverview", "Overview", "scrIODetail", "IO detail", "scrFinRequests", "FIN requests",
           "scrDOAHolders", "DOA holders", "scrViewDOAs", "View DOAs", "scrWhoCanSign", "Who can sign",
           "scrAdmin", "Admin", "scrRequestAccess", "Request access", "scrFCRNew", "Ask for a fin code", "scrFCRNewTest", "Ask for a fin code",
-          "scrARIupload", "ARI receipts", "scrUploadLab", "Upload lab",
+          "scrARIGuidedCalendar", "ARI upload", "scrARIDesk", "ARI receipts", "scrUploadLab", "Upload lab",
           "scrRepository", "Repository",
           App.ActiveScreen.Name
       );
@@ -1681,9 +1829,9 @@ App:
           ClearCollect(colFCR, 'G4xG8 Fin Code Requests'),
           ClearCollect(colDOAInForce, Filter('32 CBG DOA List', 'Current Status' = 20 || 'Current Status' = 30)),
           ClearCollect(colIOList, Filter('G4xG8 IOList', 'In Latest Report' = true)),
-          ClearCollect(colWLHist, Sort('G4xG8 Request History', ID, SortOrder.Descending)),
-          ClearCollect(colWLAri, 'G4xG8 ARI Bills')
+          ClearCollect(colWLHist, Sort('G4xG8 Request History', ID, SortOrder.Descending))
       );
+      WlRefreshAri();
       Set(varDOALanguage, "EN");
 
       Set(varAtlasUnit,"ALL"); Set(varAtlasSearch,""); Set(varAtlasBalance,"ALL"); Set(varAtlasSort,"IO"); Set(varAtlasSelectedID,""); Set(varAtlasPanel,"overview");

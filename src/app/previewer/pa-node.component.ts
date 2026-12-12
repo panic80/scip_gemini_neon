@@ -37,6 +37,10 @@ const PT_TO_PX = 96 / 72;
             [ngStyle]="containerStyle"
             [attr.data-pa-name]="node.name"
             [attr.data-pa-control]="node.control"
+            [attr.role]="inspectMode ? 'group' : null"
+            [attr.aria-label]="inspectLabel"
+            [attr.tabindex]="inspectMode ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onInspectClick($event)"
           >
             @for (child of node.children; track child.name) {
@@ -67,7 +71,11 @@ const PT_TO_PX = 96 / 72;
             [attr.data-pa-name]="node.name"
             [attr.data-pa-control]="node.control"
             [innerHTML]="safeHtml"
-            (click)="onHtmlClick($event)"
+            [attr.role]="canSelect ? 'button' : null"
+            [attr.aria-label]="actionLabel"
+            [attr.tabindex]="canSelect ? 0 : null"
+            (keydown)="onActivationKey($event)"
+            (click)="onControlSelect($event)"
           ></div>
         }
 
@@ -81,6 +89,10 @@ const PT_TO_PX = 96 / 72;
             [ngStyle]="labelStyle"
             [attr.data-pa-name]="node.name"
             [attr.data-pa-control]="node.control"
+            [attr.role]="canSelect ? 'button' : null"
+            [attr.aria-label]="actionLabel"
+            [attr.tabindex]="canSelect ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onControlSelect($event)"
           >{{ textValue }}</div>
         }
@@ -93,7 +105,8 @@ const PT_TO_PX = 96 / 72;
             class="pa-ctrl pa-button"
             [class.pa-inspectable]="inspectMode"
             [class.pa-selected-inspect]="inspectMode && selectedControlName === node.name"
-            [disabled]="isDisabled && !inspectMode"
+            [disabled]="!canSelect"
+            [attr.aria-label]="actionLabel"
             [title]="tooltipValue"
             [ngStyle]="buttonStyle"
             [attr.data-pa-name]="node.name"
@@ -102,7 +115,7 @@ const PT_TO_PX = 96 / 72;
             (mouseleave)="hovered = false; pressed = false"
             (mousedown)="pressed = true"
             (mouseup)="pressed = false"
-            (click)="onButtonClick($event)"
+            (click)="onControlSelect($event)"
           >{{ textValue }}</button>
         }
 
@@ -116,6 +129,10 @@ const PT_TO_PX = 96 / 72;
             [ngStyle]="galleryStyle"
             [attr.data-pa-name]="node.name"
             [attr.data-pa-control]="node.control"
+            [attr.role]="inspectMode ? 'group' : null"
+            [attr.aria-label]="inspectLabel"
+            [attr.tabindex]="inspectMode ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onInspectClick($event)"
           >
             @for (item of galleryItems; track $index) {
@@ -203,6 +220,10 @@ const PT_TO_PX = 96 / 72;
             [alt]="tooltipValue || node.name"
             [ngStyle]="imageStyle"
             [attr.data-pa-name]="node.name"
+            [attr.role]="canSelect ? 'button' : null"
+            [attr.aria-label]="actionLabel"
+            [attr.tabindex]="canSelect ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onControlSelect($event)"
           />
         }
@@ -216,6 +237,10 @@ const PT_TO_PX = 96 / 72;
             [class.pa-selected-inspect]="inspectMode && selectedControlName === node.name"
             [ngStyle]="rectStyle"
             [attr.data-pa-name]="node.name"
+            [attr.role]="canSelect ? 'button' : null"
+            [attr.aria-label]="actionLabel"
+            [attr.tabindex]="canSelect ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onControlSelect($event)"
           ></div>
         }
@@ -229,12 +254,12 @@ const PT_TO_PX = 96 / 72;
             [class.pa-selected-inspect]="inspectMode && selectedControlName === node.name"
             [ngStyle]="checkboxStyle"
             [attr.data-pa-name]="node.name"
-            (click)="onInspectClick($event)"
           >
             <input
               type="checkbox"
               [checked]="checkboxValue"
               [disabled]="isDisabled && !inspectMode"
+              (click)="onInspectClick($event)"
               (change)="onCheckboxChange($event)"
             />
             <span>{{ textValue }}</span>
@@ -277,6 +302,10 @@ const PT_TO_PX = 96 / 72;
             [class.pa-selected-inspect]="inspectMode && selectedControlName === node.name"
             [ngStyle]="pdfStyle"
             [attr.data-pa-name]="node.name"
+            [attr.role]="inspectMode ? 'button' : null"
+            [attr.aria-label]="inspectLabel"
+            [attr.tabindex]="inspectMode ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onInspectClick($event)"
           >
             <div class="pa-pdf-badge">PDFViewer · {{ node.name }}</div>
@@ -293,6 +322,10 @@ const PT_TO_PX = 96 / 72;
             [class.pa-selected-inspect]="inspectMode && selectedControlName === node.name"
             [ngStyle]="baseBoxStyle"
             [attr.data-pa-name]="node.name"
+            [attr.role]="inspectMode ? 'button' : null"
+            [attr.aria-label]="inspectLabel"
+            [attr.tabindex]="inspectMode ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onInspectClick($event)"
           >
             <span>Attach file ({{ node.name }})</span>
@@ -311,6 +344,10 @@ const PT_TO_PX = 96 / 72;
             class="pa-ctrl pa-fallback"
             [ngStyle]="baseBoxStyle"
             [attr.data-pa-name]="node.name"
+            [attr.role]="inspectMode ? 'button' : null"
+            [attr.aria-label]="inspectLabel"
+            [attr.tabindex]="inspectMode ? 0 : null"
+            (keydown)="onActivationKey($event)"
             (click)="onInspectClick($event)"
           ></div>
         }
@@ -356,7 +393,7 @@ const PT_TO_PX = 96 / 72;
       .pa-button:disabled {
         cursor: not-allowed;
       }
-      .pa-button:focus-visible {
+      .pa-button:focus-visible, .pa-ctrl[tabindex="0"]:focus-visible {
         outline: 2px solid #1f5fbf;
         outline-offset: -2px;
       }
@@ -505,6 +542,10 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     const h = this.evalNumProp('Height');
     const prev = this.runtime.controls.get(this.node.name);
     const patch: Record<string, unknown> = { visible: this.isVisible };
+    if (this.parentLayout === 'manual') {
+      patch['x'] = this.evalNumProp('X') ?? 0;
+      patch['y'] = this.evalNumProp('Y') ?? 0;
+    }
     if (w !== null) patch['width'] = w;
     if (h !== null && !isTruthy(this.evalProp('AutoHeight', false))) patch['height'] = h;
     if (this.controlKind === 'TextInput' && !this.runtime.controlInputValues.has(this.node.name)) {
@@ -518,7 +559,8 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.controlKind === 'Gallery') {
       patch['allItems'] = this.galleryItems;
     }
-    if (!prev || prev.width !== patch['width'] || prev.height !== patch['height']) {
+    if (!prev || prev.width !== patch['width'] || prev.height !== patch['height'] ||
+        prev.x !== patch['x'] || prev.y !== patch['y']) {
       this.runtime.updateControlMetrics(this.node.name, patch, true);
     }
   }
@@ -588,6 +630,23 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   get isDisabled(): boolean {
     const dm = toStringVal(this.evalProp('DisplayMode', 'Edit'));
     return dm === 'Disabled';
+  }
+
+  get canSelect(): boolean {
+    return this.inspectMode || (!!this.node.properties['OnSelect'] && this.evalProp('DisplayMode', 'Edit') === 'Edit');
+  }
+
+  get inspectLabel(): string | null {
+    return this.inspectMode ? 'Inspect ' + this.node.name : null;
+  }
+
+  get actionLabel(): string | null {
+    if (this.inspectMode) return this.inspectLabel;
+    if (!this.canSelect) return null;
+    const label = toStringVal(this.evalProp('AccessibleLabel', ''));
+    // Keep visible button/label text and embedded HTML as the default accessible name.
+    if (label || this.controlKind === 'HtmlViewer' || this.textValue) return label || null;
+    return this.tooltipValue || this.node.name;
   }
 
   get isAutoLayout(): boolean {
@@ -1004,46 +1063,33 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   // ---- Events ----
+  // Native buttons and inputs already handle activation. Never handle their keys on a parent.
+  onActivationKey(ev: KeyboardEvent) {
+    if (ev.target !== ev.currentTarget || ev.defaultPrevented || ev.isComposing ||
+        ev.altKey || ev.ctrlKey || ev.metaKey || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+    const el = ev.currentTarget as HTMLElement;
+    if (el.tabIndex !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (!ev.repeat) el.click();
+  }
+
   onInspectClick(ev: MouseEvent) {
     if (!this.inspectMode) return;
+    // A click on checkbox text is forwarded to its native input by the label.
+    if (ev.target instanceof Element && ev.target.closest('.pa-ctrl') !== this.hostEl?.nativeElement) return;
     ev.stopPropagation();
+    ev.preventDefault();
     this.inspectSelect.emit(this.node);
   }
 
-  onHtmlClick(ev: MouseEvent) {
-    if (this.inspectMode) {
-      ev.stopPropagation();
-      this.inspectSelect.emit(this.node);
-      return;
-    }
-    if (this.node.properties['OnSelect']) {
-      this.runtime.evalAction(this.node.properties['OnSelect'], this.makeScope(), `${this.node.name}.OnSelect`);
-    }
-  }
-
   onControlSelect(ev: MouseEvent) {
-    if (this.inspectMode) {
-      ev.stopPropagation();
-      this.inspectSelect.emit(this.node);
-      return;
-    }
-    if (this.node.properties['OnSelect']) {
-      ev.stopPropagation();
-      this.runtime.evalAction(this.node.properties['OnSelect'], this.makeScope(), `${this.node.name}.OnSelect`);
-    }
-  }
-
-  onButtonClick(ev: MouseEvent) {
-    if (this.inspectMode) {
-      ev.stopPropagation();
-      this.inspectSelect.emit(this.node);
-      return;
-    }
-    if (this.isDisabled) return;
-    if (this.node.properties['OnSelect']) {
-      ev.stopPropagation();
-      this.runtime.evalAction(this.node.properties['OnSelect'], this.makeScope(), `${this.node.name}.OnSelect`);
-    }
+    if (this.inspectMode) return this.onInspectClick(ev);
+    if (!this.canSelect || ev.defaultPrevented) return;
+    if (ev.target !== ev.currentTarget && ev.target instanceof Element &&
+        ev.target.closest('a[href], button, input, select, textarea')) return;
+    ev.stopPropagation();
+    this.runtime.evalAction(this.node.properties['OnSelect'], this.makeScope(), `${this.node.name}.OnSelect`);
   }
 
   onTextInput(ev: Event) {

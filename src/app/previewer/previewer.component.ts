@@ -60,13 +60,6 @@ const VIEWPORTS: ViewportPreset[] = [
                   <option [value]="s.name">{{ s.name }}</option>
                 }
               </optgroup>
-              @if (experimentScreens.length > 0) {
-                <optgroup label="ARI Experiments (powerapps/scrAri/)">
-                  @for (s of experimentScreens; track s.name) {
-                    <option [value]="s.name">{{ s.name }}</option>
-                  }
-                </optgroup>
-              }
             </select>
           }
 
@@ -846,10 +839,6 @@ export class PreviewerComponent implements OnInit {
 
   get appScreens(): PaScreen[] {
     return (this.project?.screens ?? []).filter((s) => s.group === 'app');
-  }
-
-  get experimentScreens(): PaScreen[] {
-    return (this.project?.screens ?? []).filter((s) => s.group === 'experiment');
   }
 
   get currentScreen(): PaScreen | null {

@@ -19,7 +19,8 @@ EditorState:
     - scrWhoCanSign
     - scrFCRNew
     - scrFCRNewTest
-    - scrARIupload
+    - scrARIDesk
+    - scrARIGuidedCalendar
     - scrUploadLab
     - scrRepository
     - scrWelcome

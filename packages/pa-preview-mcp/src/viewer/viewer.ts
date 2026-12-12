@@ -553,8 +553,12 @@ class StudioPreviewer {
       const st = el.style;
       if (parentLayout === 'manual') {
         st.position = 'absolute';
-        st.left = `${evalNum('X') ?? 0}px`;
-        st.top = `${evalNum('Y') ?? 0}px`;
+        const x = evalNum('X') ?? 0;
+        const y = evalNum('Y') ?? 0;
+        // Other controls use these coordinates in formulas such as panel.X + panel.Width.
+        this.runtime.updateControlMetrics(node.name, { x, y }, true);
+        st.left = `${x}px`;
+        st.top = `${y}px`;
         if (w !== null) st.width = `${w}px`;
         if (h !== null && !isAutoH) st.height = `${h}px`;
       } else {
