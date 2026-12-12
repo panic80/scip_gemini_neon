@@ -33,7 +33,7 @@ export const SHOTS = {
   welcome: { screen: 'scrWelcome' },
   overview: { screen: 'scrOverview' },
   'who-can-sign': { screen: 'scrWhoCanSign' },
-  'ari-upload': { screen: 'scrARIupload' },
+  'ari-upload': { screen: 'scrARIGuidedCalendar' },
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -134,7 +134,8 @@ async function main() {
   } finally {
     chrome.kill();
     await sleep(300);
-    rmSync(work, { recursive: true, force: true });
+    // Chrome can still be flushing its temporary profile after the screenshot is saved.
+    rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
   }
 }
 

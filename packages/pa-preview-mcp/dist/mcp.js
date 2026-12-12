@@ -824,6 +824,15 @@ var POWER_ENUMS = {
     FilledDarker: "FilledDarker",
     FilledLighter: "FilledLighter"
   },
+  MatchOptions: {
+    Complete: "^c$",
+    BeginsWith: "^c",
+    EndsWith: "c$",
+    Contains: "c",
+    IgnoreCase: "i",
+    Multiline: "m",
+    DotAll: "s"
+  },
   SortOrder: {
     Ascending: "Ascending",
     Descending: "Descending"
@@ -1771,6 +1780,22 @@ var PowerFxRuntime = class {
         const newStr = toStringVal(this.evalExpr(args[2], scope));
         if (!oldStr) return s;
         return s.split(oldStr).join(newStr);
+      }
+      case "ismatch": {
+        if (args.length < 2 || args.length > 3) throw new Error("IsMatch expects two or three arguments");
+        const text = toStringVal(this.evalExpr(args[0], scope));
+        const pattern = args[1];
+        if (pattern.type !== "literal" || typeof pattern.value !== "string") {
+          throw new Error("IsMatch requires a literal regular expression in preview");
+        }
+        const options = args[2] ? this.evalExpr(args[2], scope) : POWER_ENUMS["MatchOptions"]["Complete"];
+        if (typeof options !== "string" || !/^[cims^$]+$/.test(options)) {
+          throw new Error("Unsupported IsMatch options");
+        }
+        const start = options.includes("^") ? "^" : "";
+        const end = options.includes("$") ? "$" : "";
+        const flags = ["i", "m", "s"].filter((flag) => options.includes(flag)).join("");
+        return new RegExp(`${start}(?:${pattern.value})${end}`, "u" + flags).test(text);
       }
       case "startswith": {
         const s = toStringVal(this.evalExpr(args[0], scope)).toLowerCase();

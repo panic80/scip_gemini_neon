@@ -23,7 +23,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
   });
 
   it.each([
-    ['scrARIupload', 'hxAY', '_1', 'ari'],
+    ['scrARIDesk', 'hxAY', '_1', 'ari'],
     ['scrFCRNewTest', 'hxNF', '', 'mine'],
   ])('keeps the sidebar and workspace usable on %s', (screenName, prefix, suffix, currentItem) => {
     const rt = new PowerFxRuntime();
@@ -221,6 +221,10 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       'doa', 'holders', 'viewdoa', 'whocan', 'admin', 'repo', 'ari', 'ariup', 'uploadlab',
     ]);
 
+    rt.evalAction('=NavGo("ari")');
+    expect(rt.activeScreen).toBe('scrARIDesk');
+    expect(rt.evalNamedFormula('navCur')).toBe('ari');
+
     // Unit member (Unit personnel) — even when impersonated by a real G8 Admin — sees ONLY the exact 7 items
     rt.evalAction('=Set(varTstPreset, "unit"); Set(varTstUnit, "GGHG")');
     expect(navKeys()).toEqual(['welcome', 'money', 'myinbox', 'mine', 'whocan', 'repo', 'ariup']);
@@ -229,9 +233,9 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.evalNamedFormula('navAriOn')).toBe(false);
     expect(rt.evalNamedFormula('navUploadLabOn')).toBe(false);
 
-    // Navigating to ARI upload lands on scrARIupload in intake mode and highlights "ariup"
+    // Unit navigation opens the calendar directly.
     rt.evalAction('=NavGo("ariup")');
-    expect(rt.activeScreen).toBe('scrARIupload');
+    expect(rt.activeScreen).toBe('scrARIGuidedCalendar');
     expect(rt.vars.get('varAriSimpleMode')).toBe('intake');
     expect(rt.evalNamedFormula('navCur')).toBe('ariup');
 
@@ -282,7 +286,20 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     expect(rt.diagnostics).toEqual([]);
   });
 
-  it('restricts unit members to uploading only ARI receipts and stat decs on scrARIupload', () => {
+  it('keeps one calendar upload and a separate ARI desk without file inputs', () => {
+    const ari = project.screens.filter(s => /^scrARI/i.test(s.name));
+    expect(ari.map(s => s.name).sort()).toEqual(['scrARIDesk', 'scrARIGuidedCalendar']);
+    for (const screen of ari) {
+      const attachments: string[] = [];
+      walkControls(screen.children, control => {
+        if (control.control.startsWith('ModernAttachments@')) attachments.push(control.name);
+        expect(control.name).not.toMatch(/^agc(TopTest|[A-D])$/);
+      });
+      expect(attachments.sort()).toEqual(screen.name === 'scrARIDesk' ? [] : ['agcUp', 'agcUpS']);
+    }
+  });
+
+  it('limits monthly documents to FMC and keeps the receipt calendar available to units', () => {
     const rt = new PowerFxRuntime();
     rt.loadDataSources(createDefaultFixtures());
     rt.loadAppFormulas(project.app.formulas);
@@ -295,7 +312,10 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       return { screen, map };
     };
 
-    const ari21 = controlMap('scrARIupload');
+    const upload = controlMap('scrARIGuidedCalendar');
+    const desk = controlMap('scrARIDesk');
+    expect(desk.map.has('hxAYDesign_1')).toBe(false);
+    expect(desk.map.has('hxAYFoundBar_1')).toBe(false);
 
     const ctrlProp = (
       entry: { map: Map<string, PaControlNode> },
@@ -303,68 +323,118 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
       prop: string
     ) => rt.evalFormula(entry.map.get(name)!.properties[prop], { parent: { Width: 1366, Height: 768 } }, `${name}.${prop}`);
 
-    // Non-FMC roles can never see Box 2 (Activity sheet & invoice) or Desk v1, and see unit-only copy
+    const openUpload = () => {
+      rt.evalAction('=NavGo("ariup")');
+      rt.evalAction(upload.screen.properties['OnVisible']);
+    };
+
     for (const [preset, unit] of [['unit', 'GGHG'], ['uadmin', 'QOR'], ['doa', 'QOR']] as const) {
-      rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varTstUnit, "${unit}")`);
+      rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varTstUnit, "${unit}"); Set(varAriView, Blank())`);
       expect(rt.evalNamedFormula('fcrIsFMC')).toBe(false);
-
-      rt.activeScreen = 'scrARIupload';
-      rt.evalAction('=Set(varAriView, Blank())');
-      rt.evalAction(ari21.screen.properties['OnVisible']);
+      openUpload();
       expect(rt.vars.get('varAriView')).toBe('unit');
-      expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(false);
-      expect(ctrlProp(ari21, 'hxAYDesign_1', 'Visible')).toBe(false);
-      expect(ctrlProp(ari21, 'hxAYFoundBar_1', 'Visible')).toBe(false);
+      expect(ctrlProp(upload, 'agcUp', 'Visible')).toBe(true);
+      expect(ctrlProp(upload, 'agcGsrBy', 'Visible')).toBe(true);
+      expect(ctrlProp(upload, 'agcMonthly', 'Visible')).toBe(false);
+      expect(ctrlProp(upload, 'agcUpS', 'Visible')).toBe(false);
+      const intro = String(ctrlProp(upload, 'agcIntro', 'HtmlText'));
+      expect(intro).toContain('Upload ARI receipts');
+      expect(intro).toContain('statutory declaration');
+      expect(intro).not.toContain('activity sheet');
 
-      const upHead = String(ctrlProp(ari21, 'hxAYUpHead_1', 'HtmlText'));
-      expect(upHead).toContain('only ARI receipts and stat decs');
-      expect(upHead).toContain('strictly uploaded by FMCs');
+      rt.evalAction('=Set(varAriUpMonth, "2025-01")');
+      rt.evalAction(upload.map.get('agcM05')!.properties['OnSelect']);
+      expect(rt.vars.get('varAriUpMonth')).toBe('2025-05');
+      rt.evalAction(upload.map.get('agcDesk')!.properties['OnSelect']);
+      expect(rt.activeScreen).toBe('scrARIDesk');
 
-      const monthHelp = String(ctrlProp(ari21, 'hxAYUpMonthHelp_1', 'HtmlText'));
-      expect(monthHelp).toContain('Upload only ARI receipts and stat decs');
-      expect(monthHelp).toContain('uploaded by your FMC');
-      expect(monthHelp).not.toContain('a unit upload has activity sheet pages');
-
-      const emptyMsg = String(ctrlProp(ari21, 'hxAYEmptyMsg_1', 'HtmlText'));
+      const emptyMsg = String(ctrlProp(desk, 'hxAYEmptyMsg_1', 'HtmlText'));
       expect(emptyMsg).toContain('Upload ARI receipts or stat decs to begin');
       expect(emptyMsg).toContain('uploaded by your FMC');
 
-      const heroTxt = String(ctrlProp(ari21, 'hxAYHeroTxt_1', 'HtmlText'));
+      const heroTxt = String(ctrlProp(desk, 'hxAYHeroTxt_1', 'HtmlText'));
       expect(heroTxt).not.toContain('Drop receipts or an activity sheet');
 
-      const idleBrief = String(ctrlProp(ari21, 'hxAYIdleBrief_1', 'HtmlText'));
+      const idleBrief = String(ctrlProp(desk, 'hxAYIdleBrief_1', 'HtmlText'));
       expect(idleBrief).not.toContain('Upload fuel receipts or an activity sheet');
 
-      const monthsEmpty = String(ctrlProp(ari21, 'hxAYMonthsEmptyTxt_1', 'HtmlText'));
+      const monthsEmpty = String(ctrlProp(desk, 'hxAYMonthsEmptyTxt_1', 'HtmlText'));
       expect(monthsEmpty).toContain('once your FMC uploads the monthly ARI activity sheet');
       expect(monthsEmpty).toContain('only need to upload your ARI receipts and stat decs');
-      expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
+      expect(ctrlProp(desk, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
     }
 
-    // Timer & Make formulas strictly block sheets/invoices outside FMC mode
-    for (const [entry, timerName, makeName] of [
-      [ari21, 'hxAYTimer_1', 'hxAYMake_1'],
-    ] as const) {
-      const timerFormula = entry.map.get(timerName)!.properties['OnTimerEnd'];
-      expect(timerFormula).toContain('zn = "S" && !(varAriView = "fmc" && fcrIsFMC)');
-      expect(timerFormula).toContain('zn <> "S" && k1 in ["Sheet", "Invoice"]');
-      expect(timerFormula).toContain('zn <> "S" && kind in ["Sheet", "Invoice"]');
-      const makeFormula = entry.map.get(makeName)!.properties['OnSelect'];
-      expect(makeFormula).toContain('If(!(varAriView = "fmc" && fcrIsFMC)');
-    }
-
-    // FMC and G8 Admin in FMC mode retain Box 2; G8 Admin toggled to Unit view hides Box 2
     for (const preset of ['fmc', 'g8'] as const) {
       rt.evalAction(`=Set(varTstPreset, "${preset}"); Set(varAriView, "fmc")`);
       expect(rt.evalNamedFormula('fcrIsFMC')).toBe(true);
-      expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(true);
-      expect(ctrlProp(ari21, 'hxAYFoundBar_1', 'Visible')).toBe(false);
+      openUpload();
+      expect(ctrlProp(upload, 'agcUp', 'Visible')).toBe(true);
+      expect(ctrlProp(upload, 'agcGsrBy', 'Visible')).toBe(false);
+      expect(ctrlProp(upload, 'agcMonthly', 'Visible')).toBe(true);
+      rt.evalAction(upload.map.get('agcMonthly')!.properties['OnSelect']);
+      expect(ctrlProp(upload, 'agcUpS', 'Visible')).toBe(true);
+      expect(ctrlProp(upload, 'agcUp', 'Visible')).toBe(false);
     }
 
     rt.evalAction('=Set(varTstPreset, "g8"); Set(varAriView, "unit")');
-    expect(ctrlProp(ari21, 'hxAYDropS_1', 'Visible')).toBe(false);
-    expect(ctrlProp(ari21, 'hxAYDesign_1', 'Visible')).toBe(false);
-    expect(ctrlProp(ari21, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
+    expect(ctrlProp(upload, 'agcMonthly', 'Visible')).toBe(false);
+    expect(ctrlProp(upload, 'agcUpS', 'Visible')).toBe(false);
+    expect(ctrlProp(desk, 'hxAYMonthsGoUp_1', 'Text')).toBe('Upload receipts');
+    expect(rt.diagnostics).toEqual([]);
+  });
+
+  it('rejects sheets and invoices submitted by a unit through either upload input', () => {
+    const rt = new PowerFxRuntime();
+    const fixtures = createDefaultFixtures();
+    fixtures['G4xG8 Units'] = fixtures['G4xG8 Units'].map(unit => ({ ...unit, UIC: unit['UnitCode'] }));
+    rt.loadDataSources(fixtures);
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+    rt.evalAction('=Set(varTstPreset, "unit"); Set(varTstUnit, "GGHG"); NavGo("ariup")');
+    const upload = project.screens.find(s => s.name === 'scrARIGuidedCalendar')!;
+    rt.evalAction(upload.properties['OnVisible']);
+    const controls = new Map<string, PaControlNode>();
+    walkControls(upload.children, control => controls.set(control.name, control));
+
+    // Exercise the handlers even if a monthly document reaches a hidden upload control.
+    // The reader is synthetic. Only the app can decide whether that file is accepted.
+    const timer = controls.get('agcTimer')!.properties['OnTimerEnd'];
+    const make = controls.get('agcMake')!.properties['OnSelect'];
+    const evaluate = rt.evalExpr.bind(rt);
+    const attempts: string[] = [];
+    let kind = 'Sheet';
+    rt.evalExpr = (expr, scope) => {
+      if (expr.type === 'call') {
+        const fn = expr.callee;
+        if (fn.type === 'member' && fn.object.type === 'ident' && fn.property === 'Run') {
+          attempts.push(fn.object.name);
+          return { result: 'synthetic document', itemid: '7011' };
+        }
+        if (fn.type === 'ident' && fn.name.toLowerCase() === 'parsejson') {
+          return { pages: 1, read: [{ Value: { kind, method: 'native' } }] };
+        }
+      }
+      return evaluate(expr, scope);
+    };
+    for (const box of ['S', 'R']) {
+      for (kind of ['Sheet', 'Invoice']) {
+        attempts.length = 0;
+        const attachment = { DisplayName: 'monthly.pdf', Value: 'local' };
+        rt.vars.set('agcUpS', { Attachments: box === 'S' ? [attachment] : [] });
+        rt.vars.set('agcUp', { Attachments: box === 'R' ? [attachment] : [] });
+        rt.collections.set('colAriQ', [{ I: 1, J: 1, Z: box, Name: attachment.DisplayName, St: 'wait' }]);
+        rt.evalAction('=Set(varAriUpMonth, "2026-12"); Set(varAriQ, 1); Set(varAriQn, 1); Set(varAriLock, false); ' +
+          'Set(varAriDropUnit, varAriUnit); Set(varAriDropMonth, varAriUpMonth); Set(varAriDropTest, tstOn)');
+        rt.evalAction(timer);
+        expect(rt.collections.get('colAriQ')?.[0]).toMatchObject({ St: 'rejected', Kind: 'fmc' });
+        expect(attempts).toEqual(['G4xG8ReadQuote']);
+        rt.collections.set('colAriLoad', [{ Kind: kind, Name: attachment.DisplayName }]);
+        rt.evalAction(make);
+        expect(rt.notifications[0].message).toContain('Check your FMC access');
+        expect(attempts).toEqual(['G4xG8ReadQuote']);
+      }
+    }
+    rt.evalExpr = evaluate;
 
     expect(rt.diagnostics).toEqual([]);
   });
