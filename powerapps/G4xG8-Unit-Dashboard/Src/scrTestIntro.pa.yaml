@@ -150,8 +150,7 @@ Screens:
                       Control: HtmlViewer@2.1.0
                       Properties:
                         AutoHeight: =true
-                        HtmlText: |-
-                          =tstIntroHtml & If(tstOn && IsBlank(tstPreset), tstHowToHtml, "")
+                        HtmlText: =tstIntroHtml & If(tstOn && IsBlank(tstPreset), tstHowToHtml, "")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -178,7 +177,6 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: =TstLabels.Step1
                         FillPortions: =0
                         Height: =CountRows(tstPresetRows)*64
@@ -186,6 +184,7 @@ Screens:
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         ShowScrollbar: =false
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =64
                         Visible: =!varTstFb
@@ -236,7 +235,7 @@ Screens:
                         Text: =TstLabels.Step2
                         Visible: =tstOn && !varTstFb && tstPickNeedsUnit
                   - hxTIUnit:
-                      Control: ModernDropdown@1.0.3
+                      Control: ModernDropdown@1.0.4
                       Properties:
                         AccessibleLabel: =TstLabels.Step2
                         Appearance: =Appearance.Outline
@@ -337,8 +336,7 @@ Screens:
                       Control: HtmlViewer@2.1.0
                       Properties:
                         AutoHeight: =true
-                        HtmlText: |-
-                          =tstTryHtml & If(tstOn, tstWalkHtml & If(!IsBlank(tstPreset), tstHowToHtml, ""), "")
+                        HtmlText: =tstTryHtml & If(tstOn, tstWalkHtml & If(!IsBlank(tstPreset), tstHowToHtml, ""), "")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0

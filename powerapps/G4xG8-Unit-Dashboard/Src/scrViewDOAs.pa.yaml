@@ -17,6 +17,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            Fill: =
             Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
@@ -56,12 +57,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -205,7 +205,7 @@ Screens:
                               Visible: =App.Width>=700
                               Width: =44
                         - hxDVUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =DovLabels.Unit
                               Appearance: =Appearance.Outline
@@ -313,7 +313,7 @@ Screens:
                         LayoutWrap: =Parent.Width<700
                       Children:
                         - hxDVSearch:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =DovLabels.Search
                               Appearance: =Appearance.Outline
@@ -328,7 +328,7 @@ Screens:
                               OnChange: =Set(varDOVSearch,Self.Text); Set(varDOVSel,Blank())
                               Placeholder: =DovLabels.Search
                         - hxDVAuth:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =DovLabels.Authority
                               Appearance: =Appearance.Outline
@@ -344,7 +344,7 @@ Screens:
                               OnChange: =Set(varDOVAuth,Self.Selected.K); Set(varDOVSel,Blank())
                               Width: =If(Parent.Width<700,(Parent.Width-8)/2,210)
                         - hxDVSort:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =DovLabels.SortBy
                               Appearance: =Appearance.Outline
@@ -376,13 +376,13 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Horizontal
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =DovLabels.Status
                               Height: =36
                               Items: =dovStatChips
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               ShowScrollbar: =false
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(Coalesce(varDOALanguage,"EN")="FR",150,138)
                             Children:
@@ -497,11 +497,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =DovLabels.Title
                               Items: =dovViewRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,56)
                               Visible: =!IsEmpty(dovViewRows) && !varDOVLoading

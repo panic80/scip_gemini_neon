@@ -16,6 +16,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            Fill: =
             Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
@@ -55,12 +56,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -183,7 +183,7 @@ Screens:
                               Visible: =App.Width>=700
                               Width: =40
                         - hxDHUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =DohLabels.Unit
                               Appearance: =Appearance.Outline
@@ -295,7 +295,7 @@ Screens:
                         LayoutWrap: =Parent.Width<1100
                       Children:
                         - hxDHSearch:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =DohLabels.Search
                               Appearance: =Appearance.Outline
@@ -509,11 +509,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =DohLabels.Title
                               Items: =dohViewRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,48)
                               Visible: =!IsEmpty(dohViewRows)

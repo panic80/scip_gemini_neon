@@ -51,7 +51,6 @@ ComponentDefinitions:
           Properties:
             AccessibleLabel: =If(varDOALanguage = "FR", "Régler la largeur de la colonne du tableau", "Adjust table column width")
             Default: =0
-            FocusedBorderThickness: =2
             HandleFill: =RGBA(0,0,0,0)
             Height: =Parent.Height
             Max: =Parent.Width
@@ -64,7 +63,7 @@ ComponentDefinitions:
             Width: =Parent.Width + 4
             X: =-2
       - cdTmr:
-          Control: Timer@2.1.0
+          Control: Timer@2.1.1
           Properties:
             AutoStart: =true
             Duration: =30

@@ -17,6 +17,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            Fill: =
             Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
@@ -56,12 +57,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -185,7 +185,7 @@ Screens:
                               Visible: =App.Width >= 700 && (varAtlasPanel <> "money" || !IsEmpty(mmUnitOptions))
                               Width: =40
                         - hxIOUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AtlasLabels.Unit
                               Appearance: =Appearance.Outline
@@ -199,8 +199,8 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               OnChange: =Set(varAtlasUnit,Self.Selected.Key); Set(varAtlasSelectedID,""); Set(varMMAcct, Blank()); If(varAtlasPanel = "money", Set(varMMFilter, "all"); Reset(hxMoneySearch); Clear(colMMOpen))
-                              Width: =If(varAtlasPanel = "money", If(App.Width < 700, Max(72, Min(230, Parent.Width - 104 - If(hxMMMode.Visible, If(mmFR, 106, 96), 0))), App.Width < 1050, 146, 192), If(App.Width<700,180,200))
                               Visible: =varAtlasPanel <> "money" || !IsEmpty(mmUnitOptions)
+                              Width: =If(varAtlasPanel = "money", If(App.Width < 700, Max(72, Min(230, Parent.Width - 104 - If(hxMMMode.Visible, If(mmFR, 106, 96), 0))), App.Width < 1050, 146, 192), If(App.Width<700,180,200))
                         - hxIOFundsLabel:
                             Control: Label@2.5.1
                             Properties:
@@ -217,7 +217,7 @@ Screens:
                               Visible: =App.Width>=700 && varAtlasPanel <> "money"
                               Width: =44
                         - hxIOFunds:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =If(Coalesce(varDOALanguage,"EN")="FR","Fonds","Funds")
                               Appearance: =Appearance.Outline
@@ -308,10 +308,11 @@ Screens:
                               FocusedBorderColor: =ColorValue("#005FCC")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
-                              FontWeight: =FontWeight.Semibold
                               Height: =If(App.Width < 700, 40, 36)
                               HoverColor: =ColorValue("#173F93")
                               HoverFill: =ColorValue("#EDF3FF")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
                               OnSelect: =Set(varMMClassic, !mmClassic)
                               PaddingBottom: =0
                               PaddingLeft: =0
@@ -325,11 +326,9 @@ Screens:
                               RadiusTopRight: =7
                               Size: =If(App.Width < 700, 9.5, 10)
                               Text: =If(mmClassic, If(mmFR, "Nouvelle vue", "New view"), If(mmFR, "Vue classique", "Classic view"))
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              Width: =If(mmFR, 106, 96)
                               Tooltip: =If(mmFR, "Changer la vue pour cette session", "Switch layout for this session")
                               Visible: =varAtlasPanel = "money" && IsBlank(varMMAcct) && accHasAccess
+                              Width: =If(mmFR, 106, 96)
                         - hxIOReqAccess:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -413,7 +412,7 @@ Screens:
                         Visible: =varAtlasPanel <> "money"
                       Children:
                         - hxIOSearch:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =AtlasLabels.Search
                               Appearance: =Appearance.Outline
@@ -587,7 +586,7 @@ Screens:
                               Text: =Text(CountRows(atlasVisibleRows),"#,##0") & " " & AtlasLabels.Matching
                               Wrap: =false
                         - hxIOSort:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AtlasLabels.Sort
                               Appearance: =Appearance.Outline
@@ -672,11 +671,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: VariableHeight
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =If(Coalesce(varAtlasPanel,"overview")="overview",AtlasLabels.Overview,AtlasLabels.Orders)
                               Items: =atlasRegisterRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplateFill: =If(Coalesce(varAtlasPanel,"overview")="register" && ThisItem.AllocationID in colIOOpen.AllocationID,ColorValue("#F7F9FC"),ColorValue("#FFFFFF"))
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,48)
@@ -791,11 +790,11 @@ Screens:
                       Variant: AutoLayout
                       Properties:
                         DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =14
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        LayoutDirection: =LayoutDirection.Vertical
-                        LayoutAlignItems: =LayoutAlignItems.Stretch
-                        LayoutGap: =14
                         LayoutOverflowY: =LayoutOverflow.Scroll
                         PaddingBottom: =12
                         PaddingRight: =4
@@ -804,10 +803,7 @@ Screens:
                         - hxMoneySummary:
                             Control: HtmlViewer@2.1.0
                             Properties:
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
+                              AutoHeight: =true
                               HtmlText: |-
                                 =With({fr: mmFR, stack: Self.Width < 624 && CountRows(mmFunds) > 1,
                                        cw: If(Self.Width < 624 || CountRows(mmFunds) = 1, Self.Width, (Self.Width - 16) / 2)},
@@ -852,51 +848,54 @@ Screens:
                                    If(IsEmpty(mmSplitAccounts), If(fr, "Le rapport ne sépare pas le F et E et la solde.", "This report combines O&amp;M and pay."),
                                       If(fr, "Comptes sans ventilation exclus de ces soldes", "Accounts with combined funds excluded from these balances") & " · " & Text(mmNoSplitCount)) & "</div>") &
                                 "</div>"))
-                              AutoHeight: =true
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
                               Visible: =!IsEmpty(mmAccounts)
                         - hxMoneyAccounts:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
                             Properties:
-                              DropShadow: =DropShadow.None
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
                               BorderColor: =ColorValue("#DFE5EE")
                               BorderThickness: =1
+                              DropShadow: =DropShadow.None
                               Fill: =ColorValue("#FFFFFF")
                               FillPortions: =0
+                              Height: =If(IsEmpty(mmAccounts), 0, mmLayout.ToolHeight) + If(IsEmpty(mmResults), mmLayout.EmptyHeight, If(mmLayout.Compact, 0, 38) + mmListHeight) + 2
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
                               RadiusBottomLeft: =13
                               RadiusBottomRight: =13
                               RadiusTopLeft: =13
                               RadiusTopRight: =13
-                              Height: =If(IsEmpty(mmAccounts), 0, mmLayout.ToolHeight) + If(IsEmpty(mmResults), mmLayout.EmptyHeight, If(mmLayout.Compact, 0, 38) + mmListHeight) + 2
-                              LayoutDirection: =LayoutDirection.Vertical
-                              LayoutAlignItems: =LayoutAlignItems.Stretch
                             Children:
                               - hxMoneyTools:
                                   Control: GroupContainer@1.5.0
                                   Variant: ManualLayout
                                   Properties:
                                     DropShadow: =DropShadow.None
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
+                                    Fill: =ColorValue("#FFFFFF")
                                     FillPortions: =0
                                     Height: =mmLayout.ToolHeight
-                                    Fill: =ColorValue("#FFFFFF")
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
                                     Visible: =!IsEmpty(mmAccounts)
                                   Children:
                                     - hxMoneyHeading:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
+                                          Height: =34
+                                          HtmlText: ="<div style='position:relative;font:700 19px/32px Segoe UI,sans-serif;color:#14253B;letter-spacing:-0.25px'>" & If(mmFR, "Comptes", "Accounts") & "</div>"
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           PaddingTop: =0
-                                          HtmlText: ="<div style='position:relative;font:700 19px/32px Segoe UI,sans-serif;color:#14253B;letter-spacing:-0.25px'>" & If(mmFR, "Comptes", "Accounts") & "</div>"
                                           Width: =126
-                                          Height: =34
                                           X: =If(Parent.Width < 640, 16, 20)
                                           Y: =If(Parent.Width < 640, 12, 17)
                                     - hxMoneySearch:
@@ -935,7 +934,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =34
                                           HoverColor: =ColorValue("#173F93")
                                           HoverFill: =ColorValue("#EDF3FF")
@@ -954,9 +952,9 @@ Screens:
                                           Text: ="×"
                                           Tooltip: =If(mmFR, "Effacer la recherche", "Clear search")
                                           Visible: =!IsBlank(hxMoneySearch.Text)
+                                          Width: =34
                                           X: =hxMoneySearch.X + hxMoneySearch.Width - 37
                                           Y: =hxMoneySearch.Y + (hxMoneySearch.Height - Self.Height) / 2
-                                          Width: =34
                                     - hxMoneyAll:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -966,7 +964,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =If(Parent.Width < 640, 42, 36)
                                           HoverColor: =If(mmFilter = "all", Color.White, ColorValue("#14253B"))
                                           HoverFill: =If(mmFilter = "all", ColorValue("#263D5D"), ColorValue("#E3EBF8"))
@@ -983,8 +980,8 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =If(Parent.Width < 325, 8.2, Parent.Width < 375, 9, Parent.Width < 640, 9.5, 10)
                                           Text: =If(mmFR, "Tous", "All") & " (" & CountRows(mmMatches) & ")"
-                                          Width: =If(Parent.Width < 640, RoundDown((Parent.Width - 44) * If(IsEmpty(mmSplitAccounts), 0.42, 0.22), 0), 72)
                                           Tooltip: =If(mmFR, "Voir tous les comptes", "Show all accounts")
+                                          Width: =If(Parent.Width < 640, RoundDown((Parent.Width - 44) * If(IsEmpty(mmSplitAccounts), 0.42, 0.22), 0), 72)
                                           X: =If(Parent.Width < 640, 16, Parent.Width < 952, 20, 152)
                                           Y: =If(Parent.Width < 640, 110, Parent.Width < 952, 62, 16)
                                     - hxMoneyOM:
@@ -996,7 +993,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =If(Parent.Width < 640, 42, 36)
                                           HoverColor: =If(mmFilter = "om", Color.White, ColorValue("#14253B"))
                                           HoverFill: =If(mmFilter = "om", ColorValue("#263D5D"), ColorValue("#E3EBF8"))
@@ -1013,9 +1009,9 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =If(Parent.Width < 325, 8.2, Parent.Width < 375, 9, Parent.Width < 640, 9.5, 10)
                                           Text: =If(Parent.Width < 640, If(mmFR, If(Parent.Width < 340, "F et E", "F et E dispo."), "O&M left"), If(mmFR, "F et E disponible", "O&M available")) & " (" & CountRows(mmWithOM) & ")"
+                                          Tooltip: =If(mmFR, "Comptes ayant un solde positif de F et E", "Show accounts with available O&M funds")
                                           Visible: =!IsEmpty(mmSplitAccounts)
                                           Width: =If(Parent.Width < 640, RoundDown((Parent.Width - 44) * 0.36, 0), If(mmFR, 155, 144))
-                                          Tooltip: =If(mmFR, "Comptes ayant un solde positif de F et E", "Show accounts with available O&M funds")
                                           X: =hxMoneyAll.X + hxMoneyAll.Width + 6
                                           Y: =If(Parent.Width < 640, 110, Parent.Width < 952, 62, 16)
                                     - hxMoneyOver:
@@ -1027,7 +1023,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =If(Parent.Width < 640, 42, 36)
                                           HoverColor: =If(mmFilter = "over", Color.White, ColorValue("#14253B"))
                                           HoverFill: =If(mmFilter = "over", ColorValue("#263D5D"), ColorValue("#E3EBF8"))
@@ -1044,8 +1039,8 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =If(Parent.Width < 325, 8.2, Parent.Width < 375, 9, Parent.Width < 640, 9.5, 10)
                                           Text: =If(mmFR, "Dépassement", "Over budget") & " (" & CountRows(mmOver) & ")"
-                                          Width: =If(Parent.Width < 640, Parent.Width - 38 - hxMoneyAll.Width - If(IsEmpty(mmSplitAccounts), 0, 6 + hxMoneyOM.Width), 138)
                                           Tooltip: =If(mmFR, "Comptes ayant un solde négatif", "Show accounts with a negative balance")
+                                          Width: =If(Parent.Width < 640, Parent.Width - 38 - hxMoneyAll.Width - If(IsEmpty(mmSplitAccounts), 0, 6 + hxMoneyOM.Width), 138)
                                           X: =If(IsEmpty(mmSplitAccounts), hxMoneyAll.X + hxMoneyAll.Width + 6, hxMoneyOM.X + hxMoneyOM.Width + 6)
                                           Y: =If(Parent.Width < 640, 110, Parent.Width < 952, 62, 16)
                                     - hxMoneyExpand:
@@ -1057,8 +1052,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
-                                          Height: =40
                                           HoverColor: =ColorValue("#173F93")
                                           HoverFill: =ColorValue("#EDF3FF")
                                           OnSelect: |-
@@ -1075,17 +1068,14 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =10
                                           Text: =If(mmAllOpen, If(mmFR, "Tout réduire", "Collapse all"), If(mmFR, "Tout développer", "Expand all"))
+                                          Visible: =!IsEmpty(mmResults)
                                           Width: =If(mmFR, 142, 122)
                                           X: =Parent.Width - Self.Width - 12
                                           Y: =If(Parent.Width < 640, 8, 14)
-                                          Visible: =!IsEmpty(mmResults)
                               - hxMoneyColumns:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    PaddingBottom: =0
-                                    PaddingLeft: =0
-                                    PaddingRight: =0
-                                    PaddingTop: =0
+                                    Height: =38
                                     HtmlText: |-
                                       =With({g: mmLayout, fr: mmFR},
                                       "<div style='position:relative;display:flex;align-items:center;height:37px;padding:0 20px;box-sizing:border-box;border-top:1px solid #E7ECF2;border-bottom:1px solid #E7ECF2;background:#F7F9FC;color:#465970;font:600 12px/18px Segoe UI,sans-serif'>" &
@@ -1095,23 +1085,25 @@ Screens:
                                          "<div style='text-align:right;width:" & g.FundWidth & "px'>" & If(fr, "F et E disponible", "O&amp;M available") & "</div>" &
                                          "<div style='text-align:right;width:" & g.FundWidth & "px'>" & If(fr, "Solde disponible", "Pay available") & "</div>") &
                                       "<div style='width:" & g.ActionWidth & "px'></div></div>")
-                                    Height: =38
-                                    FillPortions: =0
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
                                     Visible: =!IsEmpty(mmResults) && !mmLayout.Compact
                               - hxMoneyList:
                                   Control: Gallery@2.15.0
                                   Variant: VariableHeight
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =If(mmFR, "Comptes de l’unité, soldes et demandes de code FIN", "Unit accounts, balances and FIN code requests")
                                     FillPortions: =0
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     Height: =mmListHeight
                                     Items: =mmResults
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplateFill: =If(ThisItem.AllocationID in colMMOpen.AllocationID, ColorValue("#F6F9FE"), Color.White)
                                     TemplatePadding: =0
                                     TemplateSize: =mmLayout.BaseHeight
@@ -1120,10 +1112,7 @@ Screens:
                                     - hxMoneyRow:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          PaddingBottom: =0
-                                          PaddingLeft: =0
-                                          PaddingRight: =0
-                                          PaddingTop: =0
+                                          Height: =Parent.TemplateHeight
                                           HtmlText: |-
                                             =With({r: ThisItem, g: mmLayout, fr: mmFR, expanded: ThisItem.AllocationID in colMMOpen.AllocationID},
                                             With({io: If(fr, "OI ", "IO ") & EscHtml(r.IONumber),
@@ -1163,8 +1152,11 @@ Screens:
                                                 "</div><div style='display:flex;margin:4px 0 0 36px;gap:10px'>" & cells & "</div>",
                                                 "padding:0 20px;display:flex;align-items:center'><div style='flex:1;min-width:0;display:flex;gap:12px;align-items:center'>" & mark & account &
                                                 "</div>" & graph & cells & "<div style='width:" & g.ActionWidth & "px;flex:none'></div>") & "</div>"))))
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
                                           Width: =Parent.TemplateWidth
-                                          Height: =Parent.TemplateHeight
                                     - hxMoneyToggle:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -1174,7 +1166,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =Parent.TemplateHeight
                                           HoverColor: =RGBA(0, 0, 0, 0)
                                           HoverFill: =RGBA(49, 93, 192, 0.04)
@@ -1192,8 +1183,8 @@ Screens:
                                           RadiusTopRight: =0
                                           Size: =10.5
                                           Text: =If(ThisItem.AllocationID in colMMOpen.AllocationID, If(mmFR, "Réduire", "Collapse"), If(mmFR, "Détail du compte", "Show breakdown")) & " · " & ThisItem.IONumber
-                                          Width: =Parent.TemplateWidth - mmLayout.ActionWidth
                                           Tooltip: =If(ThisItem.AllocationID in colMMOpen.AllocationID, If(mmFR, "Réduire", "Collapse"), If(mmFR, "Afficher le détail", "Show breakdown"))
+                                          Width: =Parent.TemplateWidth - mmLayout.ActionWidth
                                     - hxMoneyRequest:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -1203,7 +1194,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#2556B3")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =38
                                           HoverColor: =ColorValue("#173F93")
                                           HoverFill: =ColorValue("#DDE8FF")
@@ -1220,18 +1210,15 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =10
                                           Text: =If(mmFR, "Demander un code FIN", "Request FIN code")
+                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
+                                          Visible: =fcrCanRequest && !mmLayout.Compact
                                           Width: =If(mmFR, 154, 139)
                                           X: =Parent.TemplateWidth - Self.Width - 16
                                           Y: =(Parent.TemplateHeight - Self.Height) / 2
-                                          Visible: =fcrCanRequest && !mmLayout.Compact
-                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
                                     - hxMoneyBreakdown:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          PaddingBottom: =0
-                                          PaddingLeft: =0
-                                          PaddingRight: =0
-                                          PaddingTop: =0
+                                          Height: =mmLayout.DetailHeight
                                           HtmlText: |-
                                             =With({r: ThisItem, fr: mmFR, g: mmLayout},
                                             With({funds: If(r.HasSplit,
@@ -1258,10 +1245,13 @@ Screens:
                                                     "</tr>")) &
                                             "</table>" & If(!r.HasSplit, "<div style='font-size:12px;margin-top:6px;color:#526277'>" &
                                                 If(fr, "Total combiné du compte.", "Only a combined balance was reported.") & "</div>") & "</div>"))
-                                          Width: =Parent.TemplateWidth
-                                          Height: =mmLayout.DetailHeight
-                                          Y: =Parent.TemplateHeight
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
                                           Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
+                                          Width: =Parent.TemplateWidth
+                                          Y: =Parent.TemplateHeight
                                     - hxMoneyDetails:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -1271,7 +1261,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =42
                                           HoverColor: =ColorValue("#FFFFFF")
                                           HoverFill: =ColorValue("#294466")
@@ -1289,11 +1278,11 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =10.5
                                           Text: =If(mmFR, "Détails du compte", "Account details")
+                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
+                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
                                           Width: =If(mmLayout.Compact, If(fcrCanRequest && Parent.Width >= 365, RoundDown((Parent.TemplateWidth - 40) / 2, 0), Parent.TemplateWidth - 28), 168)
                                           X: =If(mmLayout.Compact, 14, 58)
                                           Y: =Parent.TemplateHeight + mmLayout.DetailHeight
-                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
-                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
                                     - hxMoneyRequestSmall:
                                         Control: Classic/Button@2.2.0
                                         Properties:
@@ -1303,7 +1292,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#2556B3")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =42
                                           HoverColor: =ColorValue("#173F93")
                                           HoverFill: =ColorValue("#DDE8FF")
@@ -1320,38 +1308,35 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =10
                                           Text: =If(mmFR, "Demander un code FIN", "Request FIN code")
+                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
+                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID && fcrCanRequest && mmLayout.Compact
                                           Width: =hxMoneyDetails.Width
                                           X: =If(Parent.Width < 365, 14, Parent.TemplateWidth - 14 - Self.Width)
                                           Y: =Parent.TemplateHeight + mmLayout.DetailHeight + If(Parent.Width < 365, 50, 0)
-                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID && fcrCanRequest && mmLayout.Compact
-                                          Tooltip: =Self.Text & " · " & ThisItem.IONumber
                                     - hxMoneyRule:
                                         Control: Rectangle@2.3.0
                                         Properties:
                                           Fill: =ColorValue("#DCE5F2")
                                           Height: =1
+                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
                                           Width: =Parent.TemplateWidth
                                           Y: =Parent.TemplateHeight + mmLayout.DetailHeight + mmLayout.ActionsHeight - 1
-                                          Visible: =ThisItem.AllocationID in colMMOpen.AllocationID
                               - hxMoneyEmpty:
                                   Control: GroupContainer@1.5.0
                                   Variant: ManualLayout
                                   Properties:
                                     DropShadow: =DropShadow.None
+                                    Fill: =ColorValue("#FFFFFF")
+                                    FillPortions: =0
+                                    Height: =mmLayout.EmptyHeight
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    FillPortions: =0
-                                    Fill: =ColorValue("#FFFFFF")
                                     Visible: =IsEmpty(mmResults)
-                                    Height: =mmLayout.EmptyHeight
                                   Children:
                                     - hxMoneyEmptyMessage:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          PaddingBottom: =0
-                                          PaddingLeft: =0
-                                          PaddingRight: =0
-                                          PaddingTop: =0
+                                          Height: =88
                                           HtmlText: |-
                                             =With({noRows: IsEmpty(mmAccounts)},
                                             "<div style='position:relative;text-align:center;font-family:Segoe UI,sans-serif;color:#14253B;padding:0 12px'><div style='font-size:17px;line-height:23px;font-weight:600'>" &
@@ -1360,8 +1345,11 @@ Screens:
                                             If(!accHasAccess, If(mmFR, "Demandez l’accès à votre unité pour afficher ses soldes.", "Request access to your unit to see its balances."),
                                                 noRows, If(mmFR, "Aucun compte ne figure dans le rapport de cette unité.", "No accounts are listed for this unit in the latest report."),
                                                 If(mmFR, "Modifiez votre recherche ou vos filtres.", "Try a different name, IO number or filter.")) & "</div></div>")
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
                                           Width: =Parent.Width
-                                          Height: =88
                                           Y: =If(IsEmpty(mmAccounts), 28, 12)
                                     - hxMoneyReset:
                                         Control: Classic/Button@2.2.0
@@ -1372,8 +1360,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#005FCC")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
-                                          Height: =40
                                           HoverColor: =ColorValue("#173F93")
                                           HoverFill: =ColorValue("#EDF3FF")
                                           OnSelect: =Set(varMMFilter, "all"); Reset(hxMoneySearch)
@@ -1389,31 +1375,31 @@ Screens:
                                           RadiusTopRight: =7
                                           Size: =10.5
                                           Text: =If(mmFR, "Effacer les filtres", "Clear filters")
+                                          Visible: =!IsEmpty(mmAccounts) && (!IsBlank(Trim(hxMoneySearch.Text)) || mmFilter <> "all")
                                           Width: =152
                                           X: =(Parent.Width - Self.Width) / 2
                                           Y: =90
-                                          Visible: =!IsEmpty(mmAccounts) && (!IsBlank(Trim(hxMoneySearch.Text)) || mmFilter <> "all")
                         - hxMoneyFooter:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
                             Properties:
                               DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(Self.Width < 490 && accSeesAll, 92, 44)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               Visible: =accHasAccess
-                              Height: =If(Self.Width < 490 && accSeesAll, 92, 44)
-                              FillPortions: =0
                             Children:
                               - hxMoneyExplain:
                                   Control: Classic/Button@2.2.0
                                   Properties:
+                                    Align: =Align.Left
                                     BorderThickness: =0
                                     Color: =ColorValue("#465970")
                                     Fill: =RGBA(0, 0, 0, 0)
                                     FocusedBorderColor: =ColorValue("#005FCC")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
-                                    FontWeight: =FontWeight.Semibold
                                     Height: =42
                                     HoverColor: =ColorValue("#173F93")
                                     HoverFill: =ColorValue("#EDF3FF")
@@ -1430,19 +1416,18 @@ Screens:
                                     RadiusTopRight: =7
                                     Size: =10.5
                                     Text: =If(varMMHelp, "−  ", "+  ") & If(mmFR, "Comprendre les soldes", "How balances work")
-                                    Width: =If(mmFR, 205, 180)
-                                    Align: =Align.Left
                                     Tooltip: =If(mmFR, "Afficher ou masquer le guide des soldes", "Show or hide the balance guide")
+                                    Width: =If(mmFR, 205, 180)
                               - hxMoneyAllOrders:
                                   Control: Classic/Button@2.2.0
                                   Properties:
+                                    Align: =If(Parent.Width < 490, Align.Left, Align.Right)
                                     BorderThickness: =0
                                     Color: =ColorValue("#2556B3")
                                     Fill: =RGBA(0, 0, 0, 0)
                                     FocusedBorderColor: =ColorValue("#005FCC")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
-                                    FontWeight: =FontWeight.Semibold
                                     Height: =42
                                     HoverColor: =ColorValue("#173F93")
                                     HoverFill: =ColorValue("#EDF3FF")
@@ -1461,16 +1446,12 @@ Screens:
                                     Text: =If(mmFR, "Ordres internes →", "Internal orders →")
                                     Visible: =accSeesAll
                                     Width: =162
-                                    Align: =If(Parent.Width < 490, Align.Left, Align.Right)
                                     X: =If(Parent.Width < 490, 0, Parent.Width - Self.Width)
                                     Y: =If(Parent.Width < 490, 46, 0)
                         - hxMoneyGuide:
                             Control: HtmlViewer@2.1.0
                             Properties:
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
+                              AutoHeight: =true
                               HtmlText: |-
                                 =With({fr: mmFR},
                                 "<div style='position:relative;display:flex;flex-wrap:wrap;gap:14px 30px;font:14px/21px Segoe UI,sans-serif;color:#465970;padding:18px 20px;background:#FFFFFF;border:1px solid #DFE5EE;border-radius:12px'>" &
@@ -1484,9 +1465,12 @@ Screens:
                                     {Term: "O&amp;M (510) and pay (512)", Help: "Operations and maintenance covers goods, services and travel. Pay covers member wages. Check the balance for the fund you need."},
                                     {Term: "Internal orders and FIN codes", Help: "Each account is an internal order (IO) in DRMIS. Choose the account for your activity to request a FIN code from FMC."})) As tip,
                                     "<div style='flex:1 1 40%;min-width:" & Min(244, Max(0, Self.Width - 46)) & "px'><div style='color:#14253B;font-weight:600;margin-bottom:3px'>" & tip.Term & "</div>" & tip.Help & "</div>") & "</div>")
-                              AutoHeight: =true
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
                               Visible: =accHasAccess && Coalesce(varMMHelp, false)
                   - hxMMBody:
                       Control: GroupContainer@1.5.0
@@ -1651,7 +1635,6 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: VariableHeight
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =If(mmFR, "Vos comptes", "Your accounts")
                                     FillPortions: =0
                                     Height: |-
@@ -1661,6 +1644,7 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplateFill: =If(ThisItem.AllocationID in colMMOpen.AllocationID, ColorValue("#F7F9FC"), ColorValue("#FFFFFF"))
                                     TemplatePadding: =0
                                     TemplateSize: =If(Self.Width < 700, 112, 64)

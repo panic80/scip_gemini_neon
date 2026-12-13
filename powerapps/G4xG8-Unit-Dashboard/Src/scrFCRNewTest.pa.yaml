@@ -1,3 +1,11 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
 Screens:
   scrFCRNewTest:
     Properties:
@@ -17,15 +25,12 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            Height: =Parent.Height
             DropShadow: =DropShadow.None
             Fill: =ColorValue("#FFFFFF")
-            FillPortions: =0
+            Height: =Parent.Height
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =4
-            LayoutMinHeight: =0
-            LayoutMinWidth: =0
             PaddingBottom: =If(tstOn, 106, 12)
             PaddingLeft: =12
             PaddingRight: =12
@@ -75,22 +80,21 @@ Screens:
                 Control: Gallery@2.15.0
                 Variant: Vertical
                 Properties:
-                  TabIndex: =0
                   AccessibleLabel: ="Navigation"
                   Items: =navItems
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  ShowScrollbar: =true
+                  TabIndex: =0
                   TemplatePadding: =0
                   TemplateSize: =NavRowHeight(Self.Height)
                 Children:
                   - hxNFDashboardLink:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         Align: =Align.Left
                         BorderThickness: =0
                         Color: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), ColorValue("#1F5FBF"), ColorValue("#33465E"))
+                        DisplayMode: =If(varNRBusy || varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =If(ThisItem.K = Coalesce(navCur, If(varNRMode = "invoice", fcrTab, "mine")), ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
@@ -117,20 +121,19 @@ Screens:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
-            Visible: =App.Width >= G4xG8Theme.DesktopRailBreakpoint || !Coalesce(varNavOpen, false)
-            X: =If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxNFDashboardRail.Width, 0)
             DropShadow: =DropShadow.None
             Fill: =G4xG8Theme.Page
             Height: =Parent.Height
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Vertical
+            Visible: =App.Width >= G4xG8Theme.DesktopRailBreakpoint || !Coalesce(varNavOpen, false)
             Width: =Parent.Width - If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxNFDashboardRail.Width, 0)
+            X: =If(App.Width >= G4xG8Theme.DesktopRailBreakpoint, hxNFDashboardRail.Width, 0)
           Children:
             - hxNFTop:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutOverflowX: =LayoutOverflow.Scroll
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Surface
                   FillPortions: =0
@@ -140,6 +143,7 @@ Screens:
                   LayoutGap: =10
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowX: =LayoutOverflow.Scroll
                   PaddingLeft: =If(Parent.Width < 600, 10, 20)
                   PaddingRight: =If(Parent.Width < 600, 10, 20)
                 Children:
@@ -171,24 +175,27 @@ Screens:
                   - hxNFBack:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        DisplayMode: =If(varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         BorderColor: =G4xG8Theme.Border
                         BorderThickness: =1
                         Color: =G4xG8Theme.Text
                         DisabledBorderColor: =G4xG8Theme.Border
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =G4xG8Theme.Page
+                        DisplayMode: =If(varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =G4xG8Theme.Surface
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
                         Height: =34
+                        HoverBorderColor: =G4xG8Theme.Muted
                         HoverColor: =G4xG8Theme.Text
                         HoverFill: =G4xG8Theme.Page
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         OnSelect: =Set(varNRMode, Blank()); Back()
                         PaddingBottom: =0
+                        PaddingLeft: =8
+                        PaddingRight: =8
                         PaddingTop: =0
                         PressedColor: =G4xG8Theme.Text
                         PressedFill: =G4xG8Theme.Page
@@ -199,26 +206,18 @@ Screens:
                         Size: =9.5
                         Text: =If(varDOALanguage = "FR", "← Retour", "← Back")
                         Width: =86
-                        FontWeight: =FontWeight.Semibold
-                        HoverBorderColor: =G4xG8Theme.Muted
-                        PaddingLeft: =8
-                        PaddingRight: =8
                   - hxNFLogoSvg:
                       Control: Image@2.2.3
                       Properties:
-                        Visible: =Parent.Width >= 600
-                        FillPortions: =0
                         Height: =28
                         Image: =SvgBadge(28, 7, "InfoBg", "#BFDBFE", "<path d='M8.5 7.5h7.2L19.5 11v9.5a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M15.5 7.5V11h4' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><path d='M10.5 14.5h6M10.5 17.5h4' stroke='#185ABD' stroke-width='1.4' stroke-linecap='round'/><circle cx='20' cy='19.5' r='3.6' fill='#185ABD'/><path d='M18.6 19.5l1 1 2-2' fill='none' stroke='#FFFFFF' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/>")
-                        ImagePosition: =ImagePosition.Fit
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
+                        Visible: =Parent.Width >= 600
                         Width: =28
                   - hxNFTitleBlock:
                       Control: HtmlViewer@2.1.0
                       Properties:
-                        FillPortions: =0
-                        Height: =40
                         HtmlText: |-
                           =With({r: fcrIO}, With({ttl: If(varNRMode = "invoice", If(appFR, "Ajouter une facture", "Add invoice") & " · " & varNRInv.'Request ID', FcrLabels.FormTitle), sub: If(varNRMode = "invoice", Coalesce(varNRInv.'IO Number', "") & " · " & Coalesce(varNRInv.SelectedVendor, ""), If(IsBlank(r.IONumber), If(appFR, "Aucun OI sélectionné", "No IO selected"), r.IONumber & " · " & r.UnitKey))}, "<div style='font-family:Segoe UI,sans-serif;height:38px;display:flex;flex-direction:column;justify-content:center;overflow:hidden'><div style='font-size:13.5px;font-weight:700;color:#172B4D;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(ttl) & "</div><div style='font-size:10.5px;color:#526277;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(sub) & "</div></div>"))
                         LayoutMinHeight: =0
@@ -231,11 +230,11 @@ Screens:
                   - hxNFTopGapL:
                       Control: Label@2.5.1
                       Properties:
-                        Visible: =Parent.Width >= 600
                         FillPortions: =1
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         Text: =""
+                        Visible: =Parent.Width >= 600
                   - hxNFStepTrack:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -273,7 +272,6 @@ Screens:
                               DisabledFill: =RGBA(0,0,0,0)
                               DisplayMode: =If(varNRStep >= 1 && !varNRSending && IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Edit, DisplayMode.Disabled)
                               Fill: =If((varNRStep = 1), G4xG8Theme.Surface, (varNRStep > 1), G4xG8Theme.SuccessBg, RGBA(0,0,0,0))
-                              FillPortions: =0
                               FocusedBorderColor: =G4xG8Theme.Focus
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
@@ -310,7 +308,6 @@ Screens:
                               DisabledFill: =RGBA(0,0,0,0)
                               DisplayMode: =If(varNRStep >= 2 && !varNRSending && IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Edit, DisplayMode.Disabled)
                               Fill: =If((varNRStep = 2), G4xG8Theme.Surface, (varNRStep > 2), G4xG8Theme.SuccessBg, RGBA(0,0,0,0))
-                              FillPortions: =0
                               FocusedBorderColor: =G4xG8Theme.Focus
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
@@ -347,7 +344,6 @@ Screens:
                               DisabledFill: =RGBA(0,0,0,0)
                               DisplayMode: =If(varNRStep >= 3 && !varNRSending && IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Edit, DisplayMode.Disabled)
                               Fill: =If((varNRStep = 3), G4xG8Theme.Surface, (varNRStep > 3), G4xG8Theme.SuccessBg, RGBA(0,0,0,0))
-                              FillPortions: =0
                               FocusedBorderColor: =G4xG8Theme.Focus
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
@@ -384,7 +380,6 @@ Screens:
                               DisabledFill: =RGBA(0,0,0,0)
                               DisplayMode: =If(varNRStep >= 4 && !varNRSending && IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Edit, DisplayMode.Disabled)
                               Fill: =If((varNRStep = 4), G4xG8Theme.Surface, (varNRStep > 4), G4xG8Theme.SuccessBg, RGBA(0,0,0,0))
-                              FillPortions: =0
                               FocusedBorderColor: =G4xG8Theme.Focus
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
@@ -413,23 +408,14 @@ Screens:
                   - hxNFTopGapR:
                       Control: Label@2.5.1
                       Properties:
-                        Visible: =Parent.Width >= 600
                         FillPortions: =1
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         Text: =""
+                        Visible: =Parent.Width >= 600
                   - hxNFPrevTgl:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        FillPortions: =0
-                        OnSelect: =Set(varNFShowPrev, !Coalesce(varNFShowPrev, true))
-                        PaddingLeft: =10
-                        PaddingRight: =10
-                        Size: =9.5
-                        Text: =If(Coalesce(varNFShowPrev, true), If(varDOALanguage = "FR", "Masquer aperçu", "Hide preview"), If(varDOALanguage = "FR", "Afficher aperçu", "Show preview"))
-                        Tooltip: =If(varDOALanguage = "FR", "Afficher ou masquer le document à gauche", "Show or hide the document preview pane")
-                        Visible: =nrPreviewReady && Parent.Width >= 1100
-                        Width: =124
                         BorderColor: =ColorValue("#BFDBFE")
                         BorderThickness: =1
                         Color: =G4xG8Theme.Link
@@ -440,24 +426,29 @@ Screens:
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
                         Height: =34
                         HoverBorderColor: =G4xG8Theme.Link
                         HoverColor: =G4xG8Theme.Nav
                         HoverFill: =G4xG8Theme.Selection
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
+                        OnSelect: =Set(varNFShowPrev, !Coalesce(varNFShowPrev, true))
+                        PaddingLeft: =10
+                        PaddingRight: =10
                         PressedColor: =G4xG8Theme.Nav
                         PressedFill: =ColorValue("#BFDBFE")
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
+                        Size: =9.5
+                        Text: =If(Coalesce(varNFShowPrev, true), If(varDOALanguage = "FR", "Masquer aperçu", "Hide preview"), If(varDOALanguage = "FR", "Afficher aperçu", "Show preview"))
+                        Tooltip: =If(varDOALanguage = "FR", "Afficher ou masquer le document à gauche", "Show or hide the document preview pane")
+                        Visible: =nrPreviewReady && Parent.Width >= 1100
+                        Width: =124
                   - hxNFAmtPill:
                       Control: HtmlViewer@2.1.0
                       Properties:
-                        Visible: =Parent.Width >= 600 || varNRStep > 1
-                        FillPortions: =0
                         Height: =34
                         HtmlText: |-
                           =With({c: nrCost, av: nrAvail}, With({over: varNRMode <> "invoice" && c > 0 && !IsBlank(av) && c > av}, "<div style='font-family:Segoe UI,sans-serif;height:32px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border-radius:8px;background:" & If(over, "#FDEEEE", c > 0, "#EEF4FF", "#F5F7FA") & ";border:1px solid " & If(over, "#FECACA", c > 0, "#BFDBFE", "#CBD5E1") & ";overflow:hidden'><span style='font-size:10.5px;font-weight:600;color:" & If(over, "#A4262C", "#526277") & "'>" & If(appFR, "Total", "Req.") & "</span><span style='font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:" & If(over, "#A4262C", c > 0, "#10283F", "#172B4D") & "'>" & FmtMoney(c, 2, true) & "</span></div>"))
@@ -467,12 +458,12 @@ Screens:
                         PaddingLeft: =0
                         PaddingRight: =0
                         PaddingTop: =0
+                        Visible: =Parent.Width >= 600 || varNRStep > 1
                         Width: =136
             - hxNFTopRule:
                 Control: Rectangle@2.3.0
                 Properties:
                   Fill: =G4xG8Theme.Border
-                  FillPortions: =0
                   Height: =1
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
@@ -482,7 +473,6 @@ Screens:
                 Properties:
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
-                  FillPortions: =1
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =16
@@ -502,7 +492,6 @@ Screens:
                         BorderThickness: =1
                         DropShadow: =DropShadow.None
                         Fill: =G4xG8Theme.Surface
-                        FillPortions: =1
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutMinHeight: =0
@@ -532,11 +521,8 @@ Screens:
                               - hxNFDocIcoSvg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    FillPortions: =0
                                     Height: =24
-                                    Image: |-
-                                      ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'><rect x='1' y='1' width='22' height='22' rx='6' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1'/><path d='M8 6.5h5.5L17 10v7.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><path d='M13.2 6.5V10H17' fill='none' stroke='#185ABD' stroke-width='1.3' stroke-linejoin='round'/></svg>")
-                                    ImagePosition: =ImagePosition.Fit
+                                    Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'><rect x='1' y='1' width='22' height='22' rx='6' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1'/><path d='M8 6.5h5.5L17 10v7.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><path d='M13.2 6.5V10H17' fill='none' stroke='#185ABD' stroke-width='1.3' stroke-linejoin='round'/></svg>")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Width: =24
@@ -555,15 +541,40 @@ Screens:
                               - hxNFZmOut:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    FillPortions: =0
+                                    BorderColor: =G4xG8Theme.Border
+                                    BorderThickness: =1
+                                    Color: =G4xG8Theme.Text
+                                    DisabledBorderColor: =G4xG8Theme.Border
+                                    DisabledColor: =ColorValue("#94A3B8")
+                                    DisabledFill: =G4xG8Theme.Page
+                                    Fill: =G4xG8Theme.Surface
+                                    FocusedBorderColor: =G4xG8Theme.Focus
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
+                                    Height: =28
+                                    HoverBorderColor: =G4xG8Theme.Muted
+                                    HoverColor: =G4xG8Theme.Text
+                                    HoverFill: =G4xG8Theme.Page
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
                                     OnSelect: =Set(varNFZoom, Max(0.8, Round(Coalesce(varNFZoom, 1.25) - 0.25, 2)))
                                     PaddingLeft: =0
                                     PaddingRight: =0
+                                    PressedColor: =G4xG8Theme.Text
+                                    PressedFill: =G4xG8Theme.Page
+                                    RadiusBottomLeft: =7
+                                    RadiusBottomRight: =7
+                                    RadiusTopLeft: =7
+                                    RadiusTopRight: =7
                                     Size: =11
                                     Text: ="−"
                                     Tooltip: =If(varDOALanguage = "FR", "Zoom arrière", "Zoom out")
                                     Visible: =!nrPreviewIsPdf
                                     Width: =30
+                              - hxNFZmPct:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
                                     BorderColor: =G4xG8Theme.Border
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.Text
@@ -581,24 +592,23 @@ Screens:
                                     HoverFill: =G4xG8Theme.Page
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    OnSelect: =Set(varNFZoom, If(Coalesce(varNFZoom, 1.25) = 1, 1.4, 1))
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
                                     PressedColor: =G4xG8Theme.Text
                                     PressedFill: =G4xG8Theme.Page
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
                                     RadiusTopLeft: =7
                                     RadiusTopRight: =7
-                              - hxNFZmPct:
-                                  Control: Classic/Button@2.2.0
-                                  Properties:
-                                    FillPortions: =0
-                                    OnSelect: =Set(varNFZoom, If(Coalesce(varNFZoom, 1.25) = 1, 1.4, 1))
-                                    PaddingLeft: =6
-                                    PaddingRight: =6
                                     Size: =8.5
                                     Text: =Text(Round(Coalesce(varNFZoom, 1.25) * 100, 0), "0", "en-US") & "%"
                                     Tooltip: =If(varDOALanguage = "FR", "Basculer 100 % / 140 %", "Toggle 100% / 140% zoom")
                                     Visible: =!nrPreviewIsPdf
                                     Width: =52
+                              - hxNFZmIn:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
                                     BorderColor: =G4xG8Theme.Border
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.Text
@@ -616,24 +626,23 @@ Screens:
                                     HoverFill: =G4xG8Theme.Page
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    OnSelect: =Set(varNFZoom, Min(2.5, Round(Coalesce(varNFZoom, 1.25) + 0.25, 2)))
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
                                     PressedColor: =G4xG8Theme.Text
                                     PressedFill: =G4xG8Theme.Page
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
                                     RadiusTopLeft: =7
                                     RadiusTopRight: =7
-                              - hxNFZmIn:
-                                  Control: Classic/Button@2.2.0
-                                  Properties:
-                                    FillPortions: =0
-                                    OnSelect: =Set(varNFZoom, Min(2.5, Round(Coalesce(varNFZoom, 1.25) + 0.25, 2)))
-                                    PaddingLeft: =0
-                                    PaddingRight: =0
                                     Size: =11
                                     Text: ="+"
                                     Tooltip: =If(varDOALanguage = "FR", "Zoom avant", "Zoom in")
                                     Visible: =!nrPreviewIsPdf
                                     Width: =30
+                              - hxNFDocClose:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
                                     BorderColor: =G4xG8Theme.Border
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.Text
@@ -651,51 +660,23 @@ Screens:
                                     HoverFill: =G4xG8Theme.Page
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    OnSelect: =Set(varNFShowPrev, false)
+                                    PaddingLeft: =8
+                                    PaddingRight: =8
                                     PressedColor: =G4xG8Theme.Text
                                     PressedFill: =G4xG8Theme.Page
                                     RadiusBottomLeft: =7
                                     RadiusBottomRight: =7
                                     RadiusTopLeft: =7
                                     RadiusTopRight: =7
-                              - hxNFDocClose:
-                                  Control: Classic/Button@2.2.0
-                                  Properties:
-                                    FillPortions: =0
-                                    OnSelect: =Set(varNFShowPrev, false)
-                                    PaddingLeft: =8
-                                    PaddingRight: =8
                                     Size: =9
                                     Text: =If(varDOALanguage = "FR", "Masquer", "Hide")
                                     Tooltip: =If(varDOALanguage = "FR", "Masquer l’aperçu", "Hide document preview")
                                     Width: =72
-                                    BorderColor: =G4xG8Theme.Border
-                                    BorderThickness: =1
-                                    Color: =G4xG8Theme.Text
-                                    DisabledBorderColor: =G4xG8Theme.Border
-                                    DisabledColor: =ColorValue("#94A3B8")
-                                    DisabledFill: =G4xG8Theme.Page
-                                    Fill: =G4xG8Theme.Surface
-                                    FocusedBorderColor: =G4xG8Theme.Focus
-                                    FocusedBorderThickness: =2
-                                    Font: =Font.'Segoe UI'
-                                    FontWeight: =FontWeight.Normal
-                                    Height: =28
-                                    HoverBorderColor: =G4xG8Theme.Muted
-                                    HoverColor: =G4xG8Theme.Text
-                                    HoverFill: =G4xG8Theme.Page
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
-                                    PressedColor: =G4xG8Theme.Text
-                                    PressedFill: =G4xG8Theme.Page
-                                    RadiusBottomLeft: =7
-                                    RadiusBottomRight: =7
-                                    RadiusTopLeft: =7
-                                    RadiusTopRight: =7
                         - hxNFDocRule:
                             Control: Rectangle@2.3.0
                             Properties:
                               Fill: =G4xG8Theme.Border
-                              FillPortions: =0
                               Height: =1
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
@@ -724,7 +705,6 @@ Screens:
                                     Fill: =Color.White
                                     Height: =Round(560 * Coalesce(varNFZoom, 1.25), 0)
                                     Image: =If(varNRPath = "645", First(hxNFFFile.Attachments).Value, First(hxNFQFile.Attachments).Value)
-                                    ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Width: =Max(260, Parent.Width - 28)
@@ -810,10 +790,9 @@ Screens:
                               - hxNFC645Svg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    Visible: =Parent.Width >= 400
                                     Height: =44
                                     Image: =SvgBadge(44, 11, If(varNRPath = "645", "#185ABD", "#EEF4FF"), If(varNRPath = "645", "#185ABD", "#BFDBFE"), "<rect x='10' y='17' width='17' height='10' rx='2' fill='none' stroke='" & If(varNRPath = "645", "#FFFFFF", "#185ABD") & "' stroke-width='1.8'/><path d='M27 20h4.5l3 3.5V27H27z' fill='none' stroke='" & If(varNRPath = "645", "#FFFFFF", "#185ABD") & "' stroke-width='1.8' stroke-linejoin='round'/><circle cx='15.5' cy='29' r='2.5' fill='none' stroke='" & If(varNRPath = "645", "#FFFFFF", "#185ABD") & "' stroke-width='1.8'/><circle cx='30.5' cy='29' r='2.5' fill='none' stroke='" & If(varNRPath = "645", "#FFFFFF", "#185ABD") & "' stroke-width='1.8'/>")
-                                    ImagePosition: =ImagePosition.Fit
+                                    Visible: =Parent.Width >= 400
                                     Width: =44
                                     X: =16
                                     Y: =23
@@ -828,13 +807,11 @@ Screens:
                                     PaddingTop: =0
                                     Width: =If(Parent.Width < 400, Parent.Width - 52, Max(140, Parent.Width - 120))
                                     X: =If(Parent.Width < 400, 12, 72)
-                                    Y: =0
                               - hxNFC645Chk:
                                   Control: Image@2.2.3
                                   Properties:
                                     Height: =22
                                     Image: =NrPathChkSvg(varNRPath = "645")
-                                    ImagePosition: =ImagePosition.Fit
                                     Width: =22
                                     X: =Parent.Width - 38
                                     Y: =34
@@ -862,8 +839,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =If(varDOALanguage = "FR", "Sélectionner DND 645 – demande de transport", "Select DND 645 – transport request")
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxNFCLPO:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -885,10 +860,9 @@ Screens:
                               - hxNFCLPOSvg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    Visible: =Parent.Width >= 400
                                     Height: =44
                                     Image: =SvgBadge(44, 11, If(varNRPath = "LPO", "#185ABD", "#EEF4FF"), If(varNRPath = "LPO", "#185ABD", "#BFDBFE"), "<path d='M14 11h16a1.5 1.5 0 0 1 1.5 1.5v19l-3-2-2.8 2-2.7-2-2.7 2-2.8-2-3 2v-19A1.5 1.5 0 0 1 14 11z' fill='none' stroke='" & If(varNRPath = "LPO", "#FFFFFF", "#185ABD") & "' stroke-width='1.8' stroke-linejoin='round'/><path d='M17.5 17.5h9M17.5 21.5h6' stroke='" & If(varNRPath = "LPO", "#FFFFFF", "#185ABD") & "' stroke-width='1.8' stroke-linecap='round'/>")
-                                    ImagePosition: =ImagePosition.Fit
+                                    Visible: =Parent.Width >= 400
                                     Width: =44
                                     X: =16
                                     Y: =23
@@ -903,13 +877,11 @@ Screens:
                                     PaddingTop: =0
                                     Width: =If(Parent.Width < 400, Parent.Width - 52, Max(140, Parent.Width - 120))
                                     X: =If(Parent.Width < 400, 12, 72)
-                                    Y: =0
                               - hxNFCLPOChk:
                                   Control: Image@2.2.3
                                   Properties:
                                     Height: =22
                                     Image: =NrPathChkSvg(varNRPath = "LPO")
-                                    ImagePosition: =ImagePosition.Fit
                                     Width: =22
                                     X: =Parent.Width - 38
                                     Y: =34
@@ -937,8 +909,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =If(varDOALanguage = "FR", "Sélectionner BCL – bon de commande local (jusqu’à 5 000 $)", "Select LPO – local purchase order (up to $5,000)")
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxNFCSOA:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -960,10 +930,9 @@ Screens:
                               - hxNFCSOASvg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    Visible: =Parent.Width >= 400
                                     Height: =44
                                     Image: =SvgBadge(44, 11, If(varNRPath = "SOA", "#185ABD", "#EEF4FF"), If(varNRPath = "SOA", "#185ABD", "#BFDBFE"), "<path d='M22 10l10 4v7.5c0 6.2-4.3 10.6-10 12.5-5.7-1.9-10-6.3-10-12.5V14l10-4z' fill='none' stroke='" & If(varNRPath = "SOA", "#FFFFFF", "#185ABD") & "' stroke-width='1.8' stroke-linejoin='round'/><path d='M17.5 22l3 3 6-6' fill='none' stroke='" & If(varNRPath = "SOA", "#FFFFFF", "#185ABD") & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>")
-                                    ImagePosition: =ImagePosition.Fit
+                                    Visible: =Parent.Width >= 400
                                     Width: =44
                                     X: =16
                                     Y: =23
@@ -978,13 +947,11 @@ Screens:
                                     PaddingTop: =0
                                     Width: =If(Parent.Width < 400, Parent.Width - 52, Max(140, Parent.Width - 120))
                                     X: =If(Parent.Width < 400, 12, 72)
-                                    Y: =0
                               - hxNFCSOAChk:
                                   Control: Image@2.2.3
                                   Properties:
                                     Height: =22
                                     Image: =NrPathChkSvg(varNRPath = "SOA")
-                                    ImagePosition: =ImagePosition.Fit
                                     Width: =22
                                     X: =Parent.Width - 38
                                     Y: =34
@@ -1012,8 +979,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =If(varDOALanguage = "FR", "Sélectionner OC – offre à commandes (jusqu’à 25 000 $)", "Select SOA – standing offer (up to $25,000)")
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxNFS1Info:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -1099,10 +1064,8 @@ Screens:
                                           - hxNFFIntakeSvg:
                                               Control: Image@2.2.3
                                               Properties:
-                                                FillPortions: =0
                                                 Height: =52
                                                 Image: =SvgBadge(52, 12, "InfoBg", "#BFDBFE", "<rect x='14' y='8' width='22' height='28' rx='3' transform='rotate(-6 25 22)' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.2'/><path d='M16 11h15l5.5 5.5V37a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M31 11v5.5h5.5' fill='#EEF4FF' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><rect x='17.5' y='19.5' width='10.5' height='6' rx='1.5' fill='none' stroke='#185ABD' stroke-width='1.3'/><path d='M28 21.2h2.8l1.7 1.8v2.5H28z' fill='none' stroke='#185ABD' stroke-width='1.3' stroke-linejoin='round'/><circle cx='20' cy='26.8' r='1.3' fill='#185ABD'/><circle cx='30' cy='26.8' r='1.3' fill='#185ABD'/><rect x='17.5' y='30.5' width='15' height='5' rx='1.4' fill='#F5F7FA' stroke='#BFDBFE' stroke-width='1.2' stroke-dasharray='2.5 1.8'/><circle cx='38.5' cy='38.5' r='8.5' fill='#185ABD' stroke='#FFFFFF' stroke-width='1.6'/><path d='M38.5 41.8v-6.2M35.8 38l2.7-2.7 2.7 2.7' fill='none' stroke='#FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/>")
-                                                ImagePosition: =ImagePosition.Fit
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
                                                 Width: =52
@@ -1135,18 +1098,23 @@ Screens:
                                   Control: Rectangle@2.3.0
                                   Properties:
                                     Fill: =G4xG8Theme.Border
-                                    FillPortions: =0
                                     Height: =140
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Visible: =Parent.Width >= 560
                                     Width: =1
                               - hxNFFFile:
-                                  Control: ModernAttachments@1.4.0
+                                  Control: ModernAttachments@1.5.0
                                   Properties:
                                     AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
                                     AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF ou image du DND 645", "DND 645 PDF or image file")
+                                    BasePaletteColor: =ColorValue("#0F766E")
                                     BorderColor: =RGBA(0,0,0,0)
+                                    BorderThickness: =0
+                                    DropShadow: =DropShadow.None
+                                    DropZoneText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
+                                    DropZoneVisibility: =DropZoneVisibility.Visible
+                                    Fill: =G4xG8Theme.Surface
                                     FillPortions: =1
                                     Height: =164
                                     Items: =Defaults('G4xG8 Fin Code Requests').Attachments
@@ -1154,16 +1122,10 @@ Screens:
                                     LayoutMinWidth: =180
                                     MaxAttachments: =1
                                     MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                                    NoAttachmentsText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
                                     OnAddFile: |-
                                       =Set(varNFHasF, true); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFFRead))
                                     OnRemoveFile: =Set(varNFHasF, false); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, Blank())
-                                    BasePaletteColor: =ColorValue("#0F766E")
-                                    BorderThickness: =0
-                                    DropShadow: =DropShadow.None
-                                    DropZoneText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
-                                    DropZoneVisibility: =DropZoneVisibility.Visible
-                                    Fill: =G4xG8Theme.Surface
-                                    NoAttachmentsText: =If(varDOALanguage = "FR", "Glissez le PDF ou scan du DND 645 ici · ou cliquez pour parcourir", "Drop DND 645 PDF or scan here · or click to browse")
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -1199,11 +1161,8 @@ Screens:
                               - hxNFFFileBadgeSvg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    FillPortions: =0
                                     Height: =42
-                                    Image: |-
-                                      ="data:image/svg+xml;utf8," & EncodeUrl(If(EndsWith(Lower(Coalesce(First(hxNFFFile.Attachments).DisplayName, "")), ".pdf"), "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42' width='42' height='42'><rect x='1' y='1' width='40' height='40' rx='10' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><path d='M12 8h11.5L29 13.5V31a1.5 1.5 0 0 1-1.5 1.5h-15.5A1.5 1.5 0 0 1 10.5 31V9.5A1.5 1.5 0 0 1 12 8z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M23.5 8v5.5H29' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><rect x='13' y='21' width='16' height='8' rx='2.5' fill='#185ABD'/><text x='21' y='27.1' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='6.5' font-weight='700' fill='#FFFFFF'>PDF</text></svg>", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42' width='42' height='42'><rect x='1' y='1' width='40' height='40' rx='10' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><path d='M12 8h11.5L29 13.5V31a1.5 1.5 0 0 1-1.5 1.5h-15.5A1.5 1.5 0 0 1 10.5 31V9.5A1.5 1.5 0 0 1 12 8z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M23.5 8v5.5H29' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><circle cx='16.5' cy='16.5' r='1.7' fill='#185ABD'/><rect x='13' y='21' width='16' height='8' rx='2.5' fill='#185ABD'/><text x='21' y='27.1' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='6.5' font-weight='700' fill='#FFFFFF'>IMG</text></svg>"))
-                                    ImagePosition: =ImagePosition.Fit
+                                    Image: ="data:image/svg+xml;utf8," & EncodeUrl(If(EndsWith(Lower(Coalesce(First(hxNFFFile.Attachments).DisplayName, "")), ".pdf"), "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42' width='42' height='42'><rect x='1' y='1' width='40' height='40' rx='10' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><path d='M12 8h11.5L29 13.5V31a1.5 1.5 0 0 1-1.5 1.5h-15.5A1.5 1.5 0 0 1 10.5 31V9.5A1.5 1.5 0 0 1 12 8z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M23.5 8v5.5H29' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><rect x='13' y='21' width='16' height='8' rx='2.5' fill='#185ABD'/><text x='21' y='27.1' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='6.5' font-weight='700' fill='#FFFFFF'>PDF</text></svg>", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42' width='42' height='42'><rect x='1' y='1' width='40' height='40' rx='10' fill='#EEF4FF' stroke='#BFDBFE' stroke-width='1.2'/><path d='M12 8h11.5L29 13.5V31a1.5 1.5 0 0 1-1.5 1.5h-15.5A1.5 1.5 0 0 1 10.5 31V9.5A1.5 1.5 0 0 1 12 8z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M23.5 8v5.5H29' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><circle cx='16.5' cy='16.5' r='1.7' fill='#185ABD'/><rect x='13' y='21' width='16' height='8' rx='2.5' fill='#185ABD'/><text x='21' y='27.1' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='6.5' font-weight='700' fill='#FFFFFF'>IMG</text></svg>"))
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Width: =42
@@ -1235,6 +1194,7 @@ Screens:
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
                                     Height: =32
+                                    HoverBorderColor: =G4xG8Theme.Link
                                     HoverColor: =G4xG8Theme.Nav
                                     HoverFill: =G4xG8Theme.Selection
                                     LayoutMinHeight: =0
@@ -1267,6 +1227,8 @@ Screens:
                                           )
                                       )
                                     PaddingBottom: =0
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
                                     PaddingTop: =0
                                     PressedColor: =G4xG8Theme.Nav
                                     PressedFill: =ColorValue("#BFDBFE")
@@ -1276,31 +1238,19 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =9
                                     Text: =If(varNRBusy, If(varDOALanguage = "FR", "Lecture…", "Reading…"), If(varDOALanguage = "FR", "↻ Relire", "↻ Re-read"))
-                                    Width: =104
-                                    FontWeight: =FontWeight.Semibold
-                                    HoverBorderColor: =G4xG8Theme.Link
-                                    FillPortions: =0
-                                    PaddingLeft: =6
-                                    PaddingRight: =6
                                     Tooltip: =If(varDOALanguage = "FR", "Relire le DND 645 avec ROC", "Re-read the DND 645 with OCR")
                                     Visible: =fcrQROn
+                                    Width: =104
                               - hxNFFDropRemove:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    DisplayMode: =If(!varNRBusy, DisplayMode.Edit, DisplayMode.Disabled)
-                                    FillPortions: =0
-                                    OnSelect: =Reset(hxNFFFile); Set(varNFHasF, false); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, Blank())
-                                    PaddingLeft: =6
-                                    PaddingRight: =6
-                                    Size: =9
-                                    Text: =If(varDOALanguage = "FR", "✕ Retirer", "✕ Remove")
-                                    Tooltip: =If(varDOALanguage = "FR", "Retirer ce fichier et en choisir un autre", "Remove this file and choose another")
                                     BorderColor: =ColorValue("#FECACA")
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.ErrorText
                                     DisabledBorderColor: =G4xG8Theme.Border
                                     DisabledColor: =ColorValue("#94A3B8")
                                     DisabledFill: =G4xG8Theme.Page
+                                    DisplayMode: =If(!varNRBusy, DisplayMode.Edit, DisplayMode.Disabled)
                                     Fill: =G4xG8Theme.Surface
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
@@ -1312,12 +1262,18 @@ Screens:
                                     HoverFill: =G4xG8Theme.ErrorBg
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    OnSelect: =Reset(hxNFFFile); Set(varNFHasF, false); Set(varNRForm, Blank()); Reset(hxNFFOK); Set(varNRPrev, Blank())
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
                                     PressedColor: =G4xG8Theme.ErrorText
                                     PressedFill: =ColorValue("#FEE2E2")
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
+                                    Size: =9
+                                    Text: =If(varDOALanguage = "FR", "✕ Retirer", "✕ Remove")
+                                    Tooltip: =If(varDOALanguage = "FR", "Retirer ce fichier et en choisir un autre", "Remove this file and choose another")
                                     Width: =96
                         - hxNFFMsg:
                             Control: HtmlViewer@2.1.0
@@ -1367,6 +1323,7 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingLeft: =10
+                              PaddingRight: =10
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
                               RadiusTopLeft: =8
@@ -1374,7 +1331,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 2 && varNRPath = "645"
-                              PaddingRight: =10
                         - hxNFFOKCard:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -1403,12 +1359,12 @@ Screens:
                                     CheckboxBorderColor: =ColorValue("#0F766E")
                                     CheckboxSize: =20
                                     Color: =G4xG8Theme.Text
+                                    FillPortions: =1
                                     Height: =38
                                     LayoutMinHeight: =16
                                     LayoutMinWidth: =16
                                     Size: =10
                                     Text: =If(nrFHas, If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport au formulaire", "I've checked these details against the form"), If(varDOALanguage = "FR", "J'ai vérifié que le formulaire est complet et que le montant est exact", "I've checked the form is complete and the amount is right"))
-                                    FillPortions: =1
                         - hxNFQHead:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -1425,8 +1381,6 @@ Screens:
                         - hxNFQSOALbl:
                             Control: Label@2.5.1
                             Properties:
-                              Text: =If(varDOALanguage = "FR", "Numéro d’offre à commandes (OC) *", "Standing offer (SOA) number *")
-                              Visible: =varNRStep = 2 && varNRPath = "SOA"
                               Color: =G4xG8Theme.Muted
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
@@ -1438,6 +1392,8 @@ Screens:
                               PaddingRight: =0
                               PaddingTop: =4
                               Size: =9.5
+                              Text: =If(varDOALanguage = "FR", "Numéro d’offre à commandes (OC) *", "Standing offer (SOA) number *")
+                              Visible: =varNRStep = 2 && varNRPath = "SOA"
                         - hxNFQSOA:
                             Control: Classic/TextInput@2.3.2
                             Properties:
@@ -1456,6 +1412,7 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingLeft: =10
+                              PaddingRight: =10
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
                               RadiusTopLeft: =8
@@ -1463,7 +1420,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 2 && varNRPath = "SOA"
-                              PaddingRight: =10
                         - hxNFQIntakeCard:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -1523,10 +1479,8 @@ Screens:
                                           - hxNFQIntakeSvg:
                                               Control: Image@2.2.3
                                               Properties:
-                                                FillPortions: =0
                                                 Height: =52
                                                 Image: =SvgBadge(52, 12, "InfoBg", "#BFDBFE", "<rect x='14' y='8' width='22' height='28' rx='3' transform='rotate(-6 25 22)' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.2'/><path d='M16 11h14l6 6v20a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M30 11v6h6' fill='#EEF4FF' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/><rect x='17' y='20' width='16' height='4.5' rx='1.2' fill='#EEF4FF' stroke='#185ABD' stroke-width='1'/><path d='M17.5 28h11M17.5 31.5h14.5M17.5 35h8' stroke='#526277' stroke-width='1.4' stroke-linecap='round'/><circle cx='38.5' cy='38.5' r='8.5' fill='#185ABD' stroke='#FFFFFF' stroke-width='1.6'/><path d='M38.5 41.8v-6.2M35.8 38l2.7-2.7 2.7 2.7' fill='none' stroke='#FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/>")
-                                                ImagePosition: =ImagePosition.Fit
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
                                                 Width: =52
@@ -1559,18 +1513,23 @@ Screens:
                                   Control: Rectangle@2.3.0
                                   Properties:
                                     Fill: =G4xG8Theme.Border
-                                    FillPortions: =0
                                     Height: =140
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Visible: =Parent.Width >= 560
                                     Width: =1
                               - hxNFQFile:
-                                  Control: ModernAttachments@1.4.0
+                                  Control: ModernAttachments@1.5.0
                                   Properties:
                                     AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
                                     AccessibleLabel: =If(varDOALanguage = "FR", "Fichier PDF de la soumission", "Quote PDF file")
+                                    BasePaletteColor: =ColorValue("#0F766E")
                                     BorderColor: =RGBA(0,0,0,0)
+                                    BorderThickness: =0
+                                    DropShadow: =DropShadow.None
+                                    DropZoneText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
+                                    DropZoneVisibility: =DropZoneVisibility.Visible
+                                    Fill: =G4xG8Theme.Surface
                                     FillPortions: =1
                                     Height: =164
                                     Items: =Defaults('G4xG8 Fin Code Requests').Attachments
@@ -1578,16 +1537,10 @@ Screens:
                                     LayoutMinWidth: =180
                                     MaxAttachments: =1
                                     MaxAttachmentsText: =If(varDOALanguage = "FR", "Un fichier à la fois", "One file at a time")
+                                    NoAttachmentsText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
                                     OnAddFile: |-
                                       =Set(varNFHasQ, true); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, With({s: JSON(First(Self.Attachments).Value, JSONFormat.IncludeBinaryData)}, "data:application/pdf;base64," & Mid(s, Find(",", s) + 1, Len(s) - Find(",", s) - 1))); If(fcrQROn, Select(hxNFQRead))
                                     OnRemoveFile: =Set(varNFHasQ, false); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, Blank())
-                                    BasePaletteColor: =ColorValue("#0F766E")
-                                    BorderThickness: =0
-                                    DropShadow: =DropShadow.None
-                                    DropZoneText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
-                                    DropZoneVisibility: =DropZoneVisibility.Visible
-                                    Fill: =G4xG8Theme.Surface
-                                    NoAttachmentsText: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Glissez la facture (PDF/image) ici · ou cliquez pour parcourir", "Drop invoice PDF or scan here · or click to browse"), If(varDOALanguage = "FR", "Glissez la soumission (PDF/image) ici · ou cliquez pour parcourir", "Drop quote PDF or scan here · or click to browse"))
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -1623,10 +1576,8 @@ Screens:
                               - hxNFQFileBadgeSvg:
                                   Control: Image@2.2.3
                                   Properties:
-                                    FillPortions: =0
                                     Height: =42
                                     Image: =SvgBadge(42, 10, "InfoBg", "#BFDBFE", "<path d='M12 8h11.5L29 13.5V31a1.5 1.5 0 0 1-1.5 1.5h-15.5A1.5 1.5 0 0 1 10.5 31V9.5A1.5 1.5 0 0 1 12 8z' fill='#FFFFFF' stroke='#185ABD' stroke-width='1.5' stroke-linejoin='round'/><path d='M23.5 8v5.5H29' fill='none' stroke='#185ABD' stroke-width='1.4' stroke-linejoin='round'/>" & If(EndsWith(Lower(Coalesce(First(hxNFQFile.Attachments).DisplayName, "")), ".pdf"), "", "<circle cx='16.5' cy='16.5' r='1.7' fill='#185ABD'/>") & "<rect x='13' y='21' width='16' height='8' rx='2.5' fill='#185ABD'/><text x='21' y='27.1' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='6.5' font-weight='700' fill='#FFFFFF'>" & If(EndsWith(Lower(Coalesce(First(hxNFQFile.Attachments).DisplayName, "")), ".pdf"), "PDF", "IMG") & "</text>")
-                                    ImagePosition: =ImagePosition.Fit
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     Width: =42
@@ -1658,6 +1609,7 @@ Screens:
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
                                     Height: =32
+                                    HoverBorderColor: =G4xG8Theme.Link
                                     HoverColor: =G4xG8Theme.Nav
                                     HoverFill: =G4xG8Theme.Selection
                                     LayoutMinHeight: =0
@@ -1693,6 +1645,8 @@ Screens:
                                           )
                                       )
                                     PaddingBottom: =0
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
                                     PaddingTop: =0
                                     PressedColor: =G4xG8Theme.Nav
                                     PressedFill: =ColorValue("#BFDBFE")
@@ -1702,31 +1656,19 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =9
                                     Text: =If(varNRBusy, If(varDOALanguage = "FR", "Lecture…", "Reading…"), If(varDOALanguage = "FR", "↻ Relire", "↻ Re-read"))
-                                    Width: =104
-                                    FontWeight: =FontWeight.Semibold
-                                    HoverBorderColor: =G4xG8Theme.Link
-                                    FillPortions: =0
-                                    PaddingLeft: =6
-                                    PaddingRight: =6
                                     Tooltip: =If(varDOALanguage = "FR", "Relire la soumission avec ROC", "Re-read the attached file with OCR")
                                     Visible: =fcrQROn
+                                    Width: =104
                               - hxNFQDropRemove:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    DisplayMode: =If(!varNRBusy, DisplayMode.Edit, DisplayMode.Disabled)
-                                    FillPortions: =0
-                                    OnSelect: =Reset(hxNFQFile); Set(varNFHasQ, false); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, Blank())
-                                    PaddingLeft: =6
-                                    PaddingRight: =6
-                                    Size: =9
-                                    Text: =If(varDOALanguage = "FR", "✕ Retirer", "✕ Remove")
-                                    Tooltip: =If(varDOALanguage = "FR", "Retirer ce fichier et en choisir un autre", "Remove this file and choose another")
                                     BorderColor: =ColorValue("#FECACA")
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.ErrorText
                                     DisabledBorderColor: =G4xG8Theme.Border
                                     DisabledColor: =ColorValue("#94A3B8")
                                     DisabledFill: =G4xG8Theme.Page
+                                    DisplayMode: =If(!varNRBusy, DisplayMode.Edit, DisplayMode.Disabled)
                                     Fill: =G4xG8Theme.Surface
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
@@ -1738,12 +1680,18 @@ Screens:
                                     HoverFill: =G4xG8Theme.ErrorBg
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    OnSelect: =Reset(hxNFQFile); Set(varNFHasQ, false); Set(varNRRead, Blank()); Clear(colNRLines); Reset(hxNFQOK); Set(varNRPrev, Blank())
+                                    PaddingLeft: =6
+                                    PaddingRight: =6
                                     PressedColor: =G4xG8Theme.ErrorText
                                     PressedFill: =ColorValue("#FEE2E2")
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
+                                    Size: =9
+                                    Text: =If(varDOALanguage = "FR", "✕ Retirer", "✕ Remove")
+                                    Tooltip: =If(varDOALanguage = "FR", "Retirer ce fichier et en choisir un autre", "Remove this file and choose another")
                                     Width: =96
                         - hxNFQMsg:
                             Control: HtmlViewer@2.1.0
@@ -1804,13 +1752,13 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
                                     Reset: =varNRRst
                                     Size: =10
-                                    PaddingRight: =10
                               - hxNFQNo:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
@@ -1829,6 +1777,7 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
@@ -1836,7 +1785,6 @@ Screens:
                                     Reset: =varNRRst
                                     Size: =10
                                     Width: =180
-                                    PaddingRight: =10
                         - hxNFQLblB:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -1899,13 +1847,13 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
                                     Reset: =varNRRst
                                     Size: =10
-                                    PaddingRight: =10
                               - hxNFQTax:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
@@ -1926,13 +1874,13 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
                                     Reset: =varNRRst
                                     Size: =10
-                                    PaddingRight: =10
                               - hxNFQTotal:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
@@ -1953,13 +1901,13 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
                                     Reset: =varNRRst
                                     Size: =10
-                                    PaddingRight: =10
                         - hxNFLHead:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -1978,12 +1926,12 @@ Screens:
                             Variant: Vertical
                             Properties:
                               AccessibleLabel: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Articles de la facture", "Invoice line items"), If(varDOALanguage = "FR", "Articles de la soumission", "Quote line items"))
-                              TabIndex: =0
                               FillPortions: =0
                               Height: =Min(CountRows(Self.AllItems), 12) * 38
                               Items: =Sort(Filter(colNRLines, !Removed), LineNo)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =38
                               Visible: =varNRStep = 2 && varNRPath <> "645" && hxNFQFile.AttachmentsCount = 1 && CountRows(Filter(colNRLines, !Removed)) > 0
@@ -2011,8 +1959,6 @@ Screens:
                                     RadiusTopRight: =6
                                     Size: =9.5
                                     Width: =Max(120, Parent.TemplateWidth - 266)
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     Y: =3
                               - hxNFLQty:
                                   Control: Classic/TextInput@2.3.2
@@ -2038,8 +1984,6 @@ Screens:
                                     RadiusTopRight: =6
                                     Size: =9.5
                                     Width: =56
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     X: =Parent.TemplateWidth - 262
                                     Y: =3
                               - hxNFLPrice:
@@ -2066,8 +2010,6 @@ Screens:
                                     RadiusTopRight: =6
                                     Size: =9.5
                                     Width: =80
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     X: =Parent.TemplateWidth - 202
                                     Y: =3
                               - hxNFLAmt:
@@ -2094,8 +2036,6 @@ Screens:
                                     RadiusTopRight: =6
                                     Size: =9.5
                                     Width: =86
-                                    LayoutMinHeight: =0
-                                    LayoutMinWidth: =0
                                     X: =Parent.TemplateWidth - 118
                                     Y: =3
                               - hxNFLDel:
@@ -2113,16 +2053,16 @@ Screens:
                                     PaddingRight: =0
                                     PressedColor: =G4xG8Theme.ErrorText
                                     PressedFill: =ColorValue("#FEE2E2")
+                                    RadiusBottomLeft: =6
+                                    RadiusBottomRight: =6
+                                    RadiusTopLeft: =6
+                                    RadiusTopRight: =6
                                     Size: =10
                                     Text: ="✕"
                                     Tooltip: =If(varDOALanguage = "FR", "Retirer cette ligne", "Remove this line")
                                     Width: =28
                                     X: =Parent.TemplateWidth - 28
                                     Y: =3
-                                    RadiusBottomLeft: =6
-                                    RadiusBottomRight: =6
-                                    RadiusTopLeft: =6
-                                    RadiusTopRight: =6
                         - hxNFLAddRow:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -2151,7 +2091,9 @@ Screens:
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
                                     Height: =30
+                                    HoverBorderColor: =G4xG8Theme.Muted
                                     HoverColor: =G4xG8Theme.Text
                                     HoverFill: =G4xG8Theme.Page
                                     LayoutMinHeight: =0
@@ -2169,8 +2111,6 @@ Screens:
                                     Size: =9.5
                                     Text: =If(varDOALanguage = "FR", "+ Ajouter une ligne", "+ Add a line")
                                     Width: =150
-                                    FontWeight: =FontWeight.Normal
-                                    HoverBorderColor: =G4xG8Theme.Muted
                               - hxNFLUndo:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2184,7 +2124,9 @@ Screens:
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
                                     Height: =30
+                                    HoverBorderColor: =G4xG8Theme.Muted
                                     HoverColor: =G4xG8Theme.Text
                                     HoverFill: =G4xG8Theme.Page
                                     LayoutMinHeight: =0
@@ -2203,8 +2145,6 @@ Screens:
                                     Text: =If(varDOALanguage = "FR", "Remettre les lignes retirées", "Put back removed lines")
                                     Visible: =CountRows(Filter(colNRLines, Removed)) > 0
                                     Width: =200
-                                    FontWeight: =FontWeight.Normal
-                                    HoverBorderColor: =G4xG8Theme.Muted
                         - hxNFQSums:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -2246,12 +2186,12 @@ Screens:
                                     CheckboxBorderColor: =ColorValue("#0F766E")
                                     CheckboxSize: =20
                                     Color: =G4xG8Theme.Text
+                                    FillPortions: =1
                                     Height: =38
                                     LayoutMinHeight: =16
                                     LayoutMinWidth: =16
                                     Size: =10
                                     Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport à la facture", "I've checked these details against the invoice"), If(varDOALanguage = "FR", "J'ai vérifié ces détails par rapport à la soumission", "I've checked these details against the quote"))
-                                    FillPortions: =1
                         - hxNFQBtnRow:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -2269,6 +2209,7 @@ Screens:
                               - hxNFQAdd:
                                   Control: Classic/Button@2.2.0
                                   Properties:
+                                    BorderColor: =G4xG8Theme.Link
                                     BorderThickness: =1
                                     Color: =Color.White
                                     DisabledBorderColor: =G4xG8Theme.Border
@@ -2280,6 +2221,7 @@ Screens:
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
                                     Height: =38
+                                    HoverBorderColor: =G4xG8Theme.Nav
                                     HoverColor: =Color.White
                                     HoverFill: =G4xG8Theme.Nav
                                     LayoutMinHeight: =0
@@ -2316,24 +2258,23 @@ Screens:
                                     Size: =10.5
                                     Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Confirmer la facture", "Confirm invoice"), If(varDOALanguage = "FR", "Confirmer la soumission", "Confirm quote"))
                                     Width: =196
-                                    BorderColor: =G4xG8Theme.Link
-                                    FontWeight: =FontWeight.Semibold
-                                    HoverBorderColor: =G4xG8Theme.Nav
                               - hxNFQClear:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    DisplayMode: =If(varNRSending || !IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Disabled, DisplayMode.Edit)
                                     BorderColor: =ColorValue("#FECACA")
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.ErrorText
                                     DisabledBorderColor: =G4xG8Theme.Border
                                     DisabledColor: =ColorValue("#94A3B8")
                                     DisabledFill: =G4xG8Theme.Page
+                                    DisplayMode: =If(varNRSending || !IsEmpty(Filter(colNRStored, DocId > 0)), DisplayMode.Disabled, DisplayMode.Edit)
                                     Fill: =G4xG8Theme.Surface
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Normal
                                     Height: =38
+                                    HoverBorderColor: =G4xG8Theme.ErrorText
                                     HoverColor: =G4xG8Theme.ErrorText
                                     HoverFill: =G4xG8Theme.ErrorBg
                                     LayoutMinHeight: =0
@@ -2351,8 +2292,6 @@ Screens:
                                     Text: =If(varNRMode = "invoice", If(varDOALanguage = "FR", "Retirer les factures", "Remove all invoices"), If(varDOALanguage = "FR", "Retirer toutes les soumissions", "Remove all quotes"))
                                     Visible: =CountRows(colNRQ) > 0
                                     Width: =210
-                                    FontWeight: =FontWeight.Normal
-                                    HoverBorderColor: =G4xG8Theme.ErrorText
                         - hxNFQList:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -2387,23 +2326,23 @@ Screens:
                             Properties:
                               AccessibleLabel: =If(varDOALanguage = "FR", "Soumission à retenir pour cette demande", "Quote to use for this request")
                               BorderColor: =G4xG8Theme.Border
-                              Height: =38
-                              Items: |-
-                                =ForAll(Sort(colNRQ, Amount), {Value: Vendor & " · " & FmtMoney(Amount, 2, true), N: N, Amount: Amount})
-                              Items.Value: =Value
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              Size: =10
-                              Visible: =varNRStep = 2 && varNRPath <> "645" && CountRows(colNRQ) > 1
                               ChevronBackground: =G4xG8Theme.Page
                               ChevronFill: =ColorValue("#475569")
                               Color: =G4xG8Theme.Text
                               Fill: =G4xG8Theme.Surface
                               FocusedBorderColor: =G4xG8Theme.Focus
                               Font: =Font.'Segoe UI'
+                              Height: =38
                               HoverBorderColor: =G4xG8Theme.Muted
+                              Items: |-
+                                =ForAll(Sort(colNRQ, Amount), {Value: Vendor & " · " & FmtMoney(Amount, 2, true), N: N, Amount: Amount})
+                              Items.Value: =Value
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
                               SelectionColor: =Color.White
                               SelectionFill: =G4xG8Theme.Link
+                              Size: =10
+                              Visible: =varNRStep = 2 && varNRPath <> "645" && CountRows(colNRQ) > 1
                         - hxNFQWhy:
                             Control: Classic/TextInput@2.3.2
                             Properties:
@@ -2422,6 +2361,7 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingLeft: =10
+                              PaddingRight: =10
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
                               RadiusTopLeft: =8
@@ -2429,7 +2369,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 2 && varNRPath <> "645" && nrNotLow
-                              PaddingRight: =10
                         - hxNFAHead:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -2483,7 +2422,9 @@ Screens:
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =If((varNRCI = "510"), FontWeight.Semibold, FontWeight.Normal)
                                     Height: =38
+                                    HoverBorderColor: =If((varNRCI = "510"), G4xG8Theme.Nav, G4xG8Theme.Muted)
                                     HoverColor: =If((varNRCI = "510"), Color.White, G4xG8Theme.Text)
                                     HoverFill: =If((varNRCI = "510"), G4xG8Theme.Nav, G4xG8Theme.Page)
                                     LayoutMinHeight: =0
@@ -2499,8 +2440,6 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =10
                                     Text: =FcrLabels.CIOM & If(fcrIO.HasSplit, "  " & Text(fcrIO.OMAvailable, "#,##0.00", "en-US"), "")
-                                    FontWeight: =If((varNRCI = "510"), FontWeight.Semibold, FontWeight.Normal)
-                                    HoverBorderColor: =If((varNRCI = "510"), G4xG8Theme.Nav, G4xG8Theme.Muted)
                               - hxNFCIPay:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2512,7 +2451,9 @@ Screens:
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
+                                    FontWeight: =If((varNRCI = "512"), FontWeight.Semibold, FontWeight.Normal)
                                     Height: =38
+                                    HoverBorderColor: =If((varNRCI = "512"), G4xG8Theme.Nav, G4xG8Theme.Muted)
                                     HoverColor: =If((varNRCI = "512"), Color.White, G4xG8Theme.Text)
                                     HoverFill: =If((varNRCI = "512"), G4xG8Theme.Nav, G4xG8Theme.Page)
                                     LayoutMinHeight: =0
@@ -2528,8 +2469,6 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =10
                                     Text: =FcrLabels.CIPay & If(fcrIO.HasSplit, "  " & Text(fcrIO.PayAvailable, "#,##0.00", "en-US"), "")
-                                    FontWeight: =If((varNRCI = "512"), FontWeight.Semibold, FontWeight.Normal)
-                                    HoverBorderColor: =If((varNRCI = "512"), G4xG8Theme.Nav, G4xG8Theme.Muted)
                         - hxNFWhoWhenLbl:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -2565,6 +2504,7 @@ Screens:
                                     Color: =G4xG8Theme.Text
                                     Default: =If(varNRPath = "645" && nrFHas, Trim(varNRForm.Rank & " " & varNRForm.Name), "")
                                     Fill: =G4xG8Theme.Surface
+                                    FillPortions: =1
                                     FocusedBorderColor: =G4xG8Theme.Focus
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -2574,14 +2514,13 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingLeft: =10
+                                    PaddingRight: =10
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
                                     Reset: =varNRRst
                                     Size: =10
-                                    PaddingRight: =10
-                                    FillPortions: =1
                               - hxNFWhen:
                                   Control: Classic/DatePicker@2.6.0
                                   Properties:
@@ -2632,6 +2571,7 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingLeft: =10
+                              PaddingRight: =10
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
                               RadiusTopLeft: =8
@@ -2639,7 +2579,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 3
-                              PaddingRight: =10
                         - hxNFWhatLbl:
                             Control: Label@2.5.1
                             Properties:
@@ -2676,6 +2615,7 @@ Screens:
                               LayoutMinWidth: =0
                               Mode: =TextMode.MultiLine
                               PaddingLeft: =10
+                              PaddingRight: =10
                               PaddingTop: =6
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
@@ -2684,7 +2624,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 3
-                              PaddingRight: =10
                         - hxNFWhyLbl:
                             Control: Label@2.5.1
                             Properties:
@@ -2720,6 +2659,7 @@ Screens:
                               LayoutMinWidth: =0
                               Mode: =TextMode.MultiLine
                               PaddingLeft: =10
+                              PaddingRight: =10
                               PaddingTop: =6
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
@@ -2728,7 +2668,6 @@ Screens:
                               Reset: =varNRRst
                               Size: =10
                               Visible: =varNRStep = 3
-                              PaddingRight: =10
                         - hxNFAAmt:
                             Control: HtmlViewer@2.1.0
                             Properties:
@@ -2826,7 +2765,6 @@ Screens:
                               BorderThickness: =1
                               DropShadow: =DropShadow.None
                               Fill: =G4xG8Theme.Surface
-                              FillPortions: =1
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutDirection: =LayoutDirection.Vertical
                               LayoutMinHeight: =0
@@ -2857,7 +2795,6 @@ Screens:
                 Control: Rectangle@2.3.0
                 Properties:
                   Fill: =G4xG8Theme.Border
-                  FillPortions: =0
                   Height: =1
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
@@ -2880,18 +2817,20 @@ Screens:
                   - hxNFCancel:
                       Control: Classic/Button@2.2.0
                       Properties:
-                        DisplayMode: =If(varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         BorderColor: =G4xG8Theme.Border
                         BorderThickness: =1
                         Color: =G4xG8Theme.Text
                         DisabledBorderColor: =G4xG8Theme.Border
                         DisabledColor: =ColorValue("#94A3B8")
                         DisabledFill: =G4xG8Theme.Page
+                        DisplayMode: =If(varNRSending, DisplayMode.Disabled, DisplayMode.Edit)
                         Fill: =G4xG8Theme.Surface
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Normal
                         Height: =38
+                        HoverBorderColor: =G4xG8Theme.Muted
                         HoverColor: =G4xG8Theme.Text
                         HoverFill: =G4xG8Theme.Page
                         LayoutMinHeight: =0
@@ -2919,12 +2858,9 @@ Screens:
                         Size: =10
                         Text: =FcrLabels.Cancel
                         Width: =If(Parent.Width < 600, 76, 104)
-                        FontWeight: =FontWeight.Normal
-                        HoverBorderColor: =G4xG8Theme.Muted
                   - hxNFFootHint:
                       Control: Label@2.5.1
                       Properties:
-                        Visible: =Parent.Width >= 640
                         Color: =If(varNRPending.RequestId > 0 && !varNRSending && (varNRMode = "invoice" || varNRStep = 4), G4xG8Theme.ErrorText, If(varNRMode = "invoice", CountRows(colNRQ) >= 1, nrStepOK), G4xG8Theme.SuccessText, G4xG8Theme.Muted)
                         FillPortions: =1
                         Font: =Font.'Segoe UI'
@@ -2935,6 +2871,7 @@ Screens:
                         Size: =9.5
                         Text: |-
                           =If(varNRPending.RequestId > 0 && !varNRSending && (varNRMode = "invoice" || varNRStep = 4), If(varDOALanguage = "FR", "Fichiers enregistrés", "Files saved") & " " & CountRows(Filter(colNRStored, Done)) & "/" & CountRows(colNRStored) & If(varDOALanguage = "FR", " · Envoi incomplet", " · Save incomplete"), varNRMode = "invoice", If(CountRows(colNRQ) >= 1, If(varDOALanguage = "FR", "Prêt à enregistrer la facture", "Ready to save invoice"), If(varDOALanguage = "FR", "Joignez et confirmez au moins 1 facture", "Attach and confirm at least 1 invoice")), Switch(varNRStep, 1, If(IsBlank(varNRPath), If(varDOALanguage = "FR", "Choisissez DND 645, BCL ou OC pour continuer", "Choose DND 645, LPO, or SOA to continue"), If(varDOALanguage = "FR", "Parcours sélectionné : ", "Selected path: ") & varNRPath), 2, If(nrStepOK, If(varDOALanguage = "FR", "Documents vérifiés — prêt pour les détails", "Documents verified — ready for purchase details"), varNRPath = "645", If(varDOALanguage = "FR", "Joignez le DND 645, entrez le montant et cochez la vérification", "Attach DND 645, enter amount, and check verification"), If(varDOALanguage = "FR", "Confirmez les soumissions requises pour activer Suivant", "Confirm the required quote(s) above to enable Next")), 3, If(nrStepOK, If(varDOALanguage = "FR", "Tous les champs requis sont remplis", "All required purchase details are complete"), If(varDOALanguage = "FR", "Remplissez Qui, Quoi, Quand, Où et Pourquoi", "Complete Who, What, When, Where, and Why")), If(nrStepOK, If(varDOALanguage = "FR", "Prêt pour l’envoi au FMC", "Ready to send to FMC"), If(varDOALanguage = "FR", "Complétez les éléments requis avant l’envoi", "Complete missing required items before sending"))))
+                        Visible: =Parent.Width >= 640
                   - hxNFPrev:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -2949,7 +2886,9 @@ Screens:
                         FocusedBorderColor: =G4xG8Theme.Focus
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Normal
                         Height: =38
+                        HoverBorderColor: =G4xG8Theme.Muted
                         HoverColor: =G4xG8Theme.Text
                         HoverFill: =G4xG8Theme.Page
                         LayoutMinHeight: =0
@@ -2966,11 +2905,10 @@ Screens:
                         Size: =10
                         Text: =If(varDOALanguage = "FR", "Précédent", "Back")
                         Width: =If(Parent.Width < 600, 82, 112)
-                        FontWeight: =FontWeight.Normal
-                        HoverBorderColor: =G4xG8Theme.Muted
                   - hxNFNext:
                       Control: Classic/Button@2.2.0
                       Properties:
+                        BorderColor: =G4xG8Theme.Link
                         BorderThickness: =1
                         Color: =Color.White
                         DisabledBorderColor: =G4xG8Theme.Border
@@ -2982,6 +2920,7 @@ Screens:
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
                         Height: =38
+                        HoverBorderColor: =G4xG8Theme.Nav
                         HoverColor: =Color.White
                         HoverFill: =G4xG8Theme.Nav
                         LayoutMinHeight: =0
@@ -3133,9 +3072,6 @@ Screens:
                         Size: =10
                         Text: =If(varNRPending.RequestId > 0 && !varNRSending && (varNRMode = "invoice" || varNRStep = 4), If(varDOALanguage = "FR", "Réessayer", "Retry save"), varNRMode = "invoice", If(varNRSending, If(varDOALanguage = "FR", "Enregistrement…", "Saving…"), If(varDOALanguage = "FR", "Enregistrer la facture", "Save invoice")), If(varNRStep = 4, If(varNRSending, If(varDOALanguage = "FR", "Envoi…", "Sending…"), FcrLabels.Send), If(varDOALanguage = "FR", "Suivant", "Next")))
                         Width: =If(Parent.Width < 600, 172, 196)
-                        BorderColor: =G4xG8Theme.Link
-                        FontWeight: =FontWeight.Semibold
-                        HoverBorderColor: =G4xG8Theme.Nav
       - hxNFPdf:
           Control: PDFViewer@2.5.0
           Properties:
