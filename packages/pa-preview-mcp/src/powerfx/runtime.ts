@@ -1,4 +1,6 @@
 import { Expr, NamedFormulaDef, parseFormula, parseNamedFormulas } from './parser';
+import { formatDate } from './format-date';
+import { dateFromText, hydrateFixtureRow } from '../fixture-dates';
 import { ControlMetrics, EvalDiagnostic, NotifyEntry, PaControlNode, PaScreen } from '../types';
 
 export interface EvalScope {
@@ -273,37 +275,6 @@ function parseHexColor(input: string): [number, number, number, number] | null {
   return null;
 }
 
-function formatDate(d: Date, fmt: string, lang?: string): string {
-  const isFR = (lang || '').toLowerCase().startsWith('fr');
-  const monthsShortEN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const monthsShortFR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  const monthsLongEN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const monthsLongFR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-  const daysShortEN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const daysShortFR = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-  const daysLongEN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const daysLongFR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-  const pad2 = (n: number) => String(n).padStart(2, '0');
-
-  return fmt.replace(/yyyy|yy|mmmm|mmm|mm|dddd|ddd|dd|\bd\b|hh|HH|ss/g, (tok) => {
-    switch (tok) {
-      case 'yyyy': return String(d.getFullYear());
-      case 'yy': return String(d.getFullYear()).slice(-2);
-      case 'mmmm': return (isFR ? monthsLongFR : monthsLongEN)[d.getMonth()];
-      case 'mmm': return (isFR ? monthsShortFR : monthsShortEN)[d.getMonth()];
-      case 'mm': return pad2(d.getMonth() + 1);
-      case 'dddd': return (isFR ? daysLongFR : daysLongEN)[d.getDay()];
-      case 'ddd': return (isFR ? daysShortFR : daysShortEN)[d.getDay()];
-      case 'dd': return pad2(d.getDate());
-      case 'd': return String(d.getDate());
-      case 'hh':
-      case 'HH': return pad2(d.getHours());
-      case 'ss': return pad2(d.getSeconds());
-      default: return tok;
-    }
-  });
-}
-
 function formatNumber(n: number, fmt: string, lang?: string): string {
   const isFR = (lang || '').toLowerCase().startsWith('fr');
   const hasDollar = fmt.includes('$');
@@ -371,7 +342,7 @@ export class PowerFxRuntime {
   loadDataSources(sources: Record<string, Record<string, unknown>[]>) {
     this.dataSources.clear();
     for (const [k, rows] of Object.entries(sources)) {
-      this.dataSources.set(k, rows.map((r) => ({ ...r })));
+      this.dataSources.set(k, rows.map((r) => hydrateFixtureRow(k, r)));
     }
     this.invalidateCache();
   }
@@ -792,11 +763,11 @@ export class PowerFxRuntime {
     // Check UDFs first
     const udf = this.udfs.get(rawName);
     if (udf) {
-      const locals: Record<string, unknown> = { ...(scope.locals ?? {}) };
+      const locals: Record<string, unknown> = {};
       (udf.params ?? []).forEach((p, idx) => {
         locals[p] = args[idx] ? this.evalExpr(args[idx], scope) : null;
       });
-      return this.evalExpr(udf.expr, { ...scope, locals });
+      return this.evalExpr(udf.expr, { locals });
     }
 
     switch (fn) {
@@ -1234,7 +1205,7 @@ export class PowerFxRuntime {
           return fmt ? formatDate(v, fmt, lang) : v.toLocaleDateString();
         }
         if (typeof v === 'string' && fmt && /^\d{4}-\d{2}-\d{2}/.test(v)) {
-          const dt = new Date(v);
+          const dt = dateFromText(v);
           if (!Number.isNaN(dt.getTime())) return formatDate(dt, fmt, lang);
         }
         if (typeof v === 'number' && fmt) {
@@ -1299,14 +1270,12 @@ export class PowerFxRuntime {
         const v = this.evalExpr(args[0], scope);
         if (v instanceof Date) return v;
         const raw = toStringVal(v).trim();
-        const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-        if (isoDay) return new Date(Number(isoDay[1]), Number(isoDay[2]) - 1, Number(isoDay[3]));
-        const dt = new Date(raw);
+        const dt = dateFromText(raw);
         return Number.isNaN(dt.getTime()) ? null : dt;
       }
       case 'dateadd': {
         const base = this.evalExpr(args[0], scope);
-        const d = base instanceof Date ? new Date(base.getTime()) : new Date(toStringVal(base));
+        const d = base instanceof Date ? new Date(base.getTime()) : dateFromText(toStringVal(base));
         const delta = toNumber(this.evalExpr(args[1], scope));
         const unit = args[2] ? toStringVal(this.evalExpr(args[2], scope)) : 'Days';
         if (unit === 'Days') d.setDate(d.getDate() + delta);
@@ -1318,8 +1287,8 @@ export class PowerFxRuntime {
       case 'datediff': {
         const a = this.evalExpr(args[0], scope);
         const b = this.evalExpr(args[1], scope);
-        const da = a instanceof Date ? a : new Date(toStringVal(a));
-        const db = b instanceof Date ? b : new Date(toStringVal(b));
+        const da = a instanceof Date ? a : dateFromText(toStringVal(a));
+        const db = b instanceof Date ? b : dateFromText(toStringVal(b));
         const diffMs = db.getTime() - da.getTime();
         const unit = args[2] ? toStringVal(this.evalExpr(args[2], scope)) : 'Days';
         if (unit === 'Days') return Math.round(diffMs / 86400000);
@@ -1329,19 +1298,19 @@ export class PowerFxRuntime {
       }
       case 'year': {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getFullYear();
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getFullYear();
       }
       case 'month': {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getMonth() + 1;
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getMonth() + 1;
       }
       case 'day': {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getDate();
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getDate();
       }
       case 'weekday': {
         const v = this.evalExpr(args[0], scope);
-        const d = v instanceof Date ? v : new Date(toStringVal(v));
+        const d = v instanceof Date ? v : dateFromText(toStringVal(v));
         if (Number.isNaN(d.getTime())) return 1;
         const start = args[1] ? toNumber(this.evalExpr(args[1], scope)) : 1;
         const dow = d.getDay(); // 0=Sun..6=Sat

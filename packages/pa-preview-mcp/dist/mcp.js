@@ -14,20 +14,32 @@ import YAML from "yaml";
 
 // src/fixture-dates.ts
 var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+var TEXT_DATES = /* @__PURE__ */ new Map([
+  ["G4xG8 ARI Receipts", /* @__PURE__ */ new Set(["RDate", "GSRDate", "BillMonth"])],
+  ["G4xG8 ARI Lines", /* @__PURE__ */ new Set(["TransDate"])],
+  ["G4xG8 ARI Bills", /* @__PURE__ */ new Set(["RunDate", "DueDate", "BillMonth"])]
+]);
+function dateFromText(value) {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value);
+}
 function hydrateDates(value) {
+  if (value instanceof Date) return value;
   if (typeof value === "string" && ISO_DATE_RE.test(value)) {
-    const date = new Date(value);
+    const date = dateFromText(value);
     if (!Number.isNaN(date.getTime())) return date;
   }
   if (Array.isArray(value)) return value.map(hydrateDates);
   if (value && typeof value === "object") {
-    const result = {};
-    for (const [key, field] of Object.entries(value)) {
-      result[key] = key === "RDate" ? field : hydrateDates(field);
-    }
-    return result;
+    return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, hydrateDates(field)]));
   }
   return value;
+}
+function hydrateFixtureRow(source, row) {
+  const textDates = TEXT_DATES.get(source);
+  return Object.fromEntries(Object.entries(row).map(([key, field]) => [
+    key,
+    textDates?.has(key) ? field : hydrateDates(field)
+  ]));
 }
 
 // src/yaml-loader.ts
@@ -176,7 +188,7 @@ function loadFixtures(targetPath, appFile, explicitFixturesPath) {
         for (const [dsName, rows] of Object.entries(raw)) {
           if (Array.isArray(rows)) {
             hydrated[dsName] = rows.map((r) => {
-              const row = hydrateDates(r);
+              const row = hydrateFixtureRow(dsName, r);
               return dsName === "G4xG8 Request Documents" && row ? loadDocumentFixture(row, file) : row;
             });
           }
@@ -721,6 +733,50 @@ function parseNamedFormulas(rawFormulas) {
   return defs;
 }
 
+// src/powerfx/format-date.ts
+function formatDate(d, fmt, lang) {
+  const isFR = (lang || "").toLowerCase().startsWith("fr");
+  const monthsShortEN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthsShortFR = ["janv.", "f\xE9vr.", "mars", "avr.", "mai", "juin", "juil.", "ao\xFBt", "sept.", "oct.", "nov.", "d\xE9c."];
+  const monthsLongEN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthsLongFR = ["janvier", "f\xE9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\xFBt", "septembre", "octobre", "novembre", "d\xE9cembre"];
+  const daysShortEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const daysShortFR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const daysLongEN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const daysLongFR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const pad2 = (n) => String(n).padStart(2, "0");
+  return fmt.replace(/yyyy|yy|mmmm|mmm|mm|dddd|ddd|dd|\bd\b|hh|ss/gi, (tok, offset) => {
+    switch (tok.toLowerCase()) {
+      case "yyyy":
+        return String(d.getFullYear());
+      case "yy":
+        return String(d.getFullYear()).slice(-2);
+      case "mmmm":
+        return (isFR ? monthsLongFR : monthsLongEN)[d.getMonth()];
+      case "mmm":
+        return (isFR ? monthsShortFR : monthsShortEN)[d.getMonth()];
+      case "mm": {
+        const minutes = /hh?:?$/i.test(fmt.slice(0, offset)) || /^:?ss?/i.test(fmt.slice(offset + 2));
+        return pad2(minutes ? d.getMinutes() : d.getMonth() + 1);
+      }
+      case "dddd":
+        return (isFR ? daysLongFR : daysLongEN)[d.getDay()];
+      case "ddd":
+        return (isFR ? daysShortFR : daysShortEN)[d.getDay()];
+      case "dd":
+        return pad2(d.getDate());
+      case "d":
+        return String(d.getDate());
+      case "hh":
+        return pad2(d.getHours());
+      case "ss":
+        return pad2(d.getSeconds());
+      default:
+        return tok;
+    }
+  });
+}
+
 // src/powerfx/runtime.ts
 var POWER_ENUMS = {
   Color: {
@@ -964,47 +1020,6 @@ function parseHexColor(input) {
   }
   return null;
 }
-function formatDate(d, fmt, lang) {
-  const isFR = (lang || "").toLowerCase().startsWith("fr");
-  const monthsShortEN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const monthsShortFR = ["janv.", "f\xE9vr.", "mars", "avr.", "mai", "juin", "juil.", "ao\xFBt", "sept.", "oct.", "nov.", "d\xE9c."];
-  const monthsLongEN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const monthsLongFR = ["janvier", "f\xE9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\xFBt", "septembre", "octobre", "novembre", "d\xE9cembre"];
-  const daysShortEN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const daysShortFR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-  const daysLongEN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const daysLongFR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-  const pad2 = (n) => String(n).padStart(2, "0");
-  return fmt.replace(/yyyy|yy|mmmm|mmm|mm|dddd|ddd|dd|\bd\b|hh|HH|ss/g, (tok) => {
-    switch (tok) {
-      case "yyyy":
-        return String(d.getFullYear());
-      case "yy":
-        return String(d.getFullYear()).slice(-2);
-      case "mmmm":
-        return (isFR ? monthsLongFR : monthsLongEN)[d.getMonth()];
-      case "mmm":
-        return (isFR ? monthsShortFR : monthsShortEN)[d.getMonth()];
-      case "mm":
-        return pad2(d.getMonth() + 1);
-      case "dddd":
-        return (isFR ? daysLongFR : daysLongEN)[d.getDay()];
-      case "ddd":
-        return (isFR ? daysShortFR : daysShortEN)[d.getDay()];
-      case "dd":
-        return pad2(d.getDate());
-      case "d":
-        return String(d.getDate());
-      case "hh":
-      case "HH":
-        return pad2(d.getHours());
-      case "ss":
-        return pad2(d.getSeconds());
-      default:
-        return tok;
-    }
-  });
-}
 function formatNumber(n, fmt, lang) {
   const isFR = (lang || "").toLowerCase().startsWith("fr");
   const hasDollar = fmt.includes("$");
@@ -1066,7 +1081,7 @@ var PowerFxRuntime = class {
   loadDataSources(sources) {
     this.dataSources.clear();
     for (const [k, rows] of Object.entries(sources)) {
-      this.dataSources.set(k, rows.map((r) => ({ ...r })));
+      this.dataSources.set(k, rows.map((r) => hydrateFixtureRow(k, r)));
     }
     this.invalidateCache();
   }
@@ -1411,11 +1426,11 @@ var PowerFxRuntime = class {
     const fn = rawName.toLowerCase();
     const udf = this.udfs.get(rawName);
     if (udf) {
-      const locals = { ...scope.locals ?? {} };
+      const locals = {};
       (udf.params ?? []).forEach((p, idx) => {
         locals[p] = args[idx] ? this.evalExpr(args[idx], scope) : null;
       });
-      return this.evalExpr(udf.expr, { ...scope, locals });
+      return this.evalExpr(udf.expr, { locals });
     }
     switch (fn) {
       // ---- Control flow & logic ----
@@ -1823,7 +1838,7 @@ var PowerFxRuntime = class {
           return fmt ? formatDate(v, fmt, lang) : v.toLocaleDateString();
         }
         if (typeof v === "string" && fmt && /^\d{4}-\d{2}-\d{2}/.test(v)) {
-          const dt = new Date(v);
+          const dt = dateFromText(v);
           if (!Number.isNaN(dt.getTime())) return formatDate(dt, fmt, lang);
         }
         if (typeof v === "number" && fmt) {
@@ -1886,14 +1901,12 @@ var PowerFxRuntime = class {
         const v = this.evalExpr(args[0], scope);
         if (v instanceof Date) return v;
         const raw = toStringVal(v).trim();
-        const isoDay = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-        if (isoDay) return new Date(Number(isoDay[1]), Number(isoDay[2]) - 1, Number(isoDay[3]));
-        const dt = new Date(raw);
+        const dt = dateFromText(raw);
         return Number.isNaN(dt.getTime()) ? null : dt;
       }
       case "dateadd": {
         const base = this.evalExpr(args[0], scope);
-        const d = base instanceof Date ? new Date(base.getTime()) : new Date(toStringVal(base));
+        const d = base instanceof Date ? new Date(base.getTime()) : dateFromText(toStringVal(base));
         const delta = toNumber(this.evalExpr(args[1], scope));
         const unit = args[2] ? toStringVal(this.evalExpr(args[2], scope)) : "Days";
         if (unit === "Days") d.setDate(d.getDate() + delta);
@@ -1905,8 +1918,8 @@ var PowerFxRuntime = class {
       case "datediff": {
         const a = this.evalExpr(args[0], scope);
         const b = this.evalExpr(args[1], scope);
-        const da = a instanceof Date ? a : new Date(toStringVal(a));
-        const db = b instanceof Date ? b : new Date(toStringVal(b));
+        const da = a instanceof Date ? a : dateFromText(toStringVal(a));
+        const db = b instanceof Date ? b : dateFromText(toStringVal(b));
         const diffMs = db.getTime() - da.getTime();
         const unit = args[2] ? toStringVal(this.evalExpr(args[2], scope)) : "Days";
         if (unit === "Days") return Math.round(diffMs / 864e5);
@@ -1916,19 +1929,19 @@ var PowerFxRuntime = class {
       }
       case "year": {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getFullYear();
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getFullYear();
       }
       case "month": {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getMonth() + 1;
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getMonth() + 1;
       }
       case "day": {
         const d = this.evalExpr(args[0], scope);
-        return (d instanceof Date ? d : new Date(toStringVal(d))).getDate();
+        return (d instanceof Date ? d : dateFromText(toStringVal(d))).getDate();
       }
       case "weekday": {
         const v = this.evalExpr(args[0], scope);
-        const d = v instanceof Date ? v : new Date(toStringVal(v));
+        const d = v instanceof Date ? v : dateFromText(toStringVal(v));
         if (Number.isNaN(d.getTime())) return 1;
         const start = args[1] ? toNumber(this.evalExpr(args[1], scope)) : 1;
         const dow = d.getDay();
@@ -2216,7 +2229,7 @@ html, body {
   border-radius: 4px; overflow: hidden;
 }
 .pa-canvas-frame { position: relative; transform-origin: top left; overflow: hidden; color: #14253b; }
-.pa-notify-stack { position: absolute; top: 0; left: 0; right: 0; z-index: 1000; display: flex; flex-direction: column; }
+.pa-notify-stack { flex: none; max-height: 24vh; overflow-y: auto; overflow-wrap: anywhere; }
 .pa-notify-banner {
   display: flex; align-items: center; justify-content: space-between; padding: 9px 16px;
   font-size: 13px; font-family: 'Segoe UI', sans-serif; background: #eef4ff; color: #14253b;
@@ -2225,7 +2238,7 @@ html, body {
 .pa-notify-banner[data-kind='success'] { background: #e6f2ea; color: #0f5132; border-bottom-color: #a7d7b8; }
 .pa-notify-banner[data-kind='error'] { background: #fdecea; color: #b42318; border-bottom-color: #f5c2c0; }
 .pa-notify-banner[data-kind='warning'] { background: #fff4db; color: #7a4b00; border-bottom-color: #f1d7a0; }
-.pa-notify-banner button { border: 0; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.pa-notify-banner button { flex: none; width: 32px; height: 32px; border: 0; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
 .loading-card, .error-card {
   margin-top: 60px; padding: 20px 24px; border-radius: 8px;
   background: #161b22; border: 1px solid #30363d; max-width: 600px;

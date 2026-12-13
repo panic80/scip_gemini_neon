@@ -52,7 +52,7 @@ html, body {
   border-radius: 4px; overflow: hidden;
 }
 .pa-canvas-frame { position: relative; transform-origin: top left; overflow: hidden; color: #14253b; }
-.pa-notify-stack { position: absolute; top: 0; left: 0; right: 0; z-index: 1000; display: flex; flex-direction: column; }
+.pa-notify-stack { flex: none; max-height: 24vh; overflow-y: auto; overflow-wrap: anywhere; }
 .pa-notify-banner {
   display: flex; align-items: center; justify-content: space-between; padding: 9px 16px;
   font-size: 13px; font-family: 'Segoe UI', sans-serif; background: #eef4ff; color: #14253b;
@@ -61,7 +61,7 @@ html, body {
 .pa-notify-banner[data-kind='success'] { background: #e6f2ea; color: #0f5132; border-bottom-color: #a7d7b8; }
 .pa-notify-banner[data-kind='error'] { background: #fdecea; color: #b42318; border-bottom-color: #f5c2c0; }
 .pa-notify-banner[data-kind='warning'] { background: #fff4db; color: #7a4b00; border-bottom-color: #f1d7a0; }
-.pa-notify-banner button { border: 0; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.pa-notify-banner button { flex: none; width: 32px; height: 32px; border: 0; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
 .loading-card, .error-card {
   margin-top: 60px; padding: 20px 24px; border-radius: 8px;
   background: #161b22; border: 1px solid #30363d; max-width: 600px;

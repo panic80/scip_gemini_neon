@@ -2,8 +2,8 @@
 // Works in both live HTTP server mode (/api/project) and offline single-file HTML mode (window.__PA_BUNDLE__).
 
 import { PaAppProject, PaControlNode, PaScreen } from '../types';
-import { hydrateDates } from '../fixture-dates';
 import { EvalScope, PowerFxRuntime, isTruthy, toNumber, toStringVal } from '../powerfx/runtime';
+import { visiblePdfPages } from './pdf-pages';
 
 const PT_TO_PX = 96 / 72;
 
@@ -105,7 +105,7 @@ class StudioPreviewer {
       const b = window.__PA_BUNDLE__;
       this.standalone = Boolean(b.standalone);
       this.project = b.project;
-      this.fixtures = hydrateDates(b.fixtures || {}) as Record<string, Record<string, unknown>[]>;
+      this.fixtures = b.fixtures || {};
       this.fixturesFile = b.fixturesFile ?? null;
       if (b.initialWidth && b.initialHeight) {
         this.runtime.appWidth = b.initialWidth;
@@ -135,7 +135,7 @@ class StudioPreviewer {
         initialScreen?: string;
       };
       this.project = data.project;
-      this.fixtures = hydrateDates(data.fixtures || {}) as Record<string, Record<string, unknown>[]>;
+      this.fixtures = data.fixtures || {};
       this.fixturesFile = data.fixturesFile ?? null;
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || data.initialScreen;
       this.initRuntime(preserveScreen, urlScreen || undefined);
@@ -249,8 +249,9 @@ class StudioPreviewer {
             <button type="button" class="studio-btn" id="btnInspector">Inspector</button>
           </div>
         </header>
+        <div class="pa-notify-stack" id="notifications" role="status" aria-atomic="false"></div>
         <div class="studio-body">
-          <main class="canvas-area" id="canvasArea">
+          <main class="canvas-area" id="canvasArea" tabindex="-1">
             <div class="loading-card">Loading Power Apps .pa.yaml project…</div>
           </main>
           <aside class="inspector" id="inspector" style="display:none"></aside>
@@ -380,11 +381,46 @@ class StudioPreviewer {
     this.activeObservers = [];
   }
 
+  private renderNotifications(area: HTMLElement) {
+    const stack = document.getElementById('notifications');
+    if (!stack) return;
+    // Reuse existing notices so typing in the canvas does not replay announcements.
+    const notices = this.runtime.notifications;
+    for (const banner of Array.from(stack.children)) {
+      if (!notices.some(n => 'notice-' + n.id === banner.id)) banner.remove();
+    }
+    for (const n of [...notices].reverse()) {
+      if (document.getElementById('notice-' + n.id)) continue;
+      const banner = document.createElement('div');
+      banner.id = 'notice-' + n.id;
+      banner.className = 'pa-notify-banner';
+      banner.dataset['kind'] = n.type;
+      const msg = document.createElement('span');
+      msg.id = 'notice-text-' + n.id;
+      msg.textContent = n.message;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.setAttribute('aria-label', 'Dismiss notification');
+      close.setAttribute('aria-describedby', msg.id);
+      close.textContent = '×';
+      close.addEventListener('click', () => {
+        const sibling = banner.nextElementSibling ?? banner.previousElementSibling;
+        (sibling?.querySelector('button') ?? area).focus();
+        this.runtime.dismissNotify(n.id);
+      });
+      banner.append(msg, close);
+      stack.prepend(banner);
+      stack.scrollTop = 0;
+    }
+  }
+
   private renderCanvas() {
     this.cleanupObservers();
     const area = document.getElementById('canvasArea');
     const scr = this.currentScreen;
     if (!area || !scr) return;
+    // Reserve space before fitting the preview. Alerts must not cover app navigation.
+    this.renderNotifications(area);
 
     // Save focus & scroll state across re-renders
     const activeEl = document.activeElement as HTMLElement | null;
@@ -420,26 +456,6 @@ class StudioPreviewer {
     frame.style.height = `${this.runtime.appHeight}px`;
     frame.style.backgroundColor = fill;
     frame.style.transform = `scale(${this.computedScale})`;
-
-    // Notify stack
-    if (this.runtime.notifications.length > 0) {
-      const stack = document.createElement('div');
-      stack.className = 'pa-notify-stack';
-      for (const n of this.runtime.notifications) {
-        const banner = document.createElement('div');
-        banner.className = 'pa-notify-banner';
-        banner.dataset['kind'] = n.type;
-        const msg = document.createElement('span');
-        msg.textContent = n.message;
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.innerHTML = '&times;';
-        close.addEventListener('click', () => this.runtime.dismissNotify(n.id));
-        banner.append(msg, close);
-        stack.appendChild(banner);
-      }
-      frame.appendChild(stack);
-    }
 
     const screenParent = { Width: this.runtime.appWidth, Height: this.runtime.appHeight };
     for (const child of scr.children) {
@@ -1053,7 +1069,7 @@ class StudioPreviewer {
     }
 
     if (kind === 'PDFViewer') {
-      const el = this.renderPdf(toStringVal(evalProp('Document', '')));
+      const el = this.renderPdf(toStringVal(evalProp('Document', '')), evalNum('Page'));
       applyBaseBox(el);
       bindInspect(el);
       return el;
@@ -1185,7 +1201,7 @@ class StudioPreviewer {
     return undefined;
   }
 
-  private renderPdf(source: string): HTMLDivElement {
+  private renderPdf(source: string, pageNumber: number | null): HTMLDivElement {
     const el = document.createElement('div');
     el.className = 'pa-pdf-viewer';
     el.setAttribute('role', 'region');
@@ -1214,7 +1230,12 @@ class StudioPreviewer {
     }
     el.appendChild(original);
 
-    for (const page of Array.isArray(doc?.PreviewPages) ? doc.PreviewPages : []) {
+    const pages = Array.isArray(doc?.PreviewPages) ? doc.PreviewPages : [];
+    const visible = visiblePdfPages(pages, pageNumber);
+    if (pageNumber !== null && !visible.length) {
+      el.appendChild(document.createTextNode('This page has no preview. Open the original PDF to check it.'));
+    }
+    for (const page of visible) {
       if (typeof page?.src !== 'string' || !page.src.startsWith('data:image/webp;base64,')) continue;
       const img = document.createElement('img');
       img.alt = String(page.alt ?? '');
