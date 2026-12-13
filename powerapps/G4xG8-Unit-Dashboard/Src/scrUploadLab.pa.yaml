@@ -61,12 +61,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -158,8 +157,7 @@ Screens:
                             Properties:
                               FillPortions: =1
                               Height: =52
-                              HtmlText: |-
-                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(appFR, "Labo de téléversement unifié", "Unified Upload Lab") & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(appFR, "Auto-détection V3 (PDF numérique, numérisé, photo & écriture manuscrite) · 100 % interne", "V3 auto-detect pipeline (digital PDF, scan, photo & pen handwriting) · 100% inside") & "</div></div>"
+                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(appFR, "Labo de téléversement unifié", "Unified Upload Lab") & "</div><div style='font-size:12px;line-height:18px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(appFR, "Auto-détection V3 (PDF numérique, numérisé, photo & écriture manuscrite) · 100 % interne", "V3 auto-detect pipeline (digital PDF, scan, photo & pen handwriting) · 100% inside") & "</div></div>"
                               LayoutMinHeight: =0
                               LayoutMinWidth: =If(App.Width<700, App.Width - 160, 0)
                               PaddingBottom: =0
@@ -240,7 +238,6 @@ Screens:
                       Properties:
                         DropShadow: =DropShadow.None
                         Fill: =ColorValue("#F3F5F8")
-                        FillPortions: =1
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =12
@@ -280,8 +277,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =If(Parent.Width < 520, 60, 40)
-                                    HtmlText: |-
-                                      ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & If(appFR, "Déposez un document PDF, JPG ou PNG", "Drop any PDF, JPG, or PNG document") & "</div><div style='font-size:12px;color:#55657A;margin-top:2px'>" & If(appFR, "Test en direct via le flux G4xG8 Read Quote (V3~auto~) sans modifier aucune demande ou dossier ARI.", "Tests live G4xG8 Read Quote (V3~auto~) extraction without modifying any Request or ARI record.") & "</div></div>"
+                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & If(appFR, "Déposez un document PDF, JPG ou PNG", "Drop any PDF, JPG, or PNG document") & "</div><div style='font-size:12px;color:#55657A;margin-top:2px'>" & If(appFR, "Test en direct via le flux G4xG8 Read Quote (V3~auto~) sans modifier aucune demande ou dossier ARI.", "Tests live G4xG8 Read Quote (V3~auto~) extraction without modifying any Request or ARI record.") & "</div></div>"
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -303,7 +299,7 @@ Screens:
                                     LayoutWrap: =Parent.Width < 900
                                   Children:
                                     - hxULProfile:
-                                        Control: ModernDropdown@1.0.3
+                                        Control: ModernDropdown@1.0.4
                                         Properties:
                                           AccessibleLabel: =If(appFR, "Profil de détection", "Detection profile")
                                           Appearance: =Appearance.Outline
@@ -319,7 +315,7 @@ Screens:
                                           OnChange: =Set(varULProfile, Coalesce(Self.Selected.Key, "auto"))
                                           Width: =240
                                     - hxULLangSel:
-                                        Control: ModernDropdown@1.0.3
+                                        Control: ModernDropdown@1.0.4
                                         Properties:
                                           AccessibleLabel: =If(appFR, "Langue ROC", "OCR language")
                                           Appearance: =Appearance.Outline
@@ -348,7 +344,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =36
                                           HoverColor: =ColorValue("#FFFFFF")
                                           HoverFill: =ColorValue("#1B3C5E")
@@ -463,7 +458,7 @@ Screens:
                                           Visible: =!Coalesce(varULBusy, false) && !IsBlank(varULRead)
                                           Width: =110
                               - hxULFile:
-                                  Control: ModernAttachments@1.4.0
+                                  Control: ModernAttachments@1.5.0
                                   Properties:
                                     AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
                                     AccessibleLabel: =If(appFR, "Téléverser un fichier PDF, JPG ou PNG", "Upload PDF, JPG, or PNG file")
@@ -549,8 +544,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =24
-                                    HtmlText: |-
-                                      ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A'>" & If(appFR, "Aperçu du fichier", "File Preview") & " · " & EscHtml(Coalesce(First(hxULFile.Attachments).DisplayName, "")) & "</div>"
+                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A'>" & If(appFR, "Aperçu du fichier", "File Preview") & " · " & EscHtml(Coalesce(First(hxULFile.Attachments).DisplayName, "")) & "</div>"
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -718,8 +712,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =34
-                                    HtmlText: |-
-                                      ="<div style='font-family:Segoe UI,sans-serif;color:#7A4B00'><div style='font-size:13px;font-weight:700'>&#9888; " & If(appFR, "Cases manuscrites ou faible confiance à vérifier", "Low-Confidence / Handwritten Cells to Review") & " (" & Text(CountRows(colULCrops)) & ")</div><div style='font-size:11.5px;color:#8A5300'>" & If(appFR, "Découpes PNG exactes extraites par ScanOcrV3 (Milestone 5) pour confirmation humaine rapide.", "Exact PNG box crops captured by ScanOcrV3 (Milestone 5) for instant human verification.") & "</div></div>"
+                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;color:#7A4B00'><div style='font-size:13px;font-weight:700'>&#9888; " & If(appFR, "Cases manuscrites ou faible confiance à vérifier", "Low-Confidence / Handwritten Cells to Review") & " (" & Text(CountRows(colULCrops)) & ")</div><div style='font-size:11.5px;color:#8A5300'>" & If(appFR, "Découpes PNG exactes extraites par ScanOcrV3 (Milestone 5) pour confirmation humaine rapide.", "Exact PNG box crops captured by ScanOcrV3 (Milestone 5) for instant human verification.") & "</div></div>"
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     PaddingBottom: =0
@@ -730,12 +723,11 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: ="Review crops"
-                                    FillPortions: =1
                                     Items: =colULCrops
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    TabIndex: =0
                                     TemplatePadding: =4
                                     TemplateSize: =82
                                   Children:
@@ -778,8 +770,7 @@ Screens:
                                               Properties:
                                                 FillPortions: =1
                                                 Height: =60
-                                                HtmlText: |-
-                                                  ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#14253B;line-height:1.45'><div style='display:flex;align-items:center;gap:8px'><b>" & EscHtml(ThisItem.Field) & "</b><span style='font-size:11px;color:#55657A'>p." & Text(ThisItem.Page) & "</span><span style='font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;background:" & If(ThisItem.Conf >= 65, "#E6F4EA;color:#1E7B4F", ThisItem.Conf >= 40, "#FFF4DB;color:#8A5300", "#FDECEB;color:#B42318") & "'>" & Text(Round(ThisItem.Conf, 0)) & "%</span><span style='font-size:11px;color:#55657A'>" & EscHtml(ThisItem.Method) & "</span></div><div style='margin-top:4px;font-size:13px;color:" & If(IsBlank(ThisItem.Value), "#8392A6", "#10283F") & "'>" & If(IsBlank(ThisItem.Value), "(unreadable — verify image)", EscHtml(ThisItem.Value)) & "</div></div>"
+                                                HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12.5px;color:#14253B;line-height:1.45'><div style='display:flex;align-items:center;gap:8px'><b>" & EscHtml(ThisItem.Field) & "</b><span style='font-size:11px;color:#55657A'>p." & Text(ThisItem.Page) & "</span><span style='font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;background:" & If(ThisItem.Conf >= 65, "#E6F4EA;color:#1E7B4F", ThisItem.Conf >= 40, "#FFF4DB;color:#8A5300", "#FDECEB;color:#B42318") & "'>" & Text(Round(ThisItem.Conf, 0)) & "%</span><span style='font-size:11px;color:#55657A'>" & EscHtml(ThisItem.Method) & "</span></div><div style='margin-top:4px;font-size:13px;color:" & If(IsBlank(ThisItem.Value), "#8392A6", "#10283F") & "'>" & If(IsBlank(ThisItem.Value), "(unreadable — verify image)", EscHtml(ThisItem.Value)) & "</div></div>"
                                                 LayoutMinHeight: =0
                                                 LayoutMinWidth: =0
                                                 PaddingBottom: =0

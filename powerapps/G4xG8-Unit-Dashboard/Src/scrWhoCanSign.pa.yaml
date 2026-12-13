@@ -56,12 +56,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -174,7 +173,7 @@ Screens:
                               Visible: =App.Width>=700
                               Width: =70
                         - hxWCUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =WcLabels.Unit
                               Appearance: =Appearance.Outline
@@ -408,13 +407,13 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Horizontal
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =WcLabels.Q1
                                     Height: =If(App.Width<700, 118, 156)
                                     Items: =wcSigCards
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =If(Self.Width>=780 || Self.Width<520,Self.Width/3,250)
                                   Children:
@@ -470,7 +469,7 @@ Screens:
                                     LayoutMinWidth: =0
                                   Children:
                                     - hxWCAmt:
-                                        Control: ModernTextInput@1.1.3
+                                        Control: ModernTextInput@1.1.4
                                         Properties:
                                           AccessibleLabel: =WcLabels.Q2
                                           Appearance: =Appearance.Outline
@@ -533,11 +532,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =WcLabels.TabFind
                               Items: =wcFindRows
                               LayoutMinHeight: =If(App.Width<700, Max(380, App.Height - 240), 0)
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,104,82)
                               Visible: =!IsEmpty(wcFindRows) && !varDOVLoading
@@ -605,7 +604,7 @@ Screens:
                               LayoutWrap: =Parent.Width<700
                             Children:
                               - hxWCSearch:
-                                  Control: ModernTextInput@1.1.3
+                                  Control: ModernTextInput@1.1.4
                                   Properties:
                                     AccessibleLabel: =WcLabels.Search
                                     Appearance: =Appearance.Outline
@@ -702,11 +701,11 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =WcLabels.TabAll
                                     Items: =wcAllRows
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =If(Self.Width<700,96,66)
                                     Visible: =!IsEmpty(wcAllRows) && !varDOVLoading

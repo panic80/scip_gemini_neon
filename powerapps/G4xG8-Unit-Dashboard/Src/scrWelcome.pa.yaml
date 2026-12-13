@@ -63,12 +63,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -184,7 +183,7 @@ Screens:
                               Visible: =App.Width>=700 && CountRows(wlUnitOptions)>1
                               Width: =40
                         - hxWLUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AtlasLabels.Unit
                               Appearance: =Appearance.Outline
@@ -324,8 +323,7 @@ Screens:
                       Control: HtmlViewer@2.1.0
                       Properties:
                         Height: =If(!navWelcomeOn, 160, If(App.Width<700, 220, 170))
-                        HtmlText: |-
-                          =If(!navWelcomeOn, EmptyHtml(WlLabels.OffTitle, WlLabels.OffBody, true), EmptyHtml(RaLabels.Title, RaLabels.Intro, true))
+                        HtmlText: =If(!navWelcomeOn, EmptyHtml(WlLabels.OffTitle, WlLabels.OffBody, true), EmptyHtml(RaLabels.Title, RaLabels.Intro, true))
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -363,15 +361,12 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =Parent.Height
-                                    HtmlText: |-
-                                      =WlKpiHtml(WlLabels.KOverdue, WlLabels.KOverdueSub, wlKpiOverdue, "#B42318", If(wlKpiOverdue > 0, "#B42318", "#14253B"), wlKpiFlt = "overdue", Parent.Height)
+                                    HtmlText: =WlKpiHtml(WlLabels.KOverdue, WlLabels.KOverdueSub, wlKpiOverdue, "#B42318", If(wlKpiOverdue > 0, "#B42318", "#14253B"), wlKpiFlt = "overdue", Parent.Height)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                               - hxWLKpi1Hit:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -390,8 +385,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =WlLabels.KOverdue
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxWLKpi2:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -407,15 +400,12 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =Parent.Height
-                                    HtmlText: |-
-                                      =WlKpiHtml(WlLabels.KSoon, WlLabels.KSoonSub, wlKpiSoon, "#B86E00", If(wlKpiSoon > 0, "#9A5B00", "#14253B"), wlKpiFlt = "soon", Parent.Height)
+                                    HtmlText: =WlKpiHtml(WlLabels.KSoon, WlLabels.KSoonSub, wlKpiSoon, "#B86E00", If(wlKpiSoon > 0, "#9A5B00", "#14253B"), wlKpiFlt = "soon", Parent.Height)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                               - hxWLKpi2Hit:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -434,8 +424,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =WlLabels.KSoon
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxWLKpi3:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -451,15 +439,12 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =Parent.Height
-                                    HtmlText: |-
-                                      =WlKpiHtml(WlLabels.KOpen, WlLabels.KOpenSub, wlKpiOpen, "#1F5FBF", "#1F5FBF", wlKpiFlt = "open", Parent.Height)
+                                    HtmlText: =WlKpiHtml(WlLabels.KOpen, WlLabels.KOpenSub, wlKpiOpen, "#1F5FBF", "#1F5FBF", wlKpiFlt = "open", Parent.Height)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                               - hxWLKpi3Hit:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -478,8 +463,6 @@ Screens:
                                     Text: =""
                                     Tooltip: =WlLabels.KOpen
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                         - hxWLKpi4:
                             Control: GroupContainer@1.5.0
                             Variant: ManualLayout
@@ -495,15 +478,12 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     Height: =Parent.Height
-                                    HtmlText: |-
-                                      =WlKpiHtml(WlLabels.KDone, WlLabels.KDoneSub, wlKpiDone, "#18794E", "#18794E", wlKpiFlt = "done", Parent.Height)
+                                    HtmlText: =WlKpiHtml(WlLabels.KDone, WlLabels.KDoneSub, wlKpiDone, "#18794E", "#18794E", wlKpiFlt = "done", Parent.Height)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                               - hxWLKpi4Hit:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -522,14 +502,11 @@ Screens:
                                     Text: =""
                                     Tooltip: =WlLabels.KDone
                                     Width: =Parent.Width
-                                    X: =0
-                                    Y: =0
                   - hxWLBody:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
                         DropShadow: =DropShadow.None
-                        FillPortions: =1
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutDirection: =If(wlCalSplit, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                         LayoutGap: =12
@@ -613,7 +590,6 @@ Screens:
                                     - hxWLMonthLbl:
                                         Control: Classic/Button@2.2.0
                                         Properties:
-                                          Align: =Align.Center
                                           BorderThickness: =0
                                           Color: =ColorValue("#14253B")
                                           DisabledBorderColor: =RGBA(0, 0, 0, 0)
@@ -622,7 +598,6 @@ Screens:
                                           DisplayMode: =DisplayMode.Disabled
                                           Fill: =RGBA(0, 0, 0, 0)
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =30
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -635,7 +610,6 @@ Screens:
                                           RadiusTopLeft: =0
                                           RadiusTopRight: =0
                                           Size: =12
-                                          TabIndex: =0
                                           Text: =wlMonthTitle
                                           Width: =136
                                     - hxWLNext:
@@ -879,7 +853,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =26
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -905,7 +878,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =26
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -931,7 +903,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =26
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -957,7 +928,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =26
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -984,7 +954,6 @@ Screens:
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =26
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
@@ -1003,7 +972,6 @@ Screens:
                               - hxWLDow:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    FillPortions: =0
                                     Height: =22
                                     HtmlText: |-
                                       =With({days: If(wlFR, ["DIM", "LUN", "MAR", "MER", "JEU", "VEN", "SAM"], ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"])}, "<div style='font-family:Segoe UI,sans-serif;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;border-top:1px solid #EEF1F5;padding-top:6px'>" & Concat(days, "<div style='text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#55657A'>" & Value & "</div>") & "</div>")
@@ -1017,13 +985,12 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =If(wlFR, "Calendrier mensuel", "Month calendar")
-                                    FillPortions: =1
                                     Items: =wlGridDays
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplatePadding: =wlCalGap
                                     TemplateSize: =wlCalDayHeight
                                     WrapCount: =7
@@ -1077,7 +1044,6 @@ Screens:
                               - hxWLLegend:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    FillPortions: =0
                                     Height: =If(App.Width<700, 46, 28)
                                     HtmlText: |-
                                       ="<div style='font-family:Segoe UI,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #EEF1F5;font-size:11px;color:#55657A'><div style='display:flex;flex-wrap:wrap;align-items:center;gap:12px'><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#B42318'></span>" & WlLabels.LegOver & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#D97706'></span>" & WlLabels.LegSoon & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#1F5FBF'></span>" & WlLabels.LegOpen & "</span><span style='display:inline-flex;align-items:center;gap:5px'><span style='width:9px;height:9px;border-radius:2px;background:#18794E'></span>" & WlLabels.LegDone & "</span></div><span>" & WlLabels.ClickHint & "</span></div>"
@@ -1191,7 +1157,6 @@ Screens:
                               - hxWLSideHead:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    FillPortions: =0
                                     Height: =24
                                     HtmlText: |-
                                       =If(wlSideTab = "day",
@@ -1221,12 +1186,11 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
-                                    TabIndex: =0
                                     AccessibleLabel: =WlLabels.UpTitle
-                                    FillPortions: =1
                                     Items: =wlSideItems
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =86
                                     Visible: =!IsEmpty(wlSideItems)
@@ -1259,7 +1223,6 @@ Screens:
                                           PaddingRight: =0
                                           PaddingTop: =0
                                           Width: =Parent.TemplateWidth - 4
-                                          X: =0
                                           Y: =3
                                     - hxWLSideCardHit:
                                         Control: Classic/Button@2.2.0
@@ -1279,7 +1242,6 @@ Screens:
                                           Text: =""
                                           Tooltip: =ThisItem.Ref & " · " & ThisItem.Title & If(IsBlank(ThisItem.StepText), "", " · " & ThisItem.StepText) & If(ThisItem.MyTurn, " · " & WlLabels.YourTurn, "")
                                           Width: =Parent.TemplateWidth - 4
-                                          X: =0
                                           Y: =3
                               - hxWLSideFoot:
                                   Control: GroupContainer@1.5.0
@@ -1309,7 +1271,6 @@ Screens:
                                     - hxWLFootHtml:
                                         Control: HtmlViewer@2.1.0
                                         Properties:
-                                          FillPortions: =0
                                           Height: =34
                                           HtmlText: |-
                                             =With({r: wlSelRec},
@@ -1331,11 +1292,9 @@ Screens:
                                           BorderThickness: =0
                                           Color: =ColorValue("#FFFFFF")
                                           Fill: =ColorValue("#14253B")
-                                          FillPortions: =0
                                           FocusedBorderColor: =ColorValue("#1F5FBF")
                                           FocusedBorderThickness: =2
                                           Font: =Font.'Segoe UI'
-                                          FontWeight: =FontWeight.Semibold
                                           Height: =32
                                           HoverColor: =ColorValue("#FFFFFF")
                                           HoverFill: =ColorValue("#24395A")

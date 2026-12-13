@@ -61,12 +61,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -221,7 +220,7 @@ Screens:
                               Visible: =App.Width>=700 && accCanAdmin && !(admTab in ["units","settings"])
                               Width: =44
                         - hxADUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.Unit
                               Appearance: =Appearance.Outline
@@ -322,13 +321,13 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Horizontal
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="Sections"
                               Height: =40
                               Items: =admTabs
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               ShowScrollbar: =false
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(admIsFR,178,158)
                             Children:
@@ -408,7 +407,7 @@ Screens:
                         Visible: =accCanAdmin && admTab<>"settings"
                       Children:
                         - hxADSearch:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =AdmLabels.Search
                               Appearance: =Appearance.Outline
@@ -423,7 +422,7 @@ Screens:
                               OnChange: =Set(varAdmSearch,Self.Text)
                               Placeholder: =Switch(admTab,"doa",AdmLabels.SearchDOA,"log",AdmLabels.SearchLog,"units",AdmLabels.SearchUnits,AdmLabels.Search)
                         - hxADRoleF:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.Role
                               Appearance: =Appearance.Outline
@@ -487,13 +486,13 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Horizontal
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="Filter"
                               Height: =36
                               Items: =If(admTab="doa",admDOAChips,admReqChips)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               ShowScrollbar: =false
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<700,124,140)
                               Visible: =admTab in ["requests","doa"]
@@ -623,11 +622,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="requests"
                               Items: =admReqRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,58)
                               Visible: =admTab="requests" && !admIsEmpty
@@ -674,11 +673,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="people"
                               Items: =admPeopleRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,58)
                               Visible: =admTab="people" && !admIsEmpty
@@ -723,11 +722,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="doa"
                               Items: =admDOARows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,58)
                               Visible: =admTab="doa" && !admIsEmpty
@@ -774,11 +773,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="units"
                               Items: =admUnitRowsView
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,58)
                               Visible: =admTab="units" && !admIsEmpty
@@ -826,11 +825,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="log"
                               Items: =admLogRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,56)
                               Visible: =admTab="log" && !admIsEmpty
@@ -877,11 +876,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: ="settings"
                               Items: =admSettings
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,56)
                               Visible: =admTab="settings" && !admIsEmpty
@@ -1032,7 +1031,6 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =AdmLabels.RolesHd
                               FillPortions: =0
                               Height: =Max(1,CountRows(admPersonRoles))*72
@@ -1040,6 +1038,7 @@ Screens:
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               ShowScrollbar: =false
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =72
                               Visible: =admPanel="person" && !IsEmpty(admPersonRoles)
@@ -1239,7 +1238,7 @@ Screens:
                               Text: =AdmLabels.DirLbl
                               Visible: =admDirShow
                         - hxADDirQ:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =AdmLabels.DirLbl
                               Appearance: =Appearance.Outline
@@ -1257,7 +1256,6 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =AdmLabels.DirLbl
                               BorderColor: =ColorValue("#E2E7EE")
                               BorderThickness: =1
@@ -1266,6 +1264,7 @@ Screens:
                               Items: =If(Len(admDirQ)>=3,Filter(Office365Users.SearchUserV2({searchTerm:admDirQ,top:15}).value,!IsBlank(Mail)))
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =56
                               Visible: =admDirShow && Len(admDirQ)>=3
@@ -1387,7 +1386,7 @@ Screens:
                               Text: =AdmLabels.Role
                               Visible: =admFormShow && admPanel="person" && admAct="grant"
                         - hxADFRole:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.Role
                               Appearance: =Appearance.Outline
@@ -1435,7 +1434,7 @@ Screens:
                               Text: =AdmLabels.Unit
                               Visible: =admFormShow && admPanel="person" && admAct="grant" && !admGBrigade
                         - hxADFUnit:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.Unit
                               Appearance: =Appearance.Outline
@@ -1467,7 +1466,7 @@ Screens:
                               Text: =If(admPanel="req",AdmLabels.LinkDOA,AdmLabels.PickDOA)
                               Visible: =admFormShow && ((admPanel="person" && admAct="grant" && admGRole="DOA holder") || admPanel="req")
                         - hxADFDOA:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.PickDOA
                               Appearance: =Appearance.Outline
@@ -1527,7 +1526,7 @@ Screens:
                               Text: =AdmLabels.EndDate
                               Visible: =admFormShow && ((admPanel="person" && admAct in ["grant","end"]) || admPanel="req")
                         - hxADFEnd:
-                            Control: ModernDropdown@1.0.3
+                            Control: ModernDropdown@1.0.4
                             Properties:
                               AccessibleLabel: =AdmLabels.EndDate
                               Appearance: =Appearance.Outline
@@ -1559,7 +1558,7 @@ Screens:
                               Text: =AdmLabels.NewValue
                               Visible: =admFormShow && admPanel="setting"
                         - hxADFVal:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =AdmLabels.NewValue
                               Appearance: =Appearance.Outline
@@ -1589,7 +1588,7 @@ Screens:
                               Text: =If(admPanel="req",AdmLabels.ReqNoteLbl,AdmLabels.ReasonLbl)
                               Visible: =admFormShow
                         - hxADFReason:
-                            Control: ModernTextInput@1.1.3
+                            Control: ModernTextInput@1.1.4
                             Properties:
                               AccessibleLabel: =AdmLabels.ReasonLbl
                               Appearance: =Appearance.Outline

@@ -8,7 +8,7 @@
 # ************************************************************************************************
 App:
   Properties:
-    Formulas: |
+    Formulas: |-
       =fcrQL = With({fr: varDOALanguage = "FR"}, {SOAHint: If(fr, "Numéro d'offre à commandes (ex. W8486-123456) *", "SOA number (e.g. W8486-123456) *"), Vendor: If(fr, "Fournisseur", "Vendor"), Amt: If(fr, "Total ($)", "Quote total ($)"), Add: If(fr, "Ajouter", "Add quote"), Clear: If(fr, "Effacer", "Clear"), Why: If(fr, "Raison de ne pas retenir la soumission la plus basse *", "Reason for not using the lowest quote *"), UploadErr: If(fr, "Une soumission n'a pas pu être téléversée : ", "A quote could not be uploaded: ")});
       appFR = Coalesce(varDOALanguage, "EN") = "FR";
       appLang = If(appFR, "fr-CA", "en-US");

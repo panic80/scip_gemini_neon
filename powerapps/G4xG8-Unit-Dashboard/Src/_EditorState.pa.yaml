@@ -9,19 +9,19 @@
 EditorState:
   ScreensOrder:
     - scrRequestAccess
-    - scrAdmin
     - scrViewDOAs
     - scrIODetail
+    - scrAdmin
     - scrDOAHolders
     - scrFinRequests
     - scrOverview
     - scrTestIntro
     - scrWhoCanSign
     - scrFCRNewTest
-    - scrARIDesk
-    - scrARIGuidedCalendar
     - scrUploadLab
     - scrRepository
     - scrWelcome
+    - scrARIDesk
+    - scrARIGuidedCalendar
   ComponentDefinitionsOrder:
     - cmpColDrag

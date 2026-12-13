@@ -83,7 +83,6 @@ Screens:
                   Items: =navItems
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  ShowScrollbar: =true
                   TabIndex: =0
                   TemplatePadding: =0
                   TemplateSize: =NavRowHeight(Self.Height)
@@ -372,7 +371,7 @@ Screens:
                         Text: =""
                         Visible: =Parent.Width >= If(hxAYLock_1.Visible, 1300, 1140)
                   - hxAYUnit_1:
-                      Control: ModernDropdown@1.0.3
+                      Control: ModernDropdown@1.0.4
                       Properties:
                         AccessibleLabel: ="Unit"
                         Appearance: =Appearance.Outline
@@ -1140,11 +1139,11 @@ Screens:
                             Variant: Vertical
                             Properties:
                               AccessibleLabel: =If(varDOALanguage = "FR", "Opérations et reçus ARI", "ARI transactions and receipts") & If(!IsBlank(varAriUpMonth), " " & varAriUpMonth, "")
-                              TabIndex: =0
                               Items: |-
                                 =Filter(Table(ForAll(Sort(colAriLines, RowNo) As l, {Src: "line", ID: l.ID, Status: If(l.ID in ariBrokenLinks.ID, "Check", l.Status), ReceiptId: l.ReceiptId, ReceiptNo: l.ReceiptNo, TransDate: l.TransDate, Supplier: l.Supplier, Location: l.Location, Gross: l.Gross, VehicleUnit: l.VehicleUnit, Product: l.Product, MatchEvidence: l.MatchEvidence, MatchScore: l.MatchScore, Where: "", InvalidFile: false, Sev: false}), ForAll(Sort(Filter(ariUnmatchedRecs, ((Coalesce(BillMonth, "") = varAriUpMonth) <> (Coalesce(varAriSimpleFlt, "all") = "other"))), Coalesce(RDate, "9999") & Text(ID, "0000000"), SortOrder.Ascending) As r, {Src: "rec", ID: r.ID, Status: r.Status, ReceiptId: r.ID, ReceiptNo: 0, TransDate: Coalesce(r.RDate, ""), Supplier: Coalesce(r.RStation, ""), Location: "", Gross: r.RTotal, VehicleUnit: "", Product: "", MatchEvidence: "", MatchScore: 0, Where: If(Coalesce(varAriSimpleFlt, "all") = "other", If(IsBlank(r.BillMonth), "No month", IfError(Text(DateValue(r.BillMonth & "-01"), "mmm yyyy", "en-US"), r.BillMonth)) & " · ", "") & AriOriginalName(r.FileName) & " · page " & r.PageNo & If(Coalesce(r.Parts, 0) > 1, ", receipt " & r.Part, "") & If(r.Kind = "Declaration", " · stat dec", ""), InvalidFile: !AriValidFile(r.DocId, r.FileName, r.PageNo), Sev: "several" in Split(Coalesce(r.RMissing, ""), ",").Value})), Switch(Coalesce(varAriSimpleFlt, "all"), "other", Src = "rec", "action", If(Src = "line", Status = "Check" || !(ReceiptId > 0) || ID in ariGsrPending.ID, ID in ariAttentionRecs.ID), "ready", If(Src = "line", Status in ["Matched", "Declaration"] && ReceiptId > 0 && !(ID in ariGsrPending.ID), !(ID in ariAttentionRecs.ID)), true))
                               LayoutMinHeight: =120
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =64
                               Visible: =ariFltHasRows
@@ -1785,13 +1784,13 @@ Screens:
                                     - hxAYFixClose_1:
                                         Control: Classic/Button@2.2.0
                                         Properties:
-                                          DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
                                           BorderColor: =G4xG8Theme.Border
                                           BorderThickness: =1
                                           Color: =G4xG8Theme.Text
                                           DisabledBorderColor: =G4xG8Theme.Border
                                           DisabledColor: =ColorValue("#94A3B8")
                                           DisabledFill: =G4xG8Theme.Page
+                                          DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
                                           Fill: =G4xG8Theme.Surface
                                           FocusedBorderColor: =G4xG8Theme.Focus
                                           FocusedBorderThickness: =2
@@ -1870,7 +1869,6 @@ Screens:
                                         Properties:
                                           AccessibleLabel: |-
                                             =With({r: ariFixReceipt}, If(varDOALanguage = "FR", "Ouvrir le reçu en pleine grandeur", "Open full-size receipt image") & If(!IsBlank(r.FileName), ", " & r.FileName, "") & If(r.PageNo > 0, ", page " & Text(r.PageNo), "") & If(r.Part > 0, If(varDOALanguage = "FR", ", partie ", ", part ") & Text(r.Part), ""))
-                                          TabIndex: =0
                                           BorderColor: =G4xG8Theme.Border
                                           BorderThickness: =1
                                           Fill: =G4xG8Theme.Surface
@@ -1881,6 +1879,7 @@ Screens:
                                           OnSelect: |-
                                             =Set(varAriZoom, 1.4);
                                             If(!IsBlank(ariFixImage), Set(varAriPrevPdf, false); Set(varAriPrev, ariFixImage))
+                                          TabIndex: =0
                                           Tooltip: ="Click to see the receipt full size"
                                           Visible: =IsBlank(varAriPrev) && !IsBlank(ariFixImage)
                                     - hxAYFixView_1:
@@ -2460,8 +2459,6 @@ Screens:
                                     - hxAYFixDel_1:
                                         Control: Classic/Button@2.2.0
                                         Properties:
-                                          Visible: |-
-                                            =With({r: ariFixReceipt}, !IsBlank(r.ID) && !(r.Status in ["Removed", "Skipped"]) && !(r.Kind in ["Sheet", "Invoice"]) && r.BillMonth = varAriUpMonth && r.UnitKey = varAriUnit && r.IsTest = tstOn && Coalesce(r.BillId, 0) = 0 && Coalesce(r.ReceiptNo, 0) = 0 && !(r.Status in ["Matched", "Check"]))
                                           BorderColor: =ColorValue("#FECACA")
                                           BorderThickness: =1
                                           Color: =G4xG8Theme.ErrorText
@@ -2502,6 +2499,8 @@ Screens:
                                           RadiusTopRight: =8
                                           Size: =9
                                           Text: ="Remove"
+                                          Visible: |-
+                                            =With({r: ariFixReceipt}, !IsBlank(r.ID) && !(r.Status in ["Removed", "Skipped"]) && !(r.Kind in ["Sheet", "Invoice"]) && r.BillMonth = varAriUpMonth && r.UnitKey = varAriUnit && r.IsTest = tstOn && Coalesce(r.BillId, 0) = 0 && Coalesce(r.ReceiptNo, 0) = 0 && !(r.Status in ["Matched", "Check"]))
                               - hxAYFixRawTgl_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
@@ -2631,8 +2630,7 @@ Screens:
                                           HoverFill: =G4xG8Theme.Page
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
-                                          OnSelect: |-
-                                            =AriStepLine(-1)
+                                          OnSelect: =AriStepLine(-1)
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2668,8 +2666,7 @@ Screens:
                                           HoverFill: =G4xG8Theme.Page
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
-                                          OnSelect: |-
-                                            =AriStepLine(1)
+                                          OnSelect: =AriStepLine(1)
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2774,7 +2771,6 @@ Screens:
                                         Properties:
                                           AccessibleLabel: |-
                                             =With({r: ariSelectedReceipt}, If(varDOALanguage = "FR", "Ouvrir le reçu en pleine grandeur", "Open full-size receipt image") & If(!IsBlank(r.FileName), ", " & r.FileName, "") & If(r.PageNo > 0, ", page " & Text(r.PageNo), "") & If(r.Part > 0, If(varDOALanguage = "FR", ", partie ", ", part ") & Text(r.Part), ""))
-                                          TabIndex: =0
                                           BorderColor: =G4xG8Theme.Border
                                           BorderThickness: =1
                                           Fill: =G4xG8Theme.Surface
@@ -2785,6 +2781,7 @@ Screens:
                                           OnSelect: |-
                                             =Set(varAriZoom, 1.4);
                                             If(!IsBlank(ariSelectedImage), Set(varAriPrevPdf, false); Set(varAriPrev, ariSelectedImage))
+                                          TabIndex: =0
                                           Tooltip: ="Click to see the receipt full size"
                                           Visible: =IsBlank(varAriPrev) && !IsBlank(ariSelectedImage)
                                     - hxAYNoPic_1:
@@ -3073,12 +3070,12 @@ Screens:
                                   Variant: Vertical
                                   Properties:
                                     AccessibleLabel: =If(varDOALanguage = "FR", "Reçus et déclarations disponibles pour cette opération", "Available receipts and declarations for this transaction") & If(!IsBlank(varAriUpMonth), " " & varAriUpMonth, "")
-                                    TabIndex: =0
                                     FillPortions: =0
                                     Height: =Min(CountRows(ariPickCandidates), 3) * 118
                                     Items: =ariPickCandidates
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =118
                                     Visible: =ariShowPicker
@@ -3086,9 +3083,7 @@ Screens:
                                     - hxAYPickPic_1:
                                         Control: Image@2.2.3
                                         Properties:
-                                          Visible: =IsMatch(Coalesce(ThisItem.Pic, ""), "^\d+x\d+;.*")
                                           AccessibleLabel: =If(varDOALanguage = "FR", "Ouvrir le reçu en pleine grandeur", "Open full-size receipt image") & If(!IsBlank(ThisItem.FileName), ", " & ThisItem.FileName, "") & If(ThisItem.PageNo > 0, ", page " & Text(ThisItem.PageNo), "") & If(ThisItem.Part > 0, If(varDOALanguage = "FR", ", partie ", ", part ") & Text(ThisItem.Part), "")
-                                          TabIndex: =0
                                           BorderColor: =ColorValue("#dde3ec")
                                           BorderThickness: =1
                                           Fill: =If(IsMatch(Coalesce(ThisItem.Pic, ""), "^\d+x\d+;.*"), RGBA(0,0,0,0), ColorValue("#f1f4f8"))
@@ -3096,7 +3091,9 @@ Screens:
                                           Image: =If(IsMatch(Coalesce(ThisItem.Pic, ""), "^\d+x\d+;.*"), "data:image/png;base64," & Last(Split(ThisItem.Pic, ";")).Value, "")
                                           OnSelect: |-
                                             =With({p: Coalesce(ThisItem.Pic, "")}, If(IsMatch(p, "^\d+x\d+;.*"), Set(varAriPrevPdf, false); Set(varAriPrev, "data:image/png;base64," & Last(Split(p, ";")).Value)))
+                                          TabIndex: =0
                                           Tooltip: ="Click to see the receipt full size"
+                                          Visible: =IsMatch(Coalesce(ThisItem.Pic, ""), "^\d+x\d+;.*")
                                           Width: =76
                                           Y: =4
                                     - hxAYPickTxt_1:
@@ -3506,10 +3503,10 @@ Screens:
                       Variant: Vertical
                       Properties:
                         AccessibleLabel: =If(varDOALanguage = "FR", "Mois de facturation ARI et état du paiement", "ARI invoice months and payment status")
-                        TabIndex: =0
                         Items: =Sort(colAriBills, BillMonth, SortOrder.Descending)
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
+                        TabIndex: =0
                         TemplatePadding: =10
                         TemplateSize: =136
                         Visible: =!IsEmpty(colAriBills)
@@ -3767,13 +3764,13 @@ Screens:
                                   Variant: Vertical
                                   Properties:
                                     AccessibleLabel: =If(varDOALanguage = "FR", "Documents du dossier ARI à vérifier", "ARI pack documents for review") & If(!IsBlank(varAriUpMonth), " " & varAriUpMonth, "")
-                                    TabIndex: =0
                                     FillPortions: =0
                                     Items: |-
                                       =If(ariInvoiceOnly, Table({ID: ariCurrentBill.InvoiceDocId, Name: ariCurrentBill.InvoiceFile, DocType: "ARI invoice"}), ariPackFiles)
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =122
                                     Visible: =!Coalesce(varAriWidePack, false)
@@ -4332,7 +4329,6 @@ Screens:
                               - hxAYUnlock_1:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    Visible: =ariIsFmc && ariCurrentBill.Status = "Locked"
                                     BorderColor: =G4xG8Theme.Border
                                     BorderThickness: =1
                                     Color: =G4xG8Theme.Text
@@ -4369,17 +4365,18 @@ Screens:
                                     RadiusTopRight: =8
                                     Size: =10.5
                                     Text: ="Something's wrong – reopen"
+                                    Visible: =ariIsFmc && ariCurrentBill.Status = "Locked"
             - hxAYSigned_1:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutOverflowY: =LayoutOverflow.Scroll
                   DropShadow: =DropShadow.None
                   Fill: =G4xG8Theme.Page
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutJustifyContent: =LayoutJustifyContent.Center
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
                   PaddingBottom: =16
                   PaddingLeft: =If(Parent.Width < 600, 10, 24)
                   PaddingRight: =If(Parent.Width < 600, 10, 24)
@@ -4555,13 +4552,11 @@ Screens:
                                           - hxAYSignPack_1:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                Color: =RGBA(0, 0, 0, 0)
-                                                DisabledColor: =RGBA(0, 0, 0, 0)
-                                                HoverColor: =RGBA(0, 0, 0, 0)
-                                                PressedColor: =RGBA(0, 0, 0, 0)
                                                 BorderColor: =RGBA(0, 0, 0, 0)
                                                 BorderThickness: =1
+                                                Color: =RGBA(0, 0, 0, 0)
                                                 DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                                DisabledColor: =RGBA(0, 0, 0, 0)
                                                 DisabledFill: =RGBA(248, 250, 252, 0.6)
                                                 DisplayMode: =If(IsBlank(varAriBusy), DisplayMode.Edit, DisplayMode.Disabled)
                                                 Fill: =RGBA(0, 0, 0, 0)
@@ -4569,6 +4564,7 @@ Screens:
                                                 FocusedBorderThickness: =2
                                                 Height: =Parent.Height
                                                 HoverBorderColor: =G4xG8Theme.Link
+                                                HoverColor: =RGBA(0, 0, 0, 0)
                                                 HoverFill: =RGBA(24, 90, 189, 0.05)
                                                 OnSelect: |-
                                                   =If(ariIsFmc && IsBlank(varAriBusy) && varAriUnit in accMyUnitKeys.Value && ariCurrentBill.BillMonth = varAriUpMonth,
@@ -4576,6 +4572,7 @@ Screens:
                                                           With({b: ariCurrentBill}, If(b.PackDocId > 0, AriOpenPrev(b.PackDocId, "pack.pdf"), b.SheetDocId > 0, AriOpenPrev(b.SheetDocId, b.SheetFile)))))
                                                 PaddingBottom: =0
                                                 PaddingTop: =0
+                                                PressedColor: =RGBA(0, 0, 0, 0)
                                                 PressedFill: =RGBA(24, 90, 189, 0.12)
                                                 Text: =ariSheetActionLabel
                                                 Tooltip: =ariSheetActionLabel
@@ -4638,7 +4635,6 @@ Screens:
                               - hxAYSignDocsLbl_1:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
-                                    Visible: =ariCurrentBill.PackDocId > 0
                                     Height: =20
                                     HtmlText: |-
                                       =With({n: CountRows(Filter(ariPackFiles, ID <> ariCurrentBill.PackDocId)), pic: CountRows(Filter(colAriRec, BillId = varAriBill && ReceiptNo > 0 && !EndsWith(Lower(FileName), ".pdf")))},
@@ -4649,21 +4645,22 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
+                                    Visible: =ariCurrentBill.PackDocId > 0
                               - hxAYSignDocs_1:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
-                                    Visible: =ariCurrentBill.PackDocId > 0
                                     AccessibleLabel: =If(varDOALanguage = "FR", "Pièces justificatives de la facture ARI signée", "Supporting documents for the signed ARI invoice") & If(!IsBlank(varAriUpMonth), " " & varAriUpMonth, "")
-                                    TabIndex: =0
                                     FillPortions: =0
                                     Height: =RoundUp(CountRows(Self.AllItems) / 3, 0) * 44
                                     Items: =Filter(ariPackFiles, ID <> ariCurrentBill.PackDocId)
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     ShowScrollbar: =false
+                                    TabIndex: =0
                                     TemplatePadding: =0
                                     TemplateSize: =44
+                                    Visible: =ariCurrentBill.PackDocId > 0
                                     WrapCount: =3
                                   Children:
                                     - hxAYSignDoc_1:
@@ -4776,7 +4773,6 @@ Screens:
                                           - hxAYPaidDoc_1:
                                               Control: Classic/TextInput@2.3.2
                                               Properties:
-                                                Height: =40
                                                 AccessibleLabel: =If(varDOALanguage = "FR", "Numéro du document de paiement de la facture ARI", "Payment document number for the ARI invoice") & If(!IsBlank(varAriUpMonth), " " & varAriUpMonth, "")
                                                 BorderColor: =G4xG8Theme.Border
                                                 BorderThickness: =1
@@ -4801,7 +4797,6 @@ Screens:
                                           - hxAYPaid_1:
                                               Control: Classic/Button@2.2.0
                                               Properties:
-                                                Height: =40
                                                 BorderColor: =G4xG8Theme.Link
                                                 BorderThickness: =1
                                                 Color: =Color.White
@@ -4845,7 +4840,7 @@ Screens:
                                                 Text: ="Mark as paid"
                                                 Width: =132
       - hxAYTimer_1:
-          Control: Timer@2.1.0
+          Control: Timer@2.1.1
           Properties:
             AutoStart: =true
             Duration: =1500
@@ -5169,7 +5164,6 @@ Screens:
             - hxAYDelete_1:
                 Control: Classic/Button@2.2.0
                 Properties:
-                  Visible: =ariCurrentBill.Status = "Open" && ariIsFmc
                   Align: =Align.Left
                   BorderThickness: =0
                   Color: =ColorValue("#a12a1f")
@@ -5209,14 +5203,15 @@ Screens:
                   RadiusTopRight: =8
                   Size: =10.5
                   Text: =If(varAriDelArm = varAriBill, "Click again to delete", "Delete activity sheet")
+                  Visible: =ariCurrentBill.Status = "Open" && ariIsFmc
       - hxAYPrevBack_1:
           Control: Rectangle@2.3.0
           Properties:
             AccessibleLabel: =If(varDOALanguage = "FR", "Fermer l’aperçu du document", "Close document preview")
-            TabIndex: =0
             Fill: =RGBA(20,37,59,0.55)
             Height: =Parent.Height
             OnSelect: =Set(varAriPrev, Blank())
+            TabIndex: =0
             Visible: =(!(hxAYRoot_1.Width >= 820 && (ariLedgerOn)) && !IsBlank(varAriPrev)) && hxAYRoot_1.Visible
             Width: =Parent.Width
       - hxAYPdf_1:

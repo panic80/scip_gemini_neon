@@ -23,6 +23,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            Fill: =
             Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
@@ -62,12 +63,11 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
-                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =true
+                        TabIndex: =0
                         TemplatePadding: =0
                         TemplateSize: =NavRowHeight(Self.Height)
                       Children:
@@ -361,11 +361,11 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =Switch(fcrTab,"inbox",FcrLabels.Inbox,"doa",FcrLabels.DOAInbox,"myinbox",FcrLabels.MyInbox,FcrLabels.Mine)
                               Items: =fcrViewRows
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =If(App.Width<600,60,48)
                               Visible: =!IsEmpty(fcrViewRows)
@@ -563,13 +563,13 @@ Screens:
                             Variant: Vertical
                             Properties:
                               AccessibleLabel: =If(varDOALanguage = "FR", "Codage financier de la demande", "Financial coding for request") & If(!IsBlank(fcrSel.'Request ID'), " " & fcrSel.'Request ID', "")
-                              TabIndex: =0
                               FillPortions: =0
                               Height: =4 * Self.TemplateHeight
                               Items: |-
                                 =With({fr: varDOALanguage = "FR", id: fcrSel.ID}, Table({K: 1, Id: id, E: "Cost Center", L: If(fr, "Centre de coûts", "Cost Center"), H: If(fr, "p. ex. ", "e.g. ") & "3171JC", D: ""}, {K: 2, Id: id, E: "Fund Center", L: If(fr, "Centre financier", "Fund Center"), H: If(fr, "p. ex. ", "e.g. ") & "3171XX", D: Coalesce(fcrSel.Fund, "")}, {K: 3, Id: id, E: "Fund", L: If(fr, "Fonds", "Fund"), H: If(fr, "p. ex. ", "e.g. ") & "C127", D: ""}, {K: 4, Id: id, E: "GL", L: "GL", H: If(fr, "p. ex. ", "e.g. ") & "22311", D: ""}, {K: 5, Id: id, E: "IO", L: If(fr, "OI", "IO"), H: If(fr, "p. ex. ", "e.g. ") & "GRC000031003", D: Coalesce(fcrSel.'IO Number', "")}, {K: 6, Id: id, E: "Commitment", L: If(fr, "Engagement", "Commitment"), H: If(fr, "N° d'engagement ou de RF", "Commitment or FR number"), D: ""}, {K: 7, Id: id, E: "Line #", L: If(fr, "N° de ligne", "Line #"), H: If(fr, "p. ex. ", "e.g. ") & "1", D: ""}))
                               LayoutMinHeight: =0
                               LayoutMinWidth: =16
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =58
                               WrapCount: =2
@@ -993,9 +993,9 @@ Screens:
                         - hxFRRsOpen:
                             Control: Classic/Button@2.2.0
                             Properties:
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderThickness: =0
                               Color: =ColorValue("#FFFFFF")
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#14253B")
                               FillPortions: =1
                               FocusedBorderColor: =ColorValue("#1F5FBF")
@@ -1148,7 +1148,6 @@ Screens:
                       Variant: Vertical
                       Properties:
                         AccessibleLabel: =If(varDOALanguage = "FR", "Documents joints à la demande", "Documents attached to request") & If(!IsBlank(fcrSel.'Request ID'), " " & fcrSel.'Request ID', "")
-                        TabIndex: =0
                         FillPortions: =0
                         Height: '=Min(CountRows(Self.AllItems), 5) * 40   '
                         Items: =Sort(Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID), ID)
@@ -1156,6 +1155,7 @@ Screens:
                         LayoutMinWidth: =16
                         OnSelect: |-
                           =Set(varDocPrev, {ID: ThisItem.ID, Name: ThisItem.'File name with extension', Link: ThisItem.'Link to item'}); Set(varDocPrevB64, Blank()); Set(varDocPrevB64, G4xG8GetRequestDocument.Run(ThisItem.ID).content)
+                        TabIndex: =0
                         TemplateSize: =40
                       Children:
                         - hxFRDocRow:
@@ -1497,7 +1497,7 @@ Screens:
                               Visible: =fcrNextInvoiceState = "Stamped" && fcrIsFMC
                             Children:
                               - hxFRS34File:
-                                  Control: ModernAttachments@1.4.0
+                                  Control: ModernAttachments@1.5.0
                                   Properties:
                                     AcceptedFileTypes: =[".pdf"]
                                     AccessibleLabel: =If(varDOALanguage = "FR", "PDF signé", "Signed PDF")
@@ -1757,11 +1757,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =FcrLabels.WhatHint
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =fcrSel.What
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -1792,11 +1792,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =FcrLabels.WhoHint
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =fcrSel.Who
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -1826,11 +1826,11 @@ Screens:
                         - hxFRRsWhen:
                             Control: Classic/DatePicker@2.6.0
                             Properties:
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               AccessibleLabel: =FcrLabels.When
                               BorderColor: =ColorValue("#B8C2CF")
                               Color: =ColorValue("#14253B")
                               DefaultDate: =fcrSel.'When Needed'
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Font: =Font.'Segoe UI'
                               Format: ="yyyy-mm-dd"
                               Height: =36
@@ -1855,11 +1855,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =FcrLabels.WhereHint
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =fcrSel.Where
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -1890,11 +1890,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =FcrLabels.WhyHint
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =fcrSel.Why
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -1926,11 +1926,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =FcrLabels.Cost
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =If(IsBlank(fcrSel.'Estimated Cost'), "", Text(fcrSel.'Estimated Cost', "0.00"))
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -1958,12 +1958,12 @@ Screens:
                               PaddingRight: =0
                               PaddingTop: =0
                         - hxFRRsFiles:
-                            Control: ModernAttachments@1.4.0
+                            Control: ModernAttachments@1.5.0
                             Properties:
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
                               AccessibleLabel: =If(varDOALanguage = "FR", "Documents corrigés ou ajoutés", "Corrected or extra documents")
                               BorderColor: =ColorValue("#B8C2CF")
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Height: =110
                               Items: =Defaults('G4xG8 Fin Code Requests').Attachments
                               LayoutMinHeight: =16
@@ -1984,11 +1984,11 @@ Screens:
                             Control: Classic/TextInput@2.3.2
                             Properties:
                               AccessibleLabel: =If(varDOALanguage = "FR", "Modifications apportées avant de renvoyer la demande", "Changes made before resubmission")
-                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
                               Default: =""
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               Fill: =ColorValue("#FFFFFF")
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
@@ -2021,10 +2021,10 @@ Screens:
                               - hxFRRsCancel:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     BorderColor: =ColorValue("#14253B")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
+                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     Fill: =ColorValue("#FFFFFF")
                                     FillPortions: =1
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
@@ -2051,9 +2051,9 @@ Screens:
                               - hxFRRsSend:
                                   Control: Classic/Button@2.2.0
                                   Properties:
-                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     BorderThickness: =0
                                     Color: =ColorValue("#FFFFFF")
+                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     Fill: =ColorValue("#14253B")
                                     FillPortions: =1
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
@@ -2203,13 +2203,13 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =FcrLabels.DOAPick
                               BorderColor: =ColorValue("#E2E7EE")
                               BorderThickness: =1
                               Items: =fcrDOAHolders
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =74
                               Visible: =!IsEmpty(fcrDOAHolders)
@@ -2285,7 +2285,6 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
-                              TabIndex: =0
                               AccessibleLabel: =FcrLabels.DOAAccount
                               BorderColor: =ColorValue("#E2E7EE")
                               BorderThickness: =1
@@ -2293,6 +2292,7 @@ Screens:
                               Items: =colDOAUsers
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
+                              TabIndex: =0
                               TemplatePadding: =0
                               TemplateSize: =50
                               Visible: =!IsBlank(locDOAPick) && !IsEmpty(colDOAUsers)
