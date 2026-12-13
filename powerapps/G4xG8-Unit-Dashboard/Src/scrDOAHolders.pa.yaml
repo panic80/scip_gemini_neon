@@ -16,8 +16,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
-            Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
+            Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -34,7 +33,7 @@ Screens:
                   LayoutGap: =4
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =12
+                  PaddingBottom: =tstBarLayout.RailPaddingBottom
                   PaddingLeft: =12
                   PaddingRight: =12
                   PaddingTop: =12
@@ -56,28 +55,29 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =false
+                        ShowScrollbar: =true
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =NavRowHeight(Self.Height)
                       Children:
                         - hxDHNavBtn:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Left
                               BorderThickness: =0
-                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              Color: =If(ThisItem.K = navCur, G4xG8Theme.Primary, G4xG8Theme.Slate)
+                              Fill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, RGBA(0, 0, 0, 0))
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =Parent.TemplateHeight - 4
                               HoverColor: =ColorValue("#14253B")
-                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              HoverFill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, G4xG8Theme.PageAlt)
                               OnSelect: =NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
@@ -215,8 +215,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.EnglishText
+                                    Fill: =appLanguageStyle.EnglishFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -242,8 +242,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.FrenchText
+                                    Fill: =appLanguageStyle.FrenchFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -271,11 +271,8 @@ Screens:
                         HtmlText: |-
                           =With({h:CountRows(dohPeople),r:Sum(dohPeople,RecordCount),s:CountIf(dohPeople,!IsBlank(S32)),e:CountIf(dohPeople,!IsBlank(EIA)),x:CountIf(dohPeople,Soon)},
                           "<div style='font-family:Segoe UI,sans-serif;color:#14253B;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;box-sizing:border-box;padding:12px 18px;height:" & Text(Self.Height-4) & "px;overflow:hidden'><div style='display:flex;flex-wrap:wrap;align-items:flex-end'>" &
-                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DohLabels.Holders & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(h,"#,##0") & "</div></div>" &
-                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DohLabels.RecordsShort & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(r,"#,##0") & "</div></div>" &
-                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DohLabels.S32 & " " & Lower(DohLabels.Holders) & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(s,"#,##0") & "</div></div>" &
-                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DohLabels.EIA & " " & Lower(DohLabels.Holders) & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(e,"#,##0") & "</div></div>" &
-                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & DohLabels.Soon & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & If(x>0,"#B42318","#14253B") & "'>" & Text(x,"#,##0") & "</div></div>" &
+                          Concat(Table({k: DohLabels.Holders, v: h, c: "#14253B"}, {k: DohLabels.RecordsShort, v: r, c: "#14253B"}, {k: DohLabels.S32 & " " & Lower(DohLabels.Holders), v: s, c: "#14253B"}, {k: DohLabels.EIA & " " & Lower(DohLabels.Holders), v: e, c: "#14253B"}, {k: DohLabels.Soon, v: x, c: If(x>0,"#B42318","#14253B")}),
+                          "<div style='flex:1 1 0;min-width:130px;padding:0 16px 6px 0'><div style='font-size:12px;color:#55657A;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(k) & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & c & "'>" & Text(v,"#,##0") & "</div></div>") &
                           "</div></div>")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
@@ -491,38 +488,16 @@ Screens:
                             ComponentName: cmpColDrag
                             Properties:
                               Height: =36
-                              Html: =hxDHHead.HtmlText
+                              Html: =dhHeadHtml
                               Lines: |-
                                 =With({w: hxDHList.Width, c: dhCW, R: Self.Width - 24}, With({ex: R - c.exp}, With({ei: If(w >= 860, ex - c.eia, ex)}, With({s3: If(w >= 760, ei - c.s32, ei)}, With({cc: If(w >= 1050, s3 - c.cc, s3)}, With({un: If(w >= 900, cc - c.unit, cc)}, Filter(Table({K: "dh.holder", P: 16 + c.holder, A: 16, S: 1}, {K: If(w >= 900, "dh.unit", ""), P: un, A: cc, S: -1}, {K: If(w >= 1050, "dh.cc", ""), P: cc, A: s3, S: -1}, {K: If(w >= 760, "dh.s32", ""), P: s3, A: ei, S: -1}, {K: If(w >= 860, "dh.eia", ""), P: ei, A: ex, S: -1}, {K: "dh.exp", P: ex, A: R, S: -1}), K <> "" && w >= 600)))))))
                               Visible: =!IsEmpty(dohViewRows)
                               Width: =1000
-                        - hxDHHead:
-                            Control: HtmlViewer@2.1.0
-                            Properties:
-                              Height: =36
-                              HtmlText: |-
-                                =With({w:hxDHList.Width},
-                                "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 24px 0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0'>" &
-                                If(w<600,
-                                "<div style='flex:1'>" & DohLabels.Holder & "</div><div style='text-align:right'>" & DohLabels.Expiry & "</div>",
-                                "<div style='width:" & dhCW.holder & "px;flex:none;box-sizing:border-box;border-right:1px solid #D5DCE5'>" & DohLabels.Holder & "</div><div style='flex:1;min-width:0'>" & DohLabels.Position & "</div>" &
-                                If(w>=900,"<div style='width:" & dhCW.unit & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & DohLabels.Unit & "</div>","") &
-                                If(w>=1050,"<div style='width:" & dhCW.cc & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & DohLabels.CostCentre & "</div>","") &
-                                If(w>=760,"<div style='width:" & dhCW.s32 & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DohLabels.S32 & "</div>","") &
-                                If(w>=860,"<div style='width:" & dhCW.eia & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DohLabels.EIA & "</div>","") &
-                                "<div style='width:" & dhCW.exp & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & DohLabels.Expiry & "</div>") & "</div>")
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Visible: =false
                         - hxDHEmpty:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               FillPortions: =1
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A'><div style='font-size:15px;font-weight:600;color:#14253B'>" & DohLabels.Empty & "</div><div style='font-size:13px;margin-top:6px'>" & DohLabels.EmptyBody & "</div></div>"
+                              HtmlText: =EmptyHtml(DohLabels.Empty, DohLabels.EmptyBody, false)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -534,6 +509,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =DohLabels.Title
                               Items: =dohViewRows
                               LayoutMinHeight: =0
@@ -547,18 +523,18 @@ Screens:
                                   Properties:
                                     Height: =Parent.TemplateHeight
                                     HtmlText: |-
-                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:ThisItem.SN=varDOHSel,nm:Substitute(Substitute(Coalesce(ThisItem.Name,""),"&","&amp;"),"<","&lt;"),pos:Substitute(Substitute(Coalesce(ThisItem.Position,""),"&","&amp;"),"<","&lt;")},
-                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-2) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";",
-                                      exp:If(IsBlank(ThisItem.NextExpiry),"<span style='color:#8392A6'>&ndash;</span>","<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:" & If(ThisItem.Soon,"#FDECEA","#EEF1F5") & ";color:" & If(ThisItem.Soon,"#B42318","#33465E") & ";font-size:11px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums'>" & Text(ThisItem.NextExpiry,"yyyy-mm-dd") & "</span>")},
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:ThisItem.SN=varDOHSel,nm:EscHtml(ThisItem.Name),pos:EscHtml(ThisItem.Position)},
+                                      With({frame:RowFrameCss(h-2,sel),
+                                      exp:If(IsBlank(ThisItem.NextExpiry),"<span style='color:#8392A6'>&ndash;</span>",PillHtml(Text(ThisItem.NextExpiry,"yyyy-mm-dd"), If(ThisItem.Soon,"ErrBg","NeutralBg"), If(ThisItem.Soon,"ErrText","Slate")))},
                                       If(w<600,
-                                      "<div style='" & frame & "padding:8px 16px 0 13px'><div style='display:flex;font-size:13px;font-weight:600'><div style='flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & "</div>" & exp & "</div><div style='display:flex;font-size:12px;color:#55657A;margin-top:4px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & pos & "</div><div style='margin-left:12px;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.S32),"&ndash;",ThisItem.S32=0,DohLabels.UpToBudget,ThisItem.S32>=1000000000,DohLabels.Unlimited,Text(ThisItem.S32,"$#,##0","en-US")) & "</div></div></div>",
+                                      "<div style='" & frame & "padding:8px 16px 0 13px'><div style='display:flex;font-size:13px;font-weight:600'><div style='flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & "</div>" & exp & "</div><div style='display:flex;font-size:12px;color:#55657A;margin-top:4px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & pos & "</div><div style='margin-left:12px;font-variant-numeric:tabular-nums'>" & FmtDoaLimit(ThisItem.S32, DohLabels.UpToBudget, DohLabels.Unlimited) & "</div></div></div>",
                                       "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
                                       "<div style='width:" & dhCW.holder & "px;flex:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px'>" & nm & "</div>" &
                                       "<div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px;color:#33465E'>" & pos & "</div>" &
-                                      If(w>=900,"<div style='width:" & dhCW.unit & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & ThisItem.Unit & "</div>","") &
-                                      If(w>=1050,"<div style='width:" & dhCW.cc & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums'>" & ThisItem.CostCentre & "</div>","") &
-                                      If(w>=760,"<div style='width:" & dhCW.s32 & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.S32),"&ndash;",ThisItem.S32=0,DohLabels.UpToBudget,ThisItem.S32>=1000000000,DohLabels.Unlimited,Text(ThisItem.S32,"$#,##0","en-US")) & "</div>","") &
-                                      If(w>=860,"<div style='width:" & dhCW.eia & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & If(IsBlank(ThisItem.EIA),"&ndash;",ThisItem.EIA=0,DohLabels.UpToBudget,ThisItem.EIA>=1000000000,DohLabels.Unlimited,Text(ThisItem.EIA,"$#,##0","en-US")) & "</div>","") &
+                                      If(w>=900,"<div style='width:" & dhCW.unit & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & EscHtml(ThisItem.Unit) & "</div>","") &
+                                      If(w>=1050,"<div style='width:" & dhCW.cc & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums'>" & EscHtml(ThisItem.CostCentre) & "</div>","") &
+                                      If(w>=760,"<div style='width:" & dhCW.s32 & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & FmtDoaLimit(ThisItem.S32, DohLabels.UpToBudget, DohLabels.Unlimited) & "</div>","") &
+                                      If(w>=860,"<div style='width:" & dhCW.eia & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums'>" & FmtDoaLimit(ThisItem.EIA, DohLabels.UpToBudget, DohLabels.Unlimited) & "</div>","") &
                                       "<div style='width:" & dhCW.exp & "px;flex:none;text-align:right'>" & exp & "</div></div>")))
                                     PaddingBottom: =0
                                     PaddingLeft: =0
@@ -659,19 +635,19 @@ Screens:
                       Properties:
                         FillPortions: =1
                         HtmlText: |-
-                          =With({p:LookUp(dohPeople,SN=varDOHSel)},With({nm:Substitute(Substitute(Coalesce(p.Name,""),"&","&amp;"),"<","&lt;"),pos:Substitute(Substitute(Coalesce(p.Position,""),"&","&amp;"),"<","&lt;")},
+                          =With({p:LookUp(dohPeople,SN=varDOHSel)},With({nm:EscHtml(p.Name),pos:EscHtml(p.Position)},
                           "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 20px 24px'>" &
                           "<div style='font-size:22px;font-weight:600;line-height:28px'>" & nm & "</div>" &
                           "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'>" & pos & "</div>" &
-                          "<div style='margin-top:8px'><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin-right:6px'>" & p.Unit & "</span><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;font-variant-numeric:tabular-nums'>SN " & p.SN & "</span></div>" &
-                          If(p.Soon,"<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#FDECEA;border-left:3px solid #B42318;font-size:13px;line-height:19px;color:#B42318'><b>" & DohLabels.Soon & "</b> &middot; " & Text(p.NextExpiry,"yyyy-mm-dd") & "</div>","") &
-                          "<div style='display:flex;flex-wrap:wrap;margin-top:16px'>" & "<div style='flex:1 1 0;min-width:96px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>" & DohLabels.S32 & "</div><div style='font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>" & If(IsBlank(p.S32),"&ndash;",p.S32=0,DohLabels.UpToBudget,p.S32>=1000000000,DohLabels.Unlimited,Text(p.S32,"$#,##0","en-US")) & "</div></div>" & "<div style='flex:1 1 0;min-width:96px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>" & DohLabels.EIA & "</div><div style='font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>" & If(IsBlank(p.EIA),"&ndash;",p.EIA=0,DohLabels.UpToBudget,p.EIA>=1000000000,DohLabels.Unlimited,Text(p.EIA,"$#,##0","en-US")) & "</div></div>" & "<div style='flex:1 1 0;min-width:96px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>" & DohLabels.S34 & "</div><div style='font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>" & If(IsBlank(p.S34),"&ndash;",p.S34=0,DohLabels.UpToBudget,p.S34>=1000000000,DohLabels.Unlimited,Text(p.S34,"$#,##0","en-US")) & "</div></div>" & "</div>" &
+                          "<div style='margin-top:8px'><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin-right:6px'>" & EscHtml(p.Unit) & "</span><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;font-variant-numeric:tabular-nums'>SN " & EscHtml(p.SN) & "</span></div>" &
+                          If(p.Soon,"<div style='margin-top:14px'>" & CalloutHtml(DohLabels.Soon, Text(p.NextExpiry,"yyyy-mm-dd"), "ErrBg", "ErrText", "ErrText") & "</div>","") &
+                          "<div style='display:flex;flex-wrap:wrap;margin-top:16px'>" & Concat(Table({L: DohLabels.S32, V: p.S32}, {L: DohLabels.EIA, V: p.EIA}, {L: DohLabels.S34, V: p.S34}), "<div style='flex:1 1 0;min-width:96px;padding:10px 12px;border-radius:8px;background:#F7F9FB;margin:0 8px 8px 0'><div style='font-size:11px;color:#55657A'>" & L & "</div><div style='font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px'>" & FmtDoaLimit(V, DohLabels.UpToBudget, DohLabels.Unlimited) & "</div></div>") & "</div>" &
                           "<div style='font-size:11px;color:#8392A6'>" & DohLabels.Highest & "</div>" &
                           "<div style='margin-top:20px;font-size:12px;font-weight:600;color:#55657A'>" & DohLabels.Records & " (" & Text(p.RecordCount) & ")</div>" &
                           Concat(Sort(p.Recs,'Expiry Date',SortOrder.Ascending),"<div style='margin-top:10px;padding:12px 14px;border:1px solid #E2E7EE;border-radius:8px'>" &
-                          "<div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1'>" & DohLabels.Record & " " & 'DoA Record' & "</div>" &
-                          "<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:#E7F5EC;color:#18794E;font-size:11px;font-weight:600'>" & DohLabels.Status & " " & Text('Current Status') & "</span></div>" &
-                          "<table style='width:100%;border-collapse:collapse;margin-top:8px;font-size:12px'>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Area & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & Substitute(Substitute(Coalesce('Area of Authority Text',""),"&","&amp;"),"<","&lt;") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.ReportLevel & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & Substitute(Substitute(Coalesce('Report Level ID Text',""),"&","&amp;"),"<","&lt;") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Level & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & Substitute(Substitute(Coalesce('Management Level Identifier',""),"&","&amp;"),"<","&lt;") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.CostCentre & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & Substitute(Substitute(Coalesce('Cost Centre',""),"&","&amp;"),"<","&lt;") & " &middot; " & Substitute(Substitute(Coalesce(Unit,""),"&","&amp;"),"<","&lt;") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.S32 & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('1 (Control of Commitments - Sec 32 of FA'),"&ndash;",'1 (Control of Commitments - Sec 32 of FA'=0,DohLabels.UpToBudget,'1 (Control of Commitments - Sec 32 of FA'>=1000000000,DohLabels.Unlimited,Text('1 (Control of Commitments - Sec 32 of FA',"$#,##0","en-US")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.EIA & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('13 (Expenditure Initiation - Goods & Ser'),"&ndash;",'13 (Expenditure Initiation - Goods & Ser'=0,DohLabels.UpToBudget,'13 (Expenditure Initiation - Goods & Ser'>=1000000000,DohLabels.Unlimited,Text('13 (Expenditure Initiation - Goods & Ser',"$#,##0","en-US")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.PIA & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(Coalesce('14 (Procurement Initiation - Goods & Ser',0)=0,"&ndash;",'14 (Procurement Initiation - Goods & Ser'>=1000000000,DohLabels.Unlimited,Text('14 (Procurement Initiation - Goods & Ser',"$#,##0","en-US")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.S34 & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('25 (Certification Authority - Sec 34 of'),"&ndash;",'25 (Certification Authority - Sec 34 of'=0,DohLabels.UpToBudget,'25 (Certification Authority - Sec 34 of'>=1000000000,DohLabels.Unlimited,Text('25 (Certification Authority - Sec 34 of',"$#,##0","en-US")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Created & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('Creation Date'),"&ndash;",Text('Creation Date',"yyyy-mm-dd")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.ExpiryDate & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('Expiry Date'),"&ndash;","<span style='font-variant-numeric:tabular-nums;" & If('Expiry Date'<Today(),"color:#B42318;font-weight:600'>" & Text('Expiry Date',"yyyy-mm-dd") & " &middot; " & DohLabels.Expired,If('Expiry Date'<=dohSoonDate,"color:#B42318;font-weight:600'>","'>") & Text('Expiry Date',"yyyy-mm-dd")) & "</span>") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.RequestedBy & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & Substitute(Substitute(Coalesce('Requestor Name',""),"&","&amp;"),"<","&lt;") & "</td></tr>" & "</table></div>") &
+                          "<div style='display:flex;align-items:center;font-size:13px;font-weight:600'><div style='flex:1'>" & DohLabels.Record & " " & EscHtml('DoA Record') & "</div>" &
+                          PillHtml(DohLabels.Status & " " & Text('Current Status'), "OkBg", "OkText") & "</div>" &
+                          "<table style='width:100%;border-collapse:collapse;margin-top:8px;font-size:12px'>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Area & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & EscHtml('Area of Authority Text') & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.ReportLevel & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & EscHtml('Report Level ID Text') & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Level & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & EscHtml('Management Level Identifier') & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.CostCentre & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & EscHtml('Cost Centre') & " &middot; " & EscHtml(Unit) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.S32 & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & FmtDoaLimit('1 (Control of Commitments - Sec 32 of FA', DohLabels.UpToBudget, DohLabels.Unlimited) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.EIA & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & FmtDoaLimit('13 (Expenditure Initiation - Goods & Ser', DohLabels.UpToBudget, DohLabels.Unlimited) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.PIA & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & FmtDoaLimit(If(Coalesce('14 (Procurement Initiation - Goods & Ser',0)=0,Blank(),'14 (Procurement Initiation - Goods & Ser'), DohLabels.UpToBudget, DohLabels.Unlimited) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.S34 & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & FmtDoaLimit('25 (Certification Authority - Sec 34 of', DohLabels.UpToBudget, DohLabels.Unlimited) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.Created & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('Creation Date'),"&ndash;",Text('Creation Date',"yyyy-mm-dd")) & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.ExpiryDate & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & If(IsBlank('Expiry Date'),"&ndash;","<span style='font-variant-numeric:tabular-nums;" & If('Expiry Date'<Today(),"color:#B42318;font-weight:600'>" & Text('Expiry Date',"yyyy-mm-dd") & " &middot; " & DohLabels.Expired,If('Expiry Date'<=dohSoonDate,"color:#B42318;font-weight:600'>","'>") & Text('Expiry Date',"yyyy-mm-dd")) & "</span>") & "</td></tr>" & "<tr><td style='padding:3px 10px 3px 0;color:#55657A;vertical-align:top;width:44%'>" & DohLabels.RequestedBy & "</td><td style='padding:3px 0;vertical-align:top;word-break:break-word'>" & EscHtml('Requestor Name') & "</td></tr>" & "</table></div>") &
                           "</div>"))
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
@@ -686,27 +662,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =If(App.Width<900, 48, 86)
-            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-            LayoutGap: =If(App.Width<900, 10, 6)
-            PaddingBottom: =If(App.Width<900, 5, 8)
-            PaddingLeft: =If(App.Width<900, 16, 10)
-            PaddingRight: =If(App.Width<900, 16, 10)
-            PaddingTop: =If(App.Width<900, 5, 8)
-            RadiusBottomLeft: =If(App.Width<900, 0, 8)
-            RadiusBottomRight: =If(App.Width<900, 0, 8)
-            RadiusTopLeft: =If(App.Width<900, 0, 8)
-            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Height: =tstBarLayout.BarHeight
+            LayoutAlignItems: =tstBarLayout.Alignment
+            LayoutDirection: =tstBarLayout.Direction
+            LayoutGap: =tstBarLayout.Gap
+            PaddingBottom: =tstBarLayout.PaddingY
+            PaddingLeft: =tstBarLayout.PaddingX
+            PaddingRight: =tstBarLayout.PaddingX
+            PaddingTop: =tstBarLayout.PaddingY
+            RadiusBottomLeft: =tstBarLayout.Radius
+            RadiusBottomRight: =tstBarLayout.Radius
+            RadiusTopLeft: =tstBarLayout.Radius
+            RadiusTopRight: =tstBarLayout.Radius
             Visible: =tstOn
-            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
-            X: =If(App.Width<900, 0, 12)
-            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
+            Width: =If(tstBarLayout.FullWidth, Parent.Width, tstBarLayout.DockWidth)
+            X: =tstBarLayout.Inset
+            Y: =Parent.Height - Self.Height - tstBarLayout.Inset
           Children:
             - hxDHTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
-                  FillPortions: =If(App.Width<900, 1, 0)
+                  FillPortions: =tstBarLayout.InfoPortions
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -722,12 +698,12 @@ Screens:
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width<900, 36, 26)
+                  Height: =tstBarLayout.ButtonHeight
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  Width: =204
+                  Width: =tstBarLayout.ButtonsWidth
                 Children:
                   - hxDHTstChange:
                       Control: Classic/Button@2.2.0
@@ -740,7 +716,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -769,7 +745,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0

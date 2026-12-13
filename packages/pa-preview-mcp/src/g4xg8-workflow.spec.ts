@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  BILLS, DOCUMENTS, LINES, RECEIPTS, bill, invoice, line, monthOf, openDesk,
+  BILLS, DOCUMENTS, FIN, HISTORY, LINES, RECEIPTS, bill, invoice, line, monthOf, openDesk,
   person, receipt, sheet, type Row,
 } from './g4xg8-workflow.testkit';
 
@@ -233,11 +233,12 @@ describe('ARI reconciliation', () => {
     { field: 'unchanged', change: {} },
   ])('checks the $field of a completed receipt batch before starting a match', ({ change, field }) => {
     const w = desk({ receipts: [receipt(12)] });
-    w.openUpload();
-    w.put('colAriQ', [{ I: 1, Z: 'R', Recs: 1, St: 'done', Name: 'sample.pdf' }]);
-    w.set({ varAriPost: false, varAriLock: false, varAriQn: 1, varAriQ: 2, varAriDropMonth: '2026-12',
-      varAriDropUnit: 'TEST-UNIT', varAriDropTest: true, ...change });
-    w.fx('agcTimer', 'OnTimerEnd');
+    w.stage(['sample.pdf']);
+    w.reviewInputs();
+    expect(w.matches).toHaveLength(0);
+    w.set(change);
+    w.fx('agcRevNext');
+    expect(w.files).toHaveLength(field === 'unchanged' ? 1 : 0);
     expect(w.rt.vars.get('varAriPost')).toBe(true);
     expect(w.matches).toHaveLength(field === 'unchanged' ? 1 : 0);
   });
@@ -596,5 +597,179 @@ describe('Pack, Section 34 and payment', () => {
     w.fx('hxAYPaid_1');
     expect(w.data(BILLS)[0].Status).toBe('Section 34 signed');
     expect(w.data(BILLS)[1]).toMatchObject({ Status: 'Paid', PaidDocNo: 'PAYMENT-8' });
+  });
+});
+
+describe('FIN document-dependent transitions', () => {
+  it.each(['LPO', '645'])('retries a new %s request using the same draft and submits it once', path => {
+    const w = desk({ role: 'unit' });
+    const form = path === '645' ? [{ DisplayName: 'form.pdf', Value: 'sample' }] : [];
+    w.set({
+      varNRMode: '', varNRInv: null, varNRSending: false, varNRStep: 4, varNRPath: path, varNRCI: '510',
+      fcrIO: { UnitKey: 'TEST-UNIT', IONumber: '1009', AllocationID: 'a', HasSplit: false, TotAvailable: 1000 },
+      varAtlasSelectedID: 'a', fcrIOFMC: { PrimaryFMCEmail: 'fmc@example.invalid', PrimaryFMCName: 'Test Officer' },
+      fcrIOSource: { UnitCode: 'TEST-UNIT', Fund: '121', FiscalYear: 2026 },
+      hxNFFAmt: { Text: '66' }, hxNFFOK: { Value: true }, hxNFQUse: { Selected: { N: 1 } }, varNRBusy: false,
+      hxNFvCost: { Text: '66' }, hxNFvSelN: { Text: '1' }, hxNFvStepOK: { Text: '1' },
+      hxNFWhen: { SelectedDate: new Date(2026, 4, 14) }, hxNFWho: { Text: 'Unit member' },
+      hxNFWhat: { Text: 'Supplies' }, hxNFWhere: { Text: 'Office' }, hxNFWhy: { Text: 'Restocking' },
+      hxNFFFile: { Attachments: form, AttachmentsCount: form.length },
+    });
+    w.put('colNRQ', path === '645' ? [] : [{ N: 1, FileName: 'quote.pdf', FileData: 'sample',
+      QuoteNo: 'Q-TEST', Amount: 66, Vendor: 'Test vendor', Items: [] }]);
+    w.flow.save = () => '0';
+    w.fx('hxNFNext');
+    expect(w.files).toHaveLength(1);
+    expect(w.data(FIN)).toMatchObject([{ Status: 'Draft' }]);
+    expect(w.data(HISTORY)).toHaveLength(0);
+    const id = w.data(FIN)[0].ID;
+    w.flow.save = () => '7111';
+    w.fx('hxNFNext');
+    expect(w.files).toHaveLength(2);
+    expect(w.files[1].name).toBe(w.files[0].name);
+    expect(w.data(FIN)).toMatchObject([{ ID: id, Status: 'Submitted' }]);
+    expect(w.data(DOCUMENTS)).toMatchObject([{ ID: 7111 }]);
+    expect(w.data(HISTORY)).toMatchObject([{ ActionTaken: 'Submit' }]);
+  });
+
+  function start(action: 'invoice' | 'resubmit', names: string[], status?: string) {
+    const request = { ID: 2401, Title: 'Test', 'Request ID': 'FCR-TEST', 'Requested By Email': person.Email,
+      Status: status ?? (action === 'invoice' ? 'Ordered' : 'Returned'), IsTest: true };
+    const w = desk({ role: 'unit', requests: [request] });
+    if (action === 'invoice') {
+      w.set({ varNRMode: 'invoice', varNRInv: request, varNRSending: false });
+      w.put('colNRQ', names.map((FileName, n) => ({ N: n + 1, FileName, FileData: 'data-' + FileName,
+        QuoteNo: 'INV-' + n, Amount: 66, Vendor: 'Test', Items: [] })));
+    } else {
+      w.set({ varFRSelID: request.ID, varFRBusy: false });
+      w.fx('hxFRRsOpen');
+      w.set({ hxFRRsFiles: { Attachments: names.map(DisplayName => ({ DisplayName, Value: 'data-' + DisplayName })) },
+        hxFRRsWhen: { SelectedDate: new Date(2026, 10, 2) } });
+      for (const k of ['Note', 'Who', 'What', 'Where', 'Why', 'Cost']) w.field('hxFRRs' + k, k === 'Cost' ? '66' : 'Sample change');
+    }
+    return { ...w, submit: () => w.fx(action === 'invoice' ? 'hxNFNext' : 'hxFRRsSend'), prior: request.Status };
+  }
+  for (const action of ['invoice', 'resubmit'] as const) {
+    it.each(['throw', '0'])('keeps the ' + action + ' draft and history unchanged after %s', result => {
+      const w = start(action, ['only.pdf']);
+      w.flow.save = () => { if (result === 'throw') throw Error('Upload failed'); return result; };
+      w.submit();
+      expect(w.files).toHaveLength(1);
+      expect(w.data(FIN)[0].Status).toBe(w.prior);
+      expect(w.data(HISTORY)).toHaveLength(0);
+      expect(w.rt.notifications.map(n => n.type)).toContain('error');
+      expect(w.rt.notifications.map(n => n.type)).not.toContain('success');
+      if (action === 'invoice') expect(w.col('colNRQ')).toHaveLength(1);
+      else expect(w.rt.vars.get('varFRRsOpen')).toBe(true);
+    });
+    it.each(['before', 'during'])('stops ' + action + ' when the request is cancelled %s upload', timing => {
+      const w = start(action, ['attachment.pdf']);
+      const cancel = () => { w.data(FIN)[0] = { ...w.data(FIN)[0], Status: 'Cancelled' }; };
+      if (timing === 'before') cancel();
+      else w.flow.save = () => { cancel(); return '7101'; };
+      w.submit();
+      expect(w.files).toHaveLength(timing === 'before' ? 0 : 1);
+      expect(w.data(FIN)[0].Status).toBe('Cancelled');
+      expect(w.data(HISTORY)).toHaveLength(0);
+      expect(w.rt.notifications.map(n => n.type)).toContain('error');
+      expect(w.rt.notifications.map(n => n.type)).not.toContain('success');
+    });
+    it('retries only the missing file on ' + action + ' and posts exactly once', () => {
+      const w = start(action, ['first.pdf', 'second.pdf']);
+      w.flow.save = name => name.endsWith('first.pdf') ? '7001' : '0';
+      w.submit();
+      expect(w.data(FIN)[0].Status).toBe(w.prior);
+      expect(w.data(HISTORY)).toHaveLength(0);
+      expect(w.data(DOCUMENTS)).toHaveLength(1);
+      w.flow.save = () => '7002';
+      w.submit();
+      expect(w.files).toHaveLength(3);
+      expect(w.files[2].name).toMatch(/second\.pdf$/);
+      expect(w.data(DOCUMENTS)).toHaveLength(2);
+      expect(w.data(FIN)[0].Status).toBe(action === 'invoice' ? 'Invoiced' : 'Submitted');
+      expect(w.data(HISTORY)).toMatchObject([{ ActionTaken: action === 'invoice' ? 'Add invoice' : 'Resubmit' }]);
+      if (action === 'invoice') expect(w.col('colNRQ')).toHaveLength(0);
+      else expect(w.rt.vars.get('varFRRsOpen')).toBe(false);
+    });
+  }
+  describe.each(['Ordered', 'Invoiced', 'Paid'])('atomic visibility of an invoice batch on a %s request', status => {
+    it.each(['second document', 'request status', 'history', 'lost reply'])('guards GSR after a failure at %s', fault => {
+      const w = start('invoice', ['first.pdf', 'second.pdf'], status);
+      w.set({ varFRSelID: 2401, varFRBusy: false });
+      const evaluate = w.rt.evalExpr.bind(w.rt);
+      let injected = false;
+      let parentWrites = 0;
+      // Simulate a failing list write, or a write whose acknowledgement never arrives.
+      w.rt.evalExpr = (expr, scope) => {
+        if (expr.type !== 'call' || expr.callee.type !== 'ident' ||
+            expr.callee.name.toLowerCase() !== 'patch' || expr.args[0].type !== 'ident') return evaluate(expr, scope);
+        const list = expr.args[0].name;
+        if (!injected && (
+          (fault === 'second document' && list === DOCUMENTS && (evaluate(expr.args[1], scope) as Row)?.ID === 7002) ||
+          (fault === 'request status' && list === FIN) ||
+          (fault === 'history' && list === HISTORY)
+        )) {
+          injected = true;
+          throw Error('Synthetic write failure');
+        }
+        const result = evaluate(expr, scope);
+        if (list === FIN) parentWrites++;
+        if (list === HISTORY && fault === 'lost reply' && !injected) {
+          injected = true;
+          throw Error('History saved but reply lost');
+        }
+        return result;
+      };
+      const canReceive = (doc: number) => w.rt.evalFormula('=CanMoveInvoice(' + doc + ', "GSR")');
+      w.submit();
+      expect(injected).toBe(true);
+      expect(w.col('colNRQ')).toHaveLength(2);
+      if (fault !== 'lost reply') {
+        expect(w.data(HISTORY)).toHaveLength(0);
+        expect(canReceive(7001)).toBe(false);
+        expect(canReceive(7002)).toBe(false);
+        expect(w.fx('hxFRInvId', 'Text')).toBeFalsy();
+        w.rt.evalAction('=MoveInvoice(7001, "GSR", "Test", "2026-12-18")', {}, 'guarded GSR');
+        expect(w.data(HISTORY)).toHaveLength(0);
+      }
+      w.submit();
+      expect(w.col('colNRQ')).toHaveLength(0);
+      expect(w.files).toHaveLength(2);
+      expect(w.data(DOCUMENTS)).toHaveLength(2);
+      expect(parentWrites).toBe(1);
+      expect(w.data(HISTORY)).toMatchObject([{ FromStatus: status, ToStatus: 'Invoiced', ActionTaken: 'Add invoice' }]);
+      expect(canReceive(7001)).toBe(true);
+      expect(canReceive(7002)).toBe(true);
+    });
+  });
+  it('retains an earlier payable invoice while a new file is still pending', () => {
+    const w = start('invoice', ['first.pdf', 'second.pdf'], 'Invoiced');
+    w.data(DOCUMENTS).push({ ID: 6990, RequestItemId: 2401, DocType: 'Invoice', InvoiceStatus: 'Invoice in', IsTest: true });
+    w.set({ varFRSelID: 2401 });
+    w.flow.save = name => name.endsWith('first.pdf') ? '7001' : '0';
+    w.submit();
+    expect(w.rt.evalFormula('=CanMoveInvoice(6990, "GSR")')).toBe(true);
+    expect(w.rt.evalFormula('=CanMoveInvoice(7001, "GSR")')).toBe(false);
+    expect(w.data(HISTORY)).toHaveLength(0);
+  });
+  it('requires the owner to confirm abandonment and keeps their saved draft documents', () => {
+    const draft = { ID: 2450, Status: 'Draft', 'Request ID': 'FCR-NEW', 'Requested By Email': person.Email, IsTest: true };
+    const w = desk({ role: 'unit', requests: [draft] });
+    w.set({ varFRSelID: 2450, varNRSending: false });
+    w.data(DOCUMENTS).push({ ID: 991, RequestItemId: 2450, DocType: 'Quote', IsTest: true });
+    w.fx('hxFRWithdraw');
+    expect(w.data(FIN)[0].Status).toBe('Draft');
+    expect(w.data(HISTORY)).toHaveLength(0);
+    w.fx('hxFRWithdraw');
+    expect(w.data(FIN)[0].Status).toBe('Cancelled');
+    expect(w.data(HISTORY)).toHaveLength(1);
+    expect(w.data(DOCUMENTS)).toMatchObject([{ ID: 991, RequestItemId: 2450 }]);
+  });
+  it('allows a corrected resubmission without an optional attachment', () => {
+    const w = start('resubmit', []);
+    w.submit();
+    expect(w.files).toHaveLength(0);
+    expect(w.data(FIN)[0].Status).toBe('Submitted');
+    expect(w.data(HISTORY)).toMatchObject([{ ActionTaken: 'Resubmit' }]);
   });
 });

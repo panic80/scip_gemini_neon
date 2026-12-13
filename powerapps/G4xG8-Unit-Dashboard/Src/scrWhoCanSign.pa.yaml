@@ -10,15 +10,14 @@ Screens:
   scrWhoCanSign:
     Properties:
       Fill: =G4xG8Theme.Page
-      OnVisible: =Set(varDOVSel,Blank()); Set(varWCFin,false); Set(varWCCondAll,false); If(IsEmpty(colDOVRaw),Select(hxWCRefresh))
+      OnVisible: =Set(varDOVSel,Blank()); Set(varWCFin,false); Set(varWCCondAll,false); If(IsEmpty(colDOVRaw), DovLoad())
     Children:
       - hxWCRoot:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
-            Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
+            Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -35,7 +34,7 @@ Screens:
                   LayoutGap: =4
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =12
+                  PaddingBottom: =tstBarLayout.RailPaddingBottom
                   PaddingLeft: =12
                   PaddingRight: =12
                   PaddingTop: =12
@@ -57,28 +56,29 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =false
+                        ShowScrollbar: =true
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =NavRowHeight(Self.Height)
                       Children:
                         - hxWCNavBtn:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Left
                               BorderThickness: =0
-                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              Color: =If(ThisItem.K = navCur, G4xG8Theme.Primary, G4xG8Theme.Slate)
+                              Fill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, RGBA(0, 0, 0, 0))
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =Parent.TemplateHeight - 4
                               HoverColor: =ColorValue("#14253B")
-                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              HoverFill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, G4xG8Theme.PageAlt)
                               OnSelect: =NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
@@ -198,58 +198,7 @@ Screens:
                               Font: =Font.'Segoe UI'
                               HoverColor: =ColorValue("#174A96")
                               HoverFill: =ColorValue("#EEF4FF")
-                              OnSelect: |-
-                                =If(!IsEmpty(colDOVRaw),Refresh('32 CBG DOA List'));
-                                Set(varDOVLoading,true);
-                                ClearCollect(colDOVRaw,
-                                    Filter('32 CBG DOA List','Current Status'<25),
-                                    Filter('32 CBG DOA List','Current Status'>=25 && 'Current Status'<55),
-                                    Filter('32 CBG DOA List','Current Status'>=55 && 'Current Status'<65),
-                                    Filter('32 CBG DOA List','Current Status'>=65));
-                                ClearCollect(colDOV,
-                                    ForAll(colDOVRaw,
-                                        With({st:'Current Status',ex:'Expiry Date',cr:'Creation Date',fu:Trim(Coalesce('Unit(s)',""))},
-                                        With({g:Switch(st,10,"PENDING",20,"INFORCE",30,"INFORCE",50,"EXPIRED",60,"INACTIVE",70,"DELETED","OTHER")},
-                                        {
-                                            ID:ID,
-                                            Status:st,
-                                            Grp:g,
-                                            GrpOrder:Switch(g,"INFORCE",1,"PENDING",2,"EXPIRED",3,"INACTIVE",4,"DELETED",5,6),
-                                            PillBg:Switch(g,"INFORCE","#E7F5EC","PENDING","#FFF4E5","EXPIRED","#FDECEA","#EEF1F5"),
-                                            PillFg:Switch(g,"INFORCE","#18794E","PENDING","#9A5B00","EXPIRED","#B42318","DELETED","#8392A6","#55657A"),
-                                            Soon:g="INFORCE" && !IsBlank(ex) && ex>=Today() && ex<=DateAdd(Today(),30,TimeUnit.Days),
-                                            SN:Coalesce('SN / PRI',""),
-                                            Name:Coalesce('Incumbent Name',Trim(Coalesce('First Name',"") & " " & Coalesce(Surname,""))),
-                                            SortName:Lower(Coalesce(Surname,'Incumbent Name',"") & " " & Coalesce('First Name',"")),
-                                            Rank:Coalesce(Rank,""),
-                                            Position:Coalesce('Incumbent Position Title',""),
-                                            UnitName:Coalesce(Unit,""),
-                                            Funds:fu,
-                                            Fund1:First(Split(fu," ")).Value,
-                                            CostCentre:Coalesce('Cost Centre',""),
-                                            Record:Coalesce('DoA Record',""),
-                                            Area:Coalesce('Area of Authority Text',""),
-                                            Valid:Coalesce(Valid,""),
-                                            Created:cr,
-                                            CreatedKey:Coalesce(cr,DateTime(1900,1,1,0,0,0)),
-                                            Expiry:ex,
-                                            ExpKey:Coalesce(ex,DateTime(2999,12,31,0,0,0)),
-                                            S32:'1 (Control of Commitments - Sec 32 of FA',
-                                            EIA:'13 (Expenditure Initiation - Goods & Ser',
-                                            PIA:Coalesce('14 (Procurement Initiation - Goods & Ser',0),
-                                            S34:'25 (Certification Authority - Sec 34 of',
-                                            Hosp:Coalesce('6 (Hospitality Approval Authority)',0),
-                                            Goods:Coalesce('15 (Goods -General)',0),
-                                            Svc:Coalesce('17 (Services Competitive - General)',0)
-                                        }))));
-                                ClearCollect(colDOVUnits,{Key:"ALL",Label:""});
-                                Collect(colDOVUnits,
-                                    ForAll(Sort(Distinct(Filter(colDOV,!IsBlank(Fund1)),Fund1),Value),
-                                        With({k:Value},
-                                        With({top:First(Sort(GroupBy(Filter(colDOV,Fund1=k && UnitName<>"Not Found" && !IsBlank(UnitName)),UnitName,Rs),CountRows(Rs),SortOrder.Descending))},
-                                        {Key:k,Label:k & If(IsBlank(top.UnitName),""," · " & top.UnitName)}))));
-                                Set(varDOVLoadedAt,Now());
-                                Set(varDOVLoading,false)
+                              OnSelect: =DovLoad()
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedFill: =ColorValue("#DCE7FA")
@@ -459,6 +408,7 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Horizontal
                                   Properties:
+                                    TabIndex: =0
                                     AccessibleLabel: =WcLabels.Q1
                                     Height: =If(App.Width<700, 118, 156)
                                     Items: =wcSigCards
@@ -561,7 +511,7 @@ Screens:
                               HtmlText: |-
                                 =With({n:CountRows(wcFindRows),sig:LookUp(wcSigCards,K=wcSig)},
                                 "<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:20px;font-weight:600;line-height:28px'>" &
-                                Text(n) & " " & If(n=1,WcLabels.Person,WcLabels.People) & " " & WcLabels.CanSign & " " & If(wcSig="EIA" && !wcIsFR,"the ","") & sig.T & If(IsBlank(wcAmt),""," " & WcLabels.For & " " & If(wcIsFR,Text(wcAmt,"#,##0","fr-CA") & " $",Text(wcAmt,"$#,##0","en-US"))) & "</div>" &
+                                Text(n) & " " & If(n=1,WcLabels.Person,WcLabels.People) & " " & WcLabels.CanSign & " " & If(wcSig="EIA" && !wcIsFR,"the ","") & sig.T & If(IsBlank(wcAmt),""," " & WcLabels.For & " " & FmtDoaLimit(wcAmt, WcLabels.UpToBudget, WcLabels.NoLimit)) & "</div>" &
                                 "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'>" & WcLabels.Explain & "</div></div>")
                               PaddingBottom: =0
                               PaddingLeft: =0
@@ -583,6 +533,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =WcLabels.TabFind
                               Items: =wcFindRows
                               LayoutMinHeight: =If(App.Width<700, Max(380, App.Height - 240), 0)
@@ -598,14 +549,14 @@ Screens:
                                     HtmlText: |-
                                       =With({p:ThisItem,sel:ThisItem.ID=varDOVSel,w:Parent.Width,
                                       v:Switch(wcSig,"EIA",ThisItem.EIA,"S32",ThisItem.S32,ThisItem.S34),
-                                      nm:Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;"),
-                                      pos:Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;")},
+                                      nm:EscHtml(ThisItem.Name),
+                                      pos:EscHtml(ThisItem.Position)},
                                       With({ini:Upper(Left(First(Split(Trim(p.Name)," ")).Value,1) & Left(Last(Split(Trim(p.Name)," ")).Value,1)),
-                                      lim:If(v=0,WcLabels.UpToBudget,v>=1000000000,WcLabels.NoLimit,WcLabels.UpTo & If(wcIsFR,Text(v,"#,##0","fr-CA") & " $",Text(v,"$#,##0","en-US"))),
+                                      lim:WcLimText(v),
                                       val:If(IsBlank(p.Expiry),"",p.Soon,"<span style='color:#9A5B00;font-weight:600'>" & WcLabels.ExpiresIn & " " & Text(DateDiff(Today(),p.Expiry,TimeUnit.Days)) & " " & WcLabels.Days & "</span>",WcLabels.ActiveUntil & " " & Text(p.Expiry,"d mmm yyyy",wcLang))},
                                       "<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-8) & "px;border-radius:10px;padding:0 18px;display:flex;align-items:center;overflow:hidden;border:" & If(sel,"2px solid #1F5FBF","1px solid #E2E7EE") & ";background:" & If(sel,"#F7FAFF","#FFFFFF") & "'>" &
                                       "<div style='width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#E3EAF5;color:#1F4E8C;font-weight:600;font-size:15px;flex:none;margin-right:14px'>" & ini & "</div>" &
-                                      "<div style='flex:1;min-width:0'><div style='font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & "</div><div style='font-size:13.5px;color:#45556B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & p.Rank & If(IsBlank(p.Rank),""," · ") & pos & "</div>" &
+                                      "<div style='flex:1;min-width:0'><div style='font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & "</div><div style='font-size:13.5px;color:#45556B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(p.Rank) & If(IsBlank(p.Rank),""," · ") & pos & "</div>" &
                                       If(w<600,"<div style='margin-top:6px'><span style='display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#E7F5EC;color:#14653F'>✓ " & lim & "</span></div>","") & "</div>" &
                                       If(w>=600,"<div style='width:230px;flex:none;margin-left:12px'><span style='display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;background:#E7F5EC;color:#14653F'>✓ " & lim & "</span><div style='font-size:13px;color:#45556B;margin-top:5px'>" & val & "</div></div>","") & "</div>"))
                                     PaddingBottom: =0
@@ -741,7 +692,7 @@ Screens:
                                   Control: HtmlViewer@2.1.0
                                   Properties:
                                     FillPortions: =1
-                                    HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#45556B'><div style='font-size:16px;font-weight:600;color:#14253B'>" & If(varDOVLoading,WcLabels.Loading,WcLabels.NoneAll) & "</div></div>"
+                                    HtmlText: =EmptyHtml(If(varDOVLoading, WcLabels.Loading, WcLabels.NoneAll), "", false)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -751,6 +702,7 @@ Screens:
                                   Control: Gallery@2.15.0
                                   Variant: Vertical
                                   Properties:
+                                    TabIndex: =0
                                     AccessibleLabel: =WcLabels.TabAll
                                     Items: =wcAllRows
                                     LayoutMinHeight: =0
@@ -765,22 +717,18 @@ Screens:
                                           Height: =Parent.TemplateHeight
                                           HtmlText: |-
                                             =With({p:ThisItem,w:Parent.Width,sel:ThisItem.ID=varDOVSel,act:ThisItem.Grp="INFORCE",
-                                            nm:Substitute(Substitute(ThisItem.Name,"&","&amp;"),"<","&lt;"),
-                                            pos:Substitute(Substitute(ThisItem.Position,"&","&amp;"),"<","&lt;"),
+                                            nm:EscHtml(ThisItem.Name),
+                                            pos:EscHtml(ThisItem.Position),
                                             ok:"<span style='font-weight:600;color:#14253B;white-space:nowrap'><span style='display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#E7F5EC;color:#18794E;font-size:12px;font-weight:700;margin-right:8px'>✓</span>",
                                             no:"<span style='color:#5B6B80;white-space:nowrap'><span style='display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#EEF1F5;font-weight:700;margin-right:8px'>–</span>" & WcLabels.CantSign & "</span>",
-                                            m1:If(wcIsFR," $",""),
                                             cs:"<div style='width:190px;flex:none;font-size:14px'>"},
-                                            With({c1:If(IsBlank(p.EIA),no,ok & If(p.EIA=0,WcLabels.UpToBudget,p.EIA>=1000000000,WcLabels.NoLimit,WcLabels.UpTo & If(wcIsFR,Text(p.EIA,"#,##0","fr-CA"),Text(p.EIA,"$#,##0","en-US")) & m1) & "</span>"),
-                                            c2:If(IsBlank(p.S32),no,ok & If(p.S32=0,WcLabels.UpToBudget,p.S32>=1000000000,WcLabels.NoLimit,WcLabels.UpTo & If(wcIsFR,Text(p.S32,"#,##0","fr-CA"),Text(p.S32,"$#,##0","en-US")) & m1) & "</span>"),
-                                            c3:If(IsBlank(p.S34),no,ok & If(p.S34=0,WcLabels.UpToBudget,p.S34>=1000000000,WcLabels.NoLimit,WcLabels.UpTo & If(wcIsFR,Text(p.S34,"#,##0","fr-CA"),Text(p.S34,"$#,##0","en-US")) & m1) & "</span>"),
-                                            st:If(act,""," <span style='display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:" & p.PillBg & ";color:" & p.PillFg & "'>" & Switch(p.Grp,"PENDING",WcLabels.StPending,"EXPIRED",WcLabels.StExpired,"INACTIVE",WcLabels.StInactive,"DELETED",WcLabels.StRemoved,WcLabels.StOther) & "</span>"),
+                                            With({st:If(act,""," " & PillHtml(Switch(p.Grp,"PENDING",WcLabels.StPending,"EXPIRED",WcLabels.StExpired,"INACTIVE",WcLabels.StInactive,"DELETED",WcLabels.StRemoved,WcLabels.StOther), p.PillBg, p.PillFg)),
                                             ex:If(IsBlank(p.Expiry),"–",p.Soon,Text(p.Expiry,"d mmm yyyy",wcLang) & "<div style='font-size:12.5px;font-weight:600;color:#9A5B00'>" & WcLabels.ExpiresIn & " " & Text(DateDiff(Today(),p.Expiry,TimeUnit.Days)) & " " & WcLabels.Days & "</div>",Text(p.Expiry,"d mmm yyyy",wcLang))},
                                             "<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-1) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#F3F7FF",p.Soon,"#FFFBF4","#FFFFFF") & ";display:flex;align-items:center;padding:0 24px 0 15px;opacity:" & If(act,"1","0.8") & "'>" &
                                             If(w<700,
                                             "<div style='flex:1;min-width:0'><div style='font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & st & "</div><div style='font-size:13px;color:#45556B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & pos & "</div><div style='font-size:12.5px;margin-top:4px;color:#33465E'>EIA " & If(IsBlank(p.EIA),"–","✓") & " · " & WcLabels.S32 & " " & If(IsBlank(p.S32),"–","✓") & " · " & WcLabels.S34 & " " & If(IsBlank(p.S34),"–","✓") & "</div></div>",
-                                            "<div style='flex:1;min-width:0;padding-right:12px'><div style='font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & st & "</div><div style='font-size:13px;color:#45556B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & p.Rank & If(IsBlank(p.Rank),""," · ") & pos & "</div></div>" &
-                                            cs & c1 & "</div>" & cs & c2 & "</div>" & cs & c3 & "</div>" &
+                                            "<div style='flex:1;min-width:0;padding-right:12px'><div style='font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & nm & st & "</div><div style='font-size:13px;color:#45556B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px'>" & EscHtml(p.Rank) & If(IsBlank(p.Rank),""," · ") & pos & "</div></div>" &
+                                            Concat(Table({v: p.EIA}, {v: p.S32}, {v: p.S34}), cs & If(IsBlank(v), no, ok & WcLimText(v) & "</span>") & "</div>") &
                                             If(w>=1000,"<div style='width:150px;flex:none;font-size:14px'>" & ex & "</div>","")) & "</div>"))
                                           PaddingBottom: =0
                                           PaddingLeft: =0
@@ -1000,27 +948,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =If(App.Width<900, 48, 86)
-            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-            LayoutGap: =If(App.Width<900, 10, 6)
-            PaddingBottom: =If(App.Width<900, 5, 8)
-            PaddingLeft: =If(App.Width<900, 16, 10)
-            PaddingRight: =If(App.Width<900, 16, 10)
-            PaddingTop: =If(App.Width<900, 5, 8)
-            RadiusBottomLeft: =If(App.Width<900, 0, 8)
-            RadiusBottomRight: =If(App.Width<900, 0, 8)
-            RadiusTopLeft: =If(App.Width<900, 0, 8)
-            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Height: =tstBarLayout.BarHeight
+            LayoutAlignItems: =tstBarLayout.Alignment
+            LayoutDirection: =tstBarLayout.Direction
+            LayoutGap: =tstBarLayout.Gap
+            PaddingBottom: =tstBarLayout.PaddingY
+            PaddingLeft: =tstBarLayout.PaddingX
+            PaddingRight: =tstBarLayout.PaddingX
+            PaddingTop: =tstBarLayout.PaddingY
+            RadiusBottomLeft: =tstBarLayout.Radius
+            RadiusBottomRight: =tstBarLayout.Radius
+            RadiusTopLeft: =tstBarLayout.Radius
+            RadiusTopRight: =tstBarLayout.Radius
             Visible: =tstOn
-            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
-            X: =If(App.Width<900, 0, 12)
-            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
+            Width: =If(tstBarLayout.FullWidth, Parent.Width, tstBarLayout.DockWidth)
+            X: =tstBarLayout.Inset
+            Y: =Parent.Height - Self.Height - tstBarLayout.Inset
           Children:
             - hxWCTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
-                  FillPortions: =If(App.Width<900, 1, 0)
+                  FillPortions: =tstBarLayout.InfoPortions
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -1036,12 +984,12 @@ Screens:
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width<900, 36, 26)
+                  Height: =tstBarLayout.ButtonHeight
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  Width: =204
+                  Width: =tstBarLayout.ButtonsWidth
                 Children:
                   - hxWCTstChange:
                       Control: Classic/Button@2.2.0
@@ -1054,7 +1002,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -1083,7 +1031,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0

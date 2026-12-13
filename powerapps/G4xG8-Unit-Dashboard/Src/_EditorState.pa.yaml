@@ -17,7 +17,6 @@ EditorState:
     - scrOverview
     - scrTestIntro
     - scrWhoCanSign
-    - scrFCRNew
     - scrFCRNewTest
     - scrARIDesk
     - scrARIGuidedCalendar

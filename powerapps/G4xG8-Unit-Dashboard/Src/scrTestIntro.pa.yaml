@@ -107,8 +107,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.EnglishText
+                                    Fill: =appLanguageStyle.EnglishFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -129,8 +129,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.FrenchText
+                                    Fill: =appLanguageStyle.FrenchFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -151,7 +151,7 @@ Screens:
                       Properties:
                         AutoHeight: =true
                         HtmlText: |-
-                          =tstIntroHtml & If(tstOn && IsBlank(tstPreset), With({h: If(tstIsFR, {T: "Comment tester", S: ["Choisissez un rôle (et une unité si demandé), puis appuyez sur <b>Commencer l’essai</b>. Vous voyez l’application exactement comme cette personne.", "Pour jouer quelqu’un d’autre, appuyez sur <b>Changer de rôle</b> dans le panneau orangé MODE ESSAI, en bas à gauche. Ce que vous avez créé reste.", "Vous jouez tous les rôles. Les courriels destinés à un FMC ou à un titulaire de DdP arrivent dans votre propre Outlook, pour que vous voyiez ce qu’ils recevraient.", "Les demandes, rôles et personnes que vous ajoutez sont des données d’essai, supprimées avant le lancement. Les soldes des OI et les dossiers DdP sont réels et ne peuvent pas être modifiés ici.", "Appuyez sur <b>Commentaire</b> dans le panneau dès que quelque chose est erroné, confus ou manquant. Votre rôle et l’écran sont ajoutés automatiquement."]}, {T: "How to test", S: ["Pick a role (and a unit if asked), then press <b>Start testing</b>. You see the app exactly as that person would.", "To play someone else, press <b>Change role</b> in the amber TEST MODE panel at the bottom left. Anything you created stays.", "You play every part. Emails meant for an FMC or a DOA holder come to your own Outlook instead, so you see what they would get.", "Requests, roles and people you add are test data and are deleted before launch. IO balances and DOA records are real and can’t be changed here.", "Press <b>Feedback</b> in the panel whenever something is wrong, unclear or missing. Your role and the screen are added for you."]})}, "<div style='margin-top:12px;padding:12px 14px;border-radius:8px;background:#F7F9FB;border:1px solid #E2E7EE;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:2px'>" & h.T & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.S, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>"), "")
+                          =tstIntroHtml & If(tstOn && IsBlank(tstPreset), tstHowToHtml, "")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -178,6 +178,7 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: =TstLabels.Step1
                         FillPortions: =0
                         Height: =CountRows(tstPresetRows)*64
@@ -337,7 +338,7 @@ Screens:
                       Properties:
                         AutoHeight: =true
                         HtmlText: |-
-                          =tstTryHtml & If(tstOn, With({h: If(tstIsFR, {T: "Comment tester", W: "Parcours complet (environ 10 minutes)", S: ["Choisissez un rôle (et une unité si demandé), puis appuyez sur <b>Commencer l’essai</b>. Vous voyez l’application exactement comme cette personne.", "Pour jouer quelqu’un d’autre, appuyez sur <b>Changer de rôle</b> dans le panneau orangé MODE ESSAI, en bas à gauche. Ce que vous avez créé reste.", "Vous jouez tous les rôles. Les courriels destinés à un FMC ou à un titulaire de DdP arrivent dans votre propre Outlook, pour que vous voyiez ce qu’ils recevraient.", "Les demandes, rôles et personnes que vous ajoutez sont des données d’essai, supprimées avant le lancement. Les soldes des OI et les dossiers DdP sont réels et ne peuvent pas être modifiés ici.", "Appuyez sur <b>Commentaire</b> dans le panneau dès que quelque chose est erroné, confus ou manquant. Votre rôle et l’écran sont ajoutés automatiquement."], L: ["<b>Personnel d’unité</b>, votre unité : sur Aperçu, cliquez sur un OI, appuyez sur <b>Demander un code FIN</b>, remplissez la demande et appuyez sur <b>Envoyer au FMC</b>.", "<b>FMC</b> : dans la <b>Boîte FMC</b>, ouvrez la demande, entrez un code financier et appuyez sur <b>Émettre le code FIN</b>.", "De nouveau <b>Personnel d’unité</b> : dans <b>Demandes FIN</b>, ouvrez la demande et appuyez sur <b>Envoyer au titulaire DdP</b>. Puis <b>Détenteur de DdP</b>, même unité : approuvez-la dans <b>Approbations DdP</b>.", "Vérifiez dans Outlook les courriels envoyés en cours de route.", "<b>Pas encore ajouté</b> : envoyez une demande d’accès pour une unité. Puis <b>Admin d’unité</b> pour cette unité : approuvez-la dans <b>Admin › Demandes d’accès</b>."]}, {T: "How to test", W: "Full walk-through (about 10 minutes)", S: ["Pick a role (and a unit if asked), then press <b>Start testing</b>. You see the app exactly as that person would.", "To play someone else, press <b>Change role</b> in the amber TEST MODE panel at the bottom left. Anything you created stays.", "You play every part. Emails meant for an FMC or a DOA holder come to your own Outlook instead, so you see what they would get.", "Requests, roles and people you add are test data and are deleted before launch. IO balances and DOA records are real and can’t be changed here.", "Press <b>Feedback</b> in the panel whenever something is wrong, unclear or missing. Your role and the screen are added for you."], L: ["<b>Unit personnel</b>, your unit: on Overview, click an IO, press <b>Request fin code</b>, fill it in and press <b>Send to FMC</b>.", "<b>FMC</b>: in <b>FMC inbox</b>, open the request, enter a fin code and press <b>Issue fin code</b>.", "<b>Unit personnel</b> again: in <b>FIN requests</b>, open the request and press <b>Send to DOA holder</b>. Then <b>DOA holder</b>, same unit: approve it in <b>DOA approvals</b>.", "Check your Outlook for the emails sent along the way.", "<b>Not yet added</b>: send an access request for a unit. Then <b>Unit Admin</b> for that unit: approve it in <b>Admin › Access requests</b>."]})}, "<div style='margin-top:14px;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:4px'>" & h.W & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.L, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>" & If(!IsBlank(tstPreset), "<div style='margin-top:12px;padding:12px 14px;border-radius:8px;background:#F7F9FB;border:1px solid #E2E7EE;font-family:Segoe UI,sans-serif;font-size:13px;line-height:20px;color:#33465E'><div style='font-weight:600;color:#14253B;font-size:14px;margin-bottom:2px'>" & h.T & "</div><ol style='margin:0;padding-left:20px'>" & Concat(h.S, "<li style='margin:3px 0'>" & Value & "</li>") & "</ol></div>", "")), "")
+                          =tstTryHtml & If(tstOn, tstWalkHtml & If(!IsBlank(tstPreset), tstHowToHtml, ""), "")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -375,7 +376,7 @@ Screens:
                             Properties:
                               AutoHeight: =true
                               HtmlText: |-
-                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & TstLabels.FbTitle & "</div><div style='font-size:12.5px;line-height:18px;color:#55657A;margin-top:2px'>" & TstLabels.FbHint & "</div>" & If(varTstFb && !IsBlank(varTstFrom), "<div style='font-size:12.5px;color:#33465E;margin-top:6px'>" & TstLabels.FbFrom & ": <b>" & varTstFrom & "</b> · " & Substitute(Substitute(tstPersonaLabel,"&","&amp;"),"<","&lt;") & "</div>", "") & "</div>"
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:14px;font-weight:600'>" & TstLabels.FbTitle & "</div><div style='font-size:12.5px;line-height:18px;color:#55657A;margin-top:2px'>" & TstLabels.FbHint & "</div>" & If(varTstFb && !IsBlank(varTstFrom), "<div style='font-size:12.5px;color:#33465E;margin-top:6px'>" & TstLabels.FbFrom & ": <b>" & EscHtml(varTstFrom) & "</b> · " & EscHtml(tstPersonaLabel) & "</div>", "") & "</div>"
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0

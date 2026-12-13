@@ -49,8 +49,9 @@ ComponentDefinitions:
       - cdSld:
           Control: Classic/Slider@2.1.0
           Properties:
+            AccessibleLabel: =If(varDOALanguage = "FR", "Régler la largeur de la colonne du tableau", "Adjust table column width")
             Default: =0
-            FocusedBorderThickness: =0
+            FocusedBorderThickness: =2
             HandleFill: =RGBA(0,0,0,0)
             Height: =Parent.Height
             Max: =Parent.Width

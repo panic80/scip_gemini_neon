@@ -191,12 +191,34 @@ export function openDesk({ month = 12, role = 'fmc', test = true, bills = [bill(
     put('colAriQ', docs.filter(d => d.Kind !== 'sheet').map((d, i) => ({ I: i + 1, Name: d.Name, St: 'done', Z: 'S' })));
     fx('agcMake');
   };
-  const drop = (names: string[], monthly = false) => {
+  const stage = (names: string[], monthly = false) => {
     openUpload();
     if (monthly) fx('agcMonthly');
     const files = names.map(DisplayName => ({ DisplayName, Value: 'data:application/pdf;base64,JVBERi0xLjcK' }));
     set({ agcUp: { Attachments: monthly ? [] : files }, agcUpS: { Attachments: monthly ? files : [] } });
     for (let i = 0; i < names.length + 3; i++) fx('agcTimer', 'OnTimerEnd');
   };
-  return { rt, data, col, put, set, field, fx, html, flow, files, matches, mail, downloads, openUpload, make, drop, errors };
+  // A native text input receives its Default again after Reset. Headless formula tests
+  // have no rendered inputs, so supply exactly the values from those control formulas.
+  const reviewInputs = () => {
+    for (const suffix of ['Month', 'Date', 'Total', 'Litres', 'Tax', 'Station', 'Card', 'Trans']) {
+      const name = 'agcRev' + suffix;
+      field(name, String(fx(name, 'Default') ?? ''));
+    }
+  };
+  const reviewAll = () => {
+    for (let i = 0; i < col('colAriStage').length && rt.evalNamedFormula('ariReviewing'); i++) {
+      reviewInputs();
+      if (fx('agcRevNext', 'DisplayMode') !== 'Edit') {
+        throw Error('Review blocked on item ' + (i + 1) + ' · ' + rt.evalNamedFormula('ariReviewIssue'));
+      }
+      fx('agcRevNext');
+    }
+  };
+  const drop = (names: string[], monthly = false) => {
+    stage(names, monthly);
+    if (!monthly) reviewAll();
+  };
+  return { rt, data, col, put, set, field, fx, html, flow, files, matches, mail, downloads,
+    openUpload, make, stage, reviewInputs, reviewAll, drop, errors };
 }
