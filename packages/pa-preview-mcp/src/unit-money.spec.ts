@@ -103,6 +103,33 @@ describe('My unit’s money', () => {
     expect(w.ids()).toHaveLength(2);
   });
 
+  it.each([352, 1096])('keeps the chevron and the native row action in sync at %i px', width => {
+    const w = openMoney('unit', fixtures[io], width);
+    const [a, b] = w.table('mmResults');
+    const checkRow = (item: Row, expanded: boolean) => {
+      const row = w.html('hxMoneyRow', item);
+      const action = expanded ? 'Collapse' : 'Show breakdown';
+      expect(row).toContain("aria-hidden='true'");
+      expect(row).not.toMatch(/&#(?:8964|8250);/);
+      expect(row).toContain(expanded ? 'rotate(45deg)' : 'rotate(-45deg)');
+      expect(w.control('hxMoneyToggle', 'Text', item)).toBe(`${action} · ${item['IONumber']}`);
+      expect(w.control('hxMoneyToggle', 'Tooltip', item)).toBe(action);
+      expect(w.visible('hxMoneyBreakdown', item)).toBe(expanded);
+    };
+    checkRow(a, false);
+    w.control('hxMoneyToggle', 'OnSelect', a);
+    checkRow(a, true);
+    checkRow(b, false);
+    w.control('hxMoneyToggle', 'OnSelect', a);
+    checkRow(a, false);
+    w.control('hxMoneyExpand');
+    checkRow(b, true);
+    w.set({ varDOALanguage: 'FR' });
+    expect(w.control('hxMoneyToggle', 'Tooltip', b)).toBe('Réduire');
+    w.control('hxMoneyExpand');
+    expect(w.control('hxMoneyToggle', 'Tooltip', b)).toBe('Afficher le détail');
+  });
+
   it.each([352, 390, 670, 1096])('fits all expanded accounts without covering the next row at %i px', width => {
     const w = openMoney('unit', fixtures[io], width);
     const [a, b] = w.table('mmResults');

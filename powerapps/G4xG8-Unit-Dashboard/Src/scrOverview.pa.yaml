@@ -1136,8 +1136,10 @@ Screens:
                                                           {Caption: If(fr, "Solde", "Pay"), Amount: r.PayAvailable, Budget: r.PayAllocated}),
                                                     Table({Caption: If(fr, "Total disponible", "Total available"), Amount: r.TotAvailable, Budget: r.TotAllocated}))},
                                             With({p: If(ratioKnown, (r.TotActual + r.TotCommitted) / r.TotAllocated * 100), spentPct: If(ratioKnown, Min(100, r.TotActual / r.TotAllocated * 100))},
-                                            With({mark: "<div style='flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:" & If(expanded, "#315DC0", "#EDF2FA") &
-                                                  ";color:" & If(expanded, "#FFFFFF", "#315BA9") & ";font-size:19px;font-weight:600;line-height:22px'>" & If(expanded, "&#8964;", "&#8250;") & "</div>",
+                                            With({mark: "<div aria-hidden='true' style='flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:" & If(expanded, "#315DC0", "#EDF2FA") &
+                                                  ";color:" & If(expanded, "#FFFFFF", "#315BA9") & "'>" &
+                                                  "<span style='display:block;box-sizing:border-box;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;border-bottom-right-radius:1px;transform:" &
+                                                  If(expanded, "translateY(-2px) rotate(45deg)", "translateX(-2px) rotate(-45deg)") & "'></span></div>",
                                                 account: "<div style='flex:1;min-width:0;padding-right:" & If(g.Compact, 0, 12) & "px'><div style='font-size:15px;line-height:19px;font-weight:600;max-height:38px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical'>" & accountName &
                                                   "</div><div style='font-size:12px;line-height:17px;color:#526277;margin-top:3px'>" & io & "</div></div>",
                                                 graph: If(g.ShowGraph, "<div style='width:" & g.GraphWidth & "px;flex:none;display:flex;align-items:center;gap:8px;padding-right:6px;box-sizing:border-box'>" &
@@ -1191,7 +1193,7 @@ Screens:
                                           Size: =10.5
                                           Text: =If(ThisItem.AllocationID in colMMOpen.AllocationID, If(mmFR, "Réduire", "Collapse"), If(mmFR, "Détail du compte", "Show breakdown")) & " · " & ThisItem.IONumber
                                           Width: =Parent.TemplateWidth - mmLayout.ActionWidth
-                                          Tooltip: =If(ThisItem.AllocationID in colMMOpen.AllocationID, If(mmFR, "Réduire", "Collapse"), If(mmFR, "Afficher le détail", "Show breakdown")) & " · " & ThisItem.IONumber & " · " & ThisItem.ActivityText
+                                          Tooltip: =If(ThisItem.AllocationID in colMMOpen.AllocationID, If(mmFR, "Réduire", "Collapse"), If(mmFR, "Afficher le détail", "Show breakdown"))
                                     - hxMoneyRequest:
                                         Control: Classic/Button@2.2.0
                                         Properties:
