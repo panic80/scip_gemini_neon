@@ -18,8 +18,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
-            Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
+            Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -36,7 +35,7 @@ Screens:
                   LayoutGap: =4
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =12
+                  PaddingBottom: =tstBarLayout.RailPaddingBottom
                   PaddingLeft: =12
                   PaddingRight: =12
                   PaddingTop: =12
@@ -58,28 +57,29 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =false
+                        ShowScrollbar: =true
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =NavRowHeight(Self.Height)
                       Children:
                         - hxIDNavBtn:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Left
                               BorderThickness: =0
-                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              Color: =If(ThisItem.K = navCur, G4xG8Theme.Primary, G4xG8Theme.Slate)
+                              Fill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, RGBA(0, 0, 0, 0))
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =Parent.TemplateHeight - 4
                               HoverColor: =ColorValue("#14253B")
-                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              HoverFill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, G4xG8Theme.PageAlt)
                               OnSelect: =NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
@@ -153,6 +153,7 @@ Screens:
                               Size: =10.5
                               Text: ="‹  " & AtlasLabels.Back
                               Tooltip: =IdLabels.Back
+                              Visible: =App.Width<900
                               Width: =96
                         - hxIDTitle:
                             Control: HtmlViewer@2.1.0
@@ -161,7 +162,7 @@ Screens:
                               Height: =52
                               HtmlText: |-
                                 ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:12px;line-height:16px;color:#55657A'>" & IdLabels.Title & "</div>" &
-                                "<div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(idIO),IdLabels.NoIO,idIO.IONumber & " <span style='font-weight:400;color:#33465E'>&middot; " & Substitute(Substitute(Coalesce(idIO.ActivityText,""),"&","&amp;"),"<","&lt;") & "</span>") & "</div></div>"
+                                "<div style='font-size:20px;font-weight:600;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & If(IsBlank(idIO),IdLabels.NoIO,EscHtml(idIO.IONumber) & " <span style='font-weight:400;color:#33465E'>&middot; " & EscHtml(idIO.ActivityText) & "</span>") & "</div></div>"
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -185,8 +186,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="EN",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.EnglishText
+                                    Fill: =appLanguageStyle.EnglishFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -212,8 +213,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#FFFFFF"),ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage,"EN")="FR",ColorValue("#14253B"),ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.FrenchText
+                                    Fill: =appLanguageStyle.FrenchFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -254,25 +255,39 @@ Screens:
                               HtmlText: |-
                                 =With({r:idIO},With({fr:Sum(Filter(idLines,Bucket="FR"),AmtOpen),cm:Sum(Filter(idLines,Bucket="COMMIT"),AmtOpen),pd:Sum(Filter(idLines,Bucket="PD"),AmtOpen),nd:CountRows(Distinct(idLines,DocNo))},
                                 If(IsBlank(r),
-                                "<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoIO & "</div><div style='font-size:13px;margin-top:6px'>" & IdLabels.NoIOBody & "</div></div>",
+                                EmptyHtml(IdLabels.NoIO, IdLabels.NoIOBody, true),
                                 "<div style='font-family:Segoe UI,sans-serif;color:#14253B'>" &
-                                "<div style='margin-bottom:12px'>" &
-                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 4px 0'>" & r.UnitKey & "</span>" &
-                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E;margin:0 6px 4px 0'>" & IdLabels.FY & " " & Text(idFY) & "</span>" &
-                                "<span style='display:inline-block;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#55657A;margin:0 6px 4px 0'>" & AtlasLabels.AsOf & " " & r.SourceTimestamp & "</span></div>" &
+                                "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px'>" &
+                                PillHtml(r.UnitKey, "NeutralBg", "Slate") &
+                                PillHtml(IdLabels.FY & " " & Text(idFY), "NeutralBg", "Slate") &
+                                PillHtml(AtlasLabels.AsOf & " " & r.SourceTimestamp, "NeutralBg", "Sub") & "</div>" &
                                 "<div style='display:flex;flex-wrap:wrap;gap:12px'>" &
                                 "<div style='flex:1 1 380px;min-width:0;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 18px'>" &
                                 "<table style='width:100%;border-collapse:collapse;font-size:13px'><tr><td style='padding:4px 0;font-size:11px;color:#55657A'></td>" &
                                 "<td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CITotal & "</td>" &
-                                If(r.HasSplit,"<td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIOM & "</td><td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIPay & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & AtlasLabels.Budget & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotAllocated),"&ndash;",Text(r.TotAllocated,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMAllocated),"&ndash;",Text(r.OMAllocated,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayAllocated),"&ndash;",Text(r.PayAllocated,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & AtlasLabels.Actuals & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotActual),"&ndash;",Text(r.TotActual,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMActual),"&ndash;",Text(r.OMActual,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayActual),"&ndash;",Text(r.PayActual,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E'>" & IdLabels.CommittedShort & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.TotCommitted),"&ndash;",Text(r.TotCommitted,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.OMCommitted),"&ndash;",Text(r.OMCommitted,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & "'>" & If(IsBlank(r.PayCommitted),"&ndash;",Text(r.PayCommitted,"#,##0.00","en-US")) & "</td>","") & "</tr>" & "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E;font-weight:600'>" & AtlasLabels.Available & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.TotAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.TotAvailable),"&ndash;",Text(r.TotAvailable,"#,##0.00","en-US")) & "</td>" & If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.OMAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.OMAvailable),"&ndash;",Text(r.OMAvailable,"#,##0.00","en-US")) & "</td>" & "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600" & If(r.PayAvailable<0,";color:#B42318","") & "'>" & If(IsBlank(r.PayAvailable),"&ndash;",Text(r.PayAvailable,"#,##0.00","en-US")) & "</td>","") & "</tr>" &
+                                If(r.HasSplit,"<td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIOM & "</td><td style='padding:4px 0 4px 12px;font-size:11px;color:#55657A;text-align:right'>" & FcrLabels.CIPay & "</td>","") & "</tr>" &
+                                Concat(Table(
+                                    {L: AtlasLabels.Budget, T: r.TotAllocated, O: r.OMAllocated, P: r.PayAllocated, B: false},
+                                    {L: AtlasLabels.Actuals, T: r.TotActual, O: r.OMActual, P: r.PayActual, B: false},
+                                    {L: IdLabels.CommittedShort, T: r.TotCommitted, O: r.OMCommitted, P: r.PayCommitted, B: false},
+                                    {L: AtlasLabels.Available, T: r.TotAvailable, O: r.OMAvailable, P: r.PayAvailable, B: true}),
+                                    "<tr><td style='padding:8px 0;border-top:1px solid #EEF1F5;color:#33465E" & If(B,";font-weight:600","") & "'>" & L & "</td>" &
+                                    "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & If(B,";font-weight:600" & If(T<0,";color:#B42318",""),"") & "'>" & FmtMoney(T, 2, false) & "</td>" &
+                                    If(r.HasSplit,"<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & If(B,";font-weight:600" & If(O<0,";color:#B42318",""),"") & "'>" & FmtMoney(O, 2, false) & "</td>" &
+                                    "<td style='padding:8px 0 8px 12px;border-top:1px solid #EEF1F5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap" & If(B,";font-weight:600" & If(P<0,";color:#B42318",""),"") & "'>" & FmtMoney(P, 2, false) & "</td>","") & "</tr>") &
                                 "</table>" & If(r.HasSplit,"","<div style='margin-top:8px;font-size:12px;color:#55657A'>" & FcrLabels.CINoSplit & "</div>") & "</div>" &
                                 "<div style='flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 18px'>" &
-                                "<div style='display:flex;flex-wrap:wrap'>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenFR & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(fr,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenCommit & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(cm,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.OpenParked & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(pd,"#,##0.00","en-US") & "</div></div>" & "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & IdLabels.DocCount & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:" & "#14253B" & "'>" & Text(nd,"#,##0") & "</div></div>" & "</div>" &
+                                "<div style='display:flex;flex-wrap:wrap'>" & Concat(Table(
+                                    {L: IdLabels.OpenFR, S: FmtMoney(fr, 2, false)},
+                                    {L: IdLabels.OpenCommit, S: FmtMoney(cm, 2, false)},
+                                    {L: IdLabels.OpenParked, S: FmtMoney(pd, 2, false)},
+                                    {L: IdLabels.DocCount, S: Text(nd,"#,##0")}),
+                                    "<div style='flex:1 1 0;min-width:140px;padding:0 16px 8px 0'><div style='font-size:12px;color:#55657A;line-height:16px'>" & L & "</div><div style='font-size:20px;font-weight:600;line-height:28px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#14253B'>" & S & "</div></div>") & "</div>" &
                                 If(IsEmpty(idLines) && Abs(Coalesce(r.TotCommitted,0))<0.005,"",
                                 If(idLinesMatch,
-                                "<div style='margin-top:4px;padding:8px 12px;border-radius:6px;background:#E7F5EC;color:#18794E;font-size:12px;line-height:18px'>&#10003; " & IdLabels.Match & " &middot; " & Text(Coalesce(r.TotCommitted,0),"#,##0.00","en-US") & "</div>",
+                                "<div style='margin-top:4px;padding:8px 12px;border-radius:6px;background:#E7F5EC;color:#18794E;font-size:12px;line-height:18px'>&#10003; " & IdLabels.Match & " &middot; " & FmtMoney(Coalesce(r.TotCommitted,0), 2, false) & "</div>",
                                 "<div style='margin-top:4px;padding:8px 12px;border-radius:6px;background:#FFF4E5;border-left:3px solid #B54708;color:#8A5300;font-size:12px;line-height:18px'><b>" & IdLabels.NoMatch & "</b><br>" &
-                                IdLabels.LinesSay & " " & Text(idCommittedLines,"#,##0.00","en-US") & " &middot; " & IdLabels.ReportSays & " " & Text(Coalesce(r.TotCommitted,0),"#,##0.00","en-US") & " &middot; " & IdLabels.Diff & " " & Text(Coalesce(r.TotCommitted,0)-idCommittedLines,"#,##0.00","en-US") &
+                                IdLabels.LinesSay & " " & FmtMoney(idCommittedLines, 2, false) & " &middot; " & IdLabels.ReportSays & " " & FmtMoney(Coalesce(r.TotCommitted,0), 2, false) & " &middot; " & IdLabels.Diff & " " & FmtMoney(Coalesce(r.TotCommitted,0)-idCommittedLines, 2, false) &
                                 "<br><span style='color:#55657A'>" & IdLabels.NoMatchBody & "</span></div>")) &
                                 "</div></div></div>")))
                               LayoutMinHeight: =0
@@ -593,18 +608,18 @@ Screens:
                                 "<div style='font-size:15px;font-weight:600;margin:4px 0 2px'>" & IdLabels.Docs & "</div>" &
                                 "<div style='font-size:12px;color:#55657A;margin-bottom:12px;line-height:17px'>" & IdLabels.DocsNote & "</div>" &
                                 If(IsBlank(idIO),"",
-                                IsEmpty(idLines),"<div style='padding:40px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoLines & "</div><div style='font-size:13px;margin-top:6px'>" & IdLabels.NoLinesBody & "</div></div>",
-                                IsEmpty(idDocs),"<div style='padding:40px 24px;text-align:center;color:#55657A;background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px'><div style='font-size:15px;font-weight:600;color:#14253B'>" & IdLabels.NoMatchFilter & "</div></div>",
+                                IsEmpty(idLines),EmptyHtml(IdLabels.NoLines, IdLabels.NoLinesBody, true),
+                                IsEmpty(idDocs),EmptyHtml(IdLabels.NoMatchFilter, "", true),
                                 Concat(idDocs As dd,"<div style='background:#FFFFFF;border:1px solid #E2E7EE;border-radius:8px;padding:12px 16px 8px;margin-bottom:10px'>" &
                                 "<div style='display:flex;align-items:flex-start;gap:10px'>" &
-                                "<span style='display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:" & Switch(dd.DocKind,"FR","#F3EEFF","FC","#EEF4FF","PO","#E6F6F1","PR","#EEF1F5","#FFF4E5") & ";color:" & Switch(dd.DocKind,"FR","#6B3FA0","FC","#1F5FBF","PO","#0E7C66","PR","#55657A","#8A5300") & "'>" & Switch(dd.DocKind,"FR",IdLabels.FR,"FC",IdLabels.FC,"PO",IdLabels.PO,"PR",IdLabels.PR,IdLabels.PD) & "</span>" &
-                                "<div style='flex:1;min-width:0'><div style='font-size:14px;font-weight:600;font-variant-numeric:tabular-nums'>" & dd.DocNo & If(dd.Closed," <span style='font-size:11px;font-weight:600;color:#55657A;background:#EEF1F5;border-radius:10px;padding:1px 8px;margin-left:4px'>" & IdLabels.Closed & "</span>","") & "</div>" &
-                                "<div style='font-size:12px;color:#55657A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(dd.LineDesc,""),"&","&amp;"),"<","&lt;") & "</div>" &
-                                "<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Posted & " " & dd.PostedOn & " " & IdLabels.By & " " & dd.PostedByUser & " &middot; " & IdLabels.CC & " " & dd.CC & " &middot; " & dd.LineCount & " " & If(dd.LineCount=1,IdLabels.LineOne,IdLabels.Lines) & "</div></div>" &
-                                "<div style='text-align:right;white-space:nowrap'><div style='font-size:11px;color:#55657A'>" & IdLabels.Open & "</div><div style='font-size:16px;font-weight:600;font-variant-numeric:tabular-nums'>" & If(Abs(dd.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(dd.AmtOpen<0,"<span style='color:#B42318'>" & Text(dd.AmtOpen,"#,##0.00","en-US") & "</span>",Text(dd.AmtOpen,"#,##0.00","en-US"))) & "</div>" &
-                                If(w>=520,"<div style='font-size:11px;color:#8392A6;font-variant-numeric:tabular-nums'>" & IdLabels.Original & " " & Text(dd.AmtOrig,"#,##0.00","en-US") & "</div>","") & "</div></div>" &
+                                PillHtml(Switch(dd.DocKind,"FR",IdLabels.FR,"FC",IdLabels.FC,"PO",IdLabels.PO,"PR",IdLabels.PR,IdLabels.PD), Switch(dd.DocKind,"FR","#F3EEFF","FC","InfoBg","PO","#E6F6F1","PR","NeutralBg","WarnBg"), Switch(dd.DocKind,"FR","#6B3FA0","FC","Primary","PO","#0E7C66","PR","Sub","#8A5300")) &
+                                "<div style='flex:1;min-width:0'><div style='font-size:14px;font-weight:600;font-variant-numeric:tabular-nums'>" & EscHtml(dd.DocNo) & If(dd.Closed," " & PillHtml(IdLabels.Closed, "NeutralBg", "Sub"),"") & "</div>" &
+                                "<div style='font-size:12px;color:#55657A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(dd.LineDesc) & "</div>" &
+                                "<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Posted & " " & EscHtml(dd.PostedOn) & " " & IdLabels.By & " " & EscHtml(dd.PostedByUser) & " &middot; " & IdLabels.CC & " " & EscHtml(dd.CC) & " &middot; " & dd.LineCount & " " & If(dd.LineCount=1,IdLabels.LineOne,IdLabels.Lines) & "</div></div>" &
+                                "<div style='text-align:right;white-space:nowrap'><div style='font-size:11px;color:#55657A'>" & IdLabels.Open & "</div><div style='font-size:16px;font-weight:600;font-variant-numeric:tabular-nums'>" & If(Abs(dd.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(dd.AmtOpen<0,"<span style='color:#B42318'>" & FmtMoney(dd.AmtOpen, 2, false) & "</span>",FmtMoney(dd.AmtOpen, 2, false))) & "</div>" &
+                                If(w>=520,"<div style='font-size:11px;color:#8392A6;font-variant-numeric:tabular-nums'>" & IdLabels.Original & " " & FmtMoney(dd.AmtOrig, 2, false) & "</div>","") & "</div></div>" &
                                 "<table style='width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;color:#14253B'><tr>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.Line & "</th>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.Desc & "</th>" & If(w>=760,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.GL & "</th>","") & If(w>=620,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:left;white-space:nowrap'>" & IdLabels.CI & "</th>","") & If(w>=520,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Original & "</th>","") & If(w>=900,"<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Reduced & "</th>" & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Consumed & "</th>","") & "<th style='padding:6px 0 6px 10px;font-size:11px;font-weight:600;color:#55657A;text-align:right;white-space:nowrap'>" & IdLabels.Open & "</th>" & "</tr>" &
-                                Concat(dd.Lines As ln,"<tr>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;width:36px'>" & Text(ln.LineNo) & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;'>" & Substitute(Substitute(Coalesce(ln.LineDesc,""),"&","&amp;"),"<","&lt;") & If(ln.ViaPred,"<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Via & " " & ln.PredDoc & " / " & ln.PredLine & "</div>","") & If(ln.Flag="X","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Closed & "</div>",ln.Flag="F","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Final & "</div>","") & "</td>" & If(w>=760,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A'>" & ln.GL & "</td>","") &  If(w>=620,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;white-space:nowrap'>" & Switch(ln.CI,"510",FcrLabels.CIOMShort,"512",FcrLabels.CIPayShort,ln.CI) & "</td>","") &  If(w>=520,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(ln.AmtOrig<0,"<span style='color:#B42318'>" & Text(ln.AmtOrig,"#,##0.00","en-US") & "</span>",Text(ln.AmtOrig,"#,##0.00","en-US")) & "</td>","") &  If(w>=900,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtRed)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & Text(Abs(ln.AmtRed),"#,##0.00","en-US") & "</span>") & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtCons)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & Text(Abs(ln.AmtCons),"#,##0.00","en-US") & "</span>") & "</td>","") & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;'>" & If(Abs(ln.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(ln.AmtOpen<0,"<span style='color:#B42318'>" & Text(ln.AmtOpen,"#,##0.00","en-US") & "</span>",Text(ln.AmtOpen,"#,##0.00","en-US"))) & "</td>" & "</tr>") & "</table></div>")) & "</div>")
+                                Concat(dd.Lines As ln,"<tr>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;width:36px'>" & Text(ln.LineNo) & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;'>" & EscHtml(ln.LineDesc) & If(ln.ViaPred,"<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Via & " " & EscHtml(ln.PredDoc) & " / " & EscHtml(ln.PredLine) & "</div>","") & If(ln.Flag="X","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Closed & "</div>",ln.Flag="F","<div style='font-size:11px;color:#8392A6;margin-top:2px'>" & IdLabels.Final & "</div>","") & "</td>" & If(w>=760,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A'>" & EscHtml(ln.GL) & "</td>","") &  If(w>=620,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;color:#55657A;white-space:nowrap'>" & Switch(ln.CI,"510",FcrLabels.CIOMShort,"512",FcrLabels.CIPayShort,ln.CI) & "</td>","") &  If(w>=520,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(ln.AmtOrig<0,"<span style='color:#B42318'>" & FmtMoney(ln.AmtOrig, 2, false) & "</span>",FmtMoney(ln.AmtOrig, 2, false)) & "</td>","") &  If(w>=900,"<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtRed)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & FmtMoney(Abs(ln.AmtRed), 2, false) & "</span>") & "</td>" & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;'>" & If(Abs(ln.AmtCons)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>","<span style='color:#55657A'>" & FmtMoney(Abs(ln.AmtCons), 2, false) & "</span>") & "</td>","") & "<td style='padding:7px 0 7px 10px;border-top:1px solid #EEF1F5;vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;'>" & If(Abs(ln.AmtOpen)<0.005,"<span style='color:#A6B0BE'>&ndash;</span>",If(ln.AmtOpen<0,"<span style='color:#B42318'>" & FmtMoney(ln.AmtOpen, 2, false) & "</span>",FmtMoney(ln.AmtOpen, 2, false))) & "</td>" & "</tr>") & "</table></div>")) & "</div>")
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -619,27 +634,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =If(App.Width<900, 48, 86)
-            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-            LayoutGap: =If(App.Width<900, 10, 6)
-            PaddingBottom: =If(App.Width<900, 5, 8)
-            PaddingLeft: =If(App.Width<900, 16, 10)
-            PaddingRight: =If(App.Width<900, 16, 10)
-            PaddingTop: =If(App.Width<900, 5, 8)
-            RadiusBottomLeft: =If(App.Width<900, 0, 8)
-            RadiusBottomRight: =If(App.Width<900, 0, 8)
-            RadiusTopLeft: =If(App.Width<900, 0, 8)
-            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Height: =tstBarLayout.BarHeight
+            LayoutAlignItems: =tstBarLayout.Alignment
+            LayoutDirection: =tstBarLayout.Direction
+            LayoutGap: =tstBarLayout.Gap
+            PaddingBottom: =tstBarLayout.PaddingY
+            PaddingLeft: =tstBarLayout.PaddingX
+            PaddingRight: =tstBarLayout.PaddingX
+            PaddingTop: =tstBarLayout.PaddingY
+            RadiusBottomLeft: =tstBarLayout.Radius
+            RadiusBottomRight: =tstBarLayout.Radius
+            RadiusTopLeft: =tstBarLayout.Radius
+            RadiusTopRight: =tstBarLayout.Radius
             Visible: =tstOn
-            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
-            X: =If(App.Width<900, 0, 12)
-            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
+            Width: =If(tstBarLayout.FullWidth, Parent.Width, tstBarLayout.DockWidth)
+            X: =tstBarLayout.Inset
+            Y: =Parent.Height - Self.Height - tstBarLayout.Inset
           Children:
             - hxIDTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
-                  FillPortions: =If(App.Width<900, 1, 0)
+                  FillPortions: =tstBarLayout.InfoPortions
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -655,12 +670,12 @@ Screens:
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width<900, 36, 26)
+                  Height: =tstBarLayout.ButtonHeight
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  Width: =204
+                  Width: =tstBarLayout.ButtonsWidth
                 Children:
                   - hxIDTstChange:
                       Control: Classic/Button@2.2.0
@@ -673,7 +688,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -702,7 +717,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0

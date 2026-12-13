@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { basename, dirname, join, resolve } from 'node:path';
 import YAML from 'yaml';
 import { PaAppProject, PaControlNode, PaScreen } from './types';
-import { hydrateDates } from './fixture-dates';
+import { hydrateFixtureRow } from './fixture-dates';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.angular', '.next', '.cache']);
 
@@ -178,7 +178,7 @@ export function loadFixtures(
         for (const [dsName, rows] of Object.entries(raw)) {
           if (Array.isArray(rows)) {
             hydrated[dsName] = rows.map(r => {
-              const row = hydrateDates(r) as Record<string, unknown>;
+              const row = hydrateFixtureRow(dsName, r);
               return dsName === 'G4xG8 Request Documents' && row ? loadDocumentFixture(row, file) : row;
             });
           }

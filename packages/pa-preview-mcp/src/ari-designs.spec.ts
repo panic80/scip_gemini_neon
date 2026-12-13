@@ -134,6 +134,39 @@ describe('ARI guided calendar upload', () => {
     }
   });
 
+  it('keeps the selected bill and review state until the upload queue is idle', () => {
+    const w = open({ bills: [bill(11), bill(12)], lines: [line(11), line(12)] });
+    const review = {
+      varAriLine: 9112, varAriFix: 912, varAriPrev: 'original.pdf',
+      varAriPack: 'pack.pdf', varAriPackTry: 2, varAriSimpleFlt: 'missing',
+    };
+    w.set(review);
+    w.put('colAriFiles', [{ ID: 12 }]);
+    for (const [key, value] of Object.entries({
+      varAriQn: 1, varAriBusy: 'reading', varAriPgOn: true, varAGCSend: true,
+    })) {
+      const previous = w.rt.vars.get(key);
+      w.set({ [key]: value });
+      for (const action of ['M11', 'PrevYear', 'NextYear', 'Today']) {
+        expect(w.control(action, 'DisplayMode'), key).toBe('Disabled');
+        w.control(action);
+        expect(w.rt.vars.get('varAriUpMonth')).toBe(monthOf(12));
+        expect(w.rt.vars.get('varAriBill')).toBe(9012);
+        for (const [name, expected] of Object.entries(review)) expect(w.rt.vars.get(name)).toBe(expected);
+        expect(w.col('colAriFiles')).toEqual([{ ID: 12 }]);
+      }
+      w.set({ [key]: previous });
+    }
+    w.control('M11');
+    expect(w.rt.vars.get('varAriBill')).toBe(9011);
+    expect(w.rt.vars.get('varAriSimpleFlt')).toBe('all');
+    for (const key of ['varAriLine', 'varAriFix', 'varAriPrev', 'varAriPack', 'varAriPackTry']) {
+      expect(w.rt.vars.get(key), key).toBeNull();
+    }
+    expect(w.col('colAriFiles')).toEqual([]);
+    expect(w.col('colAriLines').map((row) => row.ID)).toEqual([9111]);
+  });
+
   it.each(['unit', 'fmc'] as const)(
     'keeps uploads in reach and expands the month grid on a phone for %s',
     (role) => {
@@ -190,9 +223,18 @@ describe('ARI guided calendar upload', () => {
         expect(prop('Year', 'Visible', inner)).toBe(true);
         expect(prop('MonthLegend', 'Visible', inner)).toBe(true);
         const columns = showPicker ? 3 : 4;
+        const firstX = Number(prop('M01', 'X', inner));
         const firstY = Number(prop('M01', 'Y', inner));
-        expect(Number(prop('M0' + columns, 'Y', inner))).toBe(firstY);
-        expect(Number(prop('M0' + (columns + 1), 'Y', inner))).toBeGreaterThan(firstY);
+        const cellWidth = Number(prop('M01', 'Width', inner));
+        expect(firstX).toBeGreaterThanOrEqual(0);
+        expect(cellWidth).toBeGreaterThan(0);
+        expect(firstX + columns * (cellWidth + 8) - 8).toBeLessThanOrEqual(inner);
+        for (let index = 0; index < 12; index++) {
+          const month = 'M' + String(index + 1).padStart(2, '0');
+          expect(prop(month, 'Width', inner), month).toBeCloseTo(cellWidth);
+          expect(prop(month, 'X', inner), month).toBeCloseTo(firstX + (index % columns) * (cellWidth + 8));
+          expect(prop(month, 'Y', inner), month).toBe(firstY + Math.floor(index / columns) * (showPicker ? 49 : 46));
+        }
         if (!showPicker) continue;
         const expandedBottom = measure('Form', inner);
         expect(expandedBottom).toBeGreaterThan(cardBottom);
@@ -397,7 +439,7 @@ describe('ARI guided calendar upload', () => {
     expect(w.control('PgPdf', 'Document')).toBe(pdf);
     expect(w.html('agcPgBody')).toContain('second.pdf');
     w.tick();
-    expect(w.files).toHaveLength(1);
+    expect(w.files).toHaveLength(0);
     expect(w.html('agcPgPrevHdr')).toBe('second.pdf · page 1');
     expect(w.control('PgPdf', 'Document')).toBe(secondPdf);
     expect(w.html('agcPgBody')).toContain('File 2 of 2 · page 1');
@@ -407,6 +449,10 @@ describe('ARI guided calendar upload', () => {
     expect(w.control('PgPdf', 'Document')).toBeFalsy();
     expect(w.control('PgDone', 'Visible')).toBe(false);
     w.tick();
+    expect(w.data(RECEIPTS)).toHaveLength(0);
+    expect(w.files).toHaveLength(0);
+    expect(w.control('Review', 'Visible')).toBe(true);
+    w.reviewAll();
     expect(w.html('agcPgBody')).toContain('2 of 2 files complete');
     expect(w.data(RECEIPTS)).toHaveLength(2);
   });
@@ -432,6 +478,9 @@ describe('ARI guided calendar upload', () => {
     expect(w.data('G4xG8 Job Progress')).toHaveLength(0);
     w.tick(4);
     expect(pages).toEqual([1, 2]);
+    expect(w.data(RECEIPTS)).toHaveLength(0);
+    expect(w.files).toHaveLength(0);
+    w.reviewAll();
     expect(w.files[0].meta.RequestRef).toBe('ARI-0001-2026-11-test');
     expect(w.data(RECEIPTS)).toMatchObject(
       [1, 2].map((PageNo) => ({
@@ -469,6 +518,8 @@ describe('ARI guided calendar upload', () => {
       expect(w.control('PgImg', 'Image')).toBe(photo);
       expect(w.control('PgPdf', 'Document')).toBeFalsy();
       w.tick(4);
+      expect(w.files).toHaveLength(0);
+      w.reviewAll();
       expect(w.data(RECEIPTS)).toMatchObject([{ Kind: 'Receipt', BillMonth: monthOf(12) }]);
       expect(w.data(RECEIPTS)[0].GSRRankName).toBeFalsy();
       expect(w.data(BILLS)).toMatchObject([{ Status: status, InvoiceDocId: 612, SheetDocId: 512 }]);
@@ -529,6 +580,8 @@ describe('ARI guided calendar upload', () => {
     w.flow.save = () => '0';
     w.attach();
     w.tick(5);
+    expect(w.files).toHaveLength(0);
+    w.reviewAll();
     expect(w.data(RECEIPTS)).toHaveLength(0);
     expect(w.control('PgDone', 'Text')).toBe('Retry');
     w.flow.save = () => '7101';

@@ -24,8 +24,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
-            Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
+            Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -42,7 +41,7 @@ Screens:
                   LayoutGap: =4
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =12
+                  PaddingBottom: =tstBarLayout.RailPaddingBottom
                   PaddingLeft: =12
                   PaddingRight: =12
                   PaddingTop: =12
@@ -64,28 +63,29 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =false
+                        ShowScrollbar: =true
                         TemplatePadding: =0
-                        TemplateSize: =If(App.Width<700, 48, 40)
+                        TemplateSize: =NavRowHeight(Self.Height)
                       Children:
                         - hxRFNavBtn:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Left
                               BorderThickness: =0
-                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              Color: =If(ThisItem.K = navCur, G4xG8Theme.Primary, G4xG8Theme.Slate)
+                              Fill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, RGBA(0, 0, 0, 0))
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =If(App.Width<700, 44, 36)
+                              Height: =Parent.TemplateHeight - 4
                               HoverColor: =ColorValue("#14253B")
-                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              HoverFill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, G4xG8Theme.PageAlt)
                               OnSelect: =Set(varNavOpen, false); NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
@@ -185,8 +185,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#FFFFFF"), ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "EN", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.EnglishText
+                                    Fill: =appLanguageStyle.EnglishFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -207,8 +207,8 @@ Screens:
                                   Properties:
                                     BorderColor: =ColorValue("#CBD3DE")
                                     BorderThickness: =1
-                                    Color: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#FFFFFF"), ColorValue("#33465E"))
-                                    Fill: =If(Coalesce(varDOALanguage, "EN") = "FR", ColorValue("#14253B"), ColorValue("#FFFFFF"))
+                                    Color: =appLanguageStyle.FrenchText
+                                    Fill: =appLanguageStyle.FrenchFill
                                     FocusedBorderColor: =ColorValue("#1F5FBF")
                                     FocusedBorderThickness: =2
                                     Font: =Font.'Segoe UI'
@@ -366,7 +366,7 @@ Screens:
                                     RadiusTopLeft: =0
                                     RadiusTopRight: =0
                                     Size: =11.5
-                                    TabIndex: =-1
+                                    TabIndex: =0
                                     Text: |-
                                       =With({t: If(rfSearching, If(rfFR, "Recherche « ", "Searching “") & Trim(varRFQ) & If(rfFR, " »", "”"), RfLabel(rfPath)), mx: Max(16, RoundDown((Self.Width - 12) / 8.2, 0))}, If(Len(t) > mx, Left(t, mx - 1) & "…", t))
                                     Visible: =App.Width>=700
@@ -392,6 +392,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Horizontal
                                         Properties:
+                                          TabIndex: =0
                                           AccessibleLabel: =If(rfFR, "Affichage", "View")
                                           Height: =28
                                           Items: =rfViews
@@ -421,7 +422,7 @@ Screens:
                                                 RadiusTopLeft: =5
                                                 RadiusTopRight: =5
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =""
                                                 Width: =30
                                                 X: =1
@@ -485,6 +486,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Horizontal
                                         Properties:
+                                          TabIndex: =0
                                           AccessibleLabel: =If(rfFR, "Volet d'aperçu", "Preview pane")
                                           Height: =28
                                           Items: |-
@@ -516,7 +518,7 @@ Screens:
                                                 RadiusTopLeft: =5
                                                 RadiusTopRight: =5
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =""
                                                 Width: =30
                                                 X: =1
@@ -652,6 +654,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Vertical
                                         Properties:
+                                          TabIndex: =0
                                           AccessibleLabel: =If(rfFR, "Emplacements", "Places")
                                           FillPortions: =1
                                           Items: =rfSide
@@ -680,7 +683,7 @@ Screens:
                                                 RadiusTopLeft: =6
                                                 RadiusTopRight: =6
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =""
                                                 Width: =Parent.TemplateWidth
                                                 Y: =1
@@ -705,7 +708,7 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =8.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =ThisItem.T
                                                 Visible: =ThisItem.Hdr
                                                 Width: =Parent.TemplateWidth
@@ -745,7 +748,7 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =10
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: |-
                                                   =With({t: ThisItem.T}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                 Visible: =!ThisItem.Hdr
@@ -984,6 +987,7 @@ Screens:
                                         Control: Gallery@2.15.0
                                         Variant: Vertical
                                         Properties:
+                                          TabIndex: =0
                                           AccessibleLabel: =If(rfFR, "Fichiers", "Files")
                                           FillPortions: =1
                                           Items: =rfItems
@@ -1014,7 +1018,7 @@ Screens:
                                                 RadiusTopLeft: =8
                                                 RadiusTopRight: =8
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =""
                                                 Width: =76
                                                 X: =(Parent.TemplateWidth - 76) / 2
@@ -1051,8 +1055,8 @@ Screens:
                                                 RadiusTopLeft: =5
                                                 RadiusTopRight: =5
                                                 Size: =9
-                                                TabIndex: =-1
-                                                Text: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                TabIndex: =0
+                                                Text: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                 Width: =Parent.TemplateWidth - 12
                                                 X: =6
                                                 Y: =78
@@ -1067,7 +1071,7 @@ Screens:
                                                 Height: =Parent.TemplateHeight
                                                 HoverColor: =RGBA(0, 0, 0, 0)
                                                 HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: =If(ThisItem.IsDir, If(varRFSel = ThisItem.P, Set(varRFQ, ""); Reset(hxRFSearch); RfGo(ThisItem.P), Set(varRFSel, ThisItem.P); Set(varRFB64, Blank())), If(varRFSel = ThisItem.P, If(!IsBlank(ThisItem.Link), Launch(ThisItem.Link)), Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                OnSelect: =If(ThisItem.IsDir && varRFSel = ThisItem.P, Reset(hxRFSearch)); RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, false)
                                                 PressedColor: =RGBA(0, 0, 0, 0)
                                                 PressedFill: =RGBA(0, 0, 0, 0.04)
                                                 RadiusBottomLeft: =6
@@ -1075,12 +1079,13 @@ Screens:
                                                 RadiusTopLeft: =6
                                                 RadiusTopRight: =6
                                                 Text: =""
-                                                Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                 Width: =Parent.TemplateWidth
                                     - hxRFListGal:
                                         Control: Gallery@2.15.0
                                         Variant: Vertical
                                         Properties:
+                                          TabIndex: =0
                                           AccessibleLabel: =If(rfFR, "Fichiers", "Files")
                                           FillPortions: =1
                                           Items: =rfItems
@@ -1110,7 +1115,7 @@ Screens:
                                                 RadiusTopLeft: =5
                                                 RadiusTopRight: =5
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =""
                                                 Width: =Parent.TemplateWidth - 12
                                                 X: =6
@@ -1149,9 +1154,9 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =10
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: |-
-                                                  =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name), mx: Max(12, RoundDown((Self.Width - 20) / 8.8, 0))}, If(Len(t) > mx, Left(t, mx - 1) & "…", t))
+                                                  =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name), mx: Max(12, RoundDown((Self.Width - 20) / 8.8, 0))}, If(Len(t) > mx, Left(t, mx - 1) & "…", t))
                                                 Width: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160 - 34
                                                 X: =34
                                           - hxRFLsDate:
@@ -1175,7 +1180,7 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: =If(IsBlank(ThisItem.Modified), "--", Text(ThisItem.Modified, "dd mmm yyyy, hh:mm"))
                                                 Width: =160
                                                 X: =Parent.TemplateWidth - 14 - If((rfSearching || rfIsVirtual), 170, 0) - If(!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820), 120, 0) - 160
@@ -1200,7 +1205,7 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: |-
                                                   =With({t: RfKindLabel(ThisItem.DocType, ThisItem.IsDir)}, If(Len(t) > 15, Left(t, 14) & "…", t))
                                                 Visible: =!((rfSearching || rfIsVirtual) && hxRFContent.Width < 820)
@@ -1227,7 +1232,7 @@ Screens:
                                                 RadiusTopLeft: =0
                                                 RadiusTopRight: =0
                                                 Size: =9.5
-                                                TabIndex: =-1
+                                                TabIndex: =0
                                                 Text: |-
                                                   =With({t: Coalesce(LookUp(colRFUnits, U = ThisItem.U).Name, ThisItem.U) & " › " & ThisItem.Ref}, If(Len(t) > 22, Left(t, 21) & "…", t))
                                                 Visible: =(rfSearching || rfIsVirtual)
@@ -1244,7 +1249,7 @@ Screens:
                                                 Height: =Parent.TemplateHeight
                                                 HoverColor: =RGBA(0, 0, 0, 0)
                                                 HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                OnSelect: =If(ThisItem.IsDir, If(varRFSel = ThisItem.P, Set(varRFQ, ""); Reset(hxRFSearch); RfGo(ThisItem.P), Set(varRFSel, ThisItem.P); Set(varRFB64, Blank())), If(varRFSel = ThisItem.P, If(!IsBlank(ThisItem.Link), Launch(ThisItem.Link)), Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                OnSelect: =If(ThisItem.IsDir && varRFSel = ThisItem.P, Reset(hxRFSearch)); RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, false)
                                                 PressedColor: =RGBA(0, 0, 0, 0)
                                                 PressedFill: =RGBA(0, 0, 0, 0.08)
                                                 RadiusBottomLeft: =6
@@ -1252,7 +1257,7 @@ Screens:
                                                 RadiusTopLeft: =6
                                                 RadiusTopRight: =6
                                                 Text: =""
-                                                Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                 Width: =Parent.TemplateWidth - 12
                                                 X: =6
                                     - hxRFCols:
@@ -1272,6 +1277,7 @@ Screens:
                                               Control: Gallery@2.15.0
                                               Variant: Vertical
                                               Properties:
+                                                TabIndex: =0
                                                 AccessibleLabel: =If(rfFR, "Colonne", "Column") & " 1"
                                                 FillPortions: =0
                                                 Items: =If((rfIsVirtual || rfSearching), rfItems, Sort(Filter(colRFAll, Up = "~"), Ord))
@@ -1302,7 +1308,7 @@ Screens:
                                                       RadiusTopLeft: =5
                                                       RadiusTopRight: =5
                                                       Size: =9.5
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: =""
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
@@ -1341,9 +1347,9 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =10
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: |-
-                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
+                                                        =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
                                                       X: =32
                                                 - hxRFC1Chev:
@@ -1367,7 +1373,7 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =13
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
@@ -1383,7 +1389,7 @@ Screens:
                                                       Height: =Parent.TemplateHeight
                                                       HoverColor: =RGBA(0, 0, 0, 0)
                                                       HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                      OnSelect: =If(ThisItem.IsDir, RfGo(ThisItem.P); Set(varRFSel, ThisItem.P), If(varRFSel <> ThisItem.P, Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                      OnSelect: =RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, true)
                                                       PressedColor: =RGBA(0, 0, 0, 0)
                                                       PressedFill: =RGBA(0, 0, 0, 0.08)
                                                       RadiusBottomLeft: =6
@@ -1391,7 +1397,7 @@ Screens:
                                                       RadiusTopLeft: =6
                                                       RadiusTopRight: =6
                                                       Text: =""
-                                                      Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
                                           - hxRFColSep1:
@@ -1407,6 +1413,7 @@ Screens:
                                               Control: Gallery@2.15.0
                                               Variant: Vertical
                                               Properties:
+                                                TabIndex: =0
                                                 AccessibleLabel: =If(rfFR, "Colonne", "Column") & " 2"
                                                 FillPortions: =0
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre2), Ord)
@@ -1437,7 +1444,7 @@ Screens:
                                                       RadiusTopLeft: =5
                                                       RadiusTopRight: =5
                                                       Size: =9.5
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: =""
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
@@ -1476,9 +1483,9 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =10
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: |-
-                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
+                                                        =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
                                                       X: =32
                                                 - hxRFC2Chev:
@@ -1502,7 +1509,7 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =13
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
@@ -1518,7 +1525,7 @@ Screens:
                                                       Height: =Parent.TemplateHeight
                                                       HoverColor: =RGBA(0, 0, 0, 0)
                                                       HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                      OnSelect: =If(ThisItem.IsDir, RfGo(ThisItem.P); Set(varRFSel, ThisItem.P), If(varRFSel <> ThisItem.P, Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                      OnSelect: =RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, true)
                                                       PressedColor: =RGBA(0, 0, 0, 0)
                                                       PressedFill: =RGBA(0, 0, 0, 0.08)
                                                       RadiusBottomLeft: =6
@@ -1526,7 +1533,7 @@ Screens:
                                                       RadiusTopLeft: =6
                                                       RadiusTopRight: =6
                                                       Text: =""
-                                                      Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
                                           - hxRFColSep2:
@@ -1542,6 +1549,7 @@ Screens:
                                               Control: Gallery@2.15.0
                                               Variant: Vertical
                                               Properties:
+                                                TabIndex: =0
                                                 AccessibleLabel: =If(rfFR, "Colonne", "Column") & " 3"
                                                 FillPortions: =0
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre3), Ord)
@@ -1572,7 +1580,7 @@ Screens:
                                                       RadiusTopLeft: =5
                                                       RadiusTopRight: =5
                                                       Size: =9.5
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: =""
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
@@ -1611,9 +1619,9 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =10
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: |-
-                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
+                                                        =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
                                                       X: =32
                                                 - hxRFC3Chev:
@@ -1637,7 +1645,7 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =13
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
@@ -1653,7 +1661,7 @@ Screens:
                                                       Height: =Parent.TemplateHeight
                                                       HoverColor: =RGBA(0, 0, 0, 0)
                                                       HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                      OnSelect: =If(ThisItem.IsDir, RfGo(ThisItem.P); Set(varRFSel, ThisItem.P), If(varRFSel <> ThisItem.P, Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                      OnSelect: =RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, true)
                                                       PressedColor: =RGBA(0, 0, 0, 0)
                                                       PressedFill: =RGBA(0, 0, 0, 0.08)
                                                       RadiusBottomLeft: =6
@@ -1661,7 +1669,7 @@ Screens:
                                                       RadiusTopLeft: =6
                                                       RadiusTopRight: =6
                                                       Text: =""
-                                                      Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
                                           - hxRFColSep3:
@@ -1677,6 +1685,7 @@ Screens:
                                               Control: Gallery@2.15.0
                                               Variant: Vertical
                                               Properties:
+                                                TabIndex: =0
                                                 AccessibleLabel: =If(rfFR, "Colonne", "Column") & " 4"
                                                 FillPortions: =0
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre4), Ord)
@@ -1707,7 +1716,7 @@ Screens:
                                                       RadiusTopLeft: =5
                                                       RadiusTopRight: =5
                                                       Size: =9.5
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: =""
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
@@ -1746,9 +1755,9 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =10
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: |-
-                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
+                                                        =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
                                                       X: =32
                                                 - hxRFC4Chev:
@@ -1772,7 +1781,7 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =13
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
@@ -1788,7 +1797,7 @@ Screens:
                                                       Height: =Parent.TemplateHeight
                                                       HoverColor: =RGBA(0, 0, 0, 0)
                                                       HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                      OnSelect: =If(ThisItem.IsDir, RfGo(ThisItem.P); Set(varRFSel, ThisItem.P), If(varRFSel <> ThisItem.P, Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                      OnSelect: =RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, true)
                                                       PressedColor: =RGBA(0, 0, 0, 0)
                                                       PressedFill: =RGBA(0, 0, 0, 0.08)
                                                       RadiusBottomLeft: =6
@@ -1796,7 +1805,7 @@ Screens:
                                                       RadiusTopLeft: =6
                                                       RadiusTopRight: =6
                                                       Text: =""
-                                                      Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
                                           - hxRFColSep4:
@@ -1812,6 +1821,7 @@ Screens:
                                               Control: Gallery@2.15.0
                                               Variant: Vertical
                                               Properties:
+                                                TabIndex: =0
                                                 AccessibleLabel: =If(rfFR, "Colonne", "Column") & " 5"
                                                 FillPortions: =0
                                                 Items: =Sort(Filter(colRFAll, Up = rfPre5), Ord)
@@ -1842,7 +1852,7 @@ Screens:
                                                       RadiusTopLeft: =5
                                                       RadiusTopRight: =5
                                                       Size: =9.5
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: =""
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
@@ -1881,9 +1891,9 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =10
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: |-
-                                                        =With({t: If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
+                                                        =With({t: RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)}, If(Len(t) > 19, Left(t, 18) & "…", t))
                                                       Width: =Parent.TemplateWidth - 64
                                                       X: =32
                                                 - hxRFC5Chev:
@@ -1907,7 +1917,7 @@ Screens:
                                                       RadiusTopLeft: =0
                                                       RadiusTopRight: =0
                                                       Size: =13
-                                                      TabIndex: =-1
+                                                      TabIndex: =0
                                                       Text: ="›"
                                                       Visible: =ThisItem.IsDir
                                                       Width: =20
@@ -1923,7 +1933,7 @@ Screens:
                                                       Height: =Parent.TemplateHeight
                                                       HoverColor: =RGBA(0, 0, 0, 0)
                                                       HoverFill: =RGBA(0, 0, 0, 0.03)
-                                                      OnSelect: =If(ThisItem.IsDir, RfGo(ThisItem.P); Set(varRFSel, ThisItem.P), If(varRFSel <> ThisItem.P, Set(varRFSel, ThisItem.P); Set(varRFB64, Blank()); If(rfPaneOn && ThisItem.Ext in rfPrevExts, Set(varRFB64, IfError(G4xG8GetRequestDocument.Run(ThisItem.ID).content, Blank())))))
+                                                      OnSelect: =RepoSelectItem(ThisItem.P, ThisItem.IsDir, ThisItem.ID, ThisItem.Ext, ThisItem.Link, true)
                                                       PressedColor: =RGBA(0, 0, 0, 0)
                                                       PressedFill: =RGBA(0, 0, 0, 0.08)
                                                       RadiusBottomLeft: =6
@@ -1931,7 +1941,7 @@ Screens:
                                                       RadiusTopLeft: =6
                                                       RadiusTopRight: =6
                                                       Text: =""
-                                                      Tooltip: =If(ThisItem.Lvl = 2, LookUp(rfKinds, K = ThisItem.Cat).T, ThisItem.Name)
+                                                      Tooltip: =RfRowName(ThisItem.Lvl, ThisItem.Cat, ThisItem.Name)
                                                       Width: =Parent.TemplateWidth - 12
                                                       X: =6
                                           - hxRFColSep5:
@@ -2015,7 +2025,7 @@ Screens:
                                           AutoHeight: =true
                                           FillPortions: =0
                                           HtmlText: |-
-                                            =With({n: If(IsBlank(varRFSel), LookUp(colRFAll, P = rfPath), rfSel)}, With({nm: If(IsBlank(varRFSel), RfLabel(rfPath), If(n.Lvl = 2, LookUp(rfKinds, K = n.Cat).T, n.Name)), cnt: If(IsBlank(varRFSel) && rfIsVirtual, CountRows(rfItems), IsBlank(n.P), CountRows(colRFUnits), n.N)}, "<div style='font-family:Segoe UI,sans-serif;font-size:12px'>" & "<div style='text-align:center;font-size:14px;font-weight:600;color:#1D1D1F;word-break:break-word'>" & nm & "</div>" & "<div style='text-align:center;color:#8E8E93;margin-top:2px'>" & If(Coalesce(n.IsDir, true), If(cnt = 1, If(rfFR, "1 élément", "1 item"), Text(cnt) & If(rfFR, " éléments", " items")), n.DocType & " · " & Upper(n.Ext)) & "</div>" & "<div style='font-weight:600;color:#1D1D1F;margin:14px 0 4px;border-top:1px solid #E5E5EA;padding-top:10px'>" & If(rfFR, "Informations", "Information") & "</div><table style='border-collapse:collapse;width:100%'>" & If(!Coalesce(n.IsDir, true),"<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Type", "Kind") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.DocType & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Unité", "Unit") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & Coalesce(LookUp(colRFUnits, U = n.U).Name, n.U) & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Achat", "Purchase") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & LookUp(rfKinds, K = n.Cat).T & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Exercice", "Fiscal year") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.F & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Référence", "Reference") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.Ref & "</td></tr>" & If(IsBlank(n.Vendor), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Fournisseur", "Vendor") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.Vendor & "</td></tr>") & If(IsBlank(n.Amount), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Montant", "Amount") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & Text(n.Amount, "$#,##0.00") & "</td></tr>") & If(IsBlank(n.Num), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "N° de document", "Doc number") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.Num & "</td></tr>") & If(IsBlank(n.St), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Statut", "Status") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & n.St & "</td></tr>") & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Modifié", "Modified") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & If(IsBlank(n.Modified), "--", Text(n.Modified, "dd mmm yyyy, hh:mm")) & "</td></tr>","<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Type", "Kind") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & If(rfFR, "Dossier", "Folder") & "</td></tr>" & If(IsBlank(n.Modified), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Modifié", "Modified") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & Text(n.Modified, "dd mmm yyyy, hh:mm") & "</td></tr>")) & "</table>" & If(!Coalesce(n.IsDir, true) && IsBlank(varRFB64) && n.Ext in rfPrevExts, "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Aperçu non chargé. Sélectionnez de nouveau le fichier.", "Preview not loaded. Select the file again to retry.") & "</div>", "") & If(!IsBlank(n.ID) && !(n.Ext in rfPrevExts), "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Pas d'aperçu pour ce type de fichier. Ouvrez-le dans SharePoint.", "No preview for this file type. Open it in SharePoint.") & "</div>", "") & If(!IsBlank(varRFSel) && Coalesce(n.IsDir, false) && varRFView <> "columns", "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Sélectionnez-le de nouveau pour l'ouvrir.", "Select it again to open.") & "</div>", "") & "</div>"))
+                                            =With({n: If(IsBlank(varRFSel), LookUp(colRFAll, P = rfPath), rfSel)}, With({nm: If(IsBlank(varRFSel), RfLabel(rfPath), RfRowName(n.Lvl, n.Cat, n.Name)), cnt: If(IsBlank(varRFSel) && rfIsVirtual, CountRows(rfItems), IsBlank(n.P), CountRows(colRFUnits), n.N)}, "<div style='font-family:Segoe UI,sans-serif;font-size:12px'>" & "<div style='text-align:center;font-size:14px;font-weight:600;color:#1D1D1F;word-break:break-word'>" & EscHtml(nm) & "</div>" & "<div style='text-align:center;color:#8E8E93;margin-top:2px'>" & If(Coalesce(n.IsDir, true), If(cnt = 1, If(rfFR, "1 élément", "1 item"), Text(cnt) & If(rfFR, " éléments", " items")), EscHtml(n.DocType) & " · " & Upper(n.Ext)) & "</div>" & "<div style='font-weight:600;color:#1D1D1F;margin:14px 0 4px;border-top:1px solid #E5E5EA;padding-top:10px'>" & If(rfFR, "Informations", "Information") & "</div><table style='border-collapse:collapse;width:100%'>" & If(!Coalesce(n.IsDir, true),"<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Type", "Kind") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.DocType) & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Unité", "Unit") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(Coalesce(LookUp(colRFUnits, U = n.U).Name, n.U)) & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Achat", "Purchase") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(LookUp(rfKinds, K = n.Cat).T) & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Exercice", "Fiscal year") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.F) & "</td></tr>" & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Référence", "Reference") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.Ref) & "</td></tr>" & If(IsBlank(n.Vendor), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Fournisseur", "Vendor") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.Vendor) & "</td></tr>") & If(IsBlank(n.Amount), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Montant", "Amount") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & FmtMoney(n.Amount, 2, true) & "</td></tr>") & If(IsBlank(n.Num), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "N° de document", "Doc number") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.Num) & "</td></tr>") & If(IsBlank(n.St), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Statut", "Status") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & EscHtml(n.St) & "</td></tr>") & "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Modifié", "Modified") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & If(IsBlank(n.Modified), "--", Text(n.Modified, "dd mmm yyyy, hh:mm")) & "</td></tr>","<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Type", "Kind") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & If(rfFR, "Dossier", "Folder") & "</td></tr>" & If(IsBlank(n.Modified), "", "<tr><td style='color:#8E8E93;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap'>" & If(rfFR, "Modifié", "Modified") & "</td><td style='color:#1D1D1F;padding:3px 0;word-break:break-word'>" & Text(n.Modified, "dd mmm yyyy, hh:mm") & "</td></tr>")) & "</table>" & If(!Coalesce(n.IsDir, true) && IsBlank(varRFB64) && n.Ext in rfPrevExts, "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Aperçu non chargé. Sélectionnez de nouveau le fichier.", "Preview not loaded. Select the file again to retry.") & "</div>", "") & If(!IsBlank(n.ID) && !(n.Ext in rfPrevExts), "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Pas d'aperçu pour ce type de fichier. Ouvrez-le dans SharePoint.", "No preview for this file type. Open it in SharePoint.") & "</div>", "") & If(!IsBlank(varRFSel) && Coalesce(n.IsDir, false) && varRFView <> "columns", "<div style='color:#8E8E93;margin-top:10px'>" & If(rfFR, "Sélectionnez-le de nouveau pour l'ouvrir.", "Select it again to open.") & "</div>", "") & "</div>"))
                                           LayoutMinHeight: =0
                                           LayoutMinWidth: =0
                                           PaddingBottom: =0
@@ -2061,6 +2071,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Horizontal
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =If(rfFR, "Chemin", "Path")
                               FillPortions: =0
                               Height: =26
@@ -2106,7 +2117,7 @@ Screens:
                                     RadiusTopLeft: =0
                                     RadiusTopRight: =0
                                     Size: =9
-                                    TabIndex: =-1
+                                    TabIndex: =0
                                     Text: |-
                                       =With({t: ThisItem.T}, If(Len(t) > 14, Left(t, 13) & "…", t))
                                     Width: =Parent.TemplateWidth - 46
@@ -2132,7 +2143,7 @@ Screens:
                                     RadiusTopLeft: =0
                                     RadiusTopRight: =0
                                     Size: =11
-                                    TabIndex: =-1
+                                    TabIndex: =0
                                     Text: ="›"
                                     Visible: =!ThisItem.Last
                                     Width: =16
@@ -2182,7 +2193,7 @@ Screens:
                               RadiusTopLeft: =0
                               RadiusTopRight: =0
                               Size: =9
-                              TabIndex: =-1
+                              TabIndex: =0
                               Text: =If(Coalesce(varRFBusy, false), If(rfFR, "Chargement…", "Loading…"), If(CountRows(rfItems) = 1, If(rfFR, "1 élément", "1 item"), Text(CountRows(rfItems)) & If(rfFR, " éléments", " items")) & If(rfSearching || rfIsVirtual, "", " · " & Text(CountRows(Filter(colRFAll, !IsDir, StartsWith(P, rfPath & "¦")))) & If(rfFR, " fichiers dedans", " files inside")) & " · " & If(rfFR, "Lecture seule", "Read only"))
       - hxRFPvPdf:
           Control: PDFViewer@2.5.0
@@ -2200,27 +2211,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =If(App.Width<900, 48, 86)
-            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-            LayoutGap: =If(App.Width<900, 10, 6)
-            PaddingBottom: =If(App.Width<900, 5, 8)
-            PaddingLeft: =If(App.Width<900, 16, 10)
-            PaddingRight: =If(App.Width<900, 16, 10)
-            PaddingTop: =If(App.Width<900, 5, 8)
-            RadiusBottomLeft: =If(App.Width<900, 0, 8)
-            RadiusBottomRight: =If(App.Width<900, 0, 8)
-            RadiusTopLeft: =If(App.Width<900, 0, 8)
-            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Height: =tstBarLayout.BarHeight
+            LayoutAlignItems: =tstBarLayout.Alignment
+            LayoutDirection: =tstBarLayout.Direction
+            LayoutGap: =tstBarLayout.Gap
+            PaddingBottom: =tstBarLayout.PaddingY
+            PaddingLeft: =tstBarLayout.PaddingX
+            PaddingRight: =tstBarLayout.PaddingX
+            PaddingTop: =tstBarLayout.PaddingY
+            RadiusBottomLeft: =tstBarLayout.Radius
+            RadiusBottomRight: =tstBarLayout.Radius
+            RadiusTopLeft: =tstBarLayout.Radius
+            RadiusTopRight: =tstBarLayout.Radius
             Visible: =tstOn
-            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
-            X: =If(App.Width<900, 0, 12)
-            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
+            Width: =If(tstBarLayout.FullWidth, Parent.Width, tstBarLayout.DockWidth)
+            X: =tstBarLayout.Inset
+            Y: =Parent.Height - Self.Height - tstBarLayout.Inset
           Children:
             - hxRFTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
-                  FillPortions: =If(App.Width<900, 1, 0)
+                  FillPortions: =tstBarLayout.InfoPortions
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -2236,12 +2247,12 @@ Screens:
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width<900, 36, 26)
+                  Height: =tstBarLayout.ButtonHeight
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  Width: =204
+                  Width: =tstBarLayout.ButtonsWidth
                 Children:
                   - hxRFTstChange:
                       Control: Classic/Button@2.2.0
@@ -2254,7 +2265,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -2283,7 +2294,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0

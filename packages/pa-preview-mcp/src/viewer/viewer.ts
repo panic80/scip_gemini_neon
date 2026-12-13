@@ -2,8 +2,8 @@
 // Works in both live HTTP server mode (/api/project) and offline single-file HTML mode (window.__PA_BUNDLE__).
 
 import { PaAppProject, PaControlNode, PaScreen } from '../types';
-import { hydrateDates } from '../fixture-dates';
 import { EvalScope, PowerFxRuntime, isTruthy, toNumber, toStringVal } from '../powerfx/runtime';
+import { visiblePdfPages } from './pdf-pages';
 
 const PT_TO_PX = 96 / 72;
 
@@ -105,7 +105,7 @@ class StudioPreviewer {
       const b = window.__PA_BUNDLE__;
       this.standalone = Boolean(b.standalone);
       this.project = b.project;
-      this.fixtures = hydrateDates(b.fixtures || {}) as Record<string, Record<string, unknown>[]>;
+      this.fixtures = b.fixtures || {};
       this.fixturesFile = b.fixturesFile ?? null;
       if (b.initialWidth && b.initialHeight) {
         this.runtime.appWidth = b.initialWidth;
@@ -135,7 +135,7 @@ class StudioPreviewer {
         initialScreen?: string;
       };
       this.project = data.project;
-      this.fixtures = hydrateDates(data.fixtures || {}) as Record<string, Record<string, unknown>[]>;
+      this.fixtures = data.fixtures || {};
       this.fixturesFile = data.fixturesFile ?? null;
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || data.initialScreen;
       this.initRuntime(preserveScreen, urlScreen || undefined);
@@ -249,8 +249,9 @@ class StudioPreviewer {
             <button type="button" class="studio-btn" id="btnInspector">Inspector</button>
           </div>
         </header>
+        <div class="pa-notify-stack" id="notifications" role="status" aria-atomic="false"></div>
         <div class="studio-body">
-          <main class="canvas-area" id="canvasArea">
+          <main class="canvas-area" id="canvasArea" tabindex="-1">
             <div class="loading-card">Loading Power Apps .pa.yaml project…</div>
           </main>
           <aside class="inspector" id="inspector" style="display:none"></aside>
@@ -380,11 +381,46 @@ class StudioPreviewer {
     this.activeObservers = [];
   }
 
+  private renderNotifications(area: HTMLElement) {
+    const stack = document.getElementById('notifications');
+    if (!stack) return;
+    // Reuse existing notices so typing in the canvas does not replay announcements.
+    const notices = this.runtime.notifications;
+    for (const banner of Array.from(stack.children)) {
+      if (!notices.some(n => 'notice-' + n.id === banner.id)) banner.remove();
+    }
+    for (const n of [...notices].reverse()) {
+      if (document.getElementById('notice-' + n.id)) continue;
+      const banner = document.createElement('div');
+      banner.id = 'notice-' + n.id;
+      banner.className = 'pa-notify-banner';
+      banner.dataset['kind'] = n.type;
+      const msg = document.createElement('span');
+      msg.id = 'notice-text-' + n.id;
+      msg.textContent = n.message;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.setAttribute('aria-label', 'Dismiss notification');
+      close.setAttribute('aria-describedby', msg.id);
+      close.textContent = '×';
+      close.addEventListener('click', () => {
+        const sibling = banner.nextElementSibling ?? banner.previousElementSibling;
+        (sibling?.querySelector('button') ?? area).focus();
+        this.runtime.dismissNotify(n.id);
+      });
+      banner.append(msg, close);
+      stack.prepend(banner);
+      stack.scrollTop = 0;
+    }
+  }
+
   private renderCanvas() {
     this.cleanupObservers();
     const area = document.getElementById('canvasArea');
     const scr = this.currentScreen;
     if (!area || !scr) return;
+    // Reserve space before fitting the preview. Alerts must not cover app navigation.
+    this.renderNotifications(area);
 
     // Save focus & scroll state across re-renders
     const activeEl = document.activeElement as HTMLElement | null;
@@ -420,26 +456,6 @@ class StudioPreviewer {
     frame.style.height = `${this.runtime.appHeight}px`;
     frame.style.backgroundColor = fill;
     frame.style.transform = `scale(${this.computedScale})`;
-
-    // Notify stack
-    if (this.runtime.notifications.length > 0) {
-      const stack = document.createElement('div');
-      stack.className = 'pa-notify-stack';
-      for (const n of this.runtime.notifications) {
-        const banner = document.createElement('div');
-        banner.className = 'pa-notify-banner';
-        banner.dataset['kind'] = n.type;
-        const msg = document.createElement('span');
-        msg.textContent = n.message;
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.innerHTML = '&times;';
-        close.addEventListener('click', () => this.runtime.dismissNotify(n.id));
-        banner.append(msg, close);
-        stack.appendChild(banner);
-      }
-      frame.appendChild(stack);
-    }
 
     const screenParent = { Width: this.runtime.appWidth, Height: this.runtime.appHeight };
     for (const child of scr.children) {
@@ -536,6 +552,7 @@ class StudioPreviewer {
 
     const w = evalNum('Width');
     const h = evalNum('Height');
+    const previousGallery = kind === 'Gallery' ? this.runtime.controls.get(node.name) : undefined;
     const patch: Record<string, unknown> = { visible: true };
     if (w !== null && w > 0) patch['width'] = w;
     if (h !== null && h > 0 && !isAutoH) patch['height'] = h;
@@ -772,7 +789,10 @@ class StudioPreviewer {
       return el;
     }
 
-    if (kind === 'Button') {
+    // A classic hamburger icon is the only drawer opener in compact layouts.
+    // Render it as a real button so preview users can navigate by keyboard too.
+    const menuIcon = node.control.startsWith('Classic/Icon') && node.properties['Icon']?.trim() === '=Icon.Hamburger';
+    if (kind === 'Button' || menuIcon) {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'pa-button';
@@ -780,10 +800,10 @@ class StudioPreviewer {
       el.title = toStringVal(evalProp('Tooltip', ''));
       applyBaseBox(el);
 
-      const sizePt = evalNum('Size') ?? 10.5;
+      const sizePt = evalNum('Size') ?? (menuIcon ? 15 : 10.5);
       const align = toStringVal(evalProp('Align', 'center'));
-      const baseBg = isDisabled ? toStringVal(evalProp('DisabledFill', '#C9D1DC')) : toStringVal(evalProp('Fill', '#14253B'));
-      const baseFg = isDisabled ? toStringVal(evalProp('DisabledColor', '#FFFFFF')) : toStringVal(evalProp('Color', '#FFFFFF'));
+      const baseBg = isDisabled ? toStringVal(evalProp('DisabledFill', '#C9D1DC')) : toStringVal(evalProp('Fill', menuIcon ? 'transparent' : '#14253B'));
+      const baseFg = isDisabled ? toStringVal(evalProp('DisabledColor', '#FFFFFF')) : toStringVal(evalProp('Color', menuIcon ? '#14253B' : '#FFFFFF'));
       const hoverBg = toStringVal(evalProp('HoverFill', baseBg));
       const hoverFg = toStringVal(evalProp('HoverColor', baseFg));
       const pressBg = toStringVal(evalProp('PressedFill', baseBg));
@@ -801,7 +821,10 @@ class StudioPreviewer {
         el.style.paddingLeft = '12px';
         el.style.paddingRight = '12px';
       }
-      el.textContent = toStringVal(evalProp('Text', ''));
+      el.textContent = menuIcon ? '☰' : toStringVal(evalProp('Text', ''));
+      const label = toStringVal(evalProp('AccessibleLabel', menuIcon ? el.title || 'Menu' : ''));
+      if (label) el.setAttribute('aria-label', label);
+      if (menuIcon && !el.style.border) el.style.border = 'none';
 
       if (!isDisabled) {
         el.addEventListener('mouseenter', () => {
@@ -863,6 +886,12 @@ class StudioPreviewer {
         ? rawItems.map((x) => (x && typeof x === 'object' ? (x as Record<string, unknown>) : { Value: x }))
         : [];
       this.runtime.updateControlMetrics(node.name, { allItems: items }, true);
+      // Self.AllItems becomes current here, after the enclosing layout has
+      // already measured the gallery. Let dependent heights settle on change.
+      if (isVarH && !thisItem && h !== null && (
+        previousGallery?.allItems?.length !== items.length ||
+        (h > 0 && Math.abs((previousGallery?.height ?? 0) - h) > 1)
+      )) this.scheduleRender();
 
       const measured = this.runtime.controls.get(node.name);
       const gw = w || measured?.width || parentSize.Width;
@@ -891,10 +920,19 @@ class StudioPreviewer {
         }
         if (tplPad > 0) rowEl.style.padding = `${tplPad}px`;
 
+        // Absolute children don't contribute to CSS auto height. The template
+        // is the minimum: each expanded row ends below its last visible control.
+        let itemHeight = tplSize;
         for (const child of node.children) {
           const cel = this.buildControl(child, 'manual', 'column', tplParent, item);
-          if (cel) rowEl.appendChild(cel);
+          if (!cel) continue;
+          rowEl.appendChild(cel);
+          if (isVarH) {
+            const bottom = parseFloat(cel.style.top) + parseFloat(cel.style.height);
+            if (Number.isFinite(bottom)) itemHeight = Math.max(itemHeight, bottom);
+          }
         }
+        if (isVarH) rowEl.style.minHeight = `${itemHeight}px`;
         el.appendChild(rowEl);
       }
 
@@ -1053,7 +1091,7 @@ class StudioPreviewer {
     }
 
     if (kind === 'PDFViewer') {
-      const el = this.renderPdf(toStringVal(evalProp('Document', '')));
+      const el = this.renderPdf(toStringVal(evalProp('Document', '')), evalNum('Page'));
       applyBaseBox(el);
       bindInspect(el);
       return el;
@@ -1185,7 +1223,7 @@ class StudioPreviewer {
     return undefined;
   }
 
-  private renderPdf(source: string): HTMLDivElement {
+  private renderPdf(source: string, pageNumber: number | null): HTMLDivElement {
     const el = document.createElement('div');
     el.className = 'pa-pdf-viewer';
     el.setAttribute('role', 'region');
@@ -1214,7 +1252,12 @@ class StudioPreviewer {
     }
     el.appendChild(original);
 
-    for (const page of Array.isArray(doc?.PreviewPages) ? doc.PreviewPages : []) {
+    const pages = Array.isArray(doc?.PreviewPages) ? doc.PreviewPages : [];
+    const visible = visiblePdfPages(pages, pageNumber);
+    if (pageNumber !== null && !visible.length) {
+      el.appendChild(document.createTextNode('This page has no preview. Open the original PDF to check it.'));
+    }
+    for (const page of visible) {
       if (typeof page?.src !== 'string' || !page.src.startsWith('data:image/webp;base64,')) continue;
       const img = document.createElement('img');
       img.alt = String(page.alt ?? '');

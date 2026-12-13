@@ -27,6 +27,70 @@ function key(el: HTMLElement, value: string, repeat = false) {
   return event;
 }
 
+describe('Money screen preview layout', () => {
+  it('uses logical border-box widths when the preview is zoomed and observes remounted controls', () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+      observe() { /* the test delivers the browser's measurement below */ }
+      disconnect = disconnect;
+    });
+    try {
+      const { runtime, fixture, el } = render(control('GroupContainer', { Visible: '=!varHidden' }));
+      const entry = { target: el, borderBoxSize: [{ inlineSize: 1096, blockSize: 270 }] };
+      callbacks[0]([entry as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      expect(runtime.controls.get('GroupContainer')?.width).toBe(1096);
+      runtime.evalAction('=Set(varHidden, true)');
+      fixture.componentRef.setInput('renderTick', runtime.version);
+      fixture.detectChanges();
+      expect(disconnect).toHaveBeenCalled();
+      runtime.evalAction('=Set(varHidden, false)');
+      fixture.componentRef.setInput('renderTick', runtime.version);
+      fixture.detectChanges();
+      expect(callbacks).toHaveLength(2);
+      fixture.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('measures the expanded child in its own row, without reserving space for hidden details', () => {
+    const panel = control('Rectangle', {
+      Y: '=Parent.TemplateHeight', Height: '=ThisItem.More', Visible: '=ThisItem.Open',
+    });
+    const gallery = control('Gallery', {
+      TemplateSize: '=82', Items: '=Table({Open: true, More: 196}, {Open: false, More: 196})',
+      Height: '=CountRows(Self.AllItems) * Self.TemplateHeight + 196',
+    }, [panel]);
+    gallery.variant = 'VariableHeight';
+    const { el, runtime } = render(gallery);
+    expect(el.style.height).toBe('360px');
+    const rows = el.querySelectorAll<HTMLElement>('.pa-gallery-item');
+    expect(Array.from(rows, row => row.style.height)).toEqual(['278px', '82px']);
+    expect(runtime.diagnostics).toEqual([]);
+  });
+
+  it('restores search defaults before the next render', () => {
+    const { el, runtime } = render(control('Classic/TextInput', { Default: '="original"' }));
+    (el as HTMLInputElement).value = 'test account';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(runtime.evalFormula('=ClassicTextInput.Text')).toBe('test account');
+    runtime.evalAction('=Reset(ClassicTextInput)');
+    expect(runtime.evalFormula('=ClassicTextInput.Text')).toBe('original');
+  });
+
+  it('exposes the compact menu as an actionable, named button', () => {
+    const { el, runtime } = render(control('Classic/Icon@2.5.0', {
+      Icon: '=Icon.Hamburger', AccessibleLabel: '="Menu"', OnSelect: '=Set(varNavOpen,true)',
+    }));
+    expect(el.tagName).toBe('BUTTON');
+    expect(el.getAttribute('aria-label')).toBe('Menu');
+    el.click();
+    expect(runtime.vars.get('varNavOpen')).toBe(true);
+  });
+});
+
 describe('Preview control activation', () => {
   it.each(['Label', 'Rectangle', 'Image', 'HtmlViewer'])('activates a %s once per click or keyboard press', kind => {
     const { el, action, runtime } = render(control(kind, {

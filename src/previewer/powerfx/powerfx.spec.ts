@@ -16,7 +16,7 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
 
   it('loads App.pa.yaml and all screens from disk', () => {
     expect(project.app.formulas.length).toBeGreaterThan(5000);
-    expect(project.screens.length).toBeGreaterThanOrEqual(15);
+    expect(project.screens.length).toBeGreaterThanOrEqual(14);
     expect(project.screens.some((s) => s.name === 'scrTestIntro')).toBe(true);
     expect(project.screens.some((s) => s.name === 'scrOverview')).toBe(true);
     expect(project.screens.some((s) => s.name === 'scrWelcome')).toBe(true);
@@ -436,6 +436,93 @@ describe('Power Apps .pa.yaml loader & Power Fx runtime', () => {
     }
     rt.evalExpr = evaluate;
 
+    expect(rt.diagnostics).toEqual([]);
+  });
+
+  it('evaluates Wave 2 shared UDFs, U6 real-G8 gating, and deleted-control invariants cleanly', () => {
+    const rt = new PowerFxRuntime();
+    rt.loadDataSources(createDefaultFixtures());
+    rt.loadAppFormulas(project.app.formulas);
+    rt.runOnStart(project.app.onStart);
+
+    const norm = (v: unknown) => String(v).replace(/[\u00a0\u202f]/g, ' ');
+
+    // EscHtml including inside ForAll(... As s, EscHtml(s.x)) scope isolation
+    expect(rt.evalFormula('=EscHtml("A & <B> C")')).toBe('A &amp; &lt;B&gt; C');
+    expect(rt.evalFormula('=Concat(ForAll(Table({x: "<b>A&B</b>"}) As s, {v: EscHtml(s.x)}), v, ",")')).toBe('&lt;b&gt;A&amp;B&lt;/b&gt;');
+
+    // FmtDoaLimit & FmtMoney (EN and FR)
+    rt.evalAction('=Set(varDOALanguage, "EN")');
+    expect(rt.evalFormula('=FmtDoaLimit(5000, "Up to budget", "Unlimited")')).toBe('$5,000');
+    expect(rt.evalFormula('=FmtDoaLimit(0, "Up to budget", "Unlimited")')).toBe('Up to budget');
+    expect(rt.evalFormula('=FmtDoaLimit(1000000000, "Up to budget", "Unlimited")')).toBe('Unlimited');
+    expect(rt.evalFormula('=FmtDoaLimit(Blank(), "Up to budget", "Unlimited")')).toBe('–');
+    expect(rt.evalFormula('=FmtMoney(-1234.5, 2, true)')).toBe('-$1,234.50');
+    expect(rt.evalFormula('=FmtMoney(1234.5, 1, false)')).toBe('1,234.5');
+    expect(rt.evalFormula('=FmtMoney(1234, 0, true)')).toBe('$1,234');
+    expect(rt.evalFormula('=FmtMoney(Blank(), 2, true)')).toBe('–');
+
+    rt.evalAction('=Set(varDOALanguage, "FR")');
+    expect(norm(rt.evalFormula('=FmtDoaLimit(5000, "Selon le budget", "Illimité")'))).toBe('5 000 $');
+    expect(norm(rt.evalFormula('=FmtMoney(-1234.5, 2, true)'))).toBe('-1 234,50 $');
+    expect(norm(rt.evalFormula('=FmtMoney(1234.5, 1, false)'))).toBe('1 234,5');
+
+    // Theme / HTML / SVG / parser helpers
+    rt.evalAction('=Set(varDOALanguage, "EN")');
+    expect(rt.evalFormula('=ThemeHex("Nav")')).toBe('#10283F');
+    expect(rt.evalFormula('=ThemeHex("#ABCDEF")')).toBe('#ABCDEF');
+    expect(rt.evalFormula('=PillHtml("A&B", "InfoBg", "InfoText")')).toContain('A&amp;B');
+    expect(rt.evalFormula('=EmptyHtml("<Title>", "Body", true)')).toContain('&lt;Title&gt;');
+    expect(rt.evalFormula('=CalloutHtml("<T>", "B", "WarnBg", "WarnText", "WarnText")')).toContain('&lt;T&gt;');
+    expect(rt.evalFormula('=RowFrameCss(56, true)')).toContain('#1F5FBF');
+    expect(rt.evalFormula('=TblHeadHtml("<span>H</span>")')).toContain('<span>H</span>');
+    expect(rt.evalFormula('=SvgBadge(28, 7, "InfoBg", "#BFDBFE", "<circle/>")')).toContain('data:image/svg+xml;utf8,');
+    expect(rt.evalFormula('=ParseFcPart("Cost Center: 1234 | GL: 5678", "GL:")')).toBe('5678');
+    expect(rt.evalFormula('=ParseFcPart("IO: 9999|Fund: F1", "IO:")')).toBe('9999');
+    expect(String(rt.evalFormula('=WcLimText(5000)'))).toContain('$5,000');
+
+    // U6 real-G8 gate & ulCanAccess
+    rt.evalAction('=Set(varTstPreset, "g8")');
+    const realG8 = Boolean(rt.evalNamedFormula('accRealG8Admin'));
+    expect(rt.evalNamedFormula('admCanRealG8')).toBe(realG8);
+    if (!realG8) {
+      const admTabKeys = (rt.evalNamedFormula('admTabs') as Record<string, unknown>[]).map((t) => t['K']);
+      expect(admTabKeys).not.toContain('units');
+      expect(admTabKeys).not.toContain('settings');
+      rt.evalAction('=Set(varAdmPanel, "unit")');
+      expect(rt.evalNamedFormula('admPanel')).toBe('');
+      rt.evalAction('=Set(varAdmPanel, "setting")');
+      expect(rt.evalNamedFormula('admPanel')).toBe('');
+    }
+    expect(typeof rt.evalNamedFormula('ulCanAccess')).toBe('boolean');
+
+    // Deleted controls absent & hx*HeadDrag.Html bound cleanly across all 14 screens
+    const byScreen = (name: string) => {
+      const screen = project.screens.find((s) => s.name === name)!;
+      const map = new Map<string, PaControlNode>();
+      walkControls(screen.children, (ctrl) => map.set(ctrl.name, ctrl));
+      return map;
+    };
+    const expectAbsent = (screenName: string, names: string[]) => {
+      const m = byScreen(screenName);
+      for (const n of names) expect(m.has(n)).toBe(false);
+    };
+    expectAbsent('scrOverview', ['hxIOHead']);
+    expectAbsent('scrFinRequests', ['hxFRHead']);
+    expectAbsent('scrDOAHolders', ['hxDHHead']);
+    expectAbsent('scrViewDOAs', ['hxDVHead']);
+    expectAbsent('scrFCRNewTest', [
+      'hxNFvHas', 'hxNFvFHas', 'hxNFvRDate', 'hxNFvLowN', 'hxNFvSelN',
+      'hxNFvCost', 'hxNFvMax', 'hxNFvNeed', 'hxNFvNotLow', 'hxNFvStepOK',
+    ]);
+    expectAbsent('scrARIDesk', ['hxAYReload_1', 'hxAYMatch_1', 'hxAYRenum_1']);
+
+    expect(byScreen('scrOverview').get('hxIOHeadDrag')!.properties['Html']).toBe('=ioHeadHtml');
+    expect(byScreen('scrFinRequests').get('hxFRHeadDrag')!.properties['Html']).toBe('=frHeadHtml');
+    expect(byScreen('scrDOAHolders').get('hxDHHeadDrag')!.properties['Html']).toBe('=dhHeadHtml');
+    expect(byScreen('scrViewDOAs').get('hxDVHeadDrag')!.properties['Html']).toBe('=dvHeadHtml');
+
+    expect(project.screens.length).toBeGreaterThanOrEqual(14);
     expect(rt.diagnostics).toEqual([]);
   });
 });

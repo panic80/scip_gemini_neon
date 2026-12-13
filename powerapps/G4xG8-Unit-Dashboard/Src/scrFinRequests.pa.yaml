@@ -11,7 +11,7 @@ Screens:
     Properties:
       Fill: =ColorValue("#F3F5F8")
       OnVisible: |-
-        =If(IsEmpty(colFCR), ClearCollect(colFCR, 'G4xG8 Fin Code Requests'));
+        =Set(varFRDiscardDraftID, Blank()); If(IsEmpty(colFCR) || (varNRPending.RequestId > 0 && !varNRPending.Invoice) || !IsEmpty(Filter(colFCR, Status = "Draft" && Lower('Requested By Email') = fcrMeEmail)), ClearCollect(colFCR, 'G4xG8 Fin Code Requests'));
         If(IsEmpty(colRoles), ClearCollect(colRoles, Filter('G4xG8 Role Assignments', Active = true)));
         If(!IsBlank(Param("requestId")) && !Coalesce(varFRDeepDone,false),
             Set(varFRDeepDone,true); Set(varFRSelID,Value(Param("requestId"))); Set(varFROpenOnly,false);
@@ -23,8 +23,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
-            Fill: =ColorValue("#F3F5F8")
-            Height: =Parent.Height - If(tstOn && App.Width<900, 48, 0)
+            Height: =Parent.Height - tstBarLayout.ReservedHeight
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutDirection: =LayoutDirection.Horizontal
             Width: =Parent.Width
@@ -41,7 +40,7 @@ Screens:
                   LayoutGap: =4
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  PaddingBottom: =12
+                  PaddingBottom: =tstBarLayout.RailPaddingBottom
                   PaddingLeft: =12
                   PaddingRight: =12
                   PaddingTop: =12
@@ -63,28 +62,29 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        TabIndex: =0
                         AccessibleLabel: ="Navigation"
                         Items: =navItems
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
-                        ShowScrollbar: =false
+                        ShowScrollbar: =true
                         TemplatePadding: =0
-                        TemplateSize: =40
+                        TemplateSize: =NavRowHeight(Self.Height)
                       Children:
                         - hxFRNavBtn:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Align: =Align.Left
                               BorderThickness: =0
-                              Color: =If(ThisItem.K = navCur, ColorValue("#1F5FBF"), ColorValue("#33465E"))
-                              Fill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), RGBA(0, 0, 0, 0))
+                              Color: =If(ThisItem.K = navCur, G4xG8Theme.Primary, G4xG8Theme.Slate)
+                              Fill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, RGBA(0, 0, 0, 0))
                               FocusedBorderColor: =ColorValue("#1F5FBF")
                               FocusedBorderThickness: =2
                               Font: =Font.'Segoe UI'
                               FontWeight: =If(ThisItem.K = navCur, FontWeight.Semibold, FontWeight.Normal)
-                              Height: =36
+                              Height: =Parent.TemplateHeight - 4
                               HoverColor: =ColorValue("#14253B")
-                              HoverFill: =If(ThisItem.K = navCur, ColorValue("#EEF4FF"), ColorValue("#F3F5F8"))
+                              HoverFill: =If(ThisItem.K = navCur, G4xG8Theme.Selection, G4xG8Theme.PageAlt)
                               OnSelect: =NavGo(ThisItem.K)
                               PaddingBottom: =0
                               PaddingLeft: =12
@@ -340,38 +340,16 @@ Screens:
                             ComponentName: cmpColDrag
                             Properties:
                               Height: =36
-                              Html: =hxFRHead.HtmlText
+                              Html: =frHeadHtml
                               Lines: |-
                                 =With({w: hxFRList.Width, c: frCW, R: Self.Width - 24}, With({st: R - c.status}, With({su: If(w >= 700, st - c.sub, st)}, With({co: If(w >= 820, su - c.cost, su)}, With({b: If(w >= 1100, co - c.by, co)}, With({un: If(w >= 1000, b - c.unit, b)}, Filter(Table({K: "fr.req", P: 16 + c.req, A: 16, S: 1}, {K: "fr.io", P: 16 + c.req + c.io, A: 16 + c.req, S: 1}, {K: If(w >= 1000, "fr.unit", ""), P: un, A: b, S: -1}, {K: If(w >= 1100, "fr.by", ""), P: b, A: co, S: -1}, {K: If(w >= 820, "fr.cost", ""), P: co, A: su, S: -1}, {K: If(w >= 700, "fr.sub", ""), P: su, A: st, S: -1}, {K: "fr.status", P: st, A: R, S: -1}), K <> "" && w >= 600)))))))
                               Visible: =!IsEmpty(fcrViewRows)
                               Width: =1000
-                        - hxFRHead:
-                            Control: HtmlViewer@2.1.0
-                            Properties:
-                              Height: =36
-                              HtmlText: |-
-                                =With({w:hxFRList.Width},
-                                "<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#55657A;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 24px 0 16px;background:#F7F9FB;border-bottom:1px solid #E2E7EE;border-radius:8px 8px 0 0'>" &
-                                If(w<600,
-                                "<div style='flex:1'>" & FcrLabels.RequestID & "</div><div style='text-align:right'>" & AtlasLabels.Status & "</div>",
-                                "<div style='width:" & frCW.req & "px;flex:none;box-sizing:border-box;border-right:1px solid #D5DCE5'>" & FcrLabels.RequestID & "</div><div style='width:" & frCW.io & "px;flex:none;box-sizing:border-box;border-right:1px solid #D5DCE5'>" & AtlasLabels.IO & "</div><div style='flex:1;min-width:0'>" & FcrLabels.What & "</div>" &
-                                If(w>=1000,"<div style='width:" & frCW.unit & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & AtlasLabels.Unit & "</div>","") &
-                                If(w>=1100,"<div style='width:" & frCW.by & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5'>" & If(fcrTab="mine" || fcrTab="myinbox",FcrLabels.FMC,FcrLabels.RequestedBy) & "</div>","") &
-                                If(w>=820,"<div style='width:" & frCW.cost & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & FcrLabels.Cost & "</div>","") &
-                                If(w>=700,"<div style='width:" & frCW.sub & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & FcrLabels.SubmittedAt & "</div>","") &
-                                "<div style='width:" & frCW.status & "px;flex:none;box-sizing:border-box;border-left:1px solid #D5DCE5;text-align:right'>" & AtlasLabels.Status & "</div>") & "</div>")
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Visible: =false
                         - hxFREmpty:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               FillPortions: =1
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;padding:48px 24px;text-align:center;color:#55657A'><div style='font-size:15px;font-weight:600;color:#14253B'>" & FcrLabels.Empty & "</div><div style='font-size:13px;margin-top:6px'>" & Switch(fcrTab,"inbox",FcrLabels.EmptyInbox,"doa",FcrLabels.EmptyDOA,"myinbox",FcrLabels.EmptyMyInbox,FcrLabels.EmptyMine) & "</div></div>"
+                              HtmlText: =EmptyHtml(FcrLabels.Empty, Switch(fcrTab,"inbox",FcrLabels.EmptyInbox,"doa",FcrLabels.EmptyDOA,"myinbox",FcrLabels.EmptyMyInbox,FcrLabels.EmptyMine), false)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -383,6 +361,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =Switch(fcrTab,"inbox",FcrLabels.Inbox,"doa",FcrLabels.DOAInbox,"myinbox",FcrLabels.MyInbox,FcrLabels.Mine)
                               Items: =fcrViewRows
                               LayoutMinHeight: =0
@@ -396,18 +375,17 @@ Screens:
                                   Properties:
                                     Height: =Parent.TemplateHeight
                                     HtmlText: |-
-                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:ThisItem.ID=varFRSelID,st:LookUp(fcrStatusInfo,Key=ThisItem.Status),d:Substitute(Substitute(Coalesce(ThisItem.What,""),"&","&amp;"),"<","&lt;")},
-                                      With({frame:"font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(h-2) & "px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#1F5FBF","transparent") & ";background:" & If(sel,"#EEF4FF","#FFFFFF") & ";",
-                                      pill:"<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:" & Coalesce(st.Bg,"#EEF1F5") & ";color:" & Coalesce(st.Fg,"#55657A") & ";font-size:11px;font-weight:600;white-space:nowrap'>" & Coalesce(st.Label,ThisItem.Status) & "</span>"},
+                                      =With({w:Parent.Width,h:Parent.TemplateHeight,sel:ThisItem.ID=varFRSelID,st:LookUp(fcrStatusInfo,Key=ThisItem.Status),d:EscHtml(ThisItem.What)},
+                                      With({frame:RowFrameCss(h-2,sel), pill:PillHtml(Coalesce(st.Label,ThisItem.Status),Coalesce(st.Bg,"#EEF1F5"),Coalesce(st.Fg,"#55657A"))},
                                       If(w<600,
-                                      "<div style='" & frame & "padding:8px 16px 0 13px'><div style='display:flex;font-size:13px;font-weight:600'><div style='flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ThisItem.'Request ID' & " &middot; " & ThisItem.'IO Number' & "</div>" & pill & "</div><div style='display:flex;font-size:12px;color:#55657A;margin-top:4px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div><div style='margin-left:12px;font-variant-numeric:tabular-nums'>" & Text(ThisItem.'Estimated Cost',"#,##0.00","en-US") & "</div></div></div>",
+                                      "<div style='" & frame & "padding:8px 16px 0 13px'><div style='display:flex;font-size:13px;font-weight:600'><div style='flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(If(ThisItem.Status = "Draft", "FCR-" & Text(ThisItem.ID, "000000"), ThisItem.'Request ID')) & " &middot; " & EscHtml(ThisItem.'IO Number') & "</div>" & pill & "</div><div style='display:flex;font-size:12px;color:#55657A;margin-top:4px'><div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & d & "</div><div style='margin-left:12px;font-variant-numeric:tabular-nums'>" & FmtMoney(ThisItem.'Estimated Cost',2,false) & "</div></div></div>",
                                       "<div style='" & frame & "display:flex;align-items:center;font-size:13px;padding:0 16px 0 13px'>" &
-                                      "<div style='width:" & frCW.req & "px;flex:none;font-weight:600;font-variant-numeric:tabular-nums'>" & ThisItem.'Request ID' & "</div>" &
-                                      "<div style='width:" & frCW.io & "px;flex:none;font-variant-numeric:tabular-nums'>" & ThisItem.'IO Number' & "</div>" &
+                                      "<div style='width:" & frCW.req & "px;flex:none;font-weight:600;font-variant-numeric:tabular-nums'>" & EscHtml(If(ThisItem.Status = "Draft", "FCR-" & Text(ThisItem.ID, "000000"), ThisItem.'Request ID')) & "</div>" &
+                                      "<div style='width:" & frCW.io & "px;flex:none;font-variant-numeric:tabular-nums'>" & EscHtml(ThisItem.'IO Number') & "</div>" &
                                       "<div style='flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px'>" & If(IsBlank(ThisItem.'Commitment Item'),"","<span style='display:inline-block;padding:1px 6px;margin-right:6px;border-radius:4px;background:" & If(ThisItem.'Commitment Item'="512","#EEF4FF","#FFF4E5") & ";color:" & If(ThisItem.'Commitment Item'="512","#1F5FBF","#8A5300") & ";font-size:11px;font-weight:600'>" & If(ThisItem.'Commitment Item'="512",FcrLabels.CIPayShort,FcrLabels.CIOMShort) & "</span>") & d & "</div>" &
-                                      If(w>=1000,"<div style='width:" & frCW.unit & "px;flex:none;color:#55657A'>" & ThisItem.'Unit Key' & "</div>","") &
-                                      If(w>=1100,"<div style='width:" & frCW.by & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & If(fcrTab="mine" || fcrTab="myinbox",ThisItem.'FMC Name',ThisItem.'Requested By') & "</div>","") &
-                                      If(w>=820,"<div style='width:" & frCW.cost & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums" & If(ThisItem.'Over Available',";color:#B42318;font-weight:600","") & "'>" & Text(ThisItem.'Estimated Cost',"#,##0.00","en-US") & "</div>","") &
+                                      If(w>=1000,"<div style='width:" & frCW.unit & "px;flex:none;color:#55657A'>" & EscHtml(ThisItem.'Unit Key') & "</div>","") &
+                                      If(w>=1100,"<div style='width:" & frCW.by & "px;flex:none;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px'>" & EscHtml(If(fcrTab="mine" || fcrTab="myinbox",ThisItem.'FMC Name',ThisItem.'Requested By')) & "</div>","") &
+                                      If(w>=820,"<div style='width:" & frCW.cost & "px;flex:none;text-align:right;font-variant-numeric:tabular-nums" & If(ThisItem.'Over Available',";color:#B42318;font-weight:600","") & "'>" & FmtMoney(ThisItem.'Estimated Cost',2,false) & "</div>","") &
                                       If(w>=700,"<div style='width:" & frCW.sub & "px;flex:none;text-align:right;color:#55657A;font-variant-numeric:tabular-nums'>" & Text(ThisItem.'Submitted At',"yyyy-mm-dd") & "</div>","") &
                                       "<div style='width:" & frCW.status & "px;flex:none;text-align:right'>" & pill & "</div></div>")))
                                     PaddingBottom: =0
@@ -424,14 +402,14 @@ Screens:
                                     FocusedBorderThickness: =2
                                     Height: =Parent.TemplateHeight
                                     HoverFill: =RGBA(31,95,191,0.05)
-                                    OnSelect: =Set(varFRSelID,ThisItem.ID); Reset(hxFRCode); Reset(hxFRNote); Reset(hxFRSelfOK); Set(varFCRst, false); Set(varFCRst, true); Set(varFRRsOpen, false)
+                                    OnSelect: =Set(varFRDiscardDraftID, Blank()); Set(varFRSelID,ThisItem.ID); Reset(hxFRNote); Reset(hxFRSelfOK); Set(varFCRst, false); Set(varFCRst, true); Set(varFRRsOpen, false)
                                     PressedFill: =RGBA(31,95,191,0.10)
                                     RadiusBottomLeft: =0
                                     RadiusBottomRight: =0
                                     RadiusTopLeft: =0
                                     RadiusTopRight: =0
                                     Text: =""
-                                    Tooltip: =ThisItem.'Request ID' & " " & ThisItem.'IO Number'
+                                    Tooltip: =If(ThisItem.Status = "Draft", "FCR-" & Text(ThisItem.ID, "000000"), ThisItem.'Request ID') & " " & ThisItem.'IO Number'
                                     Width: =Parent.TemplateWidth
             - hxFRDrawer:
                 Control: GroupContainer@1.5.0
@@ -511,13 +489,13 @@ Screens:
                         FillPortions: =1
                         HtmlText: |-
                           =With({r:fcrSel,st:LookUp(fcrStatusInfo,Key=fcrSel.Status),tdL:"padding:8px 12px 8px 0;border-top:1px solid #EEF1F5;color:#55657A;vertical-align:top;width:38%",tdR:"padding:8px 0;border-top:1px solid #EEF1F5;vertical-align:top;white-space:pre-wrap;word-break:break-word"},
-                          With({who:Substitute(Substitute(Coalesce(r.Who,""),"&","&amp;"),"<","&lt;"),what:Substitute(Substitute(Coalesce(r.What,""),"&","&amp;"),"<","&lt;"),whr:Substitute(Substitute(Coalesce(r.Where,""),"&","&amp;"),"<","&lt;"),why:Substitute(Substitute(Coalesce(r.Why,""),"&","&amp;"),"<","&lt;"),note:Substitute(Substitute(Coalesce(r.'FMC Comment',""),"&","&amp;"),"<","&lt;"),iod:Substitute(Substitute(Coalesce(r.'IO Description',""),"&","&amp;"),"<","&lt;"),code:Substitute(Substitute(Coalesce(r.'Fin Code',""),"&","&amp;"),"<","&lt;"),doanote:Substitute(Substitute(Coalesce(r.'DOA Comment',""),"&","&amp;"),"<","&lt;")},
+                          With({who:EscHtml(r.Who),what:EscHtml(r.What),whr:EscHtml(r.Where),why:EscHtml(r.Why),note:EscHtml(r.'FMC Comment'),iod:EscHtml(r.'IO Description'),code:EscHtml(r.'Fin Code'),doanote:EscHtml(r.'DOA Comment')},
                           "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:0 20px 24px'>" &
-                          "<div style='display:flex;align-items:center;flex-wrap:wrap'><div style='font-size:22px;font-weight:600;line-height:28px;margin-right:10px;font-variant-numeric:tabular-nums'>" & r.'Request ID' & "</div><span style='display:inline-block;padding:2px 10px;border-radius:10px;background:" & Coalesce(st.Bg,"#EEF1F5") & ";color:" & Coalesce(st.Fg,"#55657A") & ";font-size:12px;font-weight:600'>" & Coalesce(st.Label,r.Status) & "</span></div>" &
-                          "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'><b style='font-variant-numeric:tabular-nums'>" & r.'IO Number' & "</b> &middot; " & iod & "</div>" &
-                          "<div style='display:inline-block;margin-top:8px;padding:2px 10px;border-radius:10px;background:#EEF1F5;font-size:12px;color:#33465E'>" & r.'Unit Key' & If(IsBlank(r.Fund),""," &middot; " & FcrLabels.Fund & " " & r.Fund) & "</div>" &
+                          "<div style='display:flex;align-items:center;flex-wrap:wrap'><div style='font-size:22px;font-weight:600;line-height:28px;margin-right:10px;font-variant-numeric:tabular-nums'>" & EscHtml(If(r.Status = "Draft", "FCR-" & Text(r.ID, "000000"), r.'Request ID')) & "</div>" & PillHtml(Coalesce(st.Label,r.Status),Coalesce(st.Bg,"#EEF1F5"),Coalesce(st.Fg,"#55657A")) & "</div>" &
+                          "<div style='font-size:14px;line-height:20px;color:#33465E;margin-top:4px'><b style='font-variant-numeric:tabular-nums'>" & EscHtml(r.'IO Number') & "</b> &middot; " & iod & "</div>" &
+                          "<div style='margin-top:8px'>" & PillHtml(r.'Unit Key' & If(IsBlank(r.Fund),""," · " & FcrLabels.Fund & " " & r.Fund), "NeutralBg", "Slate") & "</div>" &
                           If(IsBlank(fcrNextStep),"","<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#EEF4FF;border-left:3px solid #1F5FBF;font-size:13px;line-height:19px'><b>" & FcrLabels.NextStep & "</b><br>" & fcrNextStep & "</div>") &
-                          If(!IsBlank(r.'Fin Code') && !fcrSelCodeShown,"<div style='margin-top:18px;padding:12px 14px;border-radius:8px;background:#F3F4F6;border:1px dashed #C7CDD6'><div style='font-size:12px;color:#55657A'>" & FcrLabels.FinCode & "</div><div style='font-size:14px;font-weight:600;color:#33465E;margin-top:4px;line-height:20px'>" & If(varDOALanguage="FR","Émis par le FMC. Il s'affiche ici une fois l'AIE et l'article 32 signés.","Issued by the FMC. It shows here once EIA and Section 32 are signed.") & "</div></div>",!IsBlank(r.'Fin Code'),"<div style='margin-top:18px;padding:12px 14px;border-radius:8px;background:#E7F5EC'><div style='font-size:12px;color:#18794E'>" & FcrLabels.FinCode & "</div><div style='font-size:24px;font-weight:600;letter-spacing:0.5px;color:#0F5132;font-variant-numeric:tabular-nums'>" & fcrSelFCHtml & "</div></div>","") &
+                          If(!IsBlank(r.'Fin Code') && !fcrSelCodeShown,"<div style='margin-top:18px;padding:12px 14px;border-radius:8px;background:#F3F4F6;border:1px dashed #C7CDD6'><div style='font-size:12px;color:#55657A'>" & FcrLabels.FinCode & "</div><div style='font-size:14px;font-weight:600;color:#33465E;margin-top:4px;line-height:20px'>" & If(appFR,"Émis par le FMC. Il s'affiche ici une fois l'AIE et l'article 32 signés.","Issued by the FMC. It shows here once EIA and Section 32 are signed.") & "</div></div>",!IsBlank(r.'Fin Code'),"<div style='margin-top:18px;padding:12px 14px;border-radius:8px;background:#E7F5EC'><div style='font-size:12px;color:#18794E'>" & FcrLabels.FinCode & "</div><div style='font-size:24px;font-weight:600;letter-spacing:0.5px;color:#0F5132;font-variant-numeric:tabular-nums'>" & fcrSelFCHtml & "</div></div>","") &
                           If(IsBlank(r.'FMC Comment'),"","<div style='margin-top:14px;padding:10px 14px;border-radius:8px;background:#FFF8E6;font-size:13px;line-height:19px;white-space:pre-wrap'><b>" & FcrLabels.FMCNote & "</b><br>" & note & "</div>") &
                           If(IsBlank(r.'DOA Comment'),"","<div style='margin-top:10px;padding:10px 14px;border-radius:8px;background:#F3EEFF;font-size:13px;line-height:19px;white-space:pre-wrap'><b>" & FcrLabels.DOANote & "</b><br>" & doanote & "</div>") &
                           "<table style='width:100%;border-collapse:collapse;margin-top:18px;font-size:13px'>" &
@@ -527,18 +505,18 @@ Screens:
                           "<tr><td style='" & tdL & "'>" & FcrLabels.Where & "</td><td style='" & tdR & "'>" & whr & "</td></tr>" &
                           "<tr><td style='" & tdL & "'>" & FcrLabels.Why & "</td><td style='" & tdR & "'>" & why & "</td></tr>" &
                           "<tr><td style='" & tdL & "'>" & FcrLabels.CI & "</td><td style='" & tdR & "'>" & Switch(r.'Commitment Item',"510",FcrLabels.CIOM,"512",FcrLabels.CIPay,"&ndash;") & "</td></tr>" &
-                          "<tr><td style='" & tdL & "'>" & FcrLabels.Cost & "</td><td style='" & tdR & ";font-variant-numeric:tabular-nums'>" & Text(r.'Estimated Cost',"#,##0.00","en-US") & If(r.'Over Available',"  <span style='color:#B42318;font-weight:600'>" & FcrLabels.OverTag & "</span>","") & "</td></tr>" &
-                          If(IsBlank(r.Sourcing), "", "<tr><td style='" & tdL & "'>" & If(varDOALanguage = "FR", "Mode d'achat", "Purchase") & "</td><td style='" & tdR & "'>" & If(r.Sourcing = "DND 645", "DND 645", r.Sourcing = "SOA", If(varDOALanguage = "FR", "OC ", "SOA ") & Substitute(Coalesce(r.SOANumber, ""), "<", "&lt;"), If(varDOALanguage = "FR", "BCL", "LPO")) & If(IsBlank(r.SelectedVendor), "", " &middot; " & Substitute(r.SelectedVendor, "<", "&lt;")) & If(IsBlank(r.QuoteCount) || r.Sourcing = "DND 645", "", " &middot; " & r.QuoteCount & If(varDOALanguage = "FR", " soumission(s)", " quote(s)")) & If(IsBlank(r.NotLowestReason), "", "<br><span style='color:#8A5300'>" & If(varDOALanguage = "FR", "Pas la plus basse : ", "Not the lowest: ") & Substitute(r.NotLowestReason, "<", "&lt;") & "</span>") & "</td></tr>") & "<tr><td style='" & tdL & "'>" & FcrLabels.Qty & "</td><td style='" & tdR & "'>" & Text(r.Quantity) & "</td></tr>" &
-                          "<tr><td style='" & tdL & "'>" & FcrLabels.AvailAt & "</td><td style='" & tdR & ";font-variant-numeric:tabular-nums'>" & If(IsBlank(r.'Available At Request'),"&ndash;",Text(r.'Available At Request',"#,##0.00","en-US")) & "</td></tr>" &
-                          "<tr><td style='" & tdL & "'>" & FcrLabels.RequestedBy & "</td><td style='" & tdR & "'>" & r.'Requested By' & "</td></tr>" &
+                          "<tr><td style='" & tdL & "'>" & FcrLabels.Cost & "</td><td style='" & tdR & ";font-variant-numeric:tabular-nums'>" & FmtMoney(r.'Estimated Cost',2,false) & If(r.'Over Available',"  <span style='color:#B42318;font-weight:600'>" & FcrLabels.OverTag & "</span>","") & "</td></tr>" &
+                          If(IsBlank(r.Sourcing), "", "<tr><td style='" & tdL & "'>" & If(appFR, "Mode d'achat", "Purchase") & "</td><td style='" & tdR & "'>" & If(r.Sourcing = "DND 645", "DND 645", r.Sourcing = "SOA", If(appFR, "OC ", "SOA ") & EscHtml(r.SOANumber), If(appFR, "BCL", "LPO")) & If(IsBlank(r.SelectedVendor), "", " &middot; " & EscHtml(r.SelectedVendor)) & If(IsBlank(r.QuoteCount) || r.Sourcing = "DND 645", "", " &middot; " & r.QuoteCount & If(appFR, " soumission(s)", " quote(s)")) & If(IsBlank(r.NotLowestReason), "", "<br><span style='color:#8A5300'>" & If(appFR, "Pas la plus basse : ", "Not the lowest: ") & EscHtml(r.NotLowestReason) & "</span>") & "</td></tr>") & "<tr><td style='" & tdL & "'>" & FcrLabels.Qty & "</td><td style='" & tdR & "'>" & Text(r.Quantity) & "</td></tr>" &
+                          "<tr><td style='" & tdL & "'>" & FcrLabels.AvailAt & "</td><td style='" & tdR & ";font-variant-numeric:tabular-nums'>" & If(IsBlank(r.'Available At Request'),"&ndash;",FmtMoney(r.'Available At Request',2,false)) & "</td></tr>" &
+                          "<tr><td style='" & tdL & "'>" & FcrLabels.RequestedBy & "</td><td style='" & tdR & "'>" & EscHtml(r.'Requested By') & "</td></tr>" &
                           "<tr><td style='" & tdL & "'>" & FcrLabels.SubmittedAt & "</td><td style='" & tdR & "'>" & Text(r.'Submitted At',"yyyy-mm-dd hh:mm") & "</td></tr>" &
-                          "<tr><td style='" & tdL & "'>" & FcrLabels.FMC & "</td><td style='" & tdR & "'>" & r.'FMC Name' & "</td></tr>" &
-                          If(IsBlank(r.'DOA Holder'),"","<tr><td style='" & tdL & "'>" & FcrLabels.DOAHolder & "</td><td style='" & tdR & "'>" & r.'DOA Holder' & "<br><span style='color:#55657A'>" & Substitute(Substitute(Coalesce(r.'DOA Holder Position',""),"&","&amp;"),"<","&lt;") & "</span>" & "</td></tr>" & "<tr><td style='" & tdL & "'>" & FcrLabels.DOASent & "</td><td style='" & tdR & "'>" & Text(r.'DOA Sent At',"yyyy-mm-dd hh:mm") & "</td></tr>" & If(IsBlank(r.'DOA Decided At'),"","<tr><td style='" & tdL & "'>" & FcrLabels.DOADecided & "</td><td style='" & tdR & "'>" & Text(r.'DOA Decided At',"yyyy-mm-dd hh:mm") & "</td></tr>")) &
+                          "<tr><td style='" & tdL & "'>" & FcrLabels.FMC & "</td><td style='" & tdR & "'>" & EscHtml(r.'FMC Name') & "</td></tr>" &
+                          If(IsBlank(r.'DOA Holder'),"","<tr><td style='" & tdL & "'>" & FcrLabels.DOAHolder & "</td><td style='" & tdR & "'>" & EscHtml(r.'DOA Holder') & "<br><span style='color:#55657A'>" & EscHtml(r.'DOA Holder Position') & "</span>" & "</td></tr>" & "<tr><td style='" & tdL & "'>" & FcrLabels.DOASent & "</td><td style='" & tdR & "'>" & Text(r.'DOA Sent At',"yyyy-mm-dd hh:mm") & "</td></tr>" & If(IsBlank(r.'DOA Decided At'),"","<tr><td style='" & tdL & "'>" & FcrLabels.DOADecided & "</td><td style='" & tdR & "'>" & Text(r.'DOA Decided At',"yyyy-mm-dd hh:mm") & "</td></tr>")) &
                           If(IsBlank(r.'Decided At'),""," <tr><td style='" & tdL & "'>" & FcrLabels.DecidedAt & "</td><td style='" & tdR & "'>" & Text(r.'Decided At',"yyyy-mm-dd hh:mm") & "</td></tr>") &
                           "</table>" &
-                          With({dd: Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID), ln: Filter('G4xG8 Document Lines', RequestItemId = fcrSel.ID)}, If(CountRows(Filter(dd, !IsBlank(ConfirmedAt))) = 0, "", "<div style='margin-top:22px;font-size:12px;font-weight:600;color:#55657A'>" & If(varDOALanguage = "FR", "Lu dans les documents", "Read from the documents") & "</div>" & Concat(Filter(dd, !IsBlank(ConfirmedAt)) As d, "<div style='padding:8px 0;border-top:1px solid #EEF1F5;font-size:12px;line-height:18px'><b>" & If(d.Selected, "&#10003; ", "") & Substitute(Substitute(Substitute(Coalesce(d.Vendor, d.DocNumber, d.DocType), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</b>" & If(d.DocKind = "form" || IsBlank(d.DocNumber), "", " &middot; # " & Substitute(Substitute(Substitute(d.DocNumber, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")) & If(IsBlank(d.QuoteDate), "", " &middot; " & Text(d.QuoteDate, "yyyy-mm-dd")) & If(d.DocKind = "form", "", "<br>" & If(varDOALanguage = "FR", "Avant taxes", "Before tax") & " " & If(IsBlank(d.Subtotal), "–", Text(d.Subtotal, "$#,##0.00", "en-US")) & " &middot; " & If(varDOALanguage = "FR", "Taxes", "Tax") & " " & If(IsBlank(d.TaxTotal), "–", Text(d.TaxTotal, "$#,##0.00", "en-US")) & " &middot; " & If(varDOALanguage = "FR", "Total", "Total") & " <b>" & If(IsBlank(d.Amount), "–", Text(d.Amount, "$#,##0.00", "en-US")) & "</b>") & With({dl: SortByColumns(Filter(ln, DocumentId = d.ID, Removed <> true), "LineNo")}, If(CountRows(dl) = 0, "", "<table style='border-collapse:collapse;font-size:11.5px;width:100%;margin:4px 0;color:#33465E'>" & Concat(dl, "<tr><td style='padding:2px 6px 2px 0;vertical-align:top'>" & Substitute(Substitute(Substitute(Trim(Coalesce(Code, "") & " " & Coalesce(Description, "")), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(Qty), "", Text(Qty, If(Qty = Round(Qty, 0), "#,##0", "#,##0.##"), "en-US") & " " & Coalesce(Unit, "")) & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(UnitPrice), "", Text(UnitPrice, "#,##0.00", "en-US")) & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(Amount), "", Text(Amount, "#,##0.00", "en-US")) & "</td></tr>") & "</table>")) & If(d.DocKind = "form", "<br>", "") & "<span style='color:#8593A3'>" & If(varDOALanguage = "FR", "Confirmé par", "Confirmed by") & " " & Substitute(Substitute(Substitute(Coalesce(d.ConfirmedByName, ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & " &middot; " & Text(d.ConfirmedAt, "yyyy-mm-dd hh:mm") & If(d.DocKind = "form", "", IsBlank(d.FieldsChanged), If(IsBlank(d.ReadVersion), " &middot; " & If(varDOALanguage = "FR", "saisie à la main", "entered by hand"), " &middot; " & If(varDOALanguage = "FR", "telle que lue", "as read")), " &middot; <span style='color:#8A5300'>" & If(varDOALanguage = "FR", "corrigé : ", "corrected: ") & Substitute(Substitute(Substitute(d.FieldsChanged, "&", "&amp;"), "<", "&lt;"), ">", "&gt;") & "</span>") & "</span></div>"))) &
+                          With({dd: Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID), ln: Filter('G4xG8 Document Lines', RequestItemId = fcrSel.ID)}, If(CountRows(Filter(dd, !IsBlank(ConfirmedAt))) = 0, "", "<div style='margin-top:22px;font-size:12px;font-weight:600;color:#55657A'>" & If(appFR, "Lu dans les documents", "Read from the documents") & "</div>" & Concat(Filter(dd, !IsBlank(ConfirmedAt)) As d, "<div style='padding:8px 0;border-top:1px solid #EEF1F5;font-size:12px;line-height:18px'><b>" & If(d.Selected, "&#10003; ", "") & EscHtml(Coalesce(d.Vendor, d.DocNumber, d.DocType)) & "</b>" & If(d.DocKind = "form" || IsBlank(d.DocNumber), "", " &middot; # " & EscHtml(d.DocNumber)) & If(IsBlank(d.QuoteDate), "", " &middot; " & Text(d.QuoteDate, "yyyy-mm-dd")) & If(d.DocKind = "form", "", "<br>" & If(appFR, "Avant taxes", "Before tax") & " " & FmtMoney(d.Subtotal, 2, true) & " &middot; " & If(appFR, "Taxes", "Tax") & " " & FmtMoney(d.TaxTotal, 2, true) & " &middot; " & If(appFR, "Total", "Total") & " <b>" & FmtMoney(d.Amount, 2, true) & "</b>") & With({dl: SortByColumns(Filter(ln, DocumentId = d.ID, Removed <> true), "LineNo")}, If(CountRows(dl) = 0, "", "<table style='border-collapse:collapse;font-size:11.5px;width:100%;margin:4px 0;color:#33465E'>" & Concat(dl, "<tr><td style='padding:2px 6px 2px 0;vertical-align:top'>" & EscHtml(Trim(Coalesce(Code, "") & " " & Coalesce(Description, ""))) & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(Qty), "", Text(Qty, If(Qty = Round(Qty, 0), "#,##0", "#,##0.##"), "en-US") & " " & EscHtml(Unit)) & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(UnitPrice), "", FmtMoney(UnitPrice, 2, false)) & "</td><td style='padding:2px 0 2px 6px;text-align:right;white-space:nowrap;vertical-align:top'>" & If(IsBlank(Amount), "", FmtMoney(Amount, 2, false)) & "</td></tr>") & "</table>")) & If(d.DocKind = "form", "<br>", "") & "<span style='color:#8593A3'>" & If(appFR, "Confirmé par", "Confirmed by") & " " & EscHtml(d.ConfirmedByName) & " &middot; " & Text(d.ConfirmedAt, "yyyy-mm-dd hh:mm") & If(d.DocKind = "form", "", IsBlank(d.FieldsChanged), If(IsBlank(d.ReadVersion), " &middot; " & If(appFR, "saisie à la main", "entered by hand"), " &middot; " & If(appFR, "telle que lue", "as read")), " &middot; <span style='color:#8A5300'>" & If(appFR, "corrigé : ", "corrected: ") & EscHtml(d.FieldsChanged) & "</span>") & "</span></div>"))) &
                           "<div style='margin-top:22px;font-size:12px;font-weight:600;color:#55657A'>" & FcrLabels.History & "</div>" &
-                          Concat(fcrSelHistory,"<div style='padding:8px 0;border-top:1px solid #EEF1F5;font-size:12px;line-height:18px'><span style='color:#55657A;font-variant-numeric:tabular-nums'>" & Text(ActionAt,"yyyy-mm-dd hh:mm") & "</span> &middot; <b>" & ActionTaken & "</b> &middot; " & ActorName & If(IsBlank(Comment),"","<br><span style='color:#33465E;white-space:pre-wrap'>" & Substitute(Substitute(If(!fcrSelCodeShown && ActionTaken = "Issue fin code", If(varDOALanguage = "FR", "Code FIN émis", "Fin code issued"), Coalesce(Comment,"")),"&","&amp;"),"<","&lt;") & "</span>") & "</div>") &
+                          Concat(fcrSelHistory,"<div style='padding:8px 0;border-top:1px solid #EEF1F5;font-size:12px;line-height:18px'><span style='color:#55657A;font-variant-numeric:tabular-nums'>" & Text(ActionAt,"yyyy-mm-dd hh:mm") & "</span> &middot; <b>" & EscHtml(ActionTaken) & "</b> &middot; " & EscHtml(ActorName) & If(IsBlank(Comment),"","<br><span style='color:#33465E;white-space:pre-wrap'>" & EscHtml(If(!fcrSelCodeShown && ActionTaken = "Issue fin code", If(appFR, "Code FIN émis", "Fin code issued"), Coalesce(Comment,""))) & "</span>") & "</div>") &
                           "</div>"))
                         LayoutMinHeight: =220
                         LayoutMinWidth: =0
@@ -584,6 +562,8 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              AccessibleLabel: =If(varDOALanguage = "FR", "Codage financier de la demande", "Financial coding for request") & If(!IsBlank(fcrSel.'Request ID'), " " & fcrSel.'Request ID', "")
+                              TabIndex: =0
                               FillPortions: =0
                               Height: =4 * Self.TemplateHeight
                               Items: |-
@@ -704,7 +684,7 @@ Screens:
                                     OnSelect: |-
                                       =If(!fcrCanDecide, false,
                                       fcrFCMissing > 0, Notify(If(varDOALanguage = "FR", "Remplissez toutes les parties du code FIN.", "Fill in every part of the fin code."), NotificationType.Error),
-                                      MoveRequest(fcrSel.ID, "Issue", Trim(hxFRNote.Text), fcrFCText); Reset(hxFRCode); Set(varFCRst, false); Set(varFCRst, true); Reset(hxFRNote))
+                                      MoveRequest(fcrSel.ID, "Issue", Trim(hxFRNote.Text), fcrFCText); Set(varFCRst, false); Set(varFCRst, true); Reset(hxFRNote))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#FFFFFF")
@@ -736,7 +716,7 @@ Screens:
                                     OnSelect: |-
                                       =If(!fcrCanDecide, false,
                                       IsBlank(Trim(hxFRNote.Text)), Notify(FcrLabels.NoteReq, NotificationType.Error),
-                                      MoveRequest(fcrSel.ID, "Return", Trim(hxFRNote.Text), ""); Reset(hxFRCode); Reset(hxFRNote))
+                                      MoveRequest(fcrSel.ID, "Return", Trim(hxFRNote.Text), ""); Reset(hxFRNote))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#14253B")
@@ -767,7 +747,7 @@ Screens:
                                     OnSelect: |-
                                       =If(!fcrCanDecide, false,
                                       IsBlank(Trim(hxFRNote.Text)), Notify(FcrLabels.NoteReq, NotificationType.Error),
-                                      MoveRequest(fcrSel.ID, "Reject", Trim(hxFRNote.Text), ""); Reset(hxFRCode); Reset(hxFRNote))
+                                      MoveRequest(fcrSel.ID, "Reject", Trim(hxFRNote.Text), ""); Reset(hxFRNote))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#B42318")
@@ -779,30 +759,6 @@ Screens:
                                     Size: =10.5
                                     Text: =FcrLabels.Reject
                                     Width: =90
-                        - hxFRCode:
-                            Control: Classic/TextInput@2.3.2
-                            Properties:
-                              AccessibleLabel: =FcrLabels.FinCode
-                              BorderColor: =ColorValue("#B8C2CF")
-                              BorderThickness: =1
-                              Color: =ColorValue("#14253B")
-                              Default: =""
-                              Fill: =ColorValue("#FFFFFF")
-                              FocusedBorderColor: =ColorValue("#1F5FBF")
-                              FocusedBorderThickness: =2
-                              Font: =Font.'Segoe UI'
-                              Height: =36
-                              HintText: ="e.g. 3171GA-0042"
-                              HoverBorderColor: =ColorValue("#8392A6")
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              PaddingLeft: =10
-                              RadiusBottomLeft: =6
-                              RadiusBottomRight: =6
-                              RadiusTopLeft: =6
-                              RadiusTopRight: =6
-                              Size: =10.5
-                              Visible: =false
                   - hxFRDOADecide:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -1014,7 +970,16 @@ Screens:
                               HoverFill: =ColorValue("#F0F3F7")
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              OnSelect: =If(fcrCanWithdraw, MoveRequest(fcrSel.ID, "Withdraw", "", ""))
+                              OnSelect: |-
+                                =If(fcrCanWithdraw,
+                                    With({draft: fcrSel.Status = "Draft", rid: fcrSel.ID},
+                                        If(draft && Coalesce(varFRDiscardDraftID, 0) <> rid,
+                                            Set(varFRDiscardDraftID, rid);
+                                            Notify(If(varDOALanguage = "FR", "Confirmez l’abandon de ce brouillon. Les fichiers enregistrés seront conservés.", "Confirm to discard this draft. Saved files will remain."), NotificationType.Warning),
+                                            Set(varFRDiscardDraftID, Blank());
+                                            MoveRequest(rid, "Withdraw", "", "");
+                                            If(draft && varMoveRequestOK && varNRPending.RequestId = rid && !varNRPending.Invoice && varNRPending.Owner = fcrMeEmail && varNRPending.TestMode = tstOn,
+                                                Set(varNRPending, Blank()); Clear(colNRStored); Clear(colNRAttempts); Clear(colNRQ)))))
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedColor: =ColorValue("#14253B")
@@ -1024,10 +989,11 @@ Screens:
                               RadiusTopLeft: =6
                               RadiusTopRight: =6
                               Size: =10.5
-                              Text: =FcrLabels.Withdraw
+                              Text: =If(fcrSel.Status <> "Draft", FcrLabels.Withdraw, If(varFRDiscardDraftID = fcrSel.ID, If(varDOALanguage = "FR", "Confirmer l’abandon", "Confirm discard"), If(varDOALanguage = "FR", "Abandonner le brouillon", "Discard draft")))
                         - hxFRRsOpen:
                             Control: Classic/Button@2.2.0
                             Properties:
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderThickness: =0
                               Color: =ColorValue("#FFFFFF")
                               Fill: =ColorValue("#14253B")
@@ -1039,7 +1005,10 @@ Screens:
                               HoverFill: =ColorValue("#24395A")
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              OnSelect: =Set(varFRRsOpen, true)
+                              OnSelect: |-
+                                =If(!varFRBusy && CanMove(fcrSel.ID, "Resubmit") && Coalesce(fcrSel.IsTest, false) = tstOn,
+                                    If(varFRRsID <> fcrSel.ID, Clear(colFRRsSaved); Reset(hxFRRsFiles); Set(varFRRsRst, true); Set(varFRRsRst, false));
+                                    Set(varFRRsID, fcrSel.ID); Set(varFRRsOpen, true))
                               PaddingBottom: =0
                               PaddingTop: =0
                               PressedColor: =ColorValue("#FFFFFF")
@@ -1050,7 +1019,7 @@ Screens:
                               RadiusTopRight: =6
                               Size: =10.5
                               Text: =If(varDOALanguage = "FR", "Corriger et renvoyer", "Fix and resubmit")
-                              Visible: =CanMove(fcrSel.ID, "Resubmit") && !Coalesce(varFRRsOpen, false)
+                              Visible: =CanMove(fcrSel.ID, "Resubmit") && Coalesce(fcrSel.IsTest, false) = tstOn && (!Coalesce(varFRRsOpen, false) || varFRRsID <> fcrSel.ID)
                   - hxFRAckFoot:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -1178,6 +1147,8 @@ Screens:
                       Control: Gallery@2.15.0
                       Variant: Vertical
                       Properties:
+                        AccessibleLabel: =If(varDOALanguage = "FR", "Documents joints à la demande", "Documents attached to request") & If(!IsBlank(fcrSel.'Request ID'), " " & fcrSel.'Request ID', "")
+                        TabIndex: =0
                         FillPortions: =0
                         Height: '=Min(CountRows(Self.AllItems), 5) * 40   '
                         Items: =Sort(Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID), ID)
@@ -1212,8 +1183,7 @@ Screens:
                         LayoutMinWidth: =0
                         PaddingLeft: =20
                         PaddingRight: =20
-                        Visible: |-
-                          =With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "AfterDOA").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin)) && !IsBlank(fcrSel.ID) && fcrSel.Status in ["DOA approved", "Ordered", "Invoiced", "Paid"] && (fcrSel.'Requested By Email' = fcrMeEmail || fcrIsAdmin)
+                        Visible: =fcrAfterDoaOn && !IsBlank(fcrSel.ID) && fcrSel.Status in ["DOA approved", "Ordered", "Invoiced", "Paid"] && (fcrSel.'Requested By Email' = fcrMeEmail || fcrIsAdmin)
                       Children:
                         - hxFROrderInfo:
                             Control: Label@2.5.1
@@ -1291,7 +1261,7 @@ Screens:
                         DropShadow: =DropShadow.None
                         Fill: =ColorValue("#F7F9FB")
                         FillPortions: =0
-                        Height: =If(hxFRInvSt.Text = "Stamped" && fcrIsFMC, 236, hxFRInvSt.Text = "GSR done" && fcrIsFMC, 178, 132)
+                        Height: =If(fcrNextInvoiceState = "Stamped" && fcrIsFMC, 236, fcrNextInvoiceState = "GSR done" && fcrIsFMC, 178, 132)
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =6
                         LayoutMinHeight: =0
@@ -1300,22 +1270,19 @@ Screens:
                         PaddingLeft: =20
                         PaddingRight: =20
                         PaddingTop: =8
-                        Visible: |-
-                          =With({m: Lower(Trim(Coalesce(LookUp(colSettings, Key = "AfterDOA").Value, "admin")))}, m = "on" || (m = "admin" && accRealG8Admin)) && !IsBlank(fcrSel.ID) && fcrSel.Status in ["DOA approved", "Ordered", "Invoiced"] && hxFRInvId.Text <> ""
+                        Visible: =fcrAfterDoaOn && !IsBlank(fcrSel.ID) && fcrSel.Status = "Invoiced" && Coalesce(fcrSel.IsTest, false) = tstOn && fcrNextInvoiceId > 0
                       Children:
                         - hxFRInvId:
                             Control: Label@2.5.1
                             Properties:
                               Height: =1
-                              Text: |-
-                                =If(IsBlank(fcrSel.ID), "", Coalesce(Text(With({d: Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID)}, LookUp(d, DocType = "Invoice" && Coalesce(InvoiceStatus, "") <> "Paid")).ID), ""))
+                              Text: =If(IsBlank(fcrSel.ID), "", Coalesce(Text(fcrNextInvoiceId), ""))
                               Visible: =false
                         - hxFRInvSt:
                             Control: Label@2.5.1
                             Properties:
                               Height: =1
-                              Text: |-
-                                =If(IsBlank(fcrSel.ID), "", Coalesce(With({d: Filter('G4xG8 Request Documents', RequestItemId = fcrSel.ID)}, LookUp(d, DocType = "Invoice" && Coalesce(InvoiceStatus, "") <> "Paid")).InvoiceStatus, ""))
+                              Text: =fcrNextInvoiceState
                               Visible: =false
                         - hxFRInvInfo:
                             Control: Label@2.5.1
@@ -1329,7 +1296,7 @@ Screens:
                               PaddingLeft: =0
                               Size: =9.5
                               Text: |-
-                                =Switch(hxFRInvSt.Text,
+                                =Switch(fcrNextInvoiceState,
                                     "Invoice in", If(varDOALanguage = "FR", "Facture enregistrée. Une fois les biens ou services reçus, indiquez qui les a reçus et quand.", "Invoice saved. Once the goods or services are received, record who received them and when."),
                                     "GSR done", If(varDOALanguage = "FR", "RBS consignée. Le GCF prépare maintenant l'article 34.", "GSR recorded. The FMC now prepares Section 34."),
                                     "Stamped", If(varDOALanguage = "FR", "La copie estampillée (STAMPED-…) est dans Documents. Ouvrez-la, signez la case de l'article 34 dans Acrobat, puis joignez le PDF signé ici.", "The stamped copy (STAMPED-…) is in Documents. Open it, sign the Section 34 box in Acrobat, then attach the signed PDF here."),
@@ -1347,11 +1314,12 @@ Screens:
                               LayoutGap: =8
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =hxFRInvSt.Text = "Invoice in" && (Lower(fcrSel.'Requested By Email') = fcrMeEmail || fcrIsAdmin)
+                              Visible: =fcrNextInvoiceState = "Invoice in" && (Lower(fcrSel.'Requested By Email') = fcrMeEmail || fcrIsAdmin)
                             Children:
                               - hxFRGsrName:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "RBS, grade et nom de la personne qui a reçu les biens ou services", "GSR, rank and name of the receiver")
                                     BorderColor: =ColorValue("#B8C2CF")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -1375,6 +1343,7 @@ Screens:
                               - hxFRGsrDate:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "RBS, date de réception, AAAA-MM-JJ", "GSR, date received, YYYY-MM-DD")
                                     BorderColor: =ColorValue("#B8C2CF")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -1400,7 +1369,7 @@ Screens:
                                   Properties:
                                     BorderThickness: =0
                                     Color: =ColorValue("#FFFFFF")
-                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
+                                    DisplayMode: =If(varFRBusy || IsBlank(fcrNextInvoiceId) || fcrNextInvoiceState <> "Invoice in", DisplayMode.Disabled, DisplayMode.Edit)
                                     Fill: =ColorValue("#14253B")
                                     Font: =Font.'Segoe UI'
                                     Height: =36
@@ -1410,7 +1379,7 @@ Screens:
                                     LayoutMinWidth: =0
                                     OnSelect: |-
                                       =If(!IsBlank(Trim(hxFRGsrName.Text)) && !IsBlankOrError(DateValue(hxFRGsrDate.Text)),
-                                      MoveInvoice(Value(hxFRInvId.Text), "GSR", Trim(hxFRGsrName.Text), hxFRGsrDate.Text); Reset(hxFRGsrName),
+                                      MoveInvoice(fcrNextInvoiceId, "GSR", Trim(hxFRGsrName.Text), hxFRGsrDate.Text); Reset(hxFRGsrName),
                                       Notify(If(varDOALanguage = "FR", "Entrez le grade et le nom de la personne qui a reçu, et la date (AAAA-MM-JJ).", "Enter the receiver's rank and name, and the date as YYYY-MM-DD."), NotificationType.Error)
                                       )
                                     PaddingBottom: =0
@@ -1436,11 +1405,12 @@ Screens:
                               LayoutGap: =8
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =hxFRInvSt.Text = "GSR done" && fcrIsFMC
+                              Visible: =fcrNextInvoiceState = "GSR done" && fcrIsFMC
                             Children:
                               - hxFRS34Vendor:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Article 34, numéro du fournisseur", "Section 34 vendor number")
                                     BorderColor: =ColorValue("#B8C2CF")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -1465,6 +1435,7 @@ Screens:
                               - hxFRS34Doa:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Article 34, numéro de délégation de pouvoirs", "Section 34 delegation of authority number")
                                     BorderColor: =ColorValue("#B8C2CF")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -1499,21 +1470,7 @@ Screens:
                                     HoverFill: =ColorValue("#24395A")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    OnSelect: |-
-                                      =If(!IsBlank(Trim(hxFRS34Vendor.Text)) && !IsBlank(Trim(hxFRS34Doa.Text)) && !varFRBusy,
-                                          Set(varFRBusy, true);
-                                          With({inv: LookUp('G4xG8 Request Documents', ID = Value(hxFRInvId.Text)), r: fcrSel, p: Split(fcrSel.'Fin Code', " | ")},
-                                              With({res: IfError(G4xG8StampInvoice.Run(inv.ID, "STAMPED-" & inv.'File name with extension', JSON({s34: {fc: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Fund Center:")).Value, ""), 13)), cc: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Cost Center:")).Value, ""), 13)), fund: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Fund:")).Value, ""), 6)), gl: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "GL:")).Value, ""), 4)), io: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "IO:")).Value, ""), 4)), comm: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Commitment:")).Value, ""), 12)), ln: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Line #:")).Value, ""), 8)), vendor: Trim(hxFRS34Vendor.Text), doc: "", doa: Trim(hxFRS34Doa.Text)}, gsr: {date: Text(inv.GSRDate, "yyyy-mm-dd"), rankName: inv.GSRRankName, enteredBy: Coalesce(LookUp(colPeople, Lower(Email) = Lower(inv.GSREnteredByEmail)).Title, inv.GSREnteredByEmail)}}, JSONFormat.Compact), JSON({RequestItemId: r.ID, RequestRef: r.'Request ID', DocType: "Stamped invoice", Stage: "Stamped invoice", ParentDocumentId: inv.ID, Vendor: inv.Vendor, Amount: inv.Amount, IsTest: inv.IsTest}, JSONFormat.Compact)), Blank())},
-                                                  If(IsBlank(res.itemid),
-                                                      Notify(If(varDOALanguage = "FR", "La copie estampillée n'a pas pu être créée. Rien n'a été changé.", "Couldn't make the stamped copy. Nothing was changed."), NotificationType.Error),
-                                                      MoveInvoice(inv.ID, "Stamp", Trim(hxFRS34Doa.Text), res.placed);
-                                                      Reset(hxFRS34Vendor); Reset(hxFRS34Doa); Refresh('G4xG8 Request Documents')
-                                                  )
-                                              )
-                                          );
-                                          Set(varFRBusy, false),
-                                          If(!varFRBusy, Notify(If(varDOALanguage = "FR", "Entrez le numéro du fournisseur et votre numéro de DP.", "Enter the vendor number and your DOA number."), NotificationType.Error))
-                                      )
+                                    OnSelect: =StampS34Invoice(fcrNextInvoiceId, false, Trim(hxFRS34Vendor.Text), Trim(hxFRS34Doa.Text)); If(varFRS34OK, Reset(hxFRS34Vendor); Reset(hxFRS34Doa))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#FFFFFF")
@@ -1537,7 +1494,7 @@ Screens:
                               LayoutGap: =8
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =hxFRInvSt.Text = "Stamped" && fcrIsFMC
+                              Visible: =fcrNextInvoiceState = "Stamped" && fcrIsFMC
                             Children:
                               - hxFRS34File:
                                   Control: ModernAttachments@1.4.0
@@ -1567,7 +1524,7 @@ Screens:
                                     OnSelect: |-
                                       =If(CountRows(hxFRS34File.Attachments) = 1 && !varFRBusy,
                                           Set(varFRBusy, true);
-                                          With({inv: LookUp('G4xG8 Request Documents', ID = Value(hxFRInvId.Text)), r: fcrSel, f: First(hxFRS34File.Attachments)},
+                                          With({inv: LookUp('G4xG8 Request Documents', ID = fcrNextInvoiceId), r: fcrSel, f: First(hxFRS34File.Attachments)},
                                               With({sid: IfError(Value(Text(G4xG8UploadRequestDocument.Run({contentBytes: f.Value, name: f.DisplayName}, "SIGNED-" & inv.'File name with extension', JSON({RequestItemId: r.ID, RequestRef: r.'Request ID', DocType: "Signed invoice", Stage: "Signed invoice", ParentDocumentId: inv.ID, Vendor: inv.Vendor, Amount: inv.Amount, IsTest: inv.IsTest}, JSONFormat.Compact)).itemid)), 0)},
                                                   If(sid = 0,
                                                       Notify(If(varDOALanguage = "FR", "Le fichier signé n'a pas pu être enregistré.", "Couldn't save the signed file."), NotificationType.Error),
@@ -1602,11 +1559,12 @@ Screens:
                               LayoutGap: =8
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =hxFRInvSt.Text = "S34 signed" && fcrIsFMC
+                              Visible: =fcrNextInvoiceState = "S34 signed" && fcrIsFMC
                             Children:
                               - hxFRPaidDoc:
                                   Control: Classic/TextInput@2.3.2
                                   Properties:
+                                    AccessibleLabel: =If(varDOALanguage = "FR", "Numéro du document de paiement", "Payment document number")
                                     BorderColor: =ColorValue("#B8C2CF")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -1643,7 +1601,7 @@ Screens:
                                     LayoutMinWidth: =0
                                     OnSelect: |-
                                       =If(!IsBlank(Trim(hxFRPaidDoc.Text)),
-                                      MoveInvoice(Value(hxFRInvId.Text), "Paid", Trim(hxFRPaidDoc.Text), ""); Reset(hxFRPaidDoc),
+                                      MoveInvoice(fcrNextInvoiceId, "Paid", Trim(hxFRPaidDoc.Text), ""); Reset(hxFRPaidDoc),
                                       Notify(If(varDOALanguage = "FR", "Entrez le numéro de document.", "Enter the Doc number."), NotificationType.Error)
                                       )
                                     PaddingBottom: =0
@@ -1669,7 +1627,7 @@ Screens:
                               LayoutGap: =8
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
-                              Visible: =hxFRInvSt.Text = "GSR done" && fcrIsFMC
+                              Visible: =fcrNextInvoiceState = "GSR done" && fcrIsFMC
                             Children:
                               - hxFRS34Or:
                                   Control: Label@2.5.1
@@ -1695,21 +1653,7 @@ Screens:
                                     HoverFill: =ColorValue("#24395A")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    OnSelect: |-
-                                      =If(!IsBlank(Trim(hxFRS34Vendor.Text)) && !IsBlank(Trim(hxFRS34Doa.Text)) && !varFRBusy,
-                                          Set(varFRBusy, true);
-                                          With({inv: LookUp('G4xG8 Request Documents', ID = Value(hxFRInvId.Text)), r: fcrSel, p: Split(fcrSel.'Fin Code', " | ")},
-                                              With({res: IfError(G4xG8StampInvoice.Run(inv.ID, "SIGNED-" & inv.'File name with extension', JSON({s34: {fc: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Fund Center:")).Value, ""), 13)), cc: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Cost Center:")).Value, ""), 13)), fund: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Fund:")).Value, ""), 6)), gl: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "GL:")).Value, ""), 4)), io: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "IO:")).Value, ""), 4)), comm: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Commitment:")).Value, ""), 12)), ln: Trim(Mid(Coalesce(LookUp(p, StartsWith(Value, "Line #:")).Value, ""), 8)), vendor: Trim(hxFRS34Vendor.Text), doc: "", doa: Trim(hxFRS34Doa.Text), signedBy: fcrMeName, signedAt: Text(Now(), "yyyy-mm-dd hh:mm")}, gsr: {date: Text(inv.GSRDate, "yyyy-mm-dd"), rankName: inv.GSRRankName, enteredBy: Coalesce(LookUp(colPeople, Lower(Email) = Lower(inv.GSREnteredByEmail)).Title, inv.GSREnteredByEmail)}}, JSONFormat.Compact), JSON({RequestItemId: r.ID, RequestRef: r.'Request ID', DocType: "Signed invoice", Stage: "Signed invoice", DocKind: "Section 34 signed in app", ParentDocumentId: inv.ID, Vendor: inv.Vendor, Amount: inv.Amount, IsTest: inv.IsTest}, JSONFormat.Compact)), Blank())},
-                                                  If(IsBlank(res.itemid),
-                                                      Notify(If(varDOALanguage = "FR", "La signature n'a pas pu être enregistrée. Rien n'a été changé.", "Couldn't sign. Nothing was changed."), NotificationType.Error),
-                                                      MoveInvoice(inv.ID, "S34InApp", Trim(hxFRS34Doa.Text), res.placed);
-                                                      Reset(hxFRS34Vendor); Reset(hxFRS34Doa); Refresh('G4xG8 Request Documents')
-                                                  )
-                                              )
-                                          );
-                                          Set(varFRBusy, false),
-                                          If(!varFRBusy, Notify(If(varDOALanguage = "FR", "Entrez le numéro du fournisseur et votre numéro de DP.", "Enter the vendor number and your DOA number."), NotificationType.Error))
-                                      )
+                                    OnSelect: =StampS34Invoice(fcrNextInvoiceId, true, Trim(hxFRS34Vendor.Text), Trim(hxFRS34Doa.Text)); If(varFRS34OK, Reset(hxFRS34Vendor); Reset(hxFRS34Doa))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#FFFFFF")
@@ -1784,14 +1728,14 @@ Screens:
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
-                        Visible: =Coalesce(varFRRsOpen, false) && CanMove(fcrSel.ID, "Resubmit")
+                        Visible: =Coalesce(varFRRsOpen, false) && varFRRsID = fcrSel.ID && CanMove(fcrSel.ID, "Resubmit") && Coalesce(fcrSel.IsTest, false) = tstOn
                       Children:
                         - hxFRRsHead:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =96
                               HtmlText: |-
-                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:15px;font-weight:600'>" & If(varDOALanguage = "FR", "Corriger et renvoyer", "Fix and resubmit") & "</div><div style='font-size:12px;color:#55657A;margin-top:4px'>" & If(varDOALanguage = "FR", "Motif : ", "Reason: ") & Substitute(Substitute(Coalesce(If(fcrSel.Status = "DOA declined", fcrSel.'DOA Comment', fcrSel.'FMC Comment'), "-"), "&", "&amp;"), "<", "&lt;") & "</div><div style='font-size:12px;color:#55657A;margin-top:4px'>" & If(varDOALanguage = "FR", "Modifiez ce qui doit l'être, ajoutez les documents corrigés ou manquants, puis dites ce qui a changé. La demande garde son numéro et retourne au GCF.", "Change what needs changing, add corrected or missing documents, then say what changed. The request keeps its number and goes back to the FMC.") & "</div></div>"
+                                ="<div style='font-family:Segoe UI,sans-serif;color:#14253B'><div style='font-size:15px;font-weight:600'>" & If(appFR, "Corriger et renvoyer", "Fix and resubmit") & "</div><div style='font-size:12px;color:#55657A;margin-top:4px'>" & If(appFR, "Motif : ", "Reason: ") & EscHtml(Coalesce(If(fcrSel.Status = "DOA declined", fcrSel.'DOA Comment', fcrSel.'FMC Comment'), "-")) & "</div><div style='font-size:12px;color:#55657A;margin-top:4px'>" & If(appFR, "Modifiez ce qui doit l'être, ajoutez les documents corrigés ou manquants, puis dites ce qui a changé. La demande garde son numéro et retourne au GCF.", "Change what needs changing, add corrected or missing documents, then say what changed. The request keeps its number and goes back to the FMC.") & "</div></div>"
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1802,7 +1746,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.What & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.What)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1812,6 +1756,8 @@ Screens:
                         - hxFRRsWhat:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =FcrLabels.WhatHint
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -1835,7 +1781,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.Who & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.Who)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1845,6 +1791,8 @@ Screens:
                         - hxFRRsWho:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =FcrLabels.WhoHint
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -1868,7 +1816,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.When & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.When)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1878,6 +1826,7 @@ Screens:
                         - hxFRRsWhen:
                             Control: Classic/DatePicker@2.6.0
                             Properties:
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               AccessibleLabel: =FcrLabels.When
                               BorderColor: =ColorValue("#B8C2CF")
                               Color: =ColorValue("#14253B")
@@ -1895,7 +1844,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.Where & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.Where)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1905,6 +1854,8 @@ Screens:
                         - hxFRRsWhere:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =FcrLabels.WhereHint
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -1928,7 +1879,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.Why & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.Why)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1938,6 +1889,8 @@ Screens:
                         - hxFRRsWhy:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =FcrLabels.WhyHint
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -1962,7 +1915,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & FcrLabels.Cost & "</div>"
+                              HtmlText: =FrFormLblHtml(FcrLabels.Cost)
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -1972,6 +1925,8 @@ Screens:
                         - hxFRRsCost:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =FcrLabels.Cost
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -1995,7 +1950,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & If(varDOALanguage = "FR", "Documents corrigés ou ajoutés (facultatif)", "Corrected or extra documents (optional)") & "</div>"
+                              HtmlText: =FrFormLblHtml(If(appFR, "Documents corrigés ou ajoutés (facultatif)", "Corrected or extra documents (optional)"))
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -2005,6 +1960,7 @@ Screens:
                         - hxFRRsFiles:
                             Control: ModernAttachments@1.4.0
                             Properties:
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               AcceptedFileTypes: =[".pdf", ".png", ".jpg", ".jpeg"]
                               AccessibleLabel: =If(varDOALanguage = "FR", "Documents corrigés ou ajoutés", "Corrected or extra documents")
                               BorderColor: =ColorValue("#B8C2CF")
@@ -2017,7 +1973,7 @@ Screens:
                             Control: HtmlViewer@2.1.0
                             Properties:
                               Height: =20
-                              HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;color:#33465E'>" & If(varDOALanguage = "FR", "Ce qui a changé (obligatoire)", "What changed (required)") & "</div>"
+                              HtmlText: =FrFormLblHtml(If(appFR, "Ce qui a changé (obligatoire)", "What changed (required)"))
                               LayoutMinHeight: =0
                               LayoutMinWidth: =0
                               PaddingBottom: =0
@@ -2027,6 +1983,8 @@ Screens:
                         - hxFRRsNote:
                             Control: Classic/TextInput@2.3.2
                             Properties:
+                              AccessibleLabel: =If(varDOALanguage = "FR", "Modifications apportées avant de renvoyer la demande", "Changes made before resubmission")
+                              DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                               BorderColor: =ColorValue("#B8C2CF")
                               BorderThickness: =1
                               Color: =ColorValue("#14253B")
@@ -2063,6 +2021,7 @@ Screens:
                               - hxFRRsCancel:
                                   Control: Classic/Button@2.2.0
                                   Properties:
+                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     BorderColor: =ColorValue("#14253B")
                                     BorderThickness: =1
                                     Color: =ColorValue("#14253B")
@@ -2075,7 +2034,10 @@ Screens:
                                     HoverFill: =ColorValue("#F0F3F7")
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
-                                    OnSelect: =Set(varFRRsOpen, false); Set(varFRRsRst, true); Set(varFRRsRst, false); Reset(hxFRRsFiles)
+                                    OnSelect: |-
+                                      =If(!varFRBusy,
+                                          If(!IsEmpty(colFRRsSaved), Notify(If(varDOALanguage = "FR", "Les documents déjà enregistrés restent joints à la demande.", "Already saved documents remain attached to this request."), NotificationType.Information));
+                                          Set(varFRRsOpen, false); Set(varFRRsID, Blank()); Clear(colFRRsSaved); Set(varFRRsRst, true); Set(varFRRsRst, false); Reset(hxFRRsFiles))
                                     PaddingBottom: =0
                                     PaddingTop: =0
                                     PressedColor: =ColorValue("#14253B")
@@ -2089,6 +2051,7 @@ Screens:
                               - hxFRRsSend:
                                   Control: Classic/Button@2.2.0
                                   Properties:
+                                    DisplayMode: =If(varFRBusy, DisplayMode.Disabled, DisplayMode.Edit)
                                     BorderThickness: =0
                                     Color: =ColorValue("#FFFFFF")
                                     Fill: =ColorValue("#14253B")
@@ -2101,24 +2064,57 @@ Screens:
                                     LayoutMinHeight: =0
                                     LayoutMinWidth: =0
                                     OnSelect: |-
-                                      =If(varFRBusy, false,
-                                          IsBlank(Trim(hxFRRsNote.Text)), Notify(If(varDOALanguage = "FR", "Dites ce qui a changé.", "Say what changed."), NotificationType.Error),
-                                          IsBlank(Trim(hxFRRsWho.Text)) || IsBlank(Trim(hxFRRsWhat.Text)) || IsBlank(hxFRRsWhen.SelectedDate) || IsBlank(Trim(hxFRRsWhere.Text)) || IsBlank(Trim(hxFRRsWhy.Text)) || !(Value(hxFRRsCost.Text) > 0),
-                                              Notify(If(varDOALanguage = "FR", "Remplissez les 5 W et un coût supérieur à 0.", "Fill in the 5Ws and a cost above 0."), NotificationType.Error),
-                                          !CanMove(fcrSel.ID, "Resubmit"), Notify(If(varDOALanguage = "FR", "Cette demande ne peut pas être renvoyée.", "This request can't be resubmitted."), NotificationType.Error),
-                                          Set(varFRBusy, true);
-                                          With({r: fcrSel, rid: fcrSel.ID, cost: Value(hxFRRsCost.Text), n: CountRows(hxFRRsFiles.Attachments)},
-                                              ForAll(hxFRRsFiles.Attachments As f,
-                                                  IfError(G4xG8UploadRequestDocument.Run({contentBytes: f.Value, name: f.DisplayName}, "RS-" & f.DisplayName,
-                                                      JSON({RequestItemId: r.ID, RequestRef: r.'Request ID', DocType: "Supporting document", Stage: "Resubmit", Vendor: "", Selected: false,
-                                                            UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, IsTest: r.IsTest, DocKind: "document"}, JSONFormat.Compact)); true,
-                                                      Notify(fcrQL.UploadErr & f.DisplayName, NotificationType.Error)));
-                                              Patch('G4xG8 Fin Code Requests', LookUp('G4xG8 Fin Code Requests', ID = rid), {Who: Trim(hxFRRsWho.Text), What: Trim(hxFRRsWhat.Text), 'When Needed': hxFRRsWhen.SelectedDate,
-                                                  Where: Trim(hxFRRsWhere.Text), Why: Trim(hxFRRsWhy.Text), 'Estimated Cost': cost, 'Over Available': !IsBlank(r.'Available At Request') && cost > r.'Available At Request'});
-                                              ClearCollect(colFCR, 'G4xG8 Fin Code Requests');
-                                              MoveRequest(r.ID, "Resubmit", Trim(hxFRRsNote.Text) & If(n > 0, " · " & Text(n) & If(varDOALanguage = "FR", " document(s) ajouté(s)", " document(s) added"), ""), "")
-                                          );
-                                          Set(varFRRsOpen, false); Set(varFRRsRst, true); Set(varFRRsRst, false); Reset(hxFRRsFiles); Set(varFRBusy, false)
+                                      =With({fr: varDOALanguage = "FR", rid: varFRRsID, priorStatus: fcrSel.Status, reason: Trim(hxFRRsNote.Text), cost: IfError(Value(hxFRRsCost.Text), 0), files: hxFRRsFiles.Attachments},
+                                          If(varFRBusy, false,
+                                              !varFRRsOpen || IsBlank(rid) || rid <> fcrSel.ID || !CanMove(rid, "Resubmit") || Coalesce(fcrSel.IsTest, false) <> tstOn,
+                                                  Notify(If(fr, "Cette demande ne peut pas être renvoyée.", "This request can't be resubmitted."), NotificationType.Error),
+                                              IsBlank(reason), Notify(If(fr, "Dites ce qui a changé.", "Say what changed."), NotificationType.Error),
+                                              IsBlank(Trim(hxFRRsWho.Text)) || IsBlank(Trim(hxFRRsWhat.Text)) || IsBlank(hxFRRsWhen.SelectedDate) || IsBlank(Trim(hxFRRsWhere.Text)) || IsBlank(Trim(hxFRRsWhy.Text)) || !(cost > 0),
+                                                  Notify(If(fr, "Remplissez les 5 W et indiquez un coût supérieur à 0.", "Fill in the 5Ws and enter a cost above 0."), NotificationType.Error),
+                                              CountRows(Distinct(files, Lower(Trim(DisplayName)))) <> CountRows(files) || !IsEmpty(Filter(files, IsBlank(Trim(DisplayName)) || IsBlank(Value))),
+                                                  Notify(If(fr, "Joignez des fichiers lisibles avec des noms distincts.", "Attach readable files with distinct names."), NotificationType.Error),
+                                              Set(varFRBusy, true);
+                                              IfError(
+                                                  With({r: LookUp('G4xG8 Fin Code Requests', ID = rid)},
+                                                      If(IsBlank(r.ID) || r.Status <> priorStatus || Lower(r.'Requested By Email') <> fcrMeEmail || Coalesce(r.IsTest, false) <> tstOn,
+                                                          Notify(If(fr, "La demande a changé. Actualisez la liste.", "This request has changed. Refresh the list."), NotificationType.Error),
+                                                          // Reuse only confirmed uploads for this request with the same name and file contents.
+                                                          With({pending: Filter(files As f, IsBlank(LookUp(colFRRsSaved As s,
+                                                              s.RequestId = rid && s.FileName = f.DisplayName &&
+                                                              With({a: JSON(s.FileData, JSONFormat.IncludeBinaryData), b: JSON(f.Value, JSONFormat.IncludeBinaryData)}, Len(a) = Len(b) && a exactin b)).DocId))},
+                                                              With({results: ForAll(pending As f,
+                                                                  With({rawId: IfError(Trim(Text(G4xG8UploadRequestDocument.Run({contentBytes: f.Value, name: f.DisplayName}, "RS-" & f.DisplayName,
+                                                                      JSON({RequestItemId: r.ID, RequestRef: r.'Request ID', DocType: "Supporting document", Stage: "Resubmit", Vendor: "", Selected: false,
+                                                                            UploadedByEmail: fcrMeEmail, UploadedByName: fcrMeName, IsTest: r.IsTest, DocKind: "document"}, JSONFormat.Compact)).itemid)), "")},
+                                                                      {RequestId: rid, FileName: f.DisplayName, FileData: f.Value, DocId: If(IsMatch(rawId, "^[1-9][0-9]*$"), IfError(Value(rawId), 0), 0)}))},
+                                                                  Collect(colFRRsSaved, Filter(results, DocId > 0));
+                                                                  If(CountRows(Filter(results, DocId > 0)) <> CountRows(pending),
+                                                                      Notify(If(fr, "Demande non renvoyée. Réessayez pour les fichiers en échec uniquement. ", "Request not resubmitted. Retry to save only the failed files. ") & Concat(Filter(results, !(DocId > 0)), FileName, ", "), NotificationType.Error),
+                                                                      With({currentRequest: LookUp('G4xG8 Fin Code Requests', ID = rid), n: CountRows(Distinct(Filter(colFRRsSaved, RequestId = rid), DocId))},
+                                                                          If(rid <> fcrSel.ID || IsBlank(currentRequest.ID) || currentRequest.Status <> priorStatus || Lower(currentRequest.'Requested By Email') <> fcrMeEmail || Coalesce(currentRequest.IsTest, false) <> tstOn || !CanMove(rid, "Resubmit"),
+                                                                              Notify(If(fr, "La demande a changé. Actualisez la liste.", "This request has changed. Refresh the list."), NotificationType.Error),
+                                                                              With({updated: Patch('G4xG8 Fin Code Requests', currentRequest, {Who: Trim(hxFRRsWho.Text), What: Trim(hxFRRsWhat.Text), 'When Needed': hxFRRsWhen.SelectedDate,
+                                                                                  Where: Trim(hxFRRsWhere.Text), Why: Trim(hxFRRsWhy.Text), 'Estimated Cost': cost, 'Over Available': !IsBlank(currentRequest.'Available At Request') && cost > currentRequest.'Available At Request'})},
+                                                                                  If(updated.ID <> rid,
+                                                                                      Notify(If(fr, "Modifications non enregistrées. Réessayez.", "Changes were not saved. Retry."), NotificationType.Error),
+                                                                                      Patch(colFCR, LookUp(colFCR, ID = rid), updated);
+                                                                                      Set(varMoveRequestOK, false);
+                                                                                      MoveRequest(rid, "Resubmit", reason & If(n > 0, " · " & Text(n) & If(fr, " document(s) ajouté(s)", " document(s) added"), ""), "");
+                                                                                      If(varMoveRequestOK,
+                                                                                          Set(varFRRsOpen, false); Set(varFRRsID, Blank()); Clear(colFRRsSaved); Set(varFRRsRst, true); Set(varFRRsRst, false); Reset(hxFRRsFiles))
+                                                                                  )
+                                                                              )
+                                                                          )
+                                                                      )
+                                                                  )
+                                                              )
+                                                          )
+                                                      )
+                                                  ); true,
+                                                  Notify(If(fr, "Le renvoi n'a pas pu être confirmé. Vérifiez la demande avant de réessayer.", "Resubmission could not be confirmed. Check the request before retrying."), NotificationType.Error); false
+                                              );
+                                              Set(varFRBusy, false)
+                                          )
                                       )
                                     PaddingBottom: =0
                                     PaddingTop: =0
@@ -2165,8 +2161,8 @@ Screens:
                           =With({r:fcrSel},
                           "<div style='font-family:Segoe UI,sans-serif;color:#14253B;padding:20px 24px 14px;border-bottom:1px solid #EEF1F5'>" &
                           "<div style='font-size:12px;color:#55657A'>" & FcrLabels.DOATitle & "</div>" &
-                          "<div style='font-size:20px;font-weight:600;line-height:28px;margin-top:2px'>" & r.'Request ID' & " <span style='font-weight:400;color:#33465E;font-size:14px'>" & r.'IO Number' & "</span>" & If(fcrDemoMode, " <span style='font-size:11px;font-weight:600;background:#FFF4D6;color:#7A4B00;border:1px solid #F2C14E;border-radius:10px;padding:2px 8px;vertical-align:middle'>" & fcrDemoPill & "</span>", "") & "</div>" &
-                          "<div style='font-size:12px;color:#55657A;margin-top:6px'>" & r.'Unit Key' & " &middot; " & FcrLabels.Fund & " " & r.Fund & If(fcrSelCodeShown, " &middot; " & FcrLabels.FinCode & " <b style='color:#14253B'>" & Substitute(Substitute(Coalesce(r.'Fin Code',""),"&","&amp;"),"<","&lt;") & "</b>", "") & " &middot; $" & Text(r.'Estimated Cost',"#,##0.00","en-US") & "</div></div>")
+                          "<div style='font-size:20px;font-weight:600;line-height:28px;margin-top:2px'>" & EscHtml(r.'Request ID') & " <span style='font-weight:400;color:#33465E;font-size:14px'>" & EscHtml(r.'IO Number') & "</span>" & If(fcrDemoMode, " " & PillHtml(fcrDemoPill, "AmberBg", "#7A4B00"), "") & "</div>" &
+                          "<div style='font-size:12px;color:#55657A;margin-top:6px'>" & EscHtml(r.'Unit Key') & " &middot; " & FcrLabels.Fund & " " & EscHtml(r.Fund) & If(fcrSelCodeShown, " &middot; " & FcrLabels.FinCode & " <b style='color:#14253B'>" & EscHtml(r.'Fin Code') & "</b>", "") & " &middot; " & FmtMoney(r.'Estimated Cost', 2, true) & "</div></div>")
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         PaddingBottom: =0
@@ -2207,6 +2203,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =FcrLabels.DOAPick
                               BorderColor: =ColorValue("#E2E7EE")
                               BorderThickness: =1
@@ -2224,9 +2221,9 @@ Screens:
                                     HtmlText: |-
                                       =With({sel:ThisItem.SN=locDOAPick,noauth:IsBlank(ThisItem.S32) || IsBlank(ThisItem.EIA)},
                                       "<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-2) & "px;padding:8px 14px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#6B3FA0","transparent") & ";background:" & If(sel,"#F3EEFF","#FFFFFF") & "'>" &
-                                      "<div style='display:flex;font-size:13px'><div style='flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & ThisItem.Rank & " " & ThisItem.Name & "</div><div style='color:#55657A;font-size:12px'>" & FcrLabels.Expires & " " & Text(ThisItem.Expiry,"yyyy-mm-dd") & "</div></div>" &
-                                      "<div style='font-size:12px;color:#55657A;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(ThisItem.Position,""),"&","&amp;"),"<","&lt;") & "</div>" &
-                                      "<div style='font-size:12px;margin-top:3px;color:" & If(noauth,"#B42318","#33465E") & "'>" & If(noauth,FcrLabels.NoAuthority,DohLabels.S32 & ": " & If(ThisItem.S32=0,DohLabels.UpToBudget,ThisItem.S32>=999999999999,DohLabels.Unlimited,Text(ThisItem.S32,"$#,##0","en-US")) & " &middot; " & DohLabels.EIA & ": " & If(ThisItem.EIA=0,DohLabels.UpToBudget,ThisItem.EIA>=999999999999,DohLabels.Unlimited,Text(ThisItem.EIA,"$#,##0","en-US"))) & "</div></div>")
+                                      "<div style='display:flex;font-size:13px'><div style='flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(ThisItem.Rank) & " " & EscHtml(ThisItem.Name) & "</div><div style='color:#55657A;font-size:12px'>" & FcrLabels.Expires & " " & Text(ThisItem.Expiry,"yyyy-mm-dd") & "</div></div>" &
+                                      "<div style='font-size:12px;color:#55657A;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(ThisItem.Position) & "</div>" &
+                                      "<div style='font-size:12px;margin-top:3px;color:" & If(noauth,"#B42318","#33465E") & "'>" & If(noauth,FcrLabels.NoAuthority,DohLabels.S32 & ": " & FmtDoaLimit(ThisItem.S32,DohLabels.UpToBudget,DohLabels.Unlimited) & " &middot; " & DohLabels.EIA & ": " & FmtDoaLimit(ThisItem.EIA,DohLabels.UpToBudget,DohLabels.Unlimited)) & "</div></div>")
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -2288,6 +2285,7 @@ Screens:
                             Control: Gallery@2.15.0
                             Variant: Vertical
                             Properties:
+                              TabIndex: =0
                               AccessibleLabel: =FcrLabels.DOAAccount
                               BorderColor: =ColorValue("#E2E7EE")
                               BorderThickness: =1
@@ -2306,8 +2304,8 @@ Screens:
                                     HtmlText: |-
                                       =With({sel:ThisItem.Mail=locDOAMail},
                                       "<div style='font-family:Segoe UI,sans-serif;color:#14253B;box-sizing:border-box;height:" & Text(Parent.TemplateHeight-2) & "px;padding:6px 14px;border-bottom:1px solid #EEF1F5;border-left:3px solid " & If(sel,"#6B3FA0","transparent") & ";background:" & If(sel,"#F3EEFF","#FFFFFF") & "'>" &
-                                      "<div style='font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Substitute(Substitute(Coalesce(ThisItem.DisplayName,""),"&","&amp;"),"<","&lt;") & "</div>" &
-                                      "<div style='font-size:12px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & Lower(ThisItem.Mail) & If(IsBlank(ThisItem.JobTitle),""," &middot; " & Substitute(Substitute(Coalesce(ThisItem.JobTitle,""),"&","&amp;"),"<","&lt;")) & "</div></div>")
+                                      "<div style='font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(ThisItem.DisplayName) & "</div>" &
+                                      "<div style='font-size:12px;color:#55657A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" & EscHtml(Lower(ThisItem.Mail)) & If(IsBlank(ThisItem.JobTitle),""," &middot; " & EscHtml(ThisItem.JobTitle)) & "</div></div>")
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -2429,27 +2427,27 @@ Screens:
             BorderColor: =ColorValue("#E3C27A")
             BorderThickness: =1
             Fill: =ColorValue("#FFF4DB")
-            Height: =If(App.Width<900, 48, 86)
-            LayoutAlignItems: =If(App.Width<900, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-            LayoutDirection: =If(App.Width<900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-            LayoutGap: =If(App.Width<900, 10, 6)
-            PaddingBottom: =If(App.Width<900, 5, 8)
-            PaddingLeft: =If(App.Width<900, 16, 10)
-            PaddingRight: =If(App.Width<900, 16, 10)
-            PaddingTop: =If(App.Width<900, 5, 8)
-            RadiusBottomLeft: =If(App.Width<900, 0, 8)
-            RadiusBottomRight: =If(App.Width<900, 0, 8)
-            RadiusTopLeft: =If(App.Width<900, 0, 8)
-            RadiusTopRight: =If(App.Width<900, 0, 8)
+            Height: =tstBarLayout.BarHeight
+            LayoutAlignItems: =tstBarLayout.Alignment
+            LayoutDirection: =tstBarLayout.Direction
+            LayoutGap: =tstBarLayout.Gap
+            PaddingBottom: =tstBarLayout.PaddingY
+            PaddingLeft: =tstBarLayout.PaddingX
+            PaddingRight: =tstBarLayout.PaddingX
+            PaddingTop: =tstBarLayout.PaddingY
+            RadiusBottomLeft: =tstBarLayout.Radius
+            RadiusBottomRight: =tstBarLayout.Radius
+            RadiusTopLeft: =tstBarLayout.Radius
+            RadiusTopRight: =tstBarLayout.Radius
             Visible: =tstOn
-            Width: =If(App.Width<900, Parent.Width, If(App.Width>=1200, 192, 168))
-            X: =If(App.Width<900, 0, 12)
-            Y: =Parent.Height - Self.Height - If(App.Width<900, 0, 12)
+            Width: =If(tstBarLayout.FullWidth, Parent.Width, tstBarLayout.DockWidth)
+            X: =tstBarLayout.Inset
+            Y: =Parent.Height - Self.Height - tstBarLayout.Inset
           Children:
             - hxFRTstInfo:
                 Control: HtmlViewer@2.1.0
                 Properties:
-                  FillPortions: =If(App.Width<900, 1, 0)
+                  FillPortions: =tstBarLayout.InfoPortions
                   Height: =34
                   HtmlText: =tstBarHtml
                   LayoutMinHeight: =0
@@ -2465,12 +2463,12 @@ Screens:
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width<900, 36, 26)
+                  Height: =tstBarLayout.ButtonHeight
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =6
                   LayoutMinHeight: =0
                   LayoutMinWidth: =0
-                  Width: =204
+                  Width: =tstBarLayout.ButtonsWidth
                 Children:
                   - hxFRTstChange:
                       Control: Classic/Button@2.2.0
@@ -2483,7 +2481,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -2512,7 +2510,7 @@ Screens:
                         FocusedBorderColor: =ColorValue("#1F5FBF")
                         FocusedBorderThickness: =2
                         Font: =Font.'Segoe UI'
-                        Height: =If(App.Width<900, 36, 26)
+                        Height: =tstBarLayout.ButtonHeight
                         HoverColor: =ColorValue("#4A3300")
                         HoverFill: =ColorValue("#FFF0CC")
                         LayoutMinHeight: =0
@@ -2577,281 +2575,3 @@ Screens:
             Width: =180
             X: =hxDocPrevClose.X - Self.Width - 8
             Y: =16
-      - hxRPRoot:
-          Control: GroupContainer@1.5.0
-          Variant: AutoLayout
-          Properties:
-            DropShadow: =DropShadow.None
-            Fill: =ColorValue("#FFFFFF")
-            Height: =Parent.Height
-            LayoutDirection: =LayoutDirection.Vertical
-            Visible: =varRPOpen
-            Width: =Parent.Width
-          Children:
-            - hxRPTop:
-                Control: GroupContainer@1.5.0
-                Variant: AutoLayout
-                Properties:
-                  DropShadow: =DropShadow.None
-                  FillPortions: =0
-                  Height: =64
-                  LayoutAlignItems: =LayoutAlignItems.Center
-                  LayoutDirection: =LayoutDirection.Horizontal
-                  LayoutGap: =12
-                  LayoutMinHeight: =0
-                  LayoutMinWidth: =0
-                  PaddingLeft: =16
-                  PaddingRight: =16
-                Children:
-                  - hxRPBack:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        BorderColor: =ColorValue("#B8C2CF")
-                        BorderThickness: =1
-                        Color: =ColorValue("#14253B")
-                        Fill: =ColorValue("#FFFFFF")
-                        Font: =Font.'Segoe UI'
-                        Height: =36
-                        HoverColor: =ColorValue("#14253B")
-                        HoverFill: =ColorValue("#F3F5F8")
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                        OnSelect: =Set(varRPOpen, false); Set(varRPB64, Blank())
-                        PaddingBottom: =0
-                        PaddingTop: =0
-                        PressedColor: =ColorValue("#14253B")
-                        PressedFill: =ColorValue("#E6EAF0")
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =10.5
-                        Text: =If(varDOALanguage = "FR", "← Retour", "← Back")
-                        Width: =100
-                  - hxRPTitle:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =ColorValue("#14253B")
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        Size: =15
-                        Text: =If(varDOALanguage = "FR", "Dépôt de documents", "Repository")
-                  - hxRPPath:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =ColorValue("#4A5B70")
-                        FillPortions: =1
-                        Font: =Font.'Segoe UI'
-                        LayoutMinWidth: =0
-                        Size: =10
-                        Text: =If(varRPBusy, If(varDOALanguage = "FR", "Chargement…", "Loading…"), If(IsBlank(varRPSel), If(varDOALanguage = "FR", "Toutes les unités", "All units"), varRPSel.U & If(varRPSel.Level > 0, "  ›  " & varRPSel.F, "") & If(varRPSel.Level > 1, "  ›  " & varRPSel.V, "")) & "   ·   " & CountRows(hxRPFiles.AllItems) & " " & If(varDOALanguage = "FR", "fichiers", "files"))
-                  - hxRPSearch:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        BorderColor: =ColorValue("#B8C2CF")
-                        BorderThickness: =1
-                        Color: =ColorValue("#14253B")
-                        Default: =""
-                        Fill: =ColorValue("#FFFFFF")
-                        Font: =Font.'Segoe UI'
-                        Height: =36
-                        HintText: =If(varDOALanguage = "FR", "Chercher fichier, fournisseur, demande", "Search file, vendor, request")
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                        PaddingLeft: =10
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =10.5
-                        Width: =260
-                  - hxRPRefresh:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        BorderColor: =ColorValue("#B8C2CF")
-                        BorderThickness: =1
-                        Color: =ColorValue("#14253B")
-                        Fill: =ColorValue("#FFFFFF")
-                        Font: =Font.'Segoe UI'
-                        Height: =36
-                        HoverColor: =ColorValue("#14253B")
-                        HoverFill: =ColorValue("#F3F5F8")
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                        OnSelect: =RepoLoad()
-                        PaddingBottom: =0
-                        PaddingTop: =0
-                        PressedColor: =ColorValue("#14253B")
-                        PressedFill: =ColorValue("#E6EAF0")
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =10.5
-                        Text: =If(varDOALanguage = "FR", "Actualiser", "Refresh")
-                        Width: =100
-            - hxRPMid:
-                Control: GroupContainer@1.5.0
-                Variant: AutoLayout
-                Properties:
-                  DropShadow: =DropShadow.None
-                  LayoutDirection: =LayoutDirection.Horizontal
-                  LayoutMinHeight: =0
-                  LayoutMinWidth: =0
-                Children:
-                  - hxRPTree:
-                      Control: Gallery@2.15.0
-                      Variant: Vertical
-                      Properties:
-                        FillPortions: =0
-                        Items: =SortByColumns(Filter(colRPNodes, Level = 0 || (Level = 1 && U in colRPOpen.K) || (Level = 2 && U in colRPOpen.K && (U & "¦" & F) in colRPOpen.K)), "U", SortOrder.Ascending, "F", SortOrder.Ascending, "V", SortOrder.Ascending)
-                        LayoutMinHeight: =16
-                        LayoutMinWidth: =16
-                        OnSelect: |-
-                          =Set(varRPSel, ThisItem); Set(varRPFile, Blank()); Set(varRPB64, Blank()); If(ThisItem.Level < 2, With({k: If(ThisItem.Level = 0, ThisItem.U, ThisItem.U & "¦" & ThisItem.F)}, If(k in colRPOpen.K, RemoveIf(colRPOpen, K = k), Collect(colRPOpen, {K: k}))))
-                        TemplatePadding: =0
-                        TemplateSize: =36
-                        Width: =290
-                      Children:
-                        - hxRPNode:
-                            Control: Label@2.5.1
-                            Properties:
-                              Color: =ColorValue("#14253B")
-                              Fill: =If(!IsBlank(varRPSel) && varRPSel.Level = ThisItem.Level && varRPSel.U = ThisItem.U && varRPSel.F = ThisItem.F && varRPSel.V = ThisItem.V, ColorValue("#E8F0FB"), RGBA(0,0,0,0))
-                              Font: =Font.'Segoe UI'
-                              Height: =36
-                              OnSelect: =Select(Parent)
-                              PaddingLeft: =12 + ThisItem.Level * 18
-                              Size: =10
-                              Text: =If(ThisItem.Level < 2, If(If(ThisItem.Level = 0, ThisItem.U, ThisItem.U & "¦" & ThisItem.F) in colRPOpen.K, "▾  ", "▸  "), "     ") & ThisItem.Label & "   (" & ThisItem.N & ")"
-                              Width: =Parent.TemplateWidth
-                  - hxRPList:
-                      Control: GroupContainer@1.5.0
-                      Variant: AutoLayout
-                      Properties:
-                        DropShadow: =DropShadow.None
-                        LayoutDirection: =LayoutDirection.Vertical
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                      Children:
-                        - hxRPHead:
-                            Control: HtmlViewer@2.1.0
-                            Properties:
-                              AlignInContainer: =AlignInContainer.Stretch
-                              Height: =34
-                              HtmlText: |-
-                                ="<div style='display:flex;gap:12px;align-items:center;font:600 12px Segoe UI;color:#4A5B70;padding:0 12px;height:34px;background:#F7F9FB;border-bottom:1px solid #D5DCE6;box-sizing:border-box'><div style='flex:1'>" & If(varDOALanguage = "FR", "Nom", "Name") & "</div><div style='width:120px'>Type</div><div style='width:100px'>" & If(varDOALanguage = "FR", "Demande", "Request") & "</div><div style='width:90px;text-align:right'>" & If(varDOALanguage = "FR", "Montant", "Amount") & "</div><div style='width:120px'>" & If(varDOALanguage = "FR", "État", "Status") & "</div><div style='width:90px'>" & If(varDOALanguage = "FR", "Modifié", "Modified") & "</div></div>"
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                        - hxRPFiles:
-                            Control: Gallery@2.15.0
-                            Variant: Vertical
-                            Properties:
-                              Items: =SortByColumns(Filter(colRPDocs, (IsBlank(varRPSel) || (U = varRPSel.U && (varRPSel.Level < 1 || F = varRPSel.F) && (varRPSel.Level < 2 || Vendor = varRPSel.V))) && (IsBlank(hxRPSearch.Text) || hxRPSearch.Text in Name || hxRPSearch.Text in Vendor || hxRPSearch.Text in Req)), "Modified", SortOrder.Descending)
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: =If(varRPFile.ID = ThisItem.ID, Set(varRPB64, Blank()); Set(varRPB64, G4xG8GetRequestDocument.Run(ThisItem.ID).content), Set(varRPFile, ThisItem); Set(varRPB64, Blank()))
-                              TemplatePadding: =0
-                              TemplateSize: =40
-                            Children:
-                              - hxRPRow:
-                                  Control: HtmlViewer@2.1.0
-                                  Properties:
-                                    HtmlText: |-
-                                      ="<div style='display:flex;gap:12px;align-items:center;font:13.5px Segoe UI;color:#14253B;padding:0 12px;height:40px;border-bottom:1px solid #E6EAF0;box-sizing:border-box;" & If(ThisItem.ID = varRPFile.ID, "background:#EEF4FD;font-weight:600", "") & "'><div style='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" & EncodeHTML(ThisItem.Name) & "</div><div style='width:120px'>" & EncodeHTML(ThisItem.DocType) & "</div><div style='width:100px'>" & ThisItem.Req & "</div><div style='width:90px;text-align:right'>" & If(IsBlank(ThisItem.Amount), "", Text(ThisItem.Amount, "$#,##0.00", "en-US")) & "</div><div style='width:120px'>" & ThisItem.St & "</div><div style='width:90px;color:#4A5B70'>" & Text(ThisItem.Modified, "yyyy-mm-dd") & "</div></div>"
-                                    OnSelect: =Select(Parent)
-                                    PaddingBottom: =0
-                                    PaddingLeft: =0
-                                    PaddingRight: =0
-                                    PaddingTop: =0
-                                    Width: =Parent.TemplateWidth
-                  - hxRPSide:
-                      Control: GroupContainer@1.5.0
-                      Variant: AutoLayout
-                      Properties:
-                        DropShadow: =DropShadow.None
-                        Fill: =ColorValue("#F7F9FB")
-                        FillPortions: =0
-                        LayoutDirection: =LayoutDirection.Vertical
-                        LayoutGap: =10
-                        LayoutMinHeight: =0
-                        LayoutMinWidth: =0
-                        PaddingBottom: =16
-                        PaddingLeft: =16
-                        PaddingRight: =16
-                        PaddingTop: =16
-                        Width: =320
-                      Children:
-                        - hxRPInfo:
-                            Control: HtmlViewer@2.1.0
-                            Properties:
-                              AlignInContainer: =AlignInContainer.Stretch
-                              Height: =230
-                              HtmlText: =If(IsBlank(varRPFile), "<div style='font:13px Segoe UI;color:#4A5B70;padding:4px 0'>" & If(varDOALanguage = "FR", "Choisissez un fichier. Cliquez-le de nouveau pour l'ouvrir.", "Select a file. Click it again to open it.") & "</div>", "<div style='font:13px Segoe UI;color:#14253B'><div style='font-size:15px;font-weight:600;word-break:break-word'>" & EncodeHTML(varRPFile.Name) & "</div><div style='margin-top:10px;line-height:1.9'><span style='color:#4A5B70'>Type</span> &nbsp; " & EncodeHTML(varRPFile.DocType) & "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "Demande", "Request") & "</span> &nbsp; " & varRPFile.Req & "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "Unité", "Unit") & "</span> &nbsp; " & EncodeHTML(varRPFile.U) & " · " & varRPFile.F & "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "Fournisseur", "Vendor") & "</span> &nbsp; " & EncodeHTML(varRPFile.Vendor) & If(IsBlank(varRPFile.Amount), "", "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "Montant", "Amount") & "</span> &nbsp; " & Text(varRPFile.Amount, "$#,##0.00", "en-US")) & If(varRPFile.St = "", "", "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "État", "Status") & "</span> &nbsp; " & varRPFile.St) & "<br><span style='color:#4A5B70'>" & If(varDOALanguage = "FR", "Modifié", "Modified") & "</span> &nbsp; " & Text(varRPFile.Modified, "yyyy-mm-dd hh:mm") & "</div></div>")
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                        - hxRPOpenBtn:
-                            Control: Classic/Button@2.2.0
-                            Properties:
-                              BorderColor: =ColorValue("#B8C2CF")
-                              BorderThickness: =1
-                              Color: =ColorValue("#14253B")
-                              Fill: =ColorValue("#FFFFFF")
-                              Font: =Font.'Segoe UI'
-                              Height: =36
-                              HoverColor: =ColorValue("#14253B")
-                              HoverFill: =ColorValue("#F3F5F8")
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              OnSelect: =If(IsBlank(varRPB64), Set(varRPB64, Blank()); Set(varRPB64, G4xG8GetRequestDocument.Run(varRPFile.ID).content), Set(varRPB64, Blank()))
-                              PaddingBottom: =0
-                              PaddingTop: =0
-                              PressedColor: =ColorValue("#14253B")
-                              PressedFill: =ColorValue("#E6EAF0")
-                              RadiusBottomLeft: =6
-                              RadiusBottomRight: =6
-                              RadiusTopLeft: =6
-                              RadiusTopRight: =6
-                              Size: =10.5
-                              Text: =If(IsBlank(varRPB64), If(varDOALanguage = "FR", "Ouvrir", "Open"), If(varDOALanguage = "FR", "Fermer l'aperçu", "Close preview"))
-                              Visible: =!IsBlank(varRPFile)
-                              Width: =200
-                        - hxRPSpBtn:
-                            Control: Classic/Button@2.2.0
-                            Properties:
-                              BorderColor: =ColorValue("#B8C2CF")
-                              BorderThickness: =1
-                              Color: =ColorValue("#14253B")
-                              Fill: =ColorValue("#FFFFFF")
-                              Font: =Font.'Segoe UI'
-                              Height: =36
-                              HoverColor: =ColorValue("#14253B")
-                              HoverFill: =ColorValue("#F3F5F8")
-                              LayoutMinHeight: =0
-                              LayoutMinWidth: =0
-                              OnSelect: =Launch(varRPFile.Link)
-                              PaddingBottom: =0
-                              PaddingTop: =0
-                              PressedColor: =ColorValue("#14253B")
-                              PressedFill: =ColorValue("#E6EAF0")
-                              RadiusBottomLeft: =6
-                              RadiusBottomRight: =6
-                              RadiusTopLeft: =6
-                              RadiusTopRight: =6
-                              Size: =10.5
-                              Text: =If(varDOALanguage = "FR", "Ouvrir dans SharePoint / télécharger", "Open in SharePoint / download")
-                              Visible: =!IsBlank(varRPFile)
-                              Width: =260
-      - hxRPPdf:
-          Control: PDFViewer@2.5.0
-          Properties:
-            Document: =If(IsBlank(varRPB64), "", "data:application/pdf;base64," & varRPB64)
-            Height: =Parent.Height - 64
-            Visible: =varRPOpen && !IsBlank(varRPB64)
-            Width: =Parent.Width - 290 - 320
-            X: =290
-            Y: =64

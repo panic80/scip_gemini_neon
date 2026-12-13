@@ -158,7 +158,7 @@ describe('pa-preview-mcp universal loader & tools', () => {
     const g4App = resolve(process.cwd(), '../../powerapps/G4xG8-Unit-Dashboard/Src');
     if (existsSync(g4App)) {
       const realReport = validateProjectPowerFx({ path: g4App });
-      expect(realReport.screensChecked.length).toBeGreaterThanOrEqual(15);
+      expect(realReport.screensChecked.length).toBeGreaterThanOrEqual(14);
       expect(realReport.diagnosticCount).toBe(0);
     }
   });

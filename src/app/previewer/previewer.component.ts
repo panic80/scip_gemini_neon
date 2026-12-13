@@ -3,17 +3,20 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   OnInit,
   PLATFORM_ID,
   ViewChild,
+  afterNextRender,
   inject,
 } from '@angular/core';
 import { PaAppProject, PaControlNode, PaScreen } from '../../previewer/types';
 import { PowerFxRuntime, toStringVal } from '../../previewer/powerfx/runtime';
 import { createDefaultFixtures } from '../../previewer/fixtures';
 import { PaNodeComponent } from './pa-node.component';
+import { InspectorTab, PreviewInspectorComponent } from './preview-inspector.component';
 
 interface ViewportPreset {
   id: string;
@@ -33,7 +36,7 @@ const VIEWPORTS: ViewportPreset[] = [
 @Component({
   selector: 'app-previewer',
   standalone: true,
-  imports: [CommonModule, PaNodeComponent],
+  imports: [CommonModule, PaNodeComponent, PreviewInspectorComponent],
   template: `
     <div class="studio-root">
       <!-- Top Studio Chrome Bar -->
@@ -127,10 +130,21 @@ const VIEWPORTS: ViewportPreset[] = [
         </div>
       </header>
 
+      <!-- Reserve space for notifications so they cannot obscure canvas navigation. -->
+      <div class="pa-notify-stack" role="status" aria-atomic="false">
+        @for (n of runtime.notifications; track n.id) {
+          <div class="pa-notify-banner" [attr.data-kind]="n.type" #banner>
+            <span [id]="'notice-text-' + n.id">{{ n.message }}</span>
+            <button type="button" aria-label="Dismiss notification" [attr.aria-describedby]="'notice-text-' + n.id"
+              (click)="dismissNotice(n.id, banner)">&times;</button>
+          </div>
+        }
+      </div>
+
       <!-- Workspace Body -->
       <div class="studio-body">
         <!-- Canvas Viewport Area -->
-        <main class="canvas-area" #canvasArea>
+        <main class="canvas-area" #canvasArea tabindex="-1">
           @if (loadError) {
             <div class="error-card">
               <div class="error-title">Failed to load Power Apps YAML</div>
@@ -151,18 +165,6 @@ const VIEWPORTS: ViewportPreset[] = [
                 [style.backgroundColor]="screenFill"
                 [style.transform]="'scale(' + computedScale + ')'"
               >
-                <!-- Power Apps Notify() toast strip -->
-                @if (runtime.notifications.length > 0) {
-                  <div class="pa-notify-stack">
-                    @for (n of runtime.notifications; track n.id) {
-                      <div class="pa-notify-banner" [attr.data-kind]="n.type">
-                        <span>{{ n.message }}</span>
-                        <button type="button" (click)="runtime.dismissNotify(n.id)">&times;</button>
-                      </div>
-                    }
-                  </div>
-                }
-
                 <!-- Render screen's root children directly from YAML -->
                 @for (child of currentScreen.children; track child.name) {
                   <app-pa-node
@@ -183,110 +185,12 @@ const VIEWPORTS: ViewportPreset[] = [
 
         <!-- Collapsible Right Inspector Drawer -->
         @if (inspectorOpen) {
-          <aside class="inspector">
-            <div class="insp-tabs">
-              <button type="button" [class.active]="inspTab === 'state'" (click)="inspTab = 'state'">State</button>
-              <button type="button" [class.active]="inspTab === 'control'" (click)="inspTab = 'control'">Control</button>
-              <button type="button" [class.active]="inspTab === 'diag'" (click)="inspTab = 'diag'">
-                Log ({{ runtime.diagnostics.length }})
-              </button>
-            </div>
-
-            <div class="insp-body">
-              @if (inspTab === 'state') {
-                <div class="insp-section">
-                  <div class="insp-h">Quick Actions</div>
-                  <div class="insp-quick">
-                    <button type="button" class="mini-btn" (click)="toggleLanguage()">
-                      Lang: {{ runtime.vars.get('varDOALanguage') || 'EN' }}
-                    </button>
-                    <button type="button" class="mini-btn" (click)="toggleTestMode()">
-                      TestMode: {{ isTestModeOn ? 'true' : 'false' }}
-                    </button>
-                    <button type="button" class="mini-btn" (click)="toggleFeedbackMode()">
-                      varTstFb: {{ runtime.vars.get('varTstFb') ? 'true' : 'false' }}
-                    </button>
-                  </div>
-                </div>
-
-                <div class="insp-section">
-                  <div class="insp-h">Source File</div>
-                  <div class="insp-mono muted">{{ currentScreen?.sourceFile }}</div>
-                </div>
-
-                <div class="insp-section">
-                  <div class="insp-h">Variables ({{ varEntries.length }})</div>
-                  @if (varEntries.length === 0) {
-                    <div class="insp-empty">No variables set yet.</div>
-                  } @else {
-                    @for (v of varEntries; track v[0]) {
-                      <div class="insp-kv">
-                        <span class="kv-k">{{ v[0] }}</span>
-                        <span class="kv-v">{{ formatVal(v[1]) }}</span>
-                      </div>
-                    }
-                  }
-                </div>
-
-                <div class="insp-section">
-                  <div class="insp-h">Collections ({{ collectionEntries.length }})</div>
-                  @for (c of collectionEntries; track c[0]) {
-                    <div class="insp-kv">
-                      <span class="kv-k">{{ c[0] }}</span>
-                      <span class="kv-v">{{ c[1].length }} rows</span>
-                    </div>
-                  }
-                </div>
-              }
-
-              @if (inspTab === 'control') {
-                @if (!selectedNode) {
-                  <div class="insp-empty">
-                    Enable <b>Inspect</b> in the top bar and click any control on the canvas to view its YAML properties and live evaluated Power Fx values.
-                  </div>
-                } @else {
-                  <div class="insp-section">
-                    <div class="insp-h">{{ selectedNode.name }}</div>
-                    <div class="insp-mono muted">
-                      {{ selectedNode.control }}
-                      @if (selectedNode.variant) { · {{ selectedNode.variant }} }
-                    </div>
-                    @if (selectedMetrics) {
-                      <div class="insp-mono muted">
-                        Measured: {{ selectedMetrics.width }}×{{ selectedMetrics.height }}px
-                      </div>
-                    }
-                  </div>
-                  <div class="insp-section">
-                    <div class="insp-h">Properties ({{ selectedPropEntries.length }})</div>
-                    @for (p of selectedPropEntries; track p[0]) {
-                      <div class="prop-card">
-                        <div class="prop-name">{{ p[0] }}</div>
-                        <div class="prop-raw">{{ p[1] }}</div>
-                      </div>
-                    }
-                  </div>
-                }
-              }
-
-              @if (inspTab === 'diag') {
-                <div class="insp-section">
-                  <div class="insp-h">Power Fx Diagnostics</div>
-                  @if (runtime.diagnostics.length === 0) {
-                    <div class="insp-empty ok">Zero formula evaluation errors.</div>
-                  } @else {
-                    @for (d of runtime.diagnostics; track $index) {
-                      <div class="diag-card">
-                        <div class="diag-ctx">{{ d.context }}</div>
-                        <div class="diag-err">{{ d.error }}</div>
-                        <div class="diag-fx">{{ d.formula }}</div>
-                      </div>
-                    }
-                  }
-                </div>
-              }
-            </div>
-          </aside>
+          <app-preview-inspector
+            [runtime]="runtime"
+            [sourceFile]="currentScreen?.sourceFile"
+            [selectedNode]="selectedNode"
+            [(inspTab)]="inspTab"
+          />
         }
       </div>
     </div>
@@ -426,13 +330,10 @@ const VIEWPORTS: ViewportPreset[] = [
         color: #14253b;
       }
       .pa-notify-stack {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1000;
-        display: flex;
-        flex-direction: column;
+        flex: none;
+        max-height: 24vh;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
       }
       .pa-notify-banner {
         display: flex;
@@ -461,6 +362,9 @@ const VIEWPORTS: ViewportPreset[] = [
         border-bottom-color: #f1d7a0;
       }
       .pa-notify-banner button {
+        flex: none;
+        width: 32px;
+        height: 32px;
         border: 0;
         background: transparent;
         color: inherit;
@@ -483,153 +387,6 @@ const VIEWPORTS: ViewportPreset[] = [
         font-weight: 600;
         color: #ff7b72;
         margin-bottom: 8px;
-      }
-      .inspector {
-        width: 320px;
-        flex: none;
-        background: #161b22;
-        border-left: 1px solid #30363d;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-      }
-      .insp-tabs {
-        display: flex;
-        border-bottom: 1px solid #30363d;
-      }
-      .insp-tabs button {
-        flex: 1;
-        height: 36px;
-        border: 0;
-        background: transparent;
-        color: #8b949e;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        border-bottom: 2px solid transparent;
-      }
-      .insp-tabs button.active {
-        color: #f0f6fc;
-        border-bottom-color: #1f6feb;
-      }
-      .insp-body {
-        flex: 1;
-        overflow-y: auto;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .insp-section {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .insp-h {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #8b949e;
-      }
-      .insp-quick {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .mini-btn {
-        font-size: 11px;
-        padding: 4px 8px;
-        border-radius: 5px;
-        border: 1px solid #30363d;
-        background: #21262d;
-        color: #c9d1d9;
-        cursor: pointer;
-      }
-      .mini-btn:hover {
-        background: #30363d;
-      }
-      .insp-mono {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-        word-break: break-all;
-      }
-      .muted {
-        color: #8b949e;
-      }
-      .insp-kv {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 12px;
-        padding: 4px 6px;
-        border-radius: 4px;
-        background: #0d1117;
-        border: 1px solid #21262d;
-      }
-      .kv-k {
-        color: #79c0ff;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-      }
-      .kv-v {
-        color: #e6edf3;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-        max-width: 150px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .insp-empty {
-        font-size: 12px;
-        color: #8b949e;
-        line-height: 1.5;
-      }
-      .insp-empty.ok {
-        color: #3fb950;
-      }
-      .prop-card {
-        padding: 6px 8px;
-        border-radius: 5px;
-        background: #0d1117;
-        border: 1px solid #21262d;
-      }
-      .prop-name {
-        font-size: 11px;
-        font-weight: 600;
-        color: #79c0ff;
-      }
-      .prop-raw {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 11px;
-        color: #c9d1d9;
-        margin-top: 2px;
-        white-space: pre-wrap;
-        word-break: break-word;
-        max-height: 120px;
-        overflow: auto;
-      }
-      .diag-card {
-        padding: 8px;
-        border-radius: 5px;
-        background: #1c1214;
-        border: 1px solid #6e2b2b;
-        font-size: 11px;
-      }
-      .diag-ctx {
-        font-weight: 600;
-        color: #ff7b72;
-      }
-      .diag-err {
-        color: #ffa198;
-        margin-top: 2px;
-      }
-      .diag-fx {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: #8b949e;
-        margin-top: 4px;
-        word-break: break-word;
       }
     `,
   ],
@@ -654,19 +411,35 @@ export class PreviewerComponent implements OnInit {
   loadError: string | null = null;
   inspectMode = false;
   inspectorOpen = false;
-  inspTab: 'state' | 'control' | 'diag' = 'state';
+  inspTab: InspectorTab = 'state';
   selectedNode: PaControlNode | null = null;
   renderTick = 0;
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const area = this.canvasArea?.nativeElement;
+      if (!area || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => this.recomputeScale());
+      observer.observe(area);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  dismissNotice(id: number, banner: HTMLElement) {
+    const sibling = banner.nextElementSibling ?? banner.previousElementSibling;
+    (sibling?.querySelector('button') ?? this.canvasArea?.nativeElement)?.focus();
+    this.runtime.dismissNotify(id);
+  }
 
   ngOnInit() {
     this.runtime.setCallbacks({
       onNavigate: (target) => {
         if (this.project?.screens.some((s) => s.name === target)) {
-          this.activeScreenName = target;
-          this.runScreenOnVisible();
-        } else {
-          this.runtime.pushNotify(`Navigate(${target}) — screen not found in project`, 'warning');
+          this.selectScreen(target);
+          return;
         }
+        this.runtime.pushNotify(`Navigate(${target}) — screen not found in project`, 'warning');
         this.tick();
       },
       onStateChange: () => {
@@ -704,6 +477,7 @@ export class PreviewerComponent implements OnInit {
 
   private initRuntime(preserveScreen: boolean) {
     if (!this.project) return;
+    this.selectedNode = null;
     this.runtime.clearDiagnostics();
     this.runtime.controls.clear();
     this.runtime.controlInputValues.clear();
@@ -804,34 +578,6 @@ export class PreviewerComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  toggleLanguage() {
-    const next = this.runtime.vars.get('varDOALanguage') === 'FR' ? 'EN' : 'FR';
-    this.runtime.evalAction(`=Set(varDOALanguage, "${next}")`, {}, 'Inspector.Lang');
-    this.tick();
-  }
-
-  toggleFeedbackMode() {
-    const next = !this.runtime.vars.get('varTstFb');
-    this.runtime.evalAction(`=Set(varTstFb, ${next})`, {}, 'Inspector.Feedback');
-    this.tick();
-  }
-
-  toggleTestMode() {
-    const next = this.isTestModeOn ? 'false' : 'true';
-    const ds = this.runtime.dataSources.get('G4xG8 Settings') ?? [];
-    for (const row of ds) {
-      if (row['Key'] === 'TestMode') {
-        row['Value'] = next;
-        row['SettingValue'] = next;
-      }
-    }
-    this.runtime.collections.set(
-      'colSettings',
-      ds.map((r) => ({ ...r }))
-    );
-    this.runtime.bumpVersion();
-  }
-
   private tick() {
     this.renderTick++;
     this.cdr.markForCheck();
@@ -849,37 +595,5 @@ export class PreviewerComponent implements OnInit {
     const scr = this.currentScreen;
     if (!scr?.properties['Fill']) return '#F3F5F8';
     return toStringVal(this.runtime.evalFormula(scr.properties['Fill'], {}, `${scr.name}.Fill`)) || '#F3F5F8';
-  }
-
-  get isTestModeOn(): boolean {
-    return Boolean(this.runtime.evalNamedFormula('tstOn'));
-  }
-
-  get varEntries(): [string, unknown][] {
-    return Array.from(this.runtime.vars.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }
-
-  get collectionEntries(): [string, Record<string, unknown>[]][] {
-    return Array.from(this.runtime.collections.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }
-
-  get selectedMetrics() {
-    return this.selectedNode ? this.runtime.controls.get(this.selectedNode.name) ?? null : null;
-  }
-
-  get selectedPropEntries(): [string, string][] {
-    return this.selectedNode ? Object.entries(this.selectedNode.properties) : [];
-  }
-
-  formatVal(v: unknown): string {
-    if (v === null || v === undefined) return 'Blank()';
-    if (typeof v === 'string') return JSON.stringify(v);
-    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-    if (Array.isArray(v)) return `[${v.length} items]`;
-    try {
-      return JSON.stringify(v);
-    } catch {
-      return String(v);
-    }
   }
 }
