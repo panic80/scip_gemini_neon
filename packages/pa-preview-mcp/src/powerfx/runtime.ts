@@ -628,6 +628,16 @@ export class PowerFxRuntime {
   private evalMember(objExpr: Expr, property: string, scope: EvalScope): unknown {
     // Fast path for Self.<prop> so Self.Text inside Width formula works cleanly!
     if (objExpr.type === 'ident' && objExpr.name === 'Self' && scope.self) {
+      // A vertical gallery can size itself from Self.TemplateHeight before any
+      // item has rendered. TemplateHeight is derived, not stored in the YAML.
+      if (property === 'TemplateHeight' && scope.self.properties['TemplateSize']) {
+        const gallery = this.controlNodes.get(scope.self.name);
+        if (gallery?.control.startsWith('Gallery') && gallery.variant !== 'Horizontal') {
+          return scope.self.getProp
+            ? scope.self.getProp('TemplateSize')
+            : this.evalFormula(scope.self.properties['TemplateSize'], scope, gallery.name + '.TemplateSize');
+        }
+      }
       if (property === 'Text' && scope.self.getProp) {
         const inputVal = this.controlInputValues.get(scope.self.name);
         if (typeof inputVal === 'string') return inputVal;
@@ -1464,8 +1474,18 @@ export class PowerFxRuntime {
         return null;
       case 'reset': {
         if (args[0]?.type === 'ident') {
-          this.controlInputValues.delete(args[0].name);
+          const name = args[0].name;
+          this.controlInputValues.delete(name);
           this.invalidateCache();
+          // A formula on a parent container can read the input before its next
+          // render. Do not leave that formula caching the previous search text.
+          const target = this.controlNodes.get(name);
+          if (target && /^(Classic\/TextInput|ModernTextInput)/.test(target.control)) {
+            const initial = target.properties['Default'] ?? target.properties['Value'] ?? '=""';
+            const text = toStringVal(this.evalFormula(initial, { self: target }, name + '.Default'));
+            this.updateControlMetrics(name, { text }, true);
+            this.invalidateCache();
+          }
         }
         return null;
       }

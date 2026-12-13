@@ -610,6 +610,9 @@ export class PowerFxRuntime {
   private evalMember(objExpr: Expr, property: string, scope: EvalScope): unknown {
     // Fast path for Self.<prop> so Self.Text inside Width formula works cleanly!
     if (objExpr.type === 'ident' && objExpr.name === 'Self' && scope.self) {
+      if (property === 'TemplateHeight' && scope.self.getProp) {
+        return scope.self.getProp('TemplateHeight');
+      }
       if (property === 'Text' && scope.self.getProp) {
         const inputVal = this.controlInputValues.get(scope.self.name);
         if (typeof inputVal === 'string') return inputVal;

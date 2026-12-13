@@ -1060,6 +1060,47 @@ App:
       mmFR = appFR;
       mmUnitOptions = Filter(atlasUnitOptions, Key <> "ALL");
 
+      // My unit's money. The switch is local to this session. Both layouts use the same role and unit scope.
+      mmClassic = Coalesce(varMMClassic, false);
+      mmUnitKey = Coalesce(LookUp(mmUnitOptions, Key = varAtlasUnit).Key, First(mmUnitOptions).Key);
+      mmAccounts = Filter(ioViewRows, !IsBlank(mmUnitKey) && UnitKey = mmUnitKey);
+      mmReportDate = Left(First(Sort(Filter(mmAccounts, Len(SourceTimestamp) >= 10), SourceTimestamp, SortOrder.Descending)).SourceTimestamp, 10);
+      mmReportLabel = If(!IsBlank(mmReportDate) && Len(mmReportDate) = 10,
+          IfError(Text(DateValue(mmReportDate, "en-US"), If(mmFR, "d mmm yyyy", "mmm d, yyyy"), appLang), mmReportDate), "");
+      // Do not add a combined-only account to either fund or infer an unreported balance.
+      mmSplitAccounts = Filter(mmAccounts, HasSplit);
+      mmNoSplitCount = CountRows(mmAccounts) - CountRows(mmSplitAccounts);
+      mmFunds = If(IsEmpty(mmSplitAccounts),
+          Table({Fund: "total", Budget: If(CountIf(mmAccounts, IsBlank(TotAllocated)) = 0, Sum(mmAccounts, TotAllocated)),
+              Spent: If(CountIf(mmAccounts, IsBlank(TotActual)) = 0, Sum(mmAccounts, TotActual)),
+              Reserved: If(CountIf(mmAccounts, IsBlank(TotCommitted)) = 0, Sum(mmAccounts, TotCommitted)),
+              Balance: If(CountIf(mmAccounts, IsBlank(TotAvailable)) = 0, Sum(mmAccounts, TotAvailable))}),
+          Table({Fund: "om", Budget: If(CountIf(mmSplitAccounts, IsBlank(OMAllocated)) = 0, Sum(mmSplitAccounts, OMAllocated)),
+              Spent: If(CountIf(mmSplitAccounts, IsBlank(OMActual)) = 0, Sum(mmSplitAccounts, OMActual)),
+              Reserved: If(CountIf(mmSplitAccounts, IsBlank(OMCommitted)) = 0, Sum(mmSplitAccounts, OMCommitted)),
+              Balance: If(CountIf(mmSplitAccounts, IsBlank(OMAvailable)) = 0, Sum(mmSplitAccounts, OMAvailable))},
+              {Fund: "pay", Budget: If(CountIf(mmSplitAccounts, IsBlank(PayAllocated)) = 0, Sum(mmSplitAccounts, PayAllocated)),
+              Spent: If(CountIf(mmSplitAccounts, IsBlank(PayActual)) = 0, Sum(mmSplitAccounts, PayActual)),
+              Reserved: If(CountIf(mmSplitAccounts, IsBlank(PayCommitted)) = 0, Sum(mmSplitAccounts, PayCommitted)),
+              Balance: If(CountIf(mmSplitAccounts, IsBlank(PayAvailable)) = 0, Sum(mmSplitAccounts, PayAvailable))}));
+      // Keep summary amounts scoped to the unit while searching and filtering the accounts below.
+      mmMatches = With({q: Lower(Trim(hxMoneySearch.Text))},
+          Filter(mmAccounts, IsBlank(q) || q in Lower(IONumber) || q in Lower(ActivityText)));
+      mmWithOM = Filter(mmMatches, HasSplit && !IsBlank(OMAvailable) && OMAvailable > 0);
+      mmOver = Filter(mmMatches, (!IsBlank(TotAvailable) && TotAvailable < 0) ||
+          (HasSplit && ((!IsBlank(OMAvailable) && OMAvailable < 0) || (!IsBlank(PayAvailable) && PayAvailable < 0))));
+      mmFilter = If(varMMFilter = "om" && IsEmpty(mmSplitAccounts), "all", Coalesce(varMMFilter, "all"));
+      mmResults = SortByColumns(Switch(mmFilter, "om", mmWithOM, "over", mmOver, mmMatches), "IONumber", SortOrder.Ascending, "AllocationID", SortOrder.Ascending);
+      mmOpenCount = CountIf(mmResults, AllocationID in colMMOpen.AllocationID);
+      mmAllOpen = !IsEmpty(mmResults) && mmOpenCount = CountRows(mmResults);
+      // The gallery reserves room for exactly the visible rows and their optional breakdowns.
+      mmLayout = With({w: hxMoneyAccounts.Width - 2}, With({small: w < 660, hasGraph: w >= If(fcrCanRequest, If(mmFR, 990, 922), 760)},
+          {Compact: small, ShowGraph: hasGraph, ActionWidth: If(!small && fcrCanRequest, If(mmFR, 174, 157), 0),
+           FundWidth: If(w >= 990, 163, w >= 800, 140, 128), GraphWidth: If(hasGraph, If(w >= 1100, 184, 144), 0),
+           ToolHeight: If(w < 640, 166, w < 952, 112, 68), EmptyHeight: If(IsEmpty(mmAccounts), 140, 142),
+           BaseHeight: If(small, 130, 82), DetailHeight: If(small, 200, 136), ActionsHeight: If(small && fcrCanRequest && w < 365, 108, 60)}));
+      mmListHeight = CountRows(mmResults) * mmLayout.BaseHeight + mmOpenCount * (mmLayout.DetailHeight + mmLayout.ActionsHeight);
+
       // ---- Shared menu (16 Nov 2026) ----
       // Every screen's menu is the same gallery: Items = navItems, button OnSelect = NavGo(ThisItem.K),
       // highlighted when ThisItem.K = navCur. Add a menu item here once, not on each screen.

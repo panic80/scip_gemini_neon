@@ -552,6 +552,7 @@ class StudioPreviewer {
 
     const w = evalNum('Width');
     const h = evalNum('Height');
+    const previousGallery = kind === 'Gallery' ? this.runtime.controls.get(node.name) : undefined;
     const patch: Record<string, unknown> = { visible: true };
     if (w !== null && w > 0) patch['width'] = w;
     if (h !== null && h > 0 && !isAutoH) patch['height'] = h;
@@ -788,7 +789,10 @@ class StudioPreviewer {
       return el;
     }
 
-    if (kind === 'Button') {
+    // A classic hamburger icon is the only drawer opener in compact layouts.
+    // Render it as a real button so preview users can navigate by keyboard too.
+    const menuIcon = node.control.startsWith('Classic/Icon') && node.properties['Icon']?.trim() === '=Icon.Hamburger';
+    if (kind === 'Button' || menuIcon) {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'pa-button';
@@ -796,10 +800,10 @@ class StudioPreviewer {
       el.title = toStringVal(evalProp('Tooltip', ''));
       applyBaseBox(el);
 
-      const sizePt = evalNum('Size') ?? 10.5;
+      const sizePt = evalNum('Size') ?? (menuIcon ? 15 : 10.5);
       const align = toStringVal(evalProp('Align', 'center'));
-      const baseBg = isDisabled ? toStringVal(evalProp('DisabledFill', '#C9D1DC')) : toStringVal(evalProp('Fill', '#14253B'));
-      const baseFg = isDisabled ? toStringVal(evalProp('DisabledColor', '#FFFFFF')) : toStringVal(evalProp('Color', '#FFFFFF'));
+      const baseBg = isDisabled ? toStringVal(evalProp('DisabledFill', '#C9D1DC')) : toStringVal(evalProp('Fill', menuIcon ? 'transparent' : '#14253B'));
+      const baseFg = isDisabled ? toStringVal(evalProp('DisabledColor', '#FFFFFF')) : toStringVal(evalProp('Color', menuIcon ? '#14253B' : '#FFFFFF'));
       const hoverBg = toStringVal(evalProp('HoverFill', baseBg));
       const hoverFg = toStringVal(evalProp('HoverColor', baseFg));
       const pressBg = toStringVal(evalProp('PressedFill', baseBg));
@@ -817,7 +821,10 @@ class StudioPreviewer {
         el.style.paddingLeft = '12px';
         el.style.paddingRight = '12px';
       }
-      el.textContent = toStringVal(evalProp('Text', ''));
+      el.textContent = menuIcon ? '☰' : toStringVal(evalProp('Text', ''));
+      const label = toStringVal(evalProp('AccessibleLabel', menuIcon ? el.title || 'Menu' : ''));
+      if (label) el.setAttribute('aria-label', label);
+      if (menuIcon && !el.style.border) el.style.border = 'none';
 
       if (!isDisabled) {
         el.addEventListener('mouseenter', () => {
@@ -879,6 +886,12 @@ class StudioPreviewer {
         ? rawItems.map((x) => (x && typeof x === 'object' ? (x as Record<string, unknown>) : { Value: x }))
         : [];
       this.runtime.updateControlMetrics(node.name, { allItems: items }, true);
+      // Self.AllItems becomes current here, after the enclosing layout has
+      // already measured the gallery. Let dependent heights settle on change.
+      if (isVarH && !thisItem && h !== null && (
+        previousGallery?.allItems?.length !== items.length ||
+        (h > 0 && Math.abs((previousGallery?.height ?? 0) - h) > 1)
+      )) this.scheduleRender();
 
       const measured = this.runtime.controls.get(node.name);
       const gw = w || measured?.width || parentSize.Width;
@@ -907,10 +920,19 @@ class StudioPreviewer {
         }
         if (tplPad > 0) rowEl.style.padding = `${tplPad}px`;
 
+        // Absolute children don't contribute to CSS auto height. The template
+        // is the minimum: each expanded row ends below its last visible control.
+        let itemHeight = tplSize;
         for (const child of node.children) {
           const cel = this.buildControl(child, 'manual', 'column', tplParent, item);
-          if (cel) rowEl.appendChild(cel);
+          if (!cel) continue;
+          rowEl.appendChild(cel);
+          if (isVarH) {
+            const bottom = parseFloat(cel.style.top) + parseFloat(cel.style.height);
+            if (Number.isFinite(bottom)) itemHeight = Math.max(itemHeight, bottom);
+          }
         }
+        if (isVarH) rowEl.style.minHeight = `${itemHeight}px`;
         el.appendChild(rowEl);
       }
 

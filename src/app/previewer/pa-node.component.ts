@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -136,7 +135,7 @@ const PT_TO_PX = 96 / 72;
             (click)="onInspectClick($event)"
           >
             @for (item of galleryItems; track $index) {
-              <div class="pa-gallery-item" [ngStyle]="galleryItemStyle">
+              <div class="pa-gallery-item" [ngStyle]="galleryItemStyle(item)">
                 @for (child of node.children; track child.name) {
                   <app-pa-node
                     [node]="child"
@@ -474,7 +473,7 @@ const PT_TO_PX = 96 / 72;
     `,
   ],
 })
-export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class PaNodeComponent implements OnChanges, OnDestroy {
   @Input({ required: true }) node!: PaControlNode;
   @Input({ required: true }) runtime!: PowerFxRuntime;
   @Input() renderTick = 0;
@@ -489,7 +488,7 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() selectedControlName: string | null = null;
   @Output() inspectSelect = new EventEmitter<PaControlNode>();
 
-  @ViewChild('hostEl') hostEl?: ElementRef<HTMLElement>;
+  private hostEl?: ElementRef<HTMLElement>;
 
   hovered = false;
   pressed = false;
@@ -498,8 +497,13 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   private resizeObs?: ResizeObserver;
   private selfEvalGuard = new Set<string>();
 
-  ngAfterViewInit() {
-    this.setupResizeObserver();
+  // Visibility can change after initialization, for example when the user
+  // switches views. Observe the currently mounted element, including on return.
+  @ViewChild('hostEl')
+  set mountedElement(ref: ElementRef<HTMLElement> | undefined) {
+    this.resizeObs?.disconnect();
+    this.hostEl = ref;
+    if (ref) this.observeSize(ref.nativeElement);
   }
 
   ngOnChanges() {
@@ -510,24 +514,27 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.resizeObs?.disconnect();
   }
 
-  private setupResizeObserver() {
+  private observeSize(el: HTMLElement) {
     if (typeof ResizeObserver === 'undefined') return;
-    const el = this.hostEl?.nativeElement;
-    if (!el) return;
-    this.resizeObs?.disconnect();
     this.resizeObs = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const rect = entry.target.getBoundingClientRect();
-        if (rect.width > 0 || rect.height > 0) {
+        // Power Fx uses logical canvas pixels. Client rectangles already include
+        // the preview's zoom, which would shrink nested controls a second time.
+        const box = entry.borderBoxSize?.[0];
+        const width = Math.round(box?.inlineSize ?? el.offsetWidth);
+        const height = Math.round(box?.blockSize ?? el.offsetHeight);
+        if (width > 0 || height > 0) {
           const isAutoHeight = isTruthy(this.evalProp('AutoHeight', false));
           const prev = this.runtime.controls.get(this.node.name);
-          const heightDiff = Math.abs((prev?.height ?? 0) - rect.height);
-          const widthDiff = Math.abs((prev?.width ?? 0) - rect.width);
+          const heightDiff = Math.abs((prev?.height ?? 0) - height);
+          const widthDiff = Math.abs((prev?.width ?? 0) - width);
+          const containerResized = !this.thisItem && widthDiff > 2 &&
+            (this.controlKind === 'GroupContainer' || this.controlKind === 'Gallery');
           if ((isAutoHeight && heightDiff > 1) || widthDiff > 2 || heightDiff > 2) {
             this.runtime.updateControlMetrics(
               this.node.name,
-              { width: Math.round(rect.width), height: Math.round(rect.height), visible: this.isVisible },
-              !isAutoHeight
+              { width, height, visible: this.isVisible },
+              !isAutoHeight && !containerResized
             );
           }
         }
@@ -538,9 +545,12 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private syncMetricsFromProps() {
     if (!this.node || !this.runtime) return;
+    const prev = this.runtime.controls.get(this.node.name);
+    if (this.controlKind === 'Gallery') {
+      this.runtime.updateControlMetrics(this.node.name, { allItems: this.galleryItems }, true);
+    }
     const w = this.evalNumProp('Width');
     const h = this.evalNumProp('Height');
-    const prev = this.runtime.controls.get(this.node.name);
     const patch: Record<string, unknown> = { visible: this.isVisible };
     if (this.parentLayout === 'manual') {
       patch['x'] = this.evalNumProp('X') ?? 0;
@@ -548,21 +558,25 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
     if (w !== null) patch['width'] = w;
     if (h !== null && !isTruthy(this.evalProp('AutoHeight', false))) patch['height'] = h;
-    if (this.controlKind === 'TextInput' && !this.runtime.controlInputValues.has(this.node.name)) {
-      const def = toStringVal(this.evalProp('Default', ''));
-      patch['text'] = def;
+    if (this.controlKind === 'TextInput') {
+      // Input overrides live in controlInputValues. Reset() immediately falls
+      // back to this default even if a parent reads Text before the input renders.
+      patch['text'] = toStringVal(this.evalProp('Default', this.evalProp('Value', '')));
     }
     if (this.controlKind === 'Dropdown' && !this.runtime.controlInputValues.has(this.node.name)) {
       const def = this.evalProp('Default', null);
       if (def !== null) patch['selected'] = def;
     }
-    if (this.controlKind === 'Gallery') {
-      patch['allItems'] = this.galleryItems;
+    this.runtime.updateControlMetrics(this.node.name, patch, true);
+    if (this.controlKind === 'Gallery' && this.node.variant === 'VariableHeight' &&
+        !this.thisItem && patch['visible'] && h !== null && prev?.height !== h) {
+      // Its parent may already have sized itself from this gallery's height.
+      queueMicrotask(() => this.runtime.bumpVersion());
     }
-    if (!prev || prev.width !== patch['width'] || prev.height !== patch['height'] ||
-        prev.x !== patch['x'] || prev.y !== patch['y']) {
-      this.runtime.updateControlMetrics(this.node.name, patch, true);
-    }
+  }
+
+  get isMenuIcon(): boolean {
+    return this.node.control.startsWith('Classic/Icon') && this.node.properties['Icon']?.trim() === '=Icon.Hamburger';
   }
 
   get controlKind(): string {
@@ -570,7 +584,7 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (c.startsWith('GroupContainer')) return 'GroupContainer';
     if (c.startsWith('HtmlViewer')) return 'HtmlViewer';
     if (c.startsWith('Label')) return 'Label';
-    if (c.startsWith('Classic/Button') || c.startsWith('Button')) return 'Button';
+    if (c.startsWith('Classic/Button') || c.startsWith('Button') || this.isMenuIcon) return 'Button';
     if (c.startsWith('Gallery')) return 'Gallery';
     if (c.startsWith('Classic/TextInput') || c.startsWith('ModernTextInput')) return 'TextInput';
     if (c.startsWith('ModernDropdown') || c.startsWith('Classic/DropDown')) return 'Dropdown';
@@ -595,6 +609,9 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
         properties: this.node.properties,
         metrics: this.runtime.controls.get(this.node.name),
         getProp: (prop: string) => {
+          if (prop === 'TemplateHeight' && this.controlKind === 'Gallery') {
+            prop = this.isHorizontalGallery ? 'Height' : 'TemplateSize';
+          }
           if (this.selfEvalGuard.has(prop)) return '';
           this.selfEvalGuard.add(prop);
           try {
@@ -807,7 +824,7 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   get textValue(): string {
-    return toStringVal(this.evalProp('Text', ''));
+    return this.isMenuIcon ? '☰' : toStringVal(this.evalProp('Text', ''));
   }
 
   get tooltipValue(): string {
@@ -836,13 +853,13 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   get buttonStyle(): Record<string, string> {
     const s = { ...this.baseBoxStyle };
-    const sizePt = this.evalNumProp('Size') ?? 10.5;
+    const sizePt = this.evalNumProp('Size') ?? (this.isMenuIcon ? 15 : 10.5);
     const fw = this.evalProp('FontWeight', 600);
     const align = toStringVal(this.evalProp('Align', 'center'));
     const font = toStringVal(this.evalProp('Font', ''));
 
-    let bg = toStringVal(this.evalProp('Fill', '#14253B'));
-    let fg = toStringVal(this.evalProp('Color', '#FFFFFF'));
+    let bg = toStringVal(this.evalProp('Fill', this.isMenuIcon ? 'transparent' : '#14253B'));
+    let fg = toStringVal(this.evalProp('Color', this.isMenuIcon ? '#14253B' : '#FFFFFF'));
 
     if (this.isDisabled) {
       bg = toStringVal(this.evalProp('DisabledFill', '#C9D1DC'));
@@ -923,19 +940,28 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
     };
   }
 
-  get galleryItemStyle(): Record<string, string> {
+  galleryItemStyle(item: Record<string, unknown>): Record<string, string> {
     const tpl = this.galleryTemplateSize;
     const pad = this.evalNumProp('TemplatePadding') ?? 0;
-    const isVarH = this.node.variant === 'VariableHeight';
     if (this.isHorizontalGallery) {
       return { width: `${tpl}px`, height: '100%', padding: `${pad}px` };
     }
-    return {
-      width: '100%',
-      height: isVarH ? 'auto' : `${tpl}px`,
-      minHeight: isVarH ? `${tpl}px` : undefined as unknown as string,
-      padding: `${pad}px`,
-    };
+    let height = tpl;
+    if (this.node.variant === 'VariableHeight') {
+      // Absolutely positioned children do not give CSS auto-height a size.
+      // Evaluate each visible child's bottom in the current row's scope.
+      const parent = this.galleryTemplateParentSize;
+      for (const child of this.node.children) {
+        const scope = { parent, self: child, thisItem: item, thisRecord: item };
+        const value = (key: string) =>
+          this.runtime.evalFormula(child.properties[key], scope, child.name + '.' + key);
+        if (child.properties['Visible'] && !isTruthy(value('Visible'))) continue;
+        const y = child.properties['Y'] ? toNumber(value('Y')) : 0;
+        const h = child.properties['Height'] ? toNumber(value('Height')) : 0;
+        if (Number.isFinite(y + h)) height = Math.max(height, y + h);
+      }
+    }
+    return { width: '100%', height: `${height}px`, padding: `${pad}px` };
   }
 
   // ---- TextInput ----
@@ -1095,7 +1121,6 @@ export class PaNodeComponent implements AfterViewInit, OnChanges, OnDestroy {
   onTextInput(ev: Event) {
     const val = (ev.target as HTMLInputElement | HTMLTextAreaElement).value;
     this.runtime.setControlValue(this.node.name, val);
-    this.runtime.updateControlMetrics(this.node.name, { text: val }, true);
     if (this.node.properties['OnChange']) {
       this.runtime.evalAction(this.node.properties['OnChange'], this.makeScope(), `${this.node.name}.OnChange`);
     }

@@ -1309,6 +1309,12 @@ var PowerFxRuntime = class {
   }
   evalMember(objExpr, property, scope) {
     if (objExpr.type === "ident" && objExpr.name === "Self" && scope.self) {
+      if (property === "TemplateHeight" && scope.self.properties["TemplateSize"]) {
+        const gallery = this.controlNodes.get(scope.self.name);
+        if (gallery?.control.startsWith("Gallery") && gallery.variant !== "Horizontal") {
+          return scope.self.getProp ? scope.self.getProp("TemplateSize") : this.evalFormula(scope.self.properties["TemplateSize"], scope, gallery.name + ".TemplateSize");
+        }
+      }
       if (property === "Text" && scope.self.getProp) {
         const inputVal = this.controlInputValues.get(scope.self.name);
         if (typeof inputVal === "string") return inputVal;
@@ -2087,8 +2093,16 @@ var PowerFxRuntime = class {
         return null;
       case "reset": {
         if (args[0]?.type === "ident") {
-          this.controlInputValues.delete(args[0].name);
+          const name = args[0].name;
+          this.controlInputValues.delete(name);
           this.invalidateCache();
+          const target = this.controlNodes.get(name);
+          if (target && /^(Classic\/TextInput|ModernTextInput)/.test(target.control)) {
+            const initial = target.properties["Default"] ?? target.properties["Value"] ?? '=""';
+            const text = toStringVal(this.evalFormula(initial, { self: target }, name + ".Default"));
+            this.updateControlMetrics(name, { text }, true);
+            this.invalidateCache();
+          }
         }
         return null;
       }
